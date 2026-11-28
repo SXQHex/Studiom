@@ -38,6 +38,18 @@ export const ruleReason = z.enum([
   "capacity_below_booked",
   "invalid_role_capacity",
   "invalid_assistant",
+  // Packages and money
+  "template_not_sold_here",
+  "invalid_currency",
+  "freeze_not_offered",
+  "freeze_limit",
+  "already_frozen",
+  "not_frozen",
+  "package_closed",
+  "invalid_credits",
+  "overpayment",
+  "refund_too_high",
+  "debt_closed",
   // People
   "already_member",
   "plan_limit",
