@@ -10,7 +10,7 @@ Kabul edildi
 
 ## Bağlam
 
-Taslakta platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda toplanıyor. Eğitmen, üye, herkese açık sayfa ve giriş için ayrıca kabuklar var. Birden çok rolü olan kişiler karışık menüler görüyor ve öğrenme eğrisi yüksek kalıyor. Örneğin aynı kişi hem platform sahibi, hem organizasyon sahibi, hem merkez yöneticisi, hem de eğitmen olabiliyor. Birden çok stüdyoya üye olan kullanıcılar ve birden çok merkezde ders veren eğitmenler de tek bir kişisel görünüme ihtiyaç duyuyor.
+Taslakta platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda toplanıyor. Eğitmen, üye, herkese açık sayfa ve giriş için ayrıca kabuklar var. Birden çok rolü olan kişiler karışık menüler görüyor ve öğrenme eğrisi yüksek kalıyor. Örneğin aynı kişi hem platform sahibi, hem organizasyon sahibi, hem merkez yöneticisi, hem de eğitmen olabiliyor. Birden çok stüdyoya üye olan kullanıcılar ve birden çok merkezde seans veren eğitmenler de tek bir kişisel görünüme ihtiyaç duyuyor.
 
 ## Karar
 
@@ -41,7 +41,7 @@ Taslakta platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda t
 
 ### Ayrı Organizasyon, Merkez ve Eğitmen kabukları
 
-Reddedildi. Tek merkezli sahiplerin (Starter ve Pro müşterilerinin çoğu) paket tanımlamak ve fiyatlamak için kabuk değiştirmesi gerekiyordu. İki merkezde ders veren eğitmen seçicide birkaç satır görüyordu.
+Reddedildi. Tek merkezli sahiplerin (Starter ve Pro müşterilerinin çoğu) paket tanımlamak ve fiyatlamak için kabuk değiştirmesi gerekiyordu. İki merkezde seans veren eğitmen seçicide birkaç satır görüyordu.
 
 ### Ayrı platform kimlikleri
 

@@ -26,15 +26,15 @@ Starter, Pro ve Business limitlerde ve özelliklerde ayrışıyor. Platform Sahi
 
 ### Varsayılan plan verisi (2026-11-28)
 
-|                  |   Starter |             Pro |                     Business |
-| ---------------- | --------: | --------------: | ---------------------------: |
-| Aktif merkez     |         1 |               1 |                   En fazla 5 |
-| Aktif ders odası |         1 | Ticari kota yok |              Ticari kota yok |
-| Aktif disiplin   |         1 |    Birden fazla |                 Birden fazla |
-| Aktif eğitmen    |         1 | Ticari kota yok |              Ticari kota yok |
-| Aktif öğrenci    |       100 |             250 | Organizasyon genelinde 1.250 |
-| Aylık            |  3.000 TL |       10.000 TL |                    20.000 TL |
-| Yıllık           | 30.000 TL |      100.000 TL |                   200.000 TL |
+|                |   Starter |             Pro |                     Business |
+| -------------- | --------: | --------------: | ---------------------------: |
+| Aktif merkez   |         1 |               1 |                   En fazla 5 |
+| Aktif salon    |         1 | Ticari kota yok |              Ticari kota yok |
+| Aktif disiplin |         1 |    Birden fazla |                 Birden fazla |
+| Aktif eğitmen  |         1 | Ticari kota yok |              Ticari kota yok |
+| Aktif üye      |       100 |             250 | Organizasyon genelinde 1.250 |
+| Aylık          |  3.000 TL |       10.000 TL |                    20.000 TL |
+| Yıllık         | 30.000 TL |      100.000 TL |                   200.000 TL |
 
 **Özellikler:**
 
@@ -46,10 +46,10 @@ Starter, Pro ve Business limitlerde ve özelliklerde ayrışıyor. Platform Sahi
   - açık etkinlik akışları; atölye ve etkinlik yönetimi
   - e-posta ve otomatik hatırlatmalar
   - gelişmiş raporlar
-- **Starter'da olanlar:** elle aday takibi, temel açık takvim ve ders başvurusu, uygulama içi bildirimler, temel raporlar.
+- **Starter'da olanlar:** elle aday takibi, temel açık takvim ve seans başvurusu, uygulama içi bildirimler, temel raporlar.
 - **Sadece Business'ta olanlar:** merkez bazında ve organizasyon genelinde birleşik raporlar, merkezler arası paket kullanımı ve hesaplaşma.
 
 ## Sonuçlar
 
-- Starter mock organizasyonu, limit durumlarını çalıştırmak için 97/100 öğrenciyle kurulur.
+- Starter mock organizasyonu, limit durumlarını çalıştırmak için 97/100 üyeyle kurulur.
 - Plan değişiklikleri mevcut satışları ya da dönem ortasındaki abonelikleri asla bozmaz.

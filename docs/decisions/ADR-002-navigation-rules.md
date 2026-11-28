@@ -26,7 +26,7 @@ Hedef, yetki kapsamı belli ve modüler bir yapı: basit bir kabuk → menü →
 
 - **Stüdyo › Merkez grubu:**
   - Bugün (pano)
-  - Program: Takvim, Etkinlikler, Özel ders talepleri, Bekleme listeleri
+  - Program: Takvim, Etkinlikler, Özel seans talepleri, Bekleme listeleri
   - Kişiler: Üyeler, Adaylar, Başvurular, Gelen kutusu
   - Satış: Paket fiyatları, Satışlar ve tahsilat, Borçlar, Hakediş; Business'ta ayrıca Mutabakat
   - Merkez: Ekip, Salonlar, Kapanışlar, Raporlar, Denetim, Ayarlar

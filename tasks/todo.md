@@ -4,7 +4,8 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **Standart doğrulama.** Aksi yazılmadıkça her görev için geçerlidir:
 
-- `pnpm check`: oxlint + oxfmt --check + knip + dependency-cruiser + `tsc --noEmit` + i18next-cli + RTL sınıf denetimi
+- `pnpm check`: oxlint (RTL sınıf kuralı dahil) + oxfmt --check + knip + dependency-cruiser + `tsc --noEmit` + i18next-cli
+- `pnpm test`: Vitest birim testleri
 - `pnpm build`
 - dokunulan modüller için `pnpm e2e --project=desktop-chromium --project=iphone-15`
 
@@ -14,7 +15,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ## Faz 1: Temel
 
-**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için şu paketler ilk kullanıldıkları görevde resmî komutla eklenir: Vitest (T09), `@msw/data` ve Faker (T08), Geist (T06), TanStack Form (ilk form), FullCalendar (ilk takvim görevi).
+**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (ilk form) ve FullCalendar (ilk takvim görevi) bekliyor.
 
 ### T01: Monorepo iskeleti; taslağın referans klasörüne taşınması
 
@@ -129,6 +130,8 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ## Faz 2: Günlük çekirdek (Stüdyo › Merkez + Ben)
 
+**T15–T17 durumu (2026-11-28, [PR #17](https://github.com/SXQHex/Studiom/pull/17)).** Sorgular, eylemler, form şemaları ve mock kuralları hazır; kurallar [ADR-021](../docs/decisions/ADR-021-booking-and-attendance-rules.md)'dedir. Açık kalanlar görünümlerdir. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de, telafi hakkı henüz yazılmadı.
+
 ### T15: `domain/sessions`: görünümler ve sorgular
 
 - [x] Seans sorguları: merkeze, kişiye ve eğitmene göre.
@@ -174,7 +177,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **Bağımlılık:** T16, T19 · **Boyut:** M
 
-### T21: Merkez › Program › Özel ders talepleri ve Bekleme listeleri
+### T21: Merkez › Program › Özel seans talepleri ve Bekleme listeleri
 
 - [ ] Talep listesi: kabul et, öner, reddet.
 - [ ] Bekleme listesi sayfası (Pro ve üzeri) ve süreli yer teklifi.
@@ -228,7 +231,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T28: Ben › Program
 
 - [ ] Organizasyonlar arası Benimkiler / Verdiklerim / Tümü filtreleri. Stüdyo etiketleri ve filtre çipleri.
-- [ ] Rezervasyon sadece o organizasyonun haklarıyla yapılır. Özel ders talebi.
+- [ ] Rezervasyon sadece o organizasyonun haklarıyla yapılır. Özel seans talebi.
 - [ ] Eğitmen seans detayı: yoklama ve not. Asistanda kısıtlı.
 
 **Bağımlılık:** T16 · **Boyut:** M
@@ -346,7 +349,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
   - paketler (merkez bazında satış fiyatlarıyla)
   - hakkında
   - merkez filtresi
-  - onay alanlı "Deneme dersi iste" / "Bilgi al" formu ve başarı durumu
+  - onay alanlı "Deneme seansı iste" / "Bilgi al" formu ve başarı durumu
   - yayında değil durumu
   - "Giriş yap" bağlantısı
 
