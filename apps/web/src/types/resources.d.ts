@@ -306,6 +306,12 @@ export default interface Resources {
       "submit": "E-postayı doğrula",
       "text": "Hesabını açmak için adresini doğrula.",
       "title": "E-postanı doğrula"
+    },
+    "welcome": {
+      "care": "gerisini düzenli tutmak bizde.",
+      "focus": "Sen salondaki zamana odaklan,",
+      "place": "Programın, paketlerin ve üyeliklerin tek yerde.",
+      "title": "Hoş geldin."
     }
   },
   "shell": {

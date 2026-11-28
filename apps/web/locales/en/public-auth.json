@@ -124,5 +124,11 @@
     "submit": "Verify email",
     "text": "Verify your address to open the account.",
     "title": "Verify your email"
+  },
+  "welcome": {
+    "care": "and leave the order of the rest to us.",
+    "focus": "Give your attention to the time in the studio,",
+    "place": "Your schedule, packages and memberships in one place.",
+    "title": "Welcome."
   }
 }
