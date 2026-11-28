@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import { CheckIcon, ChevronsUpDownIcon, UserRoundIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -10,57 +10,43 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 
-import { rememberBinding } from "@/domain/bindings/last-binding"
-
-import type { Place } from "./places"
+import type { Shell } from "./navigation"
 
 /**
- * The workspace switcher: it shows only the current place's name, with "switch user"
- * at its end. With one place to go there is no switcher (ADR-001); a phone, which
- * has no icon rail, then keeps the menu for "switch user" alone.
+ * A menu of the shell names only (Platform, Yönetim, Ben), with "switch user" at its
+ * end. With one place to go there is no switcher (ADR-001); a phone, which has no
+ * icon rail, then keeps the menu for "switch user" alone.
  */
 export function ShellSwitcher({
-  currentId,
-  currentName,
-  places,
+  current,
+  shells,
 }: {
-  currentId: string
-  currentName: string
-  places: readonly Place[]
+  current: Shell
+  shells: readonly Shell[]
 }) {
   const { t } = useTranslation("shell")
   const navigate = useNavigate()
-  const router = useRouter()
-  const several = places.length > 1
-  const nameOf = (place: Place) => place.name ?? t(place.shell)
-
-  const go = async (place: Place) => {
-    if (place.binding && place.id !== currentId) {
-      rememberBinding(place.binding)
-      await router.invalidate()
-    }
-    await navigate({ to: `/${place.shell}` })
-  }
+  const several = shells.length > 1
 
   return (
     <DropdownMenuTrigger>
       <Button
         variant="outline"
         size="sm"
-        className={`max-w-32 min-w-0 shrink in-data-[shell=platform]:border-current/25 in-data-[shell=platform]:bg-transparent in-data-[shell=platform]:text-inherit md:max-w-56 md:shrink-0 dark:in-data-[shell=platform]:border-current/25 dark:in-data-[shell=platform]:bg-transparent ${several ? "" : "md:hidden"}`}
+        className={`shrink-0 in-data-[shell=platform]:border-current/25 in-data-[shell=platform]:bg-transparent in-data-[shell=platform]:text-inherit dark:in-data-[shell=platform]:border-current/25 dark:in-data-[shell=platform]:bg-transparent ${several ? "" : "md:hidden"}`}
       >
-        <span className="truncate">{currentName}</span>
+        {t(current)}
         <ChevronsUpDownIcon aria-hidden data-icon="inline-end" />
       </Button>
-      <DropdownMenu className="w-56" placement="bottom end">
-        {places.map((place) => (
+      <DropdownMenu className="w-48" placement="bottom end">
+        {shells.map((shell) => (
           <DropdownMenuItem
-            key={place.id}
-            textValue={nameOf(place)}
-            onAction={() => void go(place)}
+            key={shell}
+            textValue={t(shell)}
+            onAction={() => void navigate({ to: `/${shell}` })}
           >
-            {nameOf(place)}
-            {place.id === currentId ? (
+            {t(shell)}
+            {shell === current ? (
               <CheckIcon aria-hidden className="ms-auto" />
             ) : null}
           </DropdownMenuItem>

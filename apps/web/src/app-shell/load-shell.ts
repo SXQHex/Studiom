@@ -11,7 +11,6 @@ import {
 } from "@/domain/organizations/queries"
 
 import { shellBindings, shellOf, type Shell } from "./navigation"
-import { placesOf } from "./places"
 
 /** What a shell needs before it can draw its menus. */
 export async function loadShell(shell: Shell, queryClient: QueryClient) {
@@ -35,26 +34,28 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
     "organizationId" in selection.active
       ? selection.active.organizationId
       : null
-  // Tenants are shown by their own name; a failed list only loses the names.
-  const organizations = bindings.some((b) => shellOf(b) === "studio")
-    ? await queryClient.ensureQueryData(organizationsQuery).catch(() => null)
-    : null
-  const places = placesOf(bindings, organizations?.items ?? [])
+  // Ben is open to every account; one binding needs no switcher (ADR-001).
+  const held = new Set<Shell>([...bindings.map(shellOf), "me"])
+  const shells =
+    bindings.length > 1
+      ? (["platform", "studio", "me"] as const).filter((s) => held.has(s))
+      : []
   const noStudios: StudioWorkspace[] = []
   const base = {
     selection,
     context,
-    places,
+    shells,
     centerName: null,
     studios: noStudios,
     activeBindingId: null,
   }
   if (tenant === null) return { ...base, subtitle: personName }
 
-  const [capabilities, centers] = await Promise.all([
+  const [capabilities, centers, organizations] = await Promise.all([
     queryClient.ensureQueryData(capabilitiesQuery(tenant)),
-    // Only a refinement: without it the menus still work.
+    // Only refinements: without them the menus still work.
     queryClient.ensureQueryData(centersQuery(tenant)).catch(() => null),
+    queryClient.ensureQueryData(organizationsQuery).catch(() => null),
   ])
   context.capabilities = capabilities
   if (centers) {

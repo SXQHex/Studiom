@@ -339,7 +339,7 @@ export default interface Resources {
     "searchEmpty": "Sayfa bulunamadı.",
     "searchHint": "Gitmek istediğin sayfayı yaz.",
     "searchLabel": "Sayfalarda ara",
-    "studio": "Organizasyon",
+    "studio": "Yönetim",
     "switchUser": "Kullanıcı değiştir",
     "theme": "Tema",
     "themeDark": "Koyu",

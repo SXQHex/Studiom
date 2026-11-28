@@ -69,7 +69,7 @@ export function AppShell({
   const label = useNavLabel()
   const router = useRouter()
   const navigate = useNavigate()
-  const { subtitle, centerName, studios, activeBindingId, places } = data
+  const { subtitle, centerName, studios, activeBindingId, shells } = data
   const [searching, setSearching] = useState(false)
   const params = useParams({ strict: false })
   const group = params.group ?? (shell === "studio" ? undefined : shell)
@@ -159,13 +159,8 @@ export function AppShell({
       current={{ name: studio, logo: initials(studio), detail }}
     />
   )
-  // A tenant sees its organization's own name, not a word for the shell.
+  // A tenant sees its organization's own name in the head and the breadcrumb.
   const placeName = shell === "studio" ? subtitle : shellName
-  const tenant =
-    data.selection?.active && "organizationId" in data.selection.active
-      ? data.selection.active.organizationId
-      : null
-  const placeId = shell === "studio" && tenant !== null ? tenant : shell
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen()} style={sidebarWidth}>
@@ -248,13 +243,7 @@ export function AppShell({
           onSearch={() => {
             setSearching(true)
           }}
-          beforeSearch={
-            <ShellSwitcher
-              currentId={placeId}
-              currentName={placeName}
-              places={places}
-            />
-          }
+          beforeSearch={<ShellSwitcher current={shell} shells={shells} />}
           afterSearch={
             <>
               <ThemeMenu />

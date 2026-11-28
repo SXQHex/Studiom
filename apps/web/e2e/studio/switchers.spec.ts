@@ -7,15 +7,23 @@ const header = (page: Page) => page.getByRole("banner")
 const visibleButton = (page: Page, name: RegExp) =>
   page.getByRole("button", { name }).filter({ visible: true })
 
-test("the switcher leads to an organization by its name", async ({ page }) => {
+test("the switcher lists the shell names and leads to another shell", async ({
+  page,
+}) => {
   await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
   await header(page)
     .getByRole("button", { name: "Platform", exact: true })
     .click()
-  await page.getByRole("menuitem", { name: "Mavi Hareket" }).click()
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Platform",
+    "Yönetim",
+    "Ben",
+    "Kullanıcı değiştir",
+  ])
+  await page.getByRole("menuitem", { name: "Yönetim" }).click()
   await expect(page).toHaveURL(/\/studio\//)
   await expect(
-    header(page).getByRole("button", { name: "Mavi Hareket", exact: true })
+    header(page).getByRole("button", { name: "Yönetim", exact: true })
   ).toBeVisible()
 })
 
