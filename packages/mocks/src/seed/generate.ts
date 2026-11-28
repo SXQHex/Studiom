@@ -1,6 +1,7 @@
 import {
   fromDate,
   getDayOfWeek,
+  parseDate,
   toCalendarDate,
   type CalendarDate,
 } from "@internationalized/date"
@@ -22,7 +23,7 @@ import type {
   Organization,
   Room,
 } from "@workspace/contracts/organization"
-import type { AuditEvent } from "@workspace/contracts/audit"
+import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
@@ -59,7 +60,8 @@ export interface Dataset {
   bookings: Booking[]
   /** Filled by actions during the session; the seed starts without any. */
   exceptions: ExceptionEvent[]
-  audit: AuditEvent[]
+  /** Prices a center set itself; none means the suggested price. */
+  centerPrices: StoredPrice[]
 }
 
 export interface GenerateOptions {
@@ -104,7 +106,7 @@ export function generateDataset({
     sessions: [],
     bookings: [],
     exceptions: [],
-    audit: [],
+    centerPrices: [],
   }
 
   const counters = new Map<string, number>()
@@ -204,8 +206,11 @@ export function generateDataset({
     const candidates = data.packages.filter(
       (p) => p.organizationId === org.id && p.creditsTotal !== null
     )
-    for (const pkg of faker.helpers.arrayElements(candidates, 2)) {
-      pkg.status = "frozen"
+    const freezable = candidates.filter(
+      (p) => (templatesById.get(p.templateId)?.freezeDays ?? 0) >= 7
+    )
+    for (const pkg of faker.helpers.arrayElements(freezable, 2)) {
+      freezeForAWeek(pkg)
     }
   }
 
@@ -217,6 +222,22 @@ export function generateDataset({
   settlePackages()
 
   return data
+
+  /** A freeze that started three days ago and ends in four. */
+  function freezeForAWeek(pkg: SoldPackage) {
+    const center = centersById.get(pkg.centerId)
+    if (!center) throw new Error(`Unknown center ${pkg.centerId}`)
+    const today = localToday(now, center.timeZone)
+    pkg.status = "frozen"
+    pkg.freeze = {
+      from: today.subtract({ days: 3 }).toString(),
+      until: today.add({ days: 4 }).toString(),
+    }
+    pkg.freezeDaysUsed = 7
+    pkg.expiresOn = today
+      .add({ days: daysFrom(today, pkg.expiresOn) + 7 })
+      .toString()
+  }
 
   function seedOrganization(org: OrganizationSeed) {
     const createdAt = daysAgo(org.ageDays)
@@ -450,12 +471,21 @@ export function generateDataset({
         })
     const startsOn = today.subtract({ days: startOffset })
     const expiresOn = startsOn.add({ days: template.validityDays })
-    const discount = faker.helpers.weightedArrayElement([
+    const drawn = faker.helpers.weightedArrayElement([
       { weight: 80, value: 0 },
       { weight: 17, value: faker.number.int({ min: 5, max: 10 }) },
       // Over 15% off the suggested price lands in Exceptions (ADR-004).
       { weight: 3, value: 20 },
     ])
+    // Only plans with discounts give them (ADR-010).
+    const discounts = plans
+      .find(
+        (p) =>
+          p.id ===
+          data.organizations.find((o) => o.id === center.organizationId)?.planId
+      )
+      ?.features.includes("advancedCrm")
+    const discount = discounts ? drawn : 0
     const price: Money = {
       amountMinor:
         Math.round(
@@ -479,9 +509,14 @@ export function generateDataset({
       creditsUsed: 0,
       makeupsUsed: 0,
       price,
+      freezeDaysUsed: 0,
+      freeze: null,
       status: "active",
     }
     data.packages.push(pkg)
+    if (price.amountMinor < template.suggestedPrice.amountMinor) {
+      recordDiscount(pkg, center)
+    }
 
     const paid = faker.helpers.weightedArrayElement([
       { weight: 80, value: 1 },
@@ -516,6 +551,30 @@ export function generateDataset({
         status: "open",
       })
     }
+  }
+
+  /** A seeded discount is on record like any other (ADR-003). */
+  function recordDiscount(pkg: SoldPackage, center: Center) {
+    const manager = data.bindings.find(
+      (b) =>
+        b.scope === "center" &&
+        b.centerId === center.id &&
+        b.role === "center_manager"
+    )
+    if (!manager) throw new Error(`No manager at ${center.id}`)
+    data.exceptions.push({
+      id: nextId("exc"),
+      organizationId: center.organizationId,
+      centerId: center.id,
+      kind: "discount",
+      actorPersonId: manager.personId,
+      actorBindingId: manager.id,
+      subjectPersonId: pkg.personId,
+      packageId: pkg.id,
+      amount: pkg.price,
+      reason: "Kayıt dönemi indirimi",
+      createdAt: pkg.soldAt,
+    })
   }
 
   function seedSessions(org: OrganizationSeed, center: CenterSeed) {
@@ -774,6 +833,10 @@ function slug(text: string) {
 /** The seed splits the places between the two roles; managers change them by hand. */
 function halves(capacity: number) {
   return { leader: Math.ceil(capacity / 2), follower: Math.floor(capacity / 2) }
+}
+
+function daysFrom(from: CalendarDate, to: string) {
+  return parseDate(to).compare(from)
 }
 
 /** ISO weekday of a calendar date, 1 = Monday … 7 = Sunday. */

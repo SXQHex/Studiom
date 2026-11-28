@@ -1,6 +1,5 @@
 import type { Center } from "@workspace/contracts/organization"
 import {
-  attendanceApprove,
   attendanceSet,
   bookingsCancel,
   bookingsCreate,
@@ -11,12 +10,7 @@ import {
   type Session,
 } from "@workspace/contracts/schedule"
 
-import {
-  hasEnded,
-  managerBinding,
-  mayBookFor,
-  mayTakeAttendance,
-} from "../rules/access"
+import { hasEnded } from "../rules/schedule"
 import {
   bookingEligibility,
   drawCredit,
@@ -123,25 +117,12 @@ export function bookingHandlers(
 ) {
   const { db, auth, now } = context
 
-  /** The session and center, if the signed-in person may book for `personId`. */
-  const forBooker = (sessionId: string, personId: string) => {
-    const actorId = auth.get()
+  /** The session and its center, or the refusal. */
+  const forBooking = (sessionId: string) => {
     const session = lookups.sessionById(sessionId)
     if (!session) return problem("not_found")
     const center = lookups.centerOf(session.centerId)
-    if (!center) return problem("internal", "Center missing")
-    if (
-      actorId === null ||
-      !mayBookFor(
-        lookups.bindingsOfPerson(actorId),
-        center.id,
-        actorId,
-        personId
-      )
-    ) {
-      return problem("forbidden")
-    }
-    return { session, center, actorId }
+    return center ? { session, center } : problem("internal", "Center missing")
   }
 
   /** Creates bookings of one package and draws their credits in a single write. */
@@ -176,23 +157,19 @@ export function bookingHandlers(
   return [
     handle(bookingsCreate, (input) =>
       write(async () => {
-        const found = forBooker(input.sessionId, input.personId)
+        const found = forBooking(input.sessionId)
         if (found instanceof Response) return found
-        const { session, center, actorId } = found
-        const manager = managerBinding(
-          lookups.bindingsOfPerson(actorId),
-          center.id
-        )
+        const { session, center } = found
         let eligibility = eligibilityFor(context, lookups, {
           ...input,
           session,
           center,
         })
-        // A closed session takes no booking, except from the center manager with a reason.
-        const override = eligibility.reason === "session_closed"
-        if (override) {
-          if (!manager) return refuse("session_closed")
-          if (input.reason === undefined) return refuse("reason_required")
+        // A closed session takes a booking only with a written reason.
+        if (
+          eligibility.reason === "session_closed" &&
+          input.reason !== undefined
+        ) {
           eligibility = eligibilityFor(context, lookups, {
             ...input,
             session,
@@ -238,26 +215,12 @@ export function bookingHandlers(
             attendanceTakenBy: null,
           },
         ])
-        if (override && manager && input.reason !== undefined) {
-          await db.audit.create({
-            id: ids("aud"),
-            organizationId: center.organizationId,
-            centerId: center.id,
-            kind: "booking_override",
-            actorPersonId: actorId,
-            actorBindingId: manager.id,
-            sessionId: session.id,
-            subjectPersonId: input.personId,
-            reason: input.reason,
-            createdAt: now().toISOString(),
-          })
-        }
         return created ?? problem("internal")
       })
     ),
 
     handle(seriesPreview, (input) => {
-      const found = forBooker(input.sessionId, input.personId)
+      const found = forBooking(input.sessionId)
       if (found instanceof Response) return found
       const { session, center } = found
       if (session.options.enrollment !== "series") return refuse("not_a_series")
@@ -278,17 +241,12 @@ export function bookingHandlers(
 
     handle(seriesJoin, (input) =>
       write(async () => {
-        const found = forBooker(input.sessionId, input.personId)
+        const found = forBooking(input.sessionId)
         if (found instanceof Response) return found
-        const { session, center, actorId } = found
+        const { session, center } = found
         if (session.options.enrollment !== "series") {
           return refuse("not_a_series")
         }
-        const manager = managerBinding(
-          lookups.bindingsOfPerson(actorId),
-          center.id
-        )
-        if (input.confirmFull && !manager) return problem("forbidden")
         const eligibility = eligibilityFor(context, lookups, {
           ...input,
           session,
@@ -322,24 +280,6 @@ export function bookingHandlers(
             attendanceTakenBy: null,
           }))
         )
-        if (manager && full.size > 0) {
-          await Promise.all(
-            [...full].map((sessionId) =>
-              db.audit.create({
-                id: ids("aud"),
-                organizationId: center.organizationId,
-                centerId: center.id,
-                kind: "capacity_override",
-                actorPersonId: actorId,
-                actorBindingId: manager.id,
-                sessionId,
-                subjectPersonId: input.personId,
-                reason: null,
-                createdAt: now().toISOString(),
-              })
-            )
-          )
-        }
         return { items }
       })
     ),
@@ -348,7 +288,7 @@ export function bookingHandlers(
       write(async () => {
         const booking = db.bookings.findFirst((q) => q.where({ id: bookingId }))
         if (!booking) return problem("not_found")
-        const found = forBooker(booking.sessionId, booking.personId)
+        const found = forBooking(booking.sessionId)
         if (found instanceof Response) return found
         const { session } = found
         if (booking.status === "waitlisted") {
@@ -382,38 +322,6 @@ export function bookingHandlers(
       })
     ),
 
-    handle(attendanceApprove, ({ sessionId }) =>
-      write(async () => {
-        const actorId = auth.get()
-        const session = lookups.sessionById(sessionId)
-        if (!session) return problem("not_found")
-        const center = lookups.centerOf(session.centerId)
-        if (!center) return problem("internal", "Center missing")
-        const manager =
-          actorId === null
-            ? undefined
-            : managerBinding(lookups.bindingsOfPerson(actorId), center.id)
-        if (actorId === null || !manager) return problem("forbidden")
-        if (session.status === "cancelled") return refuse("session_cancelled")
-        if (!hasEnded(session, now())) return refuse("attendance_not_open")
-        if (lookups.approvalOf(sessionId)) return refuse("already_approved")
-        const at = now().toISOString()
-        await db.audit.create({
-          id: ids("aud"),
-          organizationId: center.organizationId,
-          centerId: center.id,
-          kind: "attendance_approved",
-          actorPersonId: actorId,
-          actorBindingId: manager.id,
-          sessionId,
-          subjectPersonId: null,
-          reason: null,
-          createdAt: at,
-        })
-        return { byPersonId: actorId, at }
-      })
-    ),
-
     handle(attendanceSet, ({ bookingId, status, reason }) =>
       write(async () => {
         const actorId = auth.get()
@@ -423,14 +331,6 @@ export function bookingHandlers(
         const center = session && lookups.centerOf(session.centerId)
         if (!session || !center) return problem("internal", "Session missing")
         if (actorId === null) return problem("forbidden")
-        const bindings = lookups.bindingsOfPerson(actorId)
-        const ended = hasEnded(session, now())
-        if (!mayTakeAttendance(bindings, session, actorId, now())) {
-          // Whoever could mark it during the session learns why they no longer can.
-          const closed =
-            ended && mayTakeAttendance(bindings, session, actorId, new Date(0))
-          return closed ? refuse("attendance_closed") : problem("forbidden")
-        }
         if (session.status === "cancelled") return refuse("session_cancelled")
         if (
           booking.status !== "booked" &&
@@ -442,32 +342,9 @@ export function bookingHandlers(
         if (now().getTime() < Date.parse(session.startsAt)) {
           return refuse("attendance_not_open")
         }
-        if (ended) {
-          if (reason === undefined) return refuse("reason_required")
-          const manager = managerBinding(bindings, center.id)
-          if (!manager) return problem("forbidden")
-          await db.audit.create({
-            id: ids("aud"),
-            organizationId: center.organizationId,
-            centerId: center.id,
-            kind: "attendance_changed",
-            actorPersonId: actorId,
-            actorBindingId: manager.id,
-            sessionId: session.id,
-            subjectPersonId: booking.personId,
-            reason,
-            createdAt: now().toISOString(),
-          })
-          await db.exceptions.create({
-            id: ids("exc"),
-            organizationId: center.organizationId,
-            centerId: center.id,
-            kind: "retroactive_attendance",
-            actorPersonId: actorId,
-            subjectPersonId: booking.personId,
-            reason,
-            createdAt: now().toISOString(),
-          })
+        // A change after the session ended is explained on screen.
+        if (hasEnded(session, now()) && reason === undefined) {
+          return refuse("reason_required")
         }
         return saveBooking({
           ...booking,

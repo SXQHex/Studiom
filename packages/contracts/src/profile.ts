@@ -6,20 +6,13 @@ import { binding, person } from "./person"
 import { id } from "./primitives"
 import { booking, session } from "./schedule"
 
-/**
- * One person inside one organization. A center sees only its own records, and money
- * is null for people who may not see it (ADR-003).
- */
+/** One person inside one organization. */
 export const personProfile = z.object({
   person,
   bindings: z.array(binding),
   packages: z.array(soldPackage),
   bookings: z.array(z.object({ booking, session })),
-  finance: z
-    .object({ payments: z.array(payment), debts: z.array(debt) })
-    .nullable(),
-  /** True when the viewer may only look (organization oversight). */
-  readOnly: z.boolean(),
+  finance: z.object({ payments: z.array(payment), debts: z.array(debt) }),
 })
 export type PersonProfile = z.infer<typeof personProfile>
 

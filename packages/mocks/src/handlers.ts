@@ -1,9 +1,4 @@
-import {
-  debtsList,
-  packagesList,
-  packageTemplatesList,
-  paymentsList,
-} from "@workspace/contracts/commerce"
+import { packageTemplatesList } from "@workspace/contracts/commerce"
 import { apiBasePath, type Operation } from "@workspace/contracts/operation"
 import {
   centersList,
@@ -27,6 +22,7 @@ import { z } from "zod"
 
 import { authHandlers } from "./handlers/auth"
 import { bookingHandlers } from "./handlers/bookings"
+import { financeHandlers } from "./handlers/finance"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
 import {
@@ -51,25 +47,6 @@ const scenarioExempt = new Set(
 )
 
 const paging = z.object({ page: z.number(), pageSize: z.number() })
-
-interface CommerceRecord {
-  organizationId: string
-  centerId: string
-  personId: string
-}
-
-/** Omitted filter fields match everything. */
-function matchesFilter(
-  record: CommerceRecord,
-  filter: Partial<Record<keyof CommerceRecord, string | undefined>>
-) {
-  return (
-    (filter.organizationId === undefined ||
-      record.organizationId === filter.organizationId) &&
-    (filter.centerId === undefined || record.centerId === filter.centerId) &&
-    (filter.personId === undefined || record.personId === filter.personId)
-  )
-}
 
 function touchesCenter(b: Binding, centerId: string) {
   return (
@@ -274,19 +251,10 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     list(packageTemplatesList, ({ organizationId }) =>
       db.packageTemplates.findMany((q) => q.where({ organizationId }))
     ),
-    list(packagesList, (filter) =>
-      db.packages.findMany((q) => q.where((r) => matchesFilter(r, filter)))
-    ),
-    list(paymentsList, (filter) =>
-      db.payments.findMany((q) => q.where((r) => matchesFilter(r, filter)))
-    ),
-    list(debtsList, (filter) =>
-      db.debts.findMany((q) => q.where((r) => matchesFilter(r, filter)))
-    ),
-
     ...authHandlers(context, ids, currentSession),
     ...sessionHandlers(context, lookups, write, ids),
     ...bookingHandlers(context, lookups, write, ids),
     ...peopleHandlers(context, lookups, write, ids),
+    ...financeHandlers(context, lookups, write, ids),
   ]
 }

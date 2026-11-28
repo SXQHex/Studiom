@@ -31,8 +31,7 @@ test("a cancelled session is refetched and cannot change again", async () => {
   const { items } = await client.fetchQuery(sessionsQuery(week))
   const target = items.find((s) => s.status === "scheduled")
   if (!target) throw new Error("no session")
-  const before = await client.fetchQuery(sessionQuery(target.id))
-  expect(before.permissions.manage).toBe(true)
+  await client.fetchQuery(sessionQuery(target.id))
 
   const cancel = new MutationObserver(client, cancelSessionsMutation)
   await cancel.mutate({ sessionId: target.id, scope: "this", reason: "Bakım" })

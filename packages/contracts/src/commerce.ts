@@ -48,9 +48,16 @@ export const soldPackage = z.object({
   creditsUsed: z.number().int().nonnegative(),
   makeupsUsed: z.number().int().nonnegative(),
   price: money,
-  status: z.enum(["active", "frozen", "expired", "used_up"]),
+  /** Freeze days spent from the template's allowance. */
+  freezeDaysUsed: z.number().int().nonnegative(),
+  /** The running freeze; bookings are blocked from `from` until before `until`. */
+  freeze: z.object({ from: calendarDate, until: calendarDate }).nullable(),
+  /** `closed` ends a refunded package. */
+  status: z.enum(["active", "frozen", "expired", "used_up", "closed"]),
 })
 export type SoldPackage = z.infer<typeof soldPackage>
+
+export const paymentMethod = z.enum(["cash", "card", "transfer"])
 
 export const payment = z.object({
   id,
@@ -59,7 +66,7 @@ export const payment = z.object({
   personId: id,
   packageId: id,
   kind: z.enum(["payment", "refund"]),
-  method: z.enum(["cash", "card", "transfer"]),
+  method: paymentMethod,
   amount: money,
   paidAt: utcDateTime,
   /** Required for a refund (exception class, ADR-003). */

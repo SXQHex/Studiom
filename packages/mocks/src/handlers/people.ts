@@ -5,8 +5,9 @@ import {
   peopleProfile,
 } from "@workspace/contracts/profile"
 
-import { overseesOrganization, worksAtCenter } from "../rules/access"
 import { organizationUsage } from "../usage"
+import { asOf } from "../rules/finance"
+import { localToday } from "../seed/clock"
 import type { Lookups } from "./lookups"
 import {
   handle,
@@ -23,45 +24,7 @@ export function peopleHandlers(
   write: WriteQueue,
   ids: Ids
 ) {
-  const { db, auth, now } = context
-
-  const centersOf = (organizationId: string) =>
-    db.centers
-      .findMany((q) => q.where({ organizationId }))
-      .map((center) => center.id)
-
-  /**
-   * Which centers' records of a person the viewer may see, and for which of them
-   * money too: Sales at one center says nothing about another (ADR-003).
-   */
-  const profileAccess = (
-    viewerId: string,
-    organizationId: string,
-    personId: string,
-    memberCenters: ReadonlySet<string>
-  ) => {
-    const all = centersOf(organizationId)
-    if (viewerId === personId) {
-      return { centers: all, money: all, readOnly: false }
-    }
-    const bindings = lookups.bindingsOfPerson(viewerId)
-    // A center sees a member who belongs to it, and only its own records.
-    const own = all.filter(
-      (centerId) =>
-        memberCenters.has(centerId) &&
-        worksAtCenter(bindings, centerId, ["program", "people", "sales"])
-    )
-    if (own.length > 0) {
-      return {
-        centers: own,
-        money: own.filter((id) => worksAtCenter(bindings, id, ["sales"])),
-        readOnly: false,
-      }
-    }
-    return overseesOrganization(bindings, organizationId)
-      ? { centers: all, money: all, readOnly: true }
-      : null
-  }
+  const { db, now } = context
 
   const invitationOf = (personId: string, organizationId: string) => {
     const person = db.people.findFirst((q) => q.where({ id: personId }))
@@ -71,18 +34,8 @@ export function peopleHandlers(
     return person && binding ? { person, binding } : null
   }
 
-  const mayInvite = (centerId: string) => {
-    const actorId = auth.get()
-    return (
-      actorId !== null &&
-      worksAtCenter(lookups.bindingsOfPerson(actorId), centerId, ["people"])
-    )
-  }
-
   return [
     handle(peopleProfile, ({ organizationId, personId }) => {
-      const viewerId = auth.get()
-      if (viewerId === null) return problem("forbidden")
       const person = db.people.findFirst((q) => q.where({ id: personId }))
       const bindings = db.bindings
         .findMany((q) => q.where({ personId }))
@@ -90,67 +43,35 @@ export function peopleHandlers(
           (b) => b.scope !== "platform" && b.organizationId === organizationId
         )
       if (!person || bindings.length === 0) return problem("not_found")
-      const packages = db.packages.findMany((q) =>
-        q.where({ organizationId, personId })
+      const own = { organizationId, personId }
+      const centers = new Set(
+        db.centers.findMany((q) => q.where({ organizationId })).map((c) => c.id)
       )
-      const memberCenters = new Set([
-        ...packages.map((p) => p.centerId),
-        ...bindings.flatMap((b) =>
-          b.scope === "member" ? [b.homeCenterId] : []
-        ),
-      ])
-      const access = profileAccess(
-        viewerId,
-        organizationId,
-        personId,
-        memberCenters
-      )
-      if (!access) return problem("forbidden")
-      const visible = new Set(access.centers)
-      const inView = (record: { centerId: string }) =>
-        visible.has(record.centerId)
-      const paid = new Set(access.money)
-      const moneyInView = (record: { centerId: string }) =>
-        paid.has(record.centerId)
-      const bookings = db.bookings
-        .findMany((q) => q.where({ personId }))
-        .flatMap((booking) => {
-          const session = lookups.sessionById(booking.sessionId)
-          return session && inView(session) ? [{ booking, session }] : []
-        })
-        .toSorted((a, b) =>
-          b.session.startsAt.localeCompare(a.session.startsAt)
-        )
       return {
         person,
-        bindings: bindings.filter((b) => {
-          if (b.scope === "organization") return true
-          if (b.scope === "member") return visible.has(b.homeCenterId)
-          return b.scope !== "platform" && visible.has(b.centerId)
-        }),
-        packages: packages
-          .filter(inView)
-          // A price is money: hidden together with payments and debts.
-          .map((p) =>
-            moneyInView(p)
-              ? p
-              : Object.assign({}, p, {
-                  price: { currency: p.price.currency, amountMinor: 0 },
-                })
+        bindings,
+        // A finished freeze reads the same here as in the package list.
+        packages: db.packages
+          .findMany((q) => q.where(own))
+          .map((p) => {
+            const timeZone = lookups.centerOf(p.centerId)?.timeZone ?? "UTC"
+            return asOf(p, localToday(now(), timeZone))
+          }),
+        bookings: db.bookings
+          .findMany((q) => q.where({ personId }))
+          .flatMap((booking) => {
+            const session = lookups.sessionById(booking.sessionId)
+            return session && centers.has(session.centerId)
+              ? [{ booking, session }]
+              : []
+          })
+          .toSorted((a, b) =>
+            b.session.startsAt.localeCompare(a.session.startsAt)
           ),
-        bookings,
-        finance:
-          paid.size > 0
-            ? {
-                payments: db.payments
-                  .findMany((q) => q.where({ organizationId, personId }))
-                  .filter(moneyInView),
-                debts: db.debts
-                  .findMany((q) => q.where({ organizationId, personId }))
-                  .filter(moneyInView),
-              }
-            : null,
-        readOnly: access.readOnly,
+        finance: {
+          payments: db.payments.findMany((q) => q.where(own)),
+          debts: db.debts.findMany((q) => q.where(own)),
+        },
       }
     }),
 
@@ -158,7 +79,6 @@ export function peopleHandlers(
       write(async () => {
         const center = lookups.centerOf(centerId)
         if (!center) return problem("not_found")
-        if (!mayInvite(centerId)) return problem("forbidden")
         const { organizationId } = center
         const address = email.toLowerCase()
         const existing = db.people.findFirst((q) =>
@@ -213,9 +133,6 @@ export function peopleHandlers(
       const invitation = invitationOf(personId, organizationId)
       if (!invitation || invitation.binding.scope !== "member") {
         return problem("not_found")
-      }
-      if (!mayInvite(invitation.binding.homeCenterId)) {
-        return problem("forbidden")
       }
       if (invitation.binding.status !== "invited") return refuse("not_invited")
       return invitation

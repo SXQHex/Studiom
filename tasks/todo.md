@@ -132,7 +132,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ## Faz 2: Günlük çekirdek (Stüdyo › Merkez + Ben)
 
-**T15–T17 durumu (2026-11-28, [PR #17](https://github.com/SXQHex/Studiom/pull/17)).** Sorgular, eylemler, form şemaları ve mock kuralları hazır; kurallar [ADR-021](../docs/decisions/ADR-021-booking-and-attendance-rules.md)'dedir. Açık kalanlar görünümlerdir. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de, telafi hakkı henüz yazılmadı.
+**T15–T17 ve T24 için veri (2026-11-28, [ADR-024](../docs/decisions/ADR-024-mock-scope.md)).** Sorgular, örnek veri ve ekranların sonuç ya da red gösterdiği mock işlemler hazırdır. Yetki, kayıt ve para hesabı backend'e bırakılmıştır. Görünümler açıktır. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de.
 
 ### T15: `domain/sessions`: görünümler ve sorgular
 
@@ -204,6 +204,8 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 - [ ] Paket (satılmış hak) modeli: satış, yenileme, dondurma ve değişiklik (yetenekle açılır), telafi sayısı.
 - [ ] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
 - [ ] İstisna sınıfındaki her işlem gerekçe ister ve bir istisna olayı üretir.
+
+Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-024](../docs/decisions/ADR-024-mock-scope.md)). İade, değişiklik ve düzeltmeler ([ADR-023](../docs/decisions/ADR-023-sales-rules.md)) backend'e bırakılmıştır.
 
 **Bağımlılık:** T10 · **Boyut:** M
 
