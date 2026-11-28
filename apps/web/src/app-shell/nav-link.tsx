@@ -67,7 +67,7 @@ export function SidebarPageLink({
   }
   return (
     <SidebarLink
-      to="/studio/$group/$module/$page"
+      to="/organization/$group/$module/$page"
       params={{ group, module, page }}
       {...shared}
       {...hint}
@@ -101,7 +101,7 @@ export function ButtonPageLink({
   }
   return (
     <ButtonLink
-      to="/studio/$group/$module/$page"
+      to="/organization/$group/$module/$page"
       params={{ group, module, page }}
       {...shared}
     />
@@ -128,7 +128,7 @@ export function RedirectToPage({
   }
   return (
     <Navigate
-      to="/studio/$group/$module/$page"
+      to="/organization/$group/$module/$page"
       params={{ group, module, page }}
       replace
     />

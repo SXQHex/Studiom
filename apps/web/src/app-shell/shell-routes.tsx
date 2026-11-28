@@ -5,18 +5,20 @@ import { moduleCatalog, type ModuleGroup } from "@/domain/capabilities/modules"
 import { ShellLayout, ShellPage } from "./shell-layout"
 
 const platform = getRouteApi("/platform")
-const studio = getRouteApi("/studio")
+const organization = getRouteApi("/organization")
 const me = getRouteApi("/me")
 const platformPage = getRouteApi("/platform/$module/$page")
-const studioPage = getRouteApi("/studio/$group/$module/$page")
+const organizationPage = getRouteApi("/organization/$group/$module/$page")
 const mePage = getRouteApi("/me/$module")
 
 export function PlatformShell() {
   return <ShellLayout shell="platform" data={platform.useLoaderData()} />
 }
 
-export function StudioShell() {
-  return <ShellLayout shell="studio" data={studio.useLoaderData()} />
+export function OrganizationShell() {
+  return (
+    <ShellLayout shell="organization" data={organization.useLoaderData()} />
+  )
 }
 
 export function MeShell() {
@@ -29,15 +31,15 @@ export function PlatformPage() {
   return <ShellPage data={data} address={{ group: "platform", module, page }} />
 }
 
-function isStudioGroup(group: string): group is ModuleGroup {
+function isModuleGroup(group: string): group is ModuleGroup {
   return group === "center" || group === "organization"
 }
 
-export function StudioPage() {
-  const data = studio.useLoaderData()
-  const { group, module, page } = studioPage.useParams()
+export function OrganizationPage() {
+  const data = organization.useLoaderData()
+  const { group, module, page } = organizationPage.useParams()
   // An unknown group reads like an unknown page.
-  const address = isStudioGroup(group)
+  const address = isModuleGroup(group)
     ? { group, module, page }
     : { group: "center" as const, module: "", page: "" }
   return <ShellPage data={data} address={address} />

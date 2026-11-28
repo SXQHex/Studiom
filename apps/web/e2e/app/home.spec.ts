@@ -39,7 +39,7 @@ test(
   "unknown paths show the not found page with a way home",
   { tag: "@smoke" },
   async ({ page }) => {
-    await page.goto("/studio/center/today")
+    await page.goto("/organization/center/today")
     await page.getByRole("link", { name: "Back to home" }).click()
     await expect(
       page.getByRole("heading", { level: 1, name: "Studiom" })

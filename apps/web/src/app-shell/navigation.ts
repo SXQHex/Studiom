@@ -12,12 +12,12 @@ import {
 } from "@/domain/capabilities/modules"
 
 /** The three signed-in shells (ADR-001). */
-export type Shell = "platform" | "studio" | "me"
+export type Shell = "platform" | "organization" | "me"
 
 const shellOfScope = {
   platform: "platform",
-  organization: "studio",
-  center: "studio",
+  organization: "organization",
+  center: "organization",
   instructor: "me",
   member: "me",
 } as const satisfies Record<Binding["scope"], Shell>
@@ -30,14 +30,14 @@ export function shellOf(binding: Binding): Shell {
 export interface ShellBindings {
   /** Null in the Me shell of someone who has no binding yet. */
   active: Binding | null
-  /** In the Studio shell, one binding per group of the active organization. */
+  /** In the Organization shell, one binding per group of the active organization. */
   groups: Partial<Record<ModuleGroup, Binding>>
 }
 
 /**
  * Picks the bindings of a shell: the one used last if it belongs there, else the
- * first. Studio is one tenant (ADR-001), so both groups come from the same
- * organization. Null when the shell is closed to the person; the Me shell is open
+ * first. The Organization shell is one tenant (ADR-001), so both groups come from
+ * the same organization. Null when the shell is closed to the person; the Me shell is open
  * to every account (ADR-022).
  */
 export function shellBindings(
@@ -52,7 +52,7 @@ export function shellBindings(
   if (!active) {
     return shell === "me" ? { active: null, groups: {} } : null
   }
-  if (shell !== "studio") {
+  if (shell !== "organization") {
     return { active, groups: { [shell]: active } }
   }
   const organizationId =

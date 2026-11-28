@@ -1,6 +1,6 @@
 {
   "close": "Kapat",
-  "forbiddenText": "Erişim gerekiyorsa stüdyo yöneticisine yaz.",
+  "forbiddenText": "Erişim gerekiyorsa merkez ya da organizasyon yöneticisine yaz.",
   "forbiddenTitle": "Bu sayfaya erişimin yok",
   "highContrast": "Yüksek kontrast",
   "me": "Ben",
@@ -14,13 +14,12 @@
   "planText": "Planı yükseltmek için organizasyon sahibine başvur.",
   "planTitle": "{{page}} mevcut planında yok",
   "platform": "Platform",
-  "studio": "Stüdyo",
   "switchUser": "Kullanıcı değiştir",
   "theme": "Tema",
   "themeDark": "Koyu",
   "themeLight": "Açık",
   "themeSystem": "Sistem",
   "toggleSidebar": "Menüyü daralt veya genişlet",
-  "unboundText": "Bir stüdyodan davet geldiğinde seansların burada görünür.",
-  "unboundTitle": "Henüz bir stüdyoya bağlı değilsin"
+  "unboundText": "Bir organizasyondan davet geldiğinde seansların burada görünür.",
+  "unboundTitle": "Henüz bir organizasyona bağlı değilsin"
 }

@@ -112,7 +112,7 @@ export const mfaVerify = defineOperation("auth_mfa_verify_v1", {
   response: currentSession,
 })
 
-/** The role a studio invitation gives. */
+/** The role an invitation gives. */
 export const invitationRole = z.enum([
   "owner",
   "org_manager",
@@ -124,7 +124,7 @@ export const invitationRole = z.enum([
 ])
 export type InvitationRole = z.infer<typeof invitationRole>
 
-/** An invitation is the only way into a studio (ADR-004). */
+/** An invitation is the only way into an organization (ADR-004). */
 export const invitationGet = defineOperation("auth_invitation_get_v1", {
   request: z.object({ token: z.string().min(1) }),
   response: z.discriminatedUnion("status", [
@@ -149,8 +149,11 @@ export const invitationAccept = defineOperation("auth_invitation_accept_v1", {
   response: currentSession,
 })
 
-/** Asks the studio for a new invitation or for access. */
-export const notifyStudio = defineOperation("auth_studio_notify_v1", {
-  request: noInput,
-  response: nothing,
-})
+/** Asks the organization for a new invitation or for access. */
+export const notifyOrganization = defineOperation(
+  "auth_organization_notify_v1",
+  {
+    request: noInput,
+    response: nothing,
+  }
+)

@@ -26,13 +26,13 @@
       }
     },
     {
-      "name": "studio-module-isolated",
-      "comment": "ADR-006: a Studio module (studio/<group>/<module>) imports neither sibling modules nor the other group.",
+      "name": "organization-module-isolated",
+      "comment": "ADR-006: an Organization shell module (organization/<group>/<module>) imports neither sibling modules nor the other group.",
       "severity": "error",
-      "from": { "path": "^apps/web/src/shells/studio/([^/]+)/([^/]+)/" },
+      "from": { "path": "^apps/web/src/shells/organization/([^/]+)/([^/]+)/" },
       "to": {
-        "path": "^apps/web/src/shells/studio/",
-        "pathNot": "^apps/web/src/shells/studio/$1/$2/"
+        "path": "^apps/web/src/shells/organization/",
+        "pathNot": "^apps/web/src/shells/organization/$1/$2/"
       }
     },
     {

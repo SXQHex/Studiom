@@ -141,8 +141,8 @@ function resolve(
 
 /**
  * Modules and pages one binding opens, derived from bindings × capabilities (ADR-010).
- * Platform → Platform shell; organization → Studio's organization group;
- * center → Studio's center group; instructor and member → the Ben shell.
+ * Platform → Platform shell; organization → the Organization shell's organization group;
+ * center → the same shell's center group; instructor and member → the Ben shell.
  */
 export function visibleModules(
   binding: Binding,
@@ -237,7 +237,7 @@ export function pageAccess(
   return "outOfPlan"
 }
 
-/** The Ben shell of someone without a studio yet, such as a new account (ADR-022). */
+/** The Ben shell of someone without an organization yet, such as a new account (ADR-022). */
 export function unboundModules(): VisibleModule[] {
   return resolve(meModules, undefined, (id) => id !== "requests")
 }

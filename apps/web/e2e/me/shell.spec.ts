@@ -8,7 +8,7 @@ test("only instructors see Talepler", async ({ page }) => {
     menu(page, "Modüller").getByRole("link", { name: "Talepler" })
   ).toBeVisible()
 
-  await signIn(page, "Üye, iki stüdyoda", "me")
+  await signIn(page, "Üye, iki organizasyonda", "me")
   await expect(
     menu(page, "Modüller").getByRole("link", { name: "Cüzdan" })
   ).toBeVisible()
@@ -22,9 +22,9 @@ test("only instructors see Talepler", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("a member has no Studio shell", async ({ page }) => {
-  await signIn(page, "Üye, iki stüdyoda", "me")
-  await page.goto("/studio")
+test("a member has no Organization shell", async ({ page }) => {
+  await signIn(page, "Üye, iki organizasyonda", "me")
+  await page.goto("/organization")
   await expect(
     page.getByRole("heading", { level: 1, name: "Bu alana erişimin yok" })
   ).toBeVisible()

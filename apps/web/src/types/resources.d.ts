@@ -203,7 +203,7 @@ export default interface Resources {
       "wrong": "Kod geçersiz ya da süresi doldu."
     },
     "deleted": {
-      "text": "Kişisel bilgilerin kaldırıldı. Mali kayıtlar stüdyoda yasal süre boyunca kalır. Aynı e-postayla yeniden kayıt olabilirsin.",
+      "text": "Kişisel bilgilerin kaldırıldı. Mali kayıtlar organizasyonda yasal süre boyunca kalır. Aynı e-postayla yeniden kayıt olabilirsin.",
       "title": "Hesabın silindi"
     },
     "errors": {
@@ -211,7 +211,7 @@ export default interface Resources {
       "passwordMatch": "Parolalar aynı değil."
     },
     "expired": {
-      "text": "Davet bağlantıları 7 gün geçerlidir. Stüdyodan yeni bir davet iste.",
+      "text": "Davet bağlantıları 7 gün geçerlidir. Organizasyondan yeni bir davet iste.",
       "title": "Davetin süresi dolmuş"
     },
     "failed": "İşlem yapılamadı. Tekrar dene.",
@@ -234,7 +234,7 @@ export default interface Resources {
     },
     "invite": {
       "emailHint": "Davetin gittiği adres.",
-      "hint": "{{studio}} seni {{role}} olarak davet etti.",
+      "hint": "{{organization}} seni {{role}} olarak davet etti.",
       "roles": {
         "assistant": "Eğitmen asistanı",
         "centerManager": "Merkez yöneticisi",
@@ -265,12 +265,12 @@ export default interface Resources {
       "wrong": "E-posta ya da parola hatalı."
     },
     "noAccess": {
-      "text": "Bu hesap hiçbir stüdyoya bağlı değil ya da erişimin kaldırıldı. Stüdyodan yeni bir davet iste.",
+      "text": "Bu hesap hiçbir organizasyona bağlı değil ya da erişimin kaldırıldı. Organizasyondan yeni bir davet iste.",
       "title": "Erişimin yok"
     },
     "notify": {
-      "send": "Stüdyoya haber ver",
-      "sent": "Stüdyoya haber verildi."
+      "send": "Organizasyona haber ver",
+      "sent": "Organizasyona haber verildi."
     },
     "or": "Ya da şununla devam et",
     "reset": {
@@ -310,7 +310,7 @@ export default interface Resources {
   },
   "shell": {
     "close": "Kapat",
-    "forbiddenText": "Erişim gerekiyorsa stüdyo yöneticisine yaz.",
+    "forbiddenText": "Erişim gerekiyorsa merkez ya da organizasyon yöneticisine yaz.",
     "forbiddenTitle": "Bu sayfaya erişimin yok",
     "highContrast": "Yüksek kontrast",
     "me": "Ben",
@@ -324,14 +324,13 @@ export default interface Resources {
     "planText": "Planı yükseltmek için organizasyon sahibine başvur.",
     "planTitle": "{{page}} mevcut planında yok",
     "platform": "Platform",
-    "studio": "Stüdyo",
     "switchUser": "Kullanıcı değiştir",
     "theme": "Tema",
     "themeDark": "Koyu",
     "themeLight": "Açık",
     "themeSystem": "Sistem",
     "toggleSidebar": "Menüyü daralt veya genişlet",
-    "unboundText": "Bir stüdyodan davet geldiğinde seansların burada görünür.",
-    "unboundTitle": "Henüz bir stüdyoya bağlı değilsin"
+    "unboundText": "Bir organizasyondan davet geldiğinde seansların burada görünür.",
+    "unboundTitle": "Henüz bir organizasyona bağlı değilsin"
   }
 }

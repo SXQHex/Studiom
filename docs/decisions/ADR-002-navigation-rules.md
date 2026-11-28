@@ -24,13 +24,13 @@ Hedef, yetki kapsamı belli ve modüler bir yapı: basit bir kabuk → menü →
 
 ### Kabul edilen menüler
 
-- **Stüdyo › Merkez grubu:**
+- **Organizasyon › Merkez grubu:**
   - Bugün (pano)
   - Program: Takvim, Etkinlikler, Özel seans talepleri, Bekleme listeleri
   - Kişiler: Üyeler, Adaylar, Başvurular, Gelen kutusu
   - Satış: Paket fiyatları, Satışlar ve tahsilat, Borçlar, Hakediş; Business'ta ayrıca Mutabakat
   - Merkez: Ekip, Salonlar, Kapanışlar, Raporlar, Denetim, Ayarlar
-- **Stüdyo › Organizasyon grubu:**
+- **Organizasyon › Organizasyon grubu:**
   - Tanımlar: Disiplinler, Paketler, Çalışma takvimi, Şablonlar ve hatırlatmalar, Belgeler, Politikalar, Otomasyon
   - Gözetim: İstisnalar, Kişiler, Takvim, Rezervasyonlar, Finans, Raporlar, Denetim. Hepsi salt okunur ve merkez filtrelidir. Tek merkezli organizasyonda, merkez bağı olan kişiye gizlenir.
   - Organizasyon: Genel bakış, Profil ve marka, Merkezler, Ekip, Güvenlik, Abonelik ve faturalar, Sahiplik ve kapatma

@@ -6,7 +6,7 @@ import {
   invitationRole,
   mfaChallenge,
   mfaVerify,
-  notifyStudio,
+  notifyOrganization,
   resendVerification,
   resetPassword,
   signIn,
@@ -88,7 +88,7 @@ export function authHandlers(
     return id
   }
 
-  /** The sample invitation belongs to one invited member of the Pro studio. */
+  /** The sample invitation belongs to one invited member of the Pro organization. */
   const invited = db.bindings.findFirst((q) =>
     q.where({
       organizationId: sampleAuth.invitation.organizationId,
@@ -256,6 +256,6 @@ export function authHandlers(
       return enter(person.id)
     }),
 
-    handle(notifyStudio, () => ({})),
+    handle(notifyOrganization, () => ({})),
   ]
 }

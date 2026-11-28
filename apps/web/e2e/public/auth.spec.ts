@@ -18,7 +18,7 @@ async function clickTimes(button: Locator, times: number): Promise<void> {
 }
 
 test("a shell sends a signed-out visitor to sign in", async ({ page }) => {
-  await page.goto("/studio/center/program/calendar")
+  await page.goto("/organization/center/program/calendar")
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(
     page.getByRole("list", { name: "Örnek kullanıcılar" })
@@ -71,8 +71,10 @@ test("a new account is verified and has no access yet", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/auth\/no-access$/)
   await expect(heading(page, "Erişimin yok")).toBeVisible()
-  await press(page, "Stüdyoya haber ver")
-  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+  await press(page, "Organizasyona haber ver")
+  await expect(page.getByRole("status")).toHaveText(
+    "Organizasyona haber verildi."
+  )
 })
 
 for (const weak of ["dans-gecesi-1", "DANS-GECESI-1", "Dans-Gecesi"]) {
@@ -142,7 +144,9 @@ test("five wrong codes end the sign-in", async ({ page }) => {
   await expect(heading(page, "Çok fazla hatalı kod")).toBeVisible()
 })
 
-test("an invitation opens the account in the studio", async ({ page }) => {
+test("an invitation opens the account in the organization", async ({
+  page,
+}) => {
   await page.goto("/auth/invite?token=ornek-davet")
   await expect(heading(page, "Daveti kabul et")).toBeVisible()
   await expect(page.getByLabel("E-posta")).toHaveAttribute("readonly", "")
@@ -156,11 +160,13 @@ test("an invitation opens the account in the studio", async ({ page }) => {
   await expect(page).toHaveURL(/\/me\/home$/)
 })
 
-test("an expired invitation asks the studio", async ({ page }) => {
+test("an expired invitation asks the organization", async ({ page }) => {
   await page.goto("/auth/invite?token=suresi-dolmus-davet")
   await expect(page).toHaveURL(/\/auth\/invite-expired$/)
-  await press(page, "Stüdyoya haber ver")
-  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+  await press(page, "Organizasyona haber ver")
+  await expect(page.getByRole("status")).toHaveText(
+    "Organizasyona haber verildi."
+  )
   await page.getByRole("link", { name: "Girişe dön" }).click()
   await expect(page).toHaveURL(/\/auth\/login$/)
 })
@@ -179,15 +185,15 @@ test("Google opens an account on sign-up only", async ({ page }) => {
 const sampleUsers = [
   ["Deniz Aydın", "auth/step-up"],
   ["Selin Koç", "auth/step-up"],
-  ["Ayşe Demir", "studio/"],
-  ["Mert Yılmaz", "studio/"],
-  ["Ozan Güneş", "studio/"],
-  ["Anna Schneider", "studio/"],
-  ["Zeynep Arslan", "studio/"],
+  ["Ayşe Demir", "organization/"],
+  ["Mert Yılmaz", "organization/"],
+  ["Ozan Güneş", "organization/"],
+  ["Anna Schneider", "organization/"],
+  ["Zeynep Arslan", "organization/"],
   ["Can Öztürk", "me/"],
   ["İpek Şen", "me/"],
   ["Ece Şahin", "me/"],
-  ["Cem Tekin", "studio/"],
+  ["Cem Tekin", "organization/"],
 ] as const
 
 for (const [name, destination] of sampleUsers) {

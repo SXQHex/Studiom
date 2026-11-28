@@ -62,13 +62,19 @@ export function AppShell({
   const { t } = useTranslation("shell")
   const label = useNavLabel()
   const params = useParams({ strict: false })
-  const group = params.group ?? (shell === "studio" ? undefined : shell)
+  const group = params.group ?? (shell === "organization" ? undefined : shell)
   const current = modules.find(
     (m) => m.group === group && m.id === params.module
   )
   const currentPage = params.page ?? params.module
 
-  const shellName = t(shell)
+  // A tenant sees its own name, not the name of the shell (ADR-001).
+  const shellName =
+    shell === "organization"
+      ? subtitle
+      : t(shell === "platform" ? "platform" : "me")
+  // Where the title already names the owner, the second line is left out.
+  const owner = subtitle === shellName ? null : subtitle
   const rail = modules.map((m) => {
     const key = `${m.group}.${m.id}`
     return {
@@ -139,7 +145,7 @@ export function AppShell({
               {current ? label(`${current.group}.${current.id}`) : shellName}
             </span>
             <span className="truncate text-xs text-sidebar-foreground/70">
-              {subtitle}
+              {current ? subtitle : owner}
             </span>
           </SidebarHeader>
           <SidebarContent>
@@ -172,9 +178,11 @@ export function AppShell({
             className="hidden md:inline-flex"
           />
           <span className="truncate text-sm font-medium">{shellName}</span>
-          <span className="truncate text-sm opacity-70 md:hidden">
-            {subtitle}
-          </span>
+          {owner === null ? null : (
+            <span className="truncate text-sm opacity-70 md:hidden">
+              {owner}
+            </span>
+          )}
           <div className="ms-auto flex items-center gap-1">
             <ThemeMenu />
             <Notifications />
