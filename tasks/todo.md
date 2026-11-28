@@ -15,7 +15,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ## Faz 1: Temel
 
-**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (ilk form) ve FullCalendar (ilk takvim görevi) bekliyor.
+**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (seans formu, T19; [ADR-022](../docs/decisions/ADR-022-self-sign-up.md)) ve FullCalendar (ilk takvim görevi) bekliyor.
 
 ### T01: Monorepo iskeleti; taslağın referans klasörüne taşınması
 

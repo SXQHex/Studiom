@@ -23,13 +23,8 @@ Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor. Den
 - **"Google ile kayıt ol" yeni hesap açar.** "Google ile giriş yap" yalnız var olan hesaba girer (ADR-004).
 - **Bağı olmayan hesap "Erişimin yok" ekranına düşer** (`auth/no-access`). Stüdyo bağı yalnız davetle oluşur.
 - **İkinci doğrulama:** Platform hesabı parolayla girerken kod ister (`auth/mfa`). Platform kabuğu her oturumda kodu yeniden ister (`auth/step-up`, ADR-001). Beş hatalı kod denemeyi bitirir.
+- **Giriş yüzeyinin formları** bloklar gibi tarayıcının kendi form ve doğrulama özelliklerini kullanır. [ADR-018](ADR-018-tech-stack.md)'in form seçimi (TanStack Form) geçerlidir; paket ilk form yerine ilk karmaşık formda, seans formunda eklenir.
 - **Parola bağlantısı** 30 dakika geçerlidir ve bir kez kullanılır. Parola değişince oturumlar kapanır. **Davet** 7 gün geçerlidir.
-
-## Açık sorular
-
-Depo sahibinin kararını bekler:
-
-- Giriş ekranlarının formları, bloklar gibi tarayıcının kendi form ve doğrulama özelliklerini kullanır. [ADR-018](ADR-018-tech-stack.md) form için TanStack Form seçer ve paket ilk formda eklenecekti. Giriş ekranları böyle mi kalacak, TanStack Form'a mı geçecek? Karar gelene kadar paket eklenmez.
 
 ## Mock kipi
 
