@@ -12,6 +12,8 @@ import type {
   Session,
 } from "@workspace/contracts/schedule"
 
+import { frozenOn } from "./finance"
+
 /** The local date of a session at its center (ADR-008). */
 export function sessionDay(startsAt: string, timeZone: string): string {
   return toCalendarDate(fromDate(new Date(startsAt), timeZone)).toString()
@@ -94,14 +96,25 @@ export interface BookingFacts {
   seat?: string | undefined
 }
 
+/** Active, or frozen but only for days outside the freeze. */
+function isUsableOn(pkg: SoldPackage, day: string): boolean {
+  if (pkg.status === "active") return true
+  return pkg.status === "frozen" && !frozenOn(pkg, day)
+}
+
 /** Packages that can pay for every target, the one expiring first at the front. */
 function payingPackages(facts: BookingFacts): string[] {
   return facts.packages
     .filter(
       (p) =>
-        p.package.status === "active" &&
-        facts.targets.every((t) => covers(p, t.session, facts.timeZone)) &&
-        creditsLeft(p.package) >= facts.targets.length
+        facts.targets.every(
+          (t) =>
+            covers(p, t.session, facts.timeZone) &&
+            isUsableOn(
+              p.package,
+              sessionDay(t.session.startsAt, facts.timeZone)
+            )
+        ) && creditsLeft(p.package) >= facts.targets.length
     )
     .toSorted((a, b) => a.package.expiresOn.localeCompare(b.package.expiresOn))
     .map((p) => p.package.id)
@@ -112,11 +125,18 @@ function packageProblem(facts: BookingFacts): RuleReason {
   const covering = facts.packages.filter((p) =>
     facts.targets.some((t) => covers(p, t.session, facts.timeZone))
   )
-  if (covering.some((p) => p.package.status === "frozen")) {
+  const frozen = covering.some((p) =>
+    facts.targets.some((t) =>
+      frozenOn(p.package, sessionDay(t.session.startsAt, facts.timeZone))
+    )
+  )
+  if (frozen) {
     return "package_frozen"
   }
   const usable = covering.some(
-    (p) => p.package.status === "active" && creditsLeft(p.package) > 0
+    (p) =>
+      (p.package.status === "active" || p.package.status === "frozen") &&
+      creditsLeft(p.package) > 0
   )
   if (usable) {
     return facts.targets.length > 1 ? "not_enough_credits" : "no_package"
@@ -276,7 +296,12 @@ export function drawCredit(pkg: {
   status: SoldPackage["status"]
 }) {
   pkg.creditsUsed += 1
-  if (pkg.creditsTotal !== null && pkg.creditsUsed >= pkg.creditsTotal) {
+  // A running freeze stays, whatever the credits say.
+  if (
+    pkg.status !== "frozen" &&
+    pkg.creditsTotal !== null &&
+    pkg.creditsUsed >= pkg.creditsTotal
+  ) {
     pkg.status = "used_up"
   }
 }

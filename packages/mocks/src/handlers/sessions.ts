@@ -9,13 +9,6 @@ import {
 } from "@workspace/contracts/schedule"
 
 import {
-  hasEnded,
-  managerBinding,
-  mayManageSessions,
-  maySeeRoster,
-  mayTakeAttendance,
-} from "../rules/access"
-import {
   capacityWarningOf,
   countPlaces,
   isActive,
@@ -63,20 +56,12 @@ export function sessionHandlers(
     }
   }
 
-  /** The session, its center and the signed-in manager, or the refusal. */
-  const forManager = (sessionId: string) => {
-    const actorId = auth.get()
+  /** The session and its center, or the refusal. */
+  const found = (sessionId: string) => {
     const session = lookups.sessionById(sessionId)
     if (!session) return problem("not_found")
     const center = lookups.centerOf(session.centerId)
-    if (!center) return problem("internal", "Center missing")
-    if (
-      actorId === null ||
-      !mayManageSessions(lookups.bindingsOfPerson(actorId), center.id)
-    ) {
-      return problem("forbidden")
-    }
-    return { session, center }
+    return center ? { session, center } : problem("internal", "Center missing")
   }
 
   const saveSessions = (list: readonly Session[]) =>
@@ -191,24 +176,20 @@ export function sessionHandlers(
       const center = lookups.centerOf(session.centerId)
       if (!center) return problem("internal", "Center missing")
       const actorId = auth.get()
-      const bindings = actorId === null ? [] : lookups.bindingsOfPerson(actorId)
       const bookings = lookups.bookingsOfSession(sessionId)
       const isMember =
         actorId !== null &&
-        bindings.some(
-          (b) =>
-            b.scope === "member" && b.organizationId === center.organizationId
-        )
-      const seesRoster =
-        actorId !== null &&
-        maySeeRoster(bindings, session, actorId, center.organizationId)
+        lookups
+          .bindingsOfPerson(actorId)
+          .some(
+            (b) =>
+              b.scope === "member" && b.organizationId === center.organizationId
+          )
       return {
         session,
         counts: countPlaces(bookings),
         capacityWarning: capacityWarningOf(session, bookings),
-        roster: seesRoster
-          ? bookings.filter(isActive).map((b) => rosterEntry(b))
-          : null,
+        roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
         viewer:
           actorId !== null && isMember
             ? {
@@ -222,27 +203,14 @@ export function sessionHandlers(
                 }),
               }
             : null,
-        approval: lookups.approvalOf(sessionId),
-        permissions: {
-          manage: mayManageSessions(bindings, center.id),
-          takeAttendance:
-            actorId !== null &&
-            mayTakeAttendance(bindings, session, actorId, now()),
-          approveAttendance:
-            actorId !== null &&
-            session.status !== "cancelled" &&
-            hasEnded(session, now()) &&
-            managerBinding(bindings, center.id) !== undefined &&
-            lookups.approvalOf(sessionId) === null,
-        },
       }
     }),
 
     handle(sessionsUpdate, ({ sessionId, scope, changes }) =>
       write(async () => {
-        const found = forManager(sessionId)
-        if (found instanceof Response) return found
-        const { session, center } = found
+        const loaded = found(sessionId)
+        if (loaded instanceof Response) return loaded
+        const { session, center } = loaded
         const blocked = scopeProblem(session, scope, now())
         if (blocked) return refuse(blocked)
         const series = lookups.seriesOf(session)
@@ -274,9 +242,9 @@ export function sessionHandlers(
 
     handle(sessionsCancel, ({ sessionId, scope, reason }) =>
       write(async () => {
-        const found = forManager(sessionId)
-        if (found instanceof Response) return found
-        const { session } = found
+        const loaded = found(sessionId)
+        if (loaded instanceof Response) return loaded
+        const { session } = loaded
         const blocked = scopeProblem(session, scope, now())
         if (blocked) return refuse(blocked)
         const next = sessionsInScope(

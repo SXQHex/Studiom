@@ -226,7 +226,10 @@ export interface CenterSeed {
   /** Active members whose home center this is. */
   members: number
   manager: PersonKey
-  staff: { person: PersonKey; modules: StaffModule[] }[]
+  staff: {
+    person: PersonKey
+    modules: StaffModule[]
+  }[]
   instructors: PersonKey[]
   assistants: PersonKey[]
   rooms: RoomSeed[]
@@ -447,7 +450,12 @@ export const organizations: OrganizationSeed[] = [
         status: "active",
         members: 150,
         manager: "mert",
-        staff: [{ person: "zeynep", modules: ["program", "people", "sales"] }],
+        staff: [
+          {
+            person: "zeynep",
+            modules: ["program", "people", "sales"],
+          },
+        ],
         instructors: ["deniz", "can", "elif", "burak"],
         assistants: ["ipek"],
         rooms: [
@@ -635,7 +643,12 @@ export const organizations: OrganizationSeed[] = [
         status: "active",
         members: 150,
         manager: "deniz",
-        staff: [{ person: "nil", modules: ["people", "sales"] }],
+        staff: [
+          {
+            person: "nil",
+            modules: ["people", "sales"],
+          },
+        ],
         instructors: ["melis", "emre", "gizem"],
         assistants: [],
         rooms: [

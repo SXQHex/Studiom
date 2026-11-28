@@ -10,6 +10,10 @@ import type {
 import { addMinutes, localTimeToUtc } from "../seed/clock"
 import { sessionDay } from "./booking"
 
+export function hasEnded(session: Session, now: Date): boolean {
+  return now.getTime() >= Date.parse(session.endsAt)
+}
+
 /** Sessions that can still change: scheduled and not started. */
 export function isUpcoming(session: Session, now: Date): boolean {
   return session.status === "scheduled" && Date.parse(session.startsAt) > +now
