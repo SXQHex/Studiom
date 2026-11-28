@@ -1,0 +1,81 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { isPhone, menu, signIn } from "../support/sign-in"
+
+const header = (page: Page) => page.getByRole("banner")
+
+const visibleButton = (page: Page, name: RegExp) =>
+  page.getByRole("button", { name }).filter({ visible: true })
+
+test("the switcher leads to an organization by its name", async ({ page }) => {
+  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await header(page)
+    .getByRole("button", { name: "Platform", exact: true })
+    .click()
+  await page.getByRole("menuitem", { name: "Mavi Hareket" }).click()
+  await expect(page).toHaveURL(/\/studio\//)
+  await expect(
+    header(page).getByRole("button", { name: "Mavi Hareket", exact: true })
+  ).toBeVisible()
+})
+
+test("one place to go shows no switcher; a phone can switch user", async ({
+  page,
+}) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  const trigger = header(page).getByRole("button", {
+    name: "Platform",
+    exact: true,
+  })
+  if (!isPhone(page)) {
+    await expect(trigger).toBeHidden()
+    return
+  }
+  await trigger.click()
+  await expect(page.getByRole("menuitem")).toHaveCount(1)
+  await page.getByRole("menuitem", { name: "Kullanıcı değiştir" }).click()
+  await expect(page).toHaveURL(/\/auth\/login$/)
+})
+
+test("the center menu lists the centers and leads to their page", async ({
+  page,
+}) => {
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  // The head of the panel on a desktop, beside the page name on a phone.
+  await visibleButton(page, /Ritim Kadıköy/).click()
+  await expect(
+    page.getByRole("menuitem", { name: "Ritim Kadıköy" })
+  ).toBeVisible()
+  await page.getByRole("menuitem", { name: "Merkezleri yönet" }).click()
+  await expect(page).toHaveURL(/\/studio\/organization\/organization\/centers$/)
+})
+
+test("the search window goes to a page", async ({ page }) => {
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  if (isPhone(page)) await page.keyboard.press("Control+k")
+  else await page.getByRole("textbox", { name: "Sayfalarda ara" }).click()
+  const dialog = page.getByRole("dialog", { name: "Sayfalarda ara" })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.type("bekleme")
+  await expect(dialog.getByRole("menuitem")).toHaveCount(1)
+  await dialog.getByRole("menuitem", { name: "Bekleme listeleri" }).click()
+  await expect(page).toHaveURL(/\/studio\/center\/program\/waitlists$/)
+  await expect(dialog).toBeHidden()
+})
+
+test("Control+K opens and closes the search window", async ({ page }) => {
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  // The shortcut also works while a menu entry has the focus.
+  const entry = menu(page, "Modüller").getByRole("link", { name: "Program" })
+  await entry.click()
+  await expect(page).toHaveURL(/\/program\//)
+  await entry.focus()
+  await page.keyboard.press("Control+k")
+  const dialog = page.getByRole("dialog", { name: "Sayfalarda ara" })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.type("yok böyle bir sayfa")
+  await expect(dialog.getByText("Sayfa bulunamadı.")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+})

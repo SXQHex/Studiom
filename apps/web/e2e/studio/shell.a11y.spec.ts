@@ -30,3 +30,26 @@ test("the Studio shell has no WCAG 2.2 AA violations", async ({ page }) => {
   )
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("the search window and the center menu have no violations", async ({
+  page,
+}) => {
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await page.keyboard.press("Control+k")
+  const dialog = page.getByRole("dialog", { name: "Sayfalarda ara" })
+  await expect(dialog).toHaveCSS("opacity", "1")
+  expect(await axeViolations(page)).toEqual([])
+  await page.goto("/studio")
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await page
+    .getByRole("button", { name: /Ritim Kadıköy/ })
+    .filter({ visible: true })
+    .click()
+  await expect(page.getByRole("menu")).toBeVisible()
+  // Contrast is measured once the menu is opaque.
+  await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCSS(
+    "opacity",
+    "1"
+  )
+  expect(await axeViolations(page)).toEqual([])
+})

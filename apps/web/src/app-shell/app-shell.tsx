@@ -1,28 +1,35 @@
-import { useParams } from "@tanstack/react-router"
+import { useNavigate, useParams, useRouter } from "@tanstack/react-router"
 import { UserRoundIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { LinkButton } from "@workspace/ui/components/button"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@workspace/ui/components/sidebar"
 
+import { rememberBinding } from "@/domain/bindings/last-binding"
+
+import { centerGroups, initials } from "./center-groups"
+import type { ShellData } from "./load-shell"
 import { moduleIcon } from "./module-icons"
 import { useNavLabel } from "./nav-label"
 import { ButtonPageLink, SidebarPageLink } from "./nav-link"
 import type { NavModule, Shell } from "./navigation"
 import { Notifications } from "./notifications"
+import { PageSearch } from "./page-search"
+import { ShellSwitcher } from "./shell-switcher"
+import { SiteHeader } from "./site-header"
+import { TeamButton, TeamSwitcher, type TeamMenuProps } from "./team-switcher"
 import { ThemeMenu } from "./theme-menu"
 
 /**
@@ -50,17 +57,20 @@ const sidebarWidth: React.CSSProperties & Record<`--${string}`, string> = {
 export function AppShell({
   shell,
   modules,
-  subtitle,
+  data,
   children,
 }: {
   shell: Shell
   modules: readonly NavModule[]
-  /** Whose data this is: the organization or the person. */
-  subtitle: string
+  data: ShellData
   children: ReactNode
 }) {
   const { t } = useTranslation("shell")
   const label = useNavLabel()
+  const router = useRouter()
+  const navigate = useNavigate()
+  const { subtitle, centerName, studios, activeBindingId, places } = data
+  const [searching, setSearching] = useState(false)
   const params = useParams({ strict: false })
   const group = params.group ?? (shell === "studio" ? undefined : shell)
   const current = modules.find(
@@ -89,6 +99,74 @@ export function AppShell({
           address: { group: current.group, module: current.id, page },
         }))
 
+  const moduleName = current ? label(`${current.group}.${current.id}`) : null
+  const pageName =
+    current && currentPage
+      ? label(
+          current.pages.length < 2
+            ? `${current.group}.${current.id}`
+            : `${current.group}.${current.id}.${currentPage}`
+        )
+      : shellName
+  const studio = shell === "platform" ? "Studiom" : subtitle
+  const detail =
+    shell === "studio" ? (centerName ?? t("allCenters")) : shellName
+  const manage = data.selection?.groups.organization
+    ? {
+        label: t("manageCenters"),
+        onAction: () =>
+          void navigate({
+            to: "/studio/$group/$module/$page",
+            params: {
+              group: "organization",
+              module: "organization",
+              page: "centers",
+            },
+          }),
+      }
+    : undefined
+  const centerMenu: TeamMenuProps = {
+    groups:
+      shell === "studio"
+        ? centerGroups(studios, {
+            center: t("center"),
+            organizationWide: t("organizationWide"),
+          })
+        : [],
+    activeId: activeBindingId ?? undefined,
+    manage: shell === "studio" ? manage : undefined,
+    onSelect: (id) => {
+      const chosen = data.context.bindings.find((b) => b.id === id)
+      const from = data.selection?.active
+      if (!chosen) return
+      rememberBinding(chosen)
+      void router.invalidate().then(async () => {
+        // The open page may not exist in the other studio.
+        if (
+          from &&
+          "organizationId" in from &&
+          "organizationId" in chosen &&
+          from.organizationId !== chosen.organizationId
+        ) {
+          await navigate({ to: "/studio" })
+        }
+      })
+    },
+  }
+  const switcher = (
+    <TeamSwitcher
+      {...centerMenu}
+      current={{ name: studio, logo: initials(studio), detail }}
+    />
+  )
+  // A tenant sees its organization's own name, not a word for the shell.
+  const placeName = shell === "studio" ? subtitle : shellName
+  const tenant =
+    data.selection?.active && "organizationId" in data.selection.active
+      ? data.selection.active.organizationId
+      : null
+  const placeId = shell === "studio" && tenant !== null ? tenant : shell
+
   return (
     <SidebarProvider defaultOpen={sidebarOpen()} style={sidebarWidth}>
       <Sidebar
@@ -99,6 +177,9 @@ export function AppShell({
           collapsible="none"
           className="w-[calc(var(--sidebar-width-icon)+1px)]! border-e"
         >
+          <SidebarHeader className="hidden group-data-[collapsible=icon]:flex">
+            {switcher}
+          </SidebarHeader>
           <SidebarContent>
             <nav aria-label={t("modules")}>
               <SidebarGroup className="px-2">
@@ -134,17 +215,13 @@ export function AppShell({
           collapsible="none"
           className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden"
         >
-          <SidebarHeader className="border-b px-4 py-3">
-            <span className="truncate text-sm font-semibold">
-              {current ? label(`${current.group}.${current.id}`) : shellName}
-            </span>
-            <span className="truncate text-xs text-sidebar-foreground/70">
-              {subtitle}
-            </span>
-          </SidebarHeader>
+          <SidebarHeader>{switcher}</SidebarHeader>
           <SidebarContent>
             <nav aria-label={t("pages")}>
               <SidebarGroup>
+                {pages.length > 0 ? (
+                  <SidebarGroupLabel>{moduleName}</SidebarGroupLabel>
+                ) : null}
                 <SidebarMenu>
                   {pages.map((item) => (
                     <SidebarMenuItem key={item.key}>
@@ -162,33 +239,29 @@ export function AppShell({
           </SidebarContent>
         </Sidebar>
       </Sidebar>
-      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
-        <header
-          data-shell={shell}
-          className="flex h-12 items-center gap-2 border-b px-3 data-[shell=platform]:bg-foreground data-[shell=platform]:text-background"
-        >
-          <SidebarTrigger
-            label={t("toggleSidebar")}
-            className="hidden md:inline-flex"
-          />
-          <span className="truncate text-sm font-medium">{shellName}</span>
-          <span className="truncate text-sm opacity-70 md:hidden">
-            {subtitle}
-          </span>
-          <div className="ms-auto flex items-center gap-1">
-            <ThemeMenu />
-            <Notifications />
-            <LinkButton
-              href="/auth/login"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("switchUser")}
-              className="md:hidden"
-            >
-              <UserRoundIcon aria-hidden />
-            </LinkButton>
-          </div>
-        </header>
+      <div className="flex min-w-0 flex-1 flex-col pb-20 [--header-height:calc(--spacing(14))] md:pb-0">
+        <SiteHeader
+          shell={shell}
+          area={placeName}
+          page={pageName}
+          afterPage={<TeamButton {...centerMenu} detail={detail} />}
+          onSearch={() => {
+            setSearching(true)
+          }}
+          beforeSearch={
+            <ShellSwitcher
+              currentId={placeId}
+              currentName={placeName}
+              places={places}
+            />
+          }
+          afterSearch={
+            <>
+              <ThemeMenu />
+              <Notifications />
+            </>
+          }
+        />
         {pages.length > 0 ? (
           <nav
             aria-label={t("pages")}
@@ -230,6 +303,11 @@ export function AppShell({
           ))}
         </nav>
       </div>
+      <PageSearch
+        modules={modules}
+        isOpen={searching}
+        onOpenChange={setSearching}
+      />
     </SidebarProvider>
   )
 }

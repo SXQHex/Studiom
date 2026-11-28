@@ -21,7 +21,7 @@
     "wrong": "The code is wrong or has expired."
   },
   "deleted": {
-    "text": "Your personal details were removed. The studio keeps financial records for the legal period. You can sign up again with the same email.",
+    "text": "Your personal details were removed. The organization keeps financial records for the legal period. You can sign up again with the same email.",
     "title": "Your account was deleted"
   },
   "errors": {
@@ -29,7 +29,7 @@
     "passwordMatch": "The passwords do not match."
   },
   "expired": {
-    "text": "Invitation links work for 7 days. Ask the studio for a new one.",
+    "text": "Invitation links work for 7 days. Ask the organization for a new one.",
     "title": "Your invitation has expired"
   },
   "failed": "That did not work. Try again.",
@@ -83,12 +83,12 @@
     "wrong": "Wrong email or password."
   },
   "noAccess": {
-    "text": "This account is not part of a studio, or your access was removed. Ask the studio for a new invitation.",
+    "text": "This account is not part of an organization, or your access was removed. Ask the organization for a new invitation.",
     "title": "No access"
   },
   "notify": {
-    "send": "Tell the studio",
-    "sent": "The studio was told."
+    "send": "Tell the organization",
+    "sent": "The organization was told."
   },
   "or": "Or continue with",
   "reset": {
@@ -127,7 +127,7 @@
   },
   "welcome": {
     "care": "and leave the order of the rest to us.",
-    "focus": "Give your attention to the time in the studio,",
+    "focus": "Give your attention to the time in the room,",
     "place": "Your schedule, packages and memberships in one place.",
     "title": "Welcome."
   }

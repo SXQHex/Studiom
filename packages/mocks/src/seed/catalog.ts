@@ -890,6 +890,6 @@ export const sampleUsers: { person: PersonKey; label: string }[] = [
   { person: "zeynep", label: "Personel, resepsiyon (Ritim)" },
   { person: "can", label: "Eğitmen (Ritim)" },
   { person: "ipek", label: "Eğitmen asistanı (Ritim)" },
-  { person: "ece", label: "Üye, iki stüdyoda" },
+  { person: "ece", label: "Üye, iki organizasyonda" },
   { person: "cem", label: "Deneme süresindeki organizasyonun sahibi" },
 ]

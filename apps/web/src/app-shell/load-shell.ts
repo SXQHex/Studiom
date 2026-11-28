@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { redirect } from "@tanstack/react-router"
 
 import { currentSessionQuery } from "@/domain/bindings/queries"
+import { studiosOf, type StudioWorkspace } from "@/domain/bindings/workspaces"
 import type { ModuleContext } from "@/domain/capabilities/modules"
 import { capabilitiesQuery } from "@/domain/capabilities/queries"
 import {
@@ -9,7 +10,8 @@ import {
   organizationsQuery,
 } from "@/domain/organizations/queries"
 
-import { shellBindings, type Shell } from "./navigation"
+import { shellBindings, shellOf, type Shell } from "./navigation"
+import { placesOf } from "./places"
 
 /** What a shell needs before it can draw its menus. */
 export async function loadShell(shell: Shell, queryClient: QueryClient) {
@@ -33,13 +35,26 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
     "organizationId" in selection.active
       ? selection.active.organizationId
       : null
-  if (tenant === null) return { selection, context, subtitle: personName }
+  // Tenants are shown by their own name; a failed list only loses the names.
+  const organizations = bindings.some((b) => shellOf(b) === "studio")
+    ? await queryClient.ensureQueryData(organizationsQuery).catch(() => null)
+    : null
+  const places = placesOf(bindings, organizations?.items ?? [])
+  const noStudios: StudioWorkspace[] = []
+  const base = {
+    selection,
+    context,
+    places,
+    centerName: null,
+    studios: noStudios,
+    activeBindingId: null,
+  }
+  if (tenant === null) return { ...base, subtitle: personName }
 
-  const [capabilities, centers, organizations] = await Promise.all([
+  const [capabilities, centers] = await Promise.all([
     queryClient.ensureQueryData(capabilitiesQuery(tenant)),
-    // Only refinements: without them the menus still work.
+    // Only a refinement: without it the menus still work.
     queryClient.ensureQueryData(centersQuery(tenant)).catch(() => null),
-    queryClient.ensureQueryData(organizationsQuery).catch(() => null),
   ])
   context.capabilities = capabilities
   if (centers) {
@@ -48,7 +63,39 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
     ).length
   }
   const organization = organizations?.items.find((o) => o.id === tenant)
-  return { selection, context, subtitle: organization?.name ?? personName }
+  const activeCenters = centers?.items.filter((c) => c.status === "active")
+  const centerId = selection?.groups.center
+  const centerName =
+    (centerId && "centerId" in centerId
+      ? activeCenters?.find((c) => c.id === centerId.centerId)?.name
+      : activeCenters?.length === 1
+        ? activeCenters[0]?.name
+        : undefined) ?? null
+  // Every studio of the person, for the switcher; only a refinement like the above.
+  const organizationIds = new Set(
+    bindings.flatMap((b) =>
+      shellOf(b) === "studio" && "organizationId" in b ? b.organizationId : []
+    )
+  )
+  const lists = await Promise.all(
+    [...organizationIds].map((id) =>
+      queryClient.ensureQueryData(centersQuery(id)).catch(() => null)
+    )
+  )
+  const studios = studiosOf(
+    bindings,
+    organizations?.items ?? [],
+    lists.flatMap((list) =>
+      (list?.items ?? []).filter((c) => c.status === "active")
+    )
+  )
+  return {
+    ...base,
+    studios,
+    activeBindingId: centerId?.id ?? selection?.active?.id ?? null,
+    centerName,
+    subtitle: organization?.name ?? personName,
+  }
 }
 
 export type ShellData = Awaited<ReturnType<typeof loadShell>>

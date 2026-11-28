@@ -110,7 +110,8 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T13: Çalışma alanı seçici
 
-- [ ] Bağlardan Platform · Stüdyolar (merkezleriyle) · Ben listelenir. Tek bağı olan kişiye gizlenir. Son bağ hatırlanır. Platform seçilince yeniden doğrulama ekranından geçilir.
+- [x] Bağlardan Platform · Organizasyonlar (adlarıyla) · Ben listelenir; merkezler panel başlığındaki menüdedir (telefonda sayfa adının yanında). Tek bağı olan kişiye gizlenir. Son bağ hatırlanır. Platform seçilince yeniden doğrulama ekranından geçilir.
+- [x] Üst bant ve panel başlığı taslağa göre `sidebar-07` ve `sidebar-16` bloklarından; "sayfaya git" araması (Ctrl K).
 
 **Bağımlılık:** T12 · **Boyut:** S
 
