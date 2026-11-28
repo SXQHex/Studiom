@@ -13,9 +13,14 @@ import { createDb } from "./store"
 export async function createMockServer(now = new Date()) {
   let clock = now
   const db = await createDb(generateDataset({ now }))
-  const state: { scenario: Scenario | null; personId: string | null } = {
-    scenario: null,
-    personId: null,
+  const state: {
+    scenario: Scenario | null
+    personId: string | null
+    platformVerified: boolean
+  } = { scenario: null, personId: null, platformVerified: false }
+  const setPerson = (personId: string | null) => {
+    state.personId = personId
+    state.platformVerified = false
   }
   const server = setupServer(
     ...createHandlers({
@@ -24,8 +29,10 @@ export async function createMockServer(now = new Date()) {
       now: () => clock,
       auth: {
         get: () => state.personId,
-        set: (personId) => {
-          state.personId = personId
+        set: setPerson,
+        platformVerified: () => state.platformVerified,
+        verifyPlatform: () => {
+          state.platformVerified = true
         },
       },
     })
@@ -39,8 +46,6 @@ export async function createMockServer(now = new Date()) {
     setScenario: (scenario: Scenario | null) => {
       state.scenario = scenario
     },
-    signIn: (personId: string | null) => {
-      state.personId = personId
-    },
+    signIn: setPerson,
   }
 }

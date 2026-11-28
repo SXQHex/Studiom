@@ -21,7 +21,9 @@ export function useSignedIn() {
     const binding =
       lastUsedBinding(session.bindings) ?? session.bindings[0] ?? null
     if (binding) rememberBinding(binding)
-    // Someone without a studio still has their own shell (ADR-022).
-    await navigate({ to: binding ? `/${shellOf(binding)}` : "/me" })
+    // Someone without a studio has nothing to open yet (ADR-022).
+    await navigate({
+      to: binding ? `/${shellOf(binding)}` : "/auth/no-access",
+    })
   }
 }

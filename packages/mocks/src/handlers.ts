@@ -113,6 +113,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       bindings: db.bindings.findMany((q) =>
         q.where({ personId, status: "active" })
       ),
+      platformVerified: auth.platformVerified(),
     }
   }
 

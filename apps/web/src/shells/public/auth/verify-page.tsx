@@ -4,11 +4,14 @@ import { verifyEmail } from "@workspace/contracts/auth"
 import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
+import { Field } from "@workspace/ui/components/field"
 import { StateView } from "@workspace/ui/components/state-view"
 
 import { callOperation } from "@/api/client"
 
-import { AuthHeading, AuthLayout } from "./auth-layout"
+import { AuthLayout } from "./auth-layout"
+import { AuthMessage } from "./auth-message"
+import { BackToLogin } from "./back-to-login"
 import { useSignedIn } from "./use-signed-in"
 
 const route = getRouteApi("/auth/verify")
@@ -32,23 +35,25 @@ export function VerifyPage() {
         <StateView
           kind="error"
           headingLevel={1}
-          title={t("verify.invalidTitle")}
-          description={t("verify.invalidText")}
+          title={t("link.invalidTitle")}
+          description={t("link.invalidText")}
         >
           <LinkButton href="/auth/signup">{t("verify.again")}</LinkButton>
         </StateView>
       ) : (
-        <div className="flex flex-col gap-6">
-          <AuthHeading title={t("verify.title")} hint={t("verify.text")} />
-          <Button
-            isDisabled={verify.isPending}
-            onPress={() => {
-              verify.mutate()
-            }}
-          >
-            {t("verify.submit")}
-          </Button>
-        </div>
+        <AuthMessage title={t("verify.title")} hint={t("verify.text")}>
+          <Field>
+            <Button
+              isDisabled={verify.isPending}
+              onPress={() => {
+                verify.mutate()
+              }}
+            >
+              {t("verify.submit")}
+            </Button>
+            <BackToLogin />
+          </Field>
+        </AuthMessage>
       )}
     </AuthLayout>
   )

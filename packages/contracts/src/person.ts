@@ -91,6 +91,8 @@ export type Lead = z.infer<typeof lead>
 export const currentSession = z.object({
   person,
   bindings: z.array(binding),
+  /** The second factor was proven again for the Platform shell (ADR-001). */
+  platformVerified: z.boolean(),
 })
 export type CurrentSession = z.infer<typeof currentSession>
 

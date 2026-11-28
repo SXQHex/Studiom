@@ -5,11 +5,21 @@ import { Button } from "@workspace/ui/components/button"
  * the font and the spacing are Google's and must not follow the app theme:
  * https://developers.google.com/identity/branding-guidelines
  */
-export function GoogleButton({ children }: { children: React.ReactNode }) {
+export function GoogleButton({
+  children,
+  isDisabled,
+  onPress,
+}: {
+  children: React.ReactNode
+  isDisabled: boolean
+  onPress: () => void
+}) {
   return (
     <Button
       variant="outline"
       type="button"
+      isDisabled={isDisabled}
+      onPress={onPress}
       className="h-10 gap-2.5 rounded-full border-[#747775] bg-[#ffffff] px-3 font-google text-sm/5 font-medium text-[#1f1f1f] hover:bg-[#eeeeee] hover:text-[#1f1f1f] hover:shadow-[0_1px_2px_0_rgb(60_64_67/0.3),0_1px_3px_1px_rgb(60_64_67/0.15)] dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#262627] dark:hover:text-[#e3e3e3]"
     >
       <svg

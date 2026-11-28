@@ -1,8 +1,38 @@
 {
+  "back": "Back to sign in",
+  "code": {
+    "app": "Verification code",
+    "appRule": "Enter 6 digits.",
+    "expiredText": "Sign in again.",
+    "expiredTitle": "Verification expired",
+    "lockedText": "Sign in again.",
+    "lockedTitle": "Too many wrong codes",
+    "mfaHint": "Enter the 6-digit code from your authenticator app.",
+    "mfaTitle": "Two-step verification",
+    "preview": "Sample data code: {{code}}",
+    "recovery": "Recovery code",
+    "recoveryHint": "Enter one of your recovery codes.",
+    "recoveryRule": "Enter the code like ABCD-1234.",
+    "stepUpHint": "To open Platform, enter the 6-digit code from your authenticator app.",
+    "stepUpTitle": "Verify again",
+    "submit": "Verify",
+    "useApp": "Use app code",
+    "useRecovery": "Use a recovery code",
+    "wrong": "The code is wrong or has expired."
+  },
+  "deleted": {
+    "text": "Your personal details were removed. The studio keeps financial records for the legal period. You can sign up again with the same email.",
+    "title": "Your account was deleted"
+  },
   "errors": {
     "fullName": "Enter your first and last name.",
     "passwordMatch": "The passwords do not match."
   },
+  "expired": {
+    "text": "Invitation links work for 7 days. Ask the studio for a new one.",
+    "title": "Your invitation has expired"
+  },
+  "failed": "That did not work. Try again.",
   "fields": {
     "confirmPassword": "Confirm password",
     "confirmPasswordHint": "Please confirm your password.",
@@ -10,13 +40,41 @@
     "emailHint": "We'll use this to contact you. We will not share your email with anyone else.",
     "fullName": "Full name",
     "fullNameExample": "John Doe",
+    "newPassword": "New password",
     "password": "Password",
-    "passwordHint": "Must be at least 8 characters long."
+    "passwordHint": "At least 8 characters, with a capital letter, a small letter and a digit."
+  },
+  "forgot": {
+    "hint": "Enter your email and we will send a reset link.",
+    "sent": "If {{email}} has an account, we sent a reset link. It works for 30 minutes.",
+    "submit": "Send link",
+    "title": "Forgot your password?"
+  },
+  "invite": {
+    "emailHint": "The address the invitation was sent to.",
+    "hint": "{{studio}} invited you as {{role}}.",
+    "roles": {
+      "assistant": "Assistant instructor",
+      "centerManager": "Center manager",
+      "instructor": "Instructor",
+      "member": "Member",
+      "orgManager": "Organization manager",
+      "owner": "Owner",
+      "staff": "Staff"
+    },
+    "submit": "Accept invitation",
+    "terms": "I accept the terms of use",
+    "title": "Accept the invitation"
+  },
+  "link": {
+    "invalidText": "It may have expired or been used already.",
+    "invalidTitle": "This link does not work"
   },
   "login": {
     "failed": "Could not sign in. Try again.",
     "forgot": "Forgot your password?",
     "google": "Sign in with Google",
+    "googleUnknown": "No account uses this Google account. Create an account first.",
     "hint": "Enter your email below to sign in to your account.",
     "noAccount": "No account yet?",
     "signUp": "Create an account",
@@ -24,14 +82,31 @@
     "title": "Login to your account",
     "wrong": "Wrong email or password."
   },
+  "noAccess": {
+    "text": "This account is not part of a studio, or your access was removed. Ask the studio for a new invitation.",
+    "title": "No access"
+  },
+  "notify": {
+    "send": "Tell the studio",
+    "sent": "The studio was told."
+  },
   "or": "Or continue with",
+  "reset": {
+    "again": "Ask for a new link",
+    "doneText": "Your other sessions were closed. Sign in with the new password.",
+    "doneTitle": "Password updated",
+    "hint": "This link works once. Changing your password closes your other sessions.",
+    "submit": "Save password",
+    "title": "Set a new password"
+  },
   "sample": {
     "hint": "Pick one to try the app with sample data.",
     "title": "Sample users"
   },
   "sent": {
-    "back": "Back to sign in",
     "preview": "Open the link (sample data)",
+    "resend": "Send again",
+    "resent": "The link was sent again.",
     "text": "We sent a verification link to {{email}}.",
     "title": "Check your email"
   },
@@ -46,8 +121,6 @@
   },
   "verify": {
     "again": "Sign up again",
-    "invalidText": "It may have expired or been used already.",
-    "invalidTitle": "This link does not work",
     "submit": "Verify email",
     "text": "Verify your address to open the account.",
     "title": "Verify your email"

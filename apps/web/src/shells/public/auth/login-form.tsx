@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import { signIn } from "@workspace/contracts/auth"
 import { cn } from "cn"
 import { Link } from "react-aria-components"
@@ -17,25 +18,30 @@ import { Input } from "@workspace/ui/components/input"
 
 import { ApiRequestError, callOperation } from "@/api/client"
 
+import { textOf } from "./form-data"
 import { GoogleButton } from "./google-button"
+import { useGoogle } from "./use-google"
 import { useSignedIn } from "./use-signed-in"
-
-const text = (form: FormData, name: string) => {
-  const value = form.get(name)
-  return typeof value === "string" ? value : ""
-}
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const { t } = useTranslation("public-auth")
+  const navigate = useNavigate()
   const signedIn = useSignedIn()
   const login = useMutation({
     mutationFn: (input: { email: string; password: string }) =>
       callOperation(signIn, input),
-    onSuccess: signedIn,
+    onSuccess: (result) =>
+      result.status === "signed_in"
+        ? signedIn(result.session)
+        : navigate({
+            to: "/auth/mfa",
+            search: { challenge: result.challenge },
+          }),
   })
+  const google = useGoogle("sign_in")
 
   return (
     <form
@@ -44,8 +50,8 @@ export function LoginForm({
         event.preventDefault()
         const data = new FormData(event.currentTarget)
         login.mutate({
-          email: text(data, "email"),
-          password: text(data, "password"),
+          email: textOf(data, "email"),
+          password: textOf(data, "password"),
         })
       }}
       {...props}
@@ -101,7 +107,22 @@ export function LoginForm({
         </Field>
         <FieldSeparator>{t("or")}</FieldSeparator>
         <Field>
-          <GoogleButton>{t("login.google")}</GoogleButton>
+          <GoogleButton
+            isDisabled={google.isPending}
+            onPress={() => {
+              google.mutate()
+            }}
+          >
+            {t("login.google")}
+          </GoogleButton>
+          {google.isError ? (
+            <FieldError>
+              {google.error instanceof ApiRequestError &&
+              google.error.code === "forbidden"
+                ? t("login.googleUnknown")
+                : t("login.failed")}
+            </FieldError>
+          ) : null}
           <FieldDescription className="text-center">
             {t("login.noAccount")}{" "}
             <Link href="/auth/signup" className="underline underline-offset-4">

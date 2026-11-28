@@ -19,25 +19,17 @@ import { Input } from "@workspace/ui/components/input"
 
 import { callOperation } from "@/api/client"
 
+import { textOf } from "./form-data"
 import { splitFullName } from "./full-name"
 import { GoogleButton } from "./google-button"
+import { clearConfirmationError, passwordsMatch } from "./password-confirmation"
+import { useGoogle } from "./use-google"
 
 /** What the person has to do next: open the link sent to this address. */
 export interface SentLink {
   email: string
   /** Mock mode only; a real backend sends the link by mail. */
   previewToken: string | null
-}
-
-const text = (form: FormData, name: string) => {
-  const value = form.get(name)
-  return typeof value === "string" ? value : ""
-}
-
-/** The input that must repeat the password, to give it its own validity message. */
-const confirmationOf = (form: HTMLFormElement) => {
-  const input = form.elements.namedItem("confirmPassword")
-  return input instanceof HTMLInputElement ? input : null
 }
 
 export function SignupForm({
@@ -54,28 +46,25 @@ export function SignupForm({
     },
   })
 
+  const google = useGoogle("sign_up")
+
   return (
     <form
       className={cn("flex flex-col gap-6", className)}
       onInput={(event) => {
-        confirmationOf(event.currentTarget)?.setCustomValidity("")
+        clearConfirmationError(event.currentTarget)
       }}
       onSubmit={(event) => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const name = splitFullName(text(data, "fullName"))
-        const password = text(data, "password")
-        if (password !== text(data, "confirmPassword")) {
-          const confirmation = confirmationOf(event.currentTarget)
-          confirmation?.setCustomValidity(t("errors.passwordMatch"))
-          confirmation?.reportValidity()
-          return
-        }
+        const form = event.currentTarget
+        if (!passwordsMatch(form, t("errors.passwordMatch"))) return
+        const data = new FormData(form)
+        const name = splitFullName(textOf(data, "fullName"))
         if (!name) return
         register.mutate({
           ...name,
-          email: text(data, "email"),
-          password,
+          email: textOf(data, "email"),
+          password: textOf(data, "password"),
           locale: locale.catch("tr").parse(i18n.resolvedLanguage),
         })
       }}
@@ -122,6 +111,8 @@ export function SignupForm({
             type="password"
             autoComplete="new-password"
             minLength={passwordRules.minLength}
+            pattern={passwordRules.pattern}
+            title={t("fields.passwordHint")}
             required
           />
           <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
@@ -149,7 +140,17 @@ export function SignupForm({
         </Field>
         <FieldSeparator>{t("or")}</FieldSeparator>
         <Field>
-          <GoogleButton>{t("signup.google")}</GoogleButton>
+          <GoogleButton
+            isDisabled={google.isPending}
+            onPress={() => {
+              google.mutate()
+            }}
+          >
+            {t("signup.google")}
+          </GoogleButton>
+          {google.isError ? (
+            <FieldError>{t("signup.failed")}</FieldError>
+          ) : null}
           <FieldDescription className="px-6 text-center">
             {t("signup.haveAccount")}{" "}
             <Link href="/auth/login">{t("signup.signIn")}</Link>

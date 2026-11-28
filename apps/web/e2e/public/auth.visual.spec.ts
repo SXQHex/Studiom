@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { authPages, openAuthPage } from "../support/auth-pages"
 import { freezeClock } from "../support/clock"
 
 test("sign in", async ({ page }) => {
@@ -19,3 +20,11 @@ test("sign up", async ({ page }) => {
   ).toBeVisible()
   await expect(page).toHaveScreenshot("sign-up.png")
 })
+
+for (const target of authPages) {
+  test(target.name, async ({ page }) => {
+    await freezeClock(page)
+    await openAuthPage(page, target)
+    await expect(page).toHaveScreenshot(`${target.name}.png`)
+  })
+}

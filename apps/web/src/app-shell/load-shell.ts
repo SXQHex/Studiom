@@ -19,7 +19,12 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
     throw redirect({ to: "/auth/login" })
   }
   const { person, bindings } = session
+  if (bindings.length === 0) throw redirect({ to: "/auth/no-access" })
   const selection = shellBindings(shell, bindings)
+  // The Platform shell asks for the second factor again (ADR-001).
+  if (shell === "platform" && selection && !session.platformVerified) {
+    throw redirect({ to: "/auth/step-up" })
+  }
   const personName = `${person.firstName} ${person.lastName}`
   const context: ModuleContext = { bindings }
   const tenant =

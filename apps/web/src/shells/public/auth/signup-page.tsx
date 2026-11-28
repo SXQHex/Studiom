@@ -1,34 +1,44 @@
+import { useMutation } from "@tanstack/react-query"
+import { resendVerification } from "@workspace/contracts/auth"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { LinkButton } from "@workspace/ui/components/button"
+import { callOperation } from "@/api/client"
 
-import { AuthHeading, AuthLayout } from "./auth-layout"
+import { AuthLayout } from "./auth-layout"
+import { SentStep } from "./sent-step"
 import { SignupForm, type SentLink } from "./signup-form"
 
 export function SignupPage() {
   const { t } = useTranslation("public-auth")
   const [sent, setSent] = useState<SentLink | null>(null)
+  const resend = useMutation({
+    mutationFn: (email: string) => callOperation(resendVerification, { email }),
+    onSuccess: ({ previewToken }, email) => {
+      setSent({ email, previewToken })
+    },
+  })
 
   return (
     <AuthLayout>
       {sent === null ? (
         <SignupForm onSent={setSent} />
       ) : (
-        <div className="flex flex-col gap-6">
-          <AuthHeading
-            title={t("sent.title")}
-            hint={t("sent.text", { email: sent.email })}
-          />
-          {sent.previewToken === null ? null : (
-            <LinkButton href={`/auth/verify?token=${sent.previewToken}`}>
-              {t("sent.preview")}
-            </LinkButton>
-          )}
-          <LinkButton href="/auth/login" variant="outline">
-            {t("sent.back")}
-          </LinkButton>
-        </div>
+        <SentStep
+          hint={t("sent.text", { email: sent.email })}
+          previewHref={
+            sent.previewToken === null
+              ? null
+              : `/auth/verify?token=${sent.previewToken}`
+          }
+          resend={{
+            send: () => {
+              resend.mutate(sent.email)
+            },
+            isPending: resend.isPending,
+            isDone: resend.isSuccess,
+          }}
+        />
       )}
     </AuthLayout>
   )
