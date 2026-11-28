@@ -125,6 +125,18 @@ describe.each(instants)("dataset around %s", (now) => {
     }
   })
 
+  test("every seeded discount is on record and frozen packages say until when", () => {
+    for (const pkg of data.packages) {
+      const template = templates.get(pkg.templateId)
+      if (!template) throw new Error("dangling package")
+      if (pkg.price.amountMinor < template.suggestedPrice.amountMinor) {
+        expect(data.exceptions.some((e) => e.packageId === pkg.id)).toBe(true)
+      }
+      expect(pkg.status === "frozen").toBe(pkg.freeze !== null)
+    }
+    expect(data.packages.some((p) => p.status === "frozen")).toBe(true)
+  })
+
   test("past sessions have attendance with its taker, future ones none", () => {
     for (const b of data.bookings) {
       const session = sessions.get(b.sessionId)

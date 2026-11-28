@@ -464,7 +464,10 @@ export function bookingHandlers(
             centerId: center.id,
             kind: "retroactive_attendance",
             actorPersonId: actorId,
+            actorBindingId: manager.id,
             subjectPersonId: booking.personId,
+            packageId: booking.packageId,
+            amount: null,
             reason,
             createdAt: now().toISOString(),
           })
