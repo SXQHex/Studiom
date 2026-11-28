@@ -6,6 +6,7 @@ import {
   paymentRecord,
 } from "@workspace/contracts/finance"
 import type { Operation } from "@workspace/contracts/operation"
+import { peopleProfile } from "@workspace/contracts/profile"
 import {
   bookingsCancel,
   bookingsCreate,
@@ -264,8 +265,8 @@ describe("freezing", () => {
     expect(ended).toMatchObject({
       status: "active",
       freeze: null,
-      freezeDaysUsed: 3,
-      expiresOn: "2027-01-17",
+      freezeDaysUsed: 10,
+      expiresOn: "2027-01-24",
     })
     await refused(packageUnfreeze, { packageId: pkg.id }, "not_frozen")
   })
@@ -313,6 +314,14 @@ describe("freezing", () => {
     mock.setNow(new Date("2026-12-05T06:00:00.000Z"))
     const { items } = await ok(packagesList, { personId: pkg.personId })
     expect(items.find((p) => p.id === pkg.id)?.status).toBe("active")
+    const profile = await ok(peopleProfile, {
+      organizationId: pkg.organizationId,
+      personId: pkg.personId,
+    })
+    expect(profile.packages.find((p) => p.id === pkg.id)).toMatchObject({
+      status: "active",
+      freeze: null,
+    })
   })
 
   test("a plan or a package without freezing refuses", async () => {

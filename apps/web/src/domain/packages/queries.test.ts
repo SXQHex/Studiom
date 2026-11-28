@@ -52,7 +52,7 @@ test("read the price, sell, freeze and thaw a package", async () => {
     packagesQuery({ personId: member.personId })
   )
   expect(owned.items.find((p) => p.id === packageId)).toMatchObject({
-    freezeDaysUsed: 0,
+    freeze: null,
     status: "active",
   })
 })

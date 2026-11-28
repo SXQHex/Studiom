@@ -6,6 +6,8 @@ import {
 } from "@workspace/contracts/profile"
 
 import { organizationUsage } from "../usage"
+import { asOf } from "../rules/finance"
+import { localToday } from "../seed/clock"
 import type { Lookups } from "./lookups"
 import {
   handle,
@@ -48,7 +50,13 @@ export function peopleHandlers(
       return {
         person,
         bindings,
-        packages: db.packages.findMany((q) => q.where(own)),
+        // A finished freeze reads the same here as in the package list.
+        packages: db.packages
+          .findMany((q) => q.where(own))
+          .map((p) => {
+            const timeZone = lookups.centerOf(p.centerId)?.timeZone ?? "UTC"
+            return asOf(p, localToday(now(), timeZone))
+          }),
         bookings: db.bookings
           .findMany((q) => q.where({ personId }))
           .flatMap((booking) => {

@@ -444,24 +444,20 @@ export function financeHandlers(
       })
     ),
 
+    // Ending early only lifts the freeze: the extended validity stays, so no
+    // booking made in it falls outside the package. Giving days back is the backend's.
     handle(packageUnfreeze, ({ packageId }) =>
       write(async () => {
         const found = forPackage(packageId)
         if (found instanceof Response) return found
-        const { pkg, who } = found
+        const { pkg } = found
         if (pkg.status !== "frozen" || pkg.freeze === null) {
           return refuse("not_frozen")
         }
-        const today = who.today.toString()
-        const unused = daysBetween(today, pkg.freeze.until)
         return savePackage(
           Object.assign({}, pkg, {
             status: statusByCredits(pkg),
             freeze: null,
-            freezeDaysUsed: Math.max(0, pkg.freezeDaysUsed - unused),
-            expiresOn: who.today
-              .add({ days: daysBetween(today, pkg.expiresOn) - unused })
-              .toString(),
           })
         )
       })

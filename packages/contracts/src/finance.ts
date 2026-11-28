@@ -71,7 +71,7 @@ export const packageFreeze = defineOperation("package_freeze_v1", {
   }),
 })
 
-/** Ends a running freeze today; the unused days are given back. */
+/** Ends a running freeze today. */
 export const packageUnfreeze = defineOperation("package_unfreeze_v1", {
   request: z.object({ packageId: id }),
   response: soldPackage,
