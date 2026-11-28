@@ -202,8 +202,10 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T24: `domain/packages` ve `domain/finance`
 
 - [ ] Paket (satılmış hak) modeli: satış, yenileme, dondurma ve değişiklik (yetenekle açılır), telafi sayısı.
-- [ ] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
-- [ ] İstisna sınıfındaki her işlem gerekçe ister ve bir istisna olayı üretir.
+- [x] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
+- [x] İstisna sınıfındaki her işlem gerekçe ister ve bir istisna olayı üretir.
+
+Satış, yenileme, dondurma, finans ve istisna kayıtları sorgu, eylem ve form şeması olarak hazırdır. Açık kalanlar: paket değişikliği, telafi hakkının kullanımı ve yanlış tahsilatın iptali.
 
 **Bağımlılık:** T10 · **Boyut:** M
 
