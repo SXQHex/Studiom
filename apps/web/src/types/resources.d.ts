@@ -198,7 +198,7 @@ export default interface Resources {
     "login": {
       "failed": "Giriş yapılamadı. Tekrar dene.",
       "forgot": "Parolanı mı unuttun?",
-      "github": "GitHub ile giriş yap",
+      "google": "Google ile giriş yap",
       "hint": "Giriş yapmak için e-posta adresini yaz.",
       "noAccount": "Hesabın yok mu?",
       "signUp": "Hesap oluştur",
@@ -219,7 +219,7 @@ export default interface Resources {
     },
     "signup": {
       "failed": "Hesap oluşturulamadı. Tekrar dene.",
-      "github": "GitHub ile kayıt ol",
+      "google": "Google ile kayıt ol",
       "haveAccount": "Zaten hesabın var mı?",
       "hint": "Hesabını oluşturmak için aşağıdaki formu doldur.",
       "signIn": "Giriş yap",

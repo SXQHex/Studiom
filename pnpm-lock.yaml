@@ -409,6 +409,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/google-sans':
+        specifier: 5.3.2
+        version: 5.3.2
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -852,6 +855,9 @@ packages:
 
   '@fontsource-variable/geist@5.3.0':
     resolution: {integrity: sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==}
+
+  '@fontsource/google-sans@5.3.2':
+    resolution: {integrity: sha512-IwR9hZgU1LUi0RAkhlqb+mCflPi/dU3ZJRUfznUW9TwgGXS2mEOeCptvVKVy/jRqhCJgwHYWvKHM9DU3/N4xsQ==}
 
   '@formatjs/icu-messageformat-parser@3.5.23':
     resolution: {integrity: sha512-iB1fYfhtSGd8uH9A8b1m01Ujcv6QtQnJasefP3jPApmz72L/zNipzf3BdoinTMd1xuviVChjUJWL60iTwjUQ+w==}
@@ -4525,6 +4531,8 @@ snapshots:
   '@faker-js/faker@10.6.0': {}
 
   '@fontsource-variable/geist@5.3.0': {}
+
+  '@fontsource/google-sans@5.3.2': {}
 
   '@formatjs/icu-messageformat-parser@3.5.23':
     dependencies:

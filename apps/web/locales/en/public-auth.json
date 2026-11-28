@@ -16,7 +16,7 @@
   "login": {
     "failed": "Could not sign in. Try again.",
     "forgot": "Forgot your password?",
-    "github": "Login with GitHub",
+    "google": "Sign in with Google",
     "hint": "Enter your email below to sign in to your account.",
     "noAccount": "No account yet?",
     "signUp": "Create an account",
@@ -37,7 +37,7 @@
   },
   "signup": {
     "failed": "Could not create the account. Try again.",
-    "github": "Sign up with GitHub",
+    "google": "Sign up with Google",
     "haveAccount": "Already have an account?",
     "hint": "Fill in the form below to create your account.",
     "signIn": "Sign in",
