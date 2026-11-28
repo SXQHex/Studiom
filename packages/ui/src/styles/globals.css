@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+/* Only the Google sign-in button uses it (Google branding rules). */
+@import "@fontsource/google-sans/500.css";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";
@@ -51,6 +53,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: "Geist Variable", sans-serif;
+  --font-google: "Google Sans", sans-serif;
 }
 
 /* Neutral palette of the prototype. The only accent is --now. */

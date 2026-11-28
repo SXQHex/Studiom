@@ -11,7 +11,13 @@ export interface MockContext {
   /** The scenario of the page that sent the request. */
   scenario: () => Scenario | null
   /** The signed-in person; the browser keeps it for the tab's lifetime. */
-  auth: { get(): string | null; set(personId: string | null): void }
+  auth: {
+    get(): string | null
+    /** Signing in or out also drops the Platform verification. */
+    set(personId: string | null): void
+    platformVerified(): boolean
+    verifyPlatform(): void
+  }
   /** The current instant; tests pin it. */
   now: () => Date
 }

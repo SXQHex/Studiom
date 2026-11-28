@@ -1,0 +1,205 @@
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+import { enterCode } from "../support/sign-in"
+
+const heading = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 1, name })
+
+const fill = (page: Page, label: string, value: string) =>
+  page.getByLabel(label, { exact: true }).fill(value)
+
+const press = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click()
+
+async function clickTimes(button: Locator, times: number): Promise<void> {
+  if (times === 0) return
+  await button.click()
+  await clickTimes(button, times - 1)
+}
+
+test("a shell sends a signed-out visitor to sign in", async ({ page }) => {
+  await page.goto("/studio/center/program/calendar")
+  await expect(page).toHaveURL(/\/auth\/login$/)
+  await expect(
+    page.getByRole("list", { name: "Örnek kullanıcılar" })
+  ).toBeVisible()
+})
+
+test("a wrong e-mail is refused with a message", async ({ page }) => {
+  await page.goto("/auth/login")
+  await fill(page, "E-posta", "yok@example.com")
+  await fill(page, "Parola", "herhangi")
+  await press(page, "Giriş yap")
+  await expect(page.getByRole("alert")).toHaveText(
+    "E-posta ya da parola hatalı."
+  )
+})
+
+test("a new account is verified and has no access yet", async ({ page }) => {
+  await page.goto("/auth/login")
+  await page.getByRole("link", { name: "Hesap oluştur" }).click()
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+
+  // The block relies on the browser's own validation: nothing is sent.
+  await fill(page, "Ad soyad", "Lale")
+  await press(page, "Hesap oluştur")
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByLabel("Ad soyad")).toHaveJSProperty(
+    "validity.patternMismatch",
+    true
+  )
+
+  await fill(page, "Ad soyad", "Lale Aksoy")
+  await fill(page, "E-posta", "lale@example.com")
+  await fill(page, "Parola", "Dans-Gecesi-1")
+  await fill(page, "Parola tekrar", "Dans-Gunleri-1")
+  await press(page, "Hesap oluştur")
+  await expect(page.getByLabel("Parola tekrar")).toHaveJSProperty(
+    "validationMessage",
+    "Parolalar aynı değil."
+  )
+  await fill(page, "Parola tekrar", "Dans-Gecesi-1")
+  await press(page, "Hesap oluştur")
+
+  await expect(heading(page, "E-postanı kontrol et")).toBeVisible()
+  await press(page, "Yeniden gönder")
+  await expect(page.getByRole("status")).toHaveText(
+    "Bağlantı yeniden gönderildi."
+  )
+  await page.getByRole("link", { name: "Bağlantıyı aç (örnek veri)" }).click()
+  await press(page, "E-postayı doğrula")
+
+  await expect(page).toHaveURL(/\/auth\/no-access$/)
+  await expect(heading(page, "Erişimin yok")).toBeVisible()
+  await press(page, "Stüdyoya haber ver")
+  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+})
+
+for (const weak of ["dans-gecesi-1", "DANS-GECESI-1", "Dans-Gecesi"]) {
+  test(`the browser refuses the password ${weak}`, async ({ page }) => {
+    await page.goto("/auth/signup")
+    const password = page.getByLabel("Parola", { exact: true })
+    await password.fill(weak)
+    await expect(password).toHaveJSProperty("validity.patternMismatch", true)
+    // Turkish capitals and small letters count.
+    await password.fill("İlkGece1")
+    await expect(password).toHaveJSProperty("validity.valid", true)
+  })
+}
+
+test("a forgotten password is replaced through the link", async ({ page }) => {
+  await page.goto("/auth/login")
+  await page.getByRole("link", { name: "Parolanı mı unuttun?" }).click()
+  await expect(heading(page, "Parolanı mı unuttun?")).toBeVisible()
+  await fill(page, "E-posta", "ece.sahin@example.com")
+  await press(page, "Bağlantı gönder")
+  await expect(heading(page, "E-postanı kontrol et")).toBeVisible()
+  await page.getByRole("link", { name: "Bağlantıyı aç (örnek veri)" }).click()
+
+  await fill(page, "Yeni parola", "Yeni-Parola-1")
+  await fill(page, "Parola tekrar", "Yeni-Parola-1")
+  await press(page, "Parolayı kaydet")
+  await expect(heading(page, "Parolan güncellendi")).toBeVisible()
+
+  await page.getByRole("link", { name: "Giriş yap" }).click()
+  await fill(page, "E-posta", "ece.sahin@example.com")
+  await fill(page, "Parola", "Yeni-Parola-1")
+  await press(page, "Giriş yap")
+  await expect(page).toHaveURL(/\/me\/home$/)
+})
+
+test("a Platform account passes the second factor twice", async ({ page }) => {
+  await page.goto("/auth/login")
+  await fill(page, "E-posta", "selin.koc@example.com")
+  await fill(page, "Parola", "herhangi")
+  await press(page, "Giriş yap")
+  await expect(heading(page, "İki adımlı doğrulama")).toBeVisible()
+
+  await fill(page, "Doğrulama kodu", "000000")
+  await press(page, "Doğrula")
+  await expect(page.getByRole("alert")).toHaveText(
+    "Kod geçersiz ya da süresi doldu."
+  )
+  await press(page, "Kurtarma kodu kullan")
+  await fill(page, "Kurtarma kodu", "abcd-1234")
+  await press(page, "Doğrula")
+
+  // Entering Platform asks again (ADR-001).
+  await expect(heading(page, "Yeniden doğrulama")).toBeVisible()
+  await enterCode(page)
+  await expect(page).toHaveURL(/\/platform\//)
+})
+
+test("five wrong codes end the sign-in", async ({ page }) => {
+  await page.goto("/auth/login")
+  await page.getByRole("button", { name: "Platform yöneticisi" }).click()
+  await expect(heading(page, "Yeniden doğrulama")).toBeVisible()
+  const code = page.getByLabel("Doğrulama kodu", { exact: true })
+  const submit = page.getByRole("button", { name: "Doğrula", exact: true })
+  await code.fill("000000")
+  // A click waits until the button is enabled again.
+  await clickTimes(submit, 5)
+  await expect(heading(page, "Çok fazla hatalı kod")).toBeVisible()
+})
+
+test("an invitation opens the account in the studio", async ({ page }) => {
+  await page.goto("/auth/invite?token=ornek-davet")
+  await expect(heading(page, "Daveti kabul et")).toBeVisible()
+  await expect(page.getByLabel("E-posta")).toHaveAttribute("readonly", "")
+  await fill(page, "Parola", "Davetli-Uye-1")
+  // The terms are required: nothing is sent without them.
+  await press(page, "Daveti kabul et")
+  await expect(heading(page, "Daveti kabul et")).toBeVisible()
+  await page.getByText("Kullanım şartlarını kabul ediyorum").click()
+  await expect(page.getByRole("checkbox")).toBeChecked()
+  await press(page, "Daveti kabul et")
+  await expect(page).toHaveURL(/\/me\/home$/)
+})
+
+test("an expired invitation asks the studio", async ({ page }) => {
+  await page.goto("/auth/invite?token=suresi-dolmus-davet")
+  await expect(page).toHaveURL(/\/auth\/invite-expired$/)
+  await press(page, "Stüdyoya haber ver")
+  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+  await page.getByRole("link", { name: "Girişe dön" }).click()
+  await expect(page).toHaveURL(/\/auth\/login$/)
+})
+
+test("Google opens an account on sign-up only", async ({ page }) => {
+  await page.goto("/auth/login")
+  await press(page, "Google ile giriş yap")
+  await expect(page.getByRole("alert")).toHaveText(
+    "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur."
+  )
+  await page.getByRole("link", { name: "Hesap oluştur" }).click()
+  await press(page, "Google ile kayıt ol")
+  await expect(page).toHaveURL(/\/auth\/no-access$/)
+})
+
+const sampleUsers = [
+  ["Deniz Aydın", "auth/step-up"],
+  ["Selin Koç", "auth/step-up"],
+  ["Ayşe Demir", "studio/"],
+  ["Mert Yılmaz", "studio/"],
+  ["Ozan Güneş", "studio/"],
+  ["Anna Schneider", "studio/"],
+  ["Zeynep Arslan", "studio/"],
+  ["Can Öztürk", "me/"],
+  ["İpek Şen", "me/"],
+  ["Ece Şahin", "me/"],
+  ["Cem Tekin", "studio/"],
+] as const
+
+for (const [name, destination] of sampleUsers) {
+  test(`${name} signs in and lands on ${destination}`, async ({ page }) => {
+    await page.goto("/auth/login")
+    await page.getByRole("button", { name }).click()
+    await expect(page).toHaveURL(new RegExp(`/${destination}`))
+  })
+}
+
+test("a verification link that does not work says so", async ({ page }) => {
+  await page.goto("/auth/verify?token=unknown")
+  await press(page, "E-postayı doğrula")
+  await expect(heading(page, "Bağlantı geçersiz")).toBeVisible()
+})

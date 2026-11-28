@@ -9,6 +9,7 @@ export default interface Resources {
     },
     "home": {
       "apiReady": "Örnek veri hizmeti hazır.",
+      "signIn": "Giriş yap",
       "underConstruction": "Yapım aşamasında."
     },
     "loading": {
@@ -19,5 +20,318 @@ export default interface Resources {
       "description": "Bağlantı eski ya da yanlış olabilir.",
       "title": "Sayfa bulunamadı"
     }
+  },
+  "nav": {
+    "center": {
+      "center": {
+        "pages": {
+          "audit": "Denetim",
+          "closures": "Kapanışlar",
+          "reports": "Raporlar",
+          "rooms": "Salonlar",
+          "settings": "Ayarlar",
+          "team": "Ekip"
+        },
+        "title": "Merkez"
+      },
+      "people": {
+        "pages": {
+          "applications": "Başvurular",
+          "inbox": "Gelen kutusu",
+          "leads": "Adaylar",
+          "members": "Üyeler"
+        },
+        "title": "Kişiler"
+      },
+      "program": {
+        "pages": {
+          "calendar": "Takvim",
+          "events": "Etkinlikler",
+          "privateRequests": "Özel seans talepleri",
+          "waitlists": "Bekleme listeleri"
+        },
+        "title": "Program"
+      },
+      "sales": {
+        "pages": {
+          "debts": "Borçlar",
+          "packagePrices": "Paket fiyatları",
+          "payroll": "Hakediş",
+          "sales": "Satışlar ve tahsilat",
+          "settlement": "Mutabakat"
+        },
+        "title": "Satış"
+      },
+      "today": {
+        "pages": {
+          "today": "Bugün"
+        },
+        "title": "Bugün"
+      }
+    },
+    "me": {
+      "account": {
+        "pages": {
+          "account": "Hesabım"
+        },
+        "title": "Hesabım"
+      },
+      "home": {
+        "pages": {
+          "home": "Ana sayfa"
+        },
+        "title": "Ana sayfa"
+      },
+      "program": {
+        "pages": {
+          "program": "Program"
+        },
+        "title": "Program"
+      },
+      "requests": {
+        "pages": {
+          "requests": "Talepler"
+        },
+        "title": "Talepler"
+      },
+      "wallet": {
+        "pages": {
+          "wallet": "Cüzdan"
+        },
+        "title": "Cüzdan"
+      }
+    },
+    "organization": {
+      "definitions": {
+        "pages": {
+          "automation": "Otomasyon",
+          "disciplines": "Disiplinler",
+          "documents": "Belgeler",
+          "packages": "Paketler",
+          "policies": "Politikalar",
+          "templates": "Şablonlar ve hatırlatmalar",
+          "workSchedule": "Çalışma takvimi"
+        },
+        "title": "Tanımlar"
+      },
+      "organization": {
+        "pages": {
+          "billing": "Abonelik ve faturalar",
+          "centers": "Merkezler",
+          "overview": "Genel bakış",
+          "ownership": "Sahiplik ve kapatma",
+          "profile": "Profil ve marka",
+          "security": "Güvenlik",
+          "team": "Ekip"
+        },
+        "title": "Organizasyon"
+      },
+      "oversight": {
+        "pages": {
+          "audit": "Denetim",
+          "bookings": "Rezervasyonlar",
+          "calendar": "Takvim",
+          "exceptions": "İstisnalar",
+          "finance": "Finans",
+          "people": "Kişiler",
+          "reports": "Raporlar"
+        },
+        "title": "Gözetim"
+      }
+    },
+    "platform": {
+      "overview": {
+        "pages": {
+          "overview": "Genel bakış"
+        },
+        "title": "Genel bakış"
+      },
+      "subscription": {
+        "pages": {
+          "invoices": "Faturalar ve iadeler",
+          "plans": "Planlar ve fiyatlar",
+          "subscriptions": "Abonelikler"
+        },
+        "title": "Abonelik"
+      },
+      "support": {
+        "pages": {
+          "announcements": "Duyurular",
+          "supportSessions": "Destek oturumları kaydı",
+          "tickets": "Talepler"
+        },
+        "title": "Destek"
+      },
+      "system": {
+        "pages": {
+          "audit": "Platform denetim kaydı",
+          "settings": "Ayarlar",
+          "team": "Platform ekibi"
+        },
+        "title": "Sistem"
+      },
+      "tenants": {
+        "pages": {
+          "organizations": "Organizasyonlar",
+          "suspended": "Askıdakiler",
+          "trials": "Denemeler"
+        },
+        "title": "Kiracılar"
+      }
+    }
+  },
+  "public-auth": {
+    "back": "Girişe dön",
+    "code": {
+      "app": "Doğrulama kodu",
+      "appRule": "6 rakam yaz.",
+      "expiredText": "Yeniden giriş yap.",
+      "expiredTitle": "Doğrulama süresi doldu",
+      "lockedText": "Yeniden giriş yap.",
+      "lockedTitle": "Çok fazla hatalı kod",
+      "mfaHint": "Doğrulama uygulamandaki 6 haneli kodu yaz.",
+      "mfaTitle": "İki adımlı doğrulama",
+      "preview": "Örnek veride kod: {{code}}",
+      "recovery": "Kurtarma kodu",
+      "recoveryHint": "Kurtarma kodlarından birini yaz.",
+      "recoveryRule": "Kodu ABCD-1234 biçiminde yaz.",
+      "stepUpHint": "Platforma girmek için doğrulama uygulamandaki 6 haneli kodu yaz.",
+      "stepUpTitle": "Yeniden doğrulama",
+      "submit": "Doğrula",
+      "useApp": "Uygulama kodu kullan",
+      "useRecovery": "Kurtarma kodu kullan",
+      "wrong": "Kod geçersiz ya da süresi doldu."
+    },
+    "deleted": {
+      "text": "Kişisel bilgilerin kaldırıldı. Mali kayıtlar stüdyoda yasal süre boyunca kalır. Aynı e-postayla yeniden kayıt olabilirsin.",
+      "title": "Hesabın silindi"
+    },
+    "errors": {
+      "fullName": "Adını ve soyadını yaz.",
+      "passwordMatch": "Parolalar aynı değil."
+    },
+    "expired": {
+      "text": "Davet bağlantıları 7 gün geçerlidir. Stüdyodan yeni bir davet iste.",
+      "title": "Davetin süresi dolmuş"
+    },
+    "failed": "İşlem yapılamadı. Tekrar dene.",
+    "fields": {
+      "confirmPassword": "Parola tekrar",
+      "confirmPasswordHint": "Parolanı doğrula.",
+      "email": "E-posta",
+      "emailHint": "Seninle iletişim için kullanacağız. E-posta adresini başkasıyla paylaşmayız.",
+      "fullName": "Ad soyad",
+      "fullNameExample": "Ayşe Demir",
+      "newPassword": "Yeni parola",
+      "password": "Parola",
+      "passwordHint": "En az 8 karakter; büyük harf, küçük harf ve rakam içermeli."
+    },
+    "forgot": {
+      "hint": "E-posta adresini yaz, sıfırlama bağlantısı gönderelim.",
+      "sent": "{{email}} kayıtlıysa sıfırlama bağlantısı gönderdik. Bağlantı 30 dakika geçerlidir.",
+      "submit": "Bağlantı gönder",
+      "title": "Parolanı mı unuttun?"
+    },
+    "invite": {
+      "emailHint": "Davetin gittiği adres.",
+      "hint": "{{studio}} seni {{role}} olarak davet etti.",
+      "roles": {
+        "assistant": "Eğitmen asistanı",
+        "centerManager": "Merkez yöneticisi",
+        "instructor": "Eğitmen",
+        "member": "Üye",
+        "orgManager": "Organizasyon yöneticisi",
+        "owner": "Sahip",
+        "staff": "Personel"
+      },
+      "submit": "Daveti kabul et",
+      "terms": "Kullanım şartlarını kabul ediyorum",
+      "title": "Daveti kabul et"
+    },
+    "link": {
+      "invalidText": "Süresi dolmuş ya da daha önce kullanılmış olabilir.",
+      "invalidTitle": "Bağlantı geçersiz"
+    },
+    "login": {
+      "failed": "Giriş yapılamadı. Tekrar dene.",
+      "forgot": "Parolanı mı unuttun?",
+      "google": "Google ile giriş yap",
+      "googleUnknown": "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur.",
+      "hint": "Giriş yapmak için e-posta adresini yaz.",
+      "noAccount": "Hesabın yok mu?",
+      "signUp": "Hesap oluştur",
+      "submit": "Giriş yap",
+      "title": "Hesabına giriş yap",
+      "wrong": "E-posta ya da parola hatalı."
+    },
+    "noAccess": {
+      "text": "Bu hesap hiçbir stüdyoya bağlı değil ya da erişimin kaldırıldı. Stüdyodan yeni bir davet iste.",
+      "title": "Erişimin yok"
+    },
+    "notify": {
+      "send": "Stüdyoya haber ver",
+      "sent": "Stüdyoya haber verildi."
+    },
+    "or": "Ya da şununla devam et",
+    "reset": {
+      "again": "Yeni bağlantı iste",
+      "doneText": "Diğer oturumlar kapatıldı. Yeni parolayla giriş yap.",
+      "doneTitle": "Parolan güncellendi",
+      "hint": "Bu bağlantı tek kullanımlıktır. Parolan değişince diğer oturumlar kapanır.",
+      "submit": "Parolayı kaydet",
+      "title": "Yeni parola belirle"
+    },
+    "sample": {
+      "hint": "Örnek veriyle denemek için birini seç.",
+      "title": "Örnek kullanıcılar"
+    },
+    "sent": {
+      "preview": "Bağlantıyı aç (örnek veri)",
+      "resend": "Yeniden gönder",
+      "resent": "Bağlantı yeniden gönderildi.",
+      "text": "{{email}} adresine bir doğrulama bağlantısı gönderdik.",
+      "title": "E-postanı kontrol et"
+    },
+    "signup": {
+      "failed": "Hesap oluşturulamadı. Tekrar dene.",
+      "google": "Google ile kayıt ol",
+      "haveAccount": "Zaten hesabın var mı?",
+      "hint": "Hesabını oluşturmak için aşağıdaki formu doldur.",
+      "signIn": "Giriş yap",
+      "submit": "Hesap oluştur",
+      "title": "Hesabını oluştur"
+    },
+    "verify": {
+      "again": "Yeniden kayıt ol",
+      "submit": "E-postayı doğrula",
+      "text": "Hesabını açmak için adresini doğrula.",
+      "title": "E-postanı doğrula"
+    }
+  },
+  "shell": {
+    "close": "Kapat",
+    "forbiddenText": "Erişim gerekiyorsa stüdyo yöneticisine yaz.",
+    "forbiddenTitle": "Bu sayfaya erişimin yok",
+    "highContrast": "Yüksek kontrast",
+    "me": "Ben",
+    "modules": "Modüller",
+    "noNotifications": "Yeni bildirim yok",
+    "noShellText": "Başka bir kullanıcıyla giriş yap.",
+    "noShellTitle": "Bu alana erişimin yok",
+    "notDrawn": "Bu sayfa henüz çizilmedi",
+    "notifications": "Bildirimler",
+    "pages": "Sayfalar",
+    "planText": "Planı yükseltmek için organizasyon sahibine başvur.",
+    "planTitle": "{{page}} mevcut planında yok",
+    "platform": "Platform",
+    "studio": "Stüdyo",
+    "switchUser": "Kullanıcı değiştir",
+    "theme": "Tema",
+    "themeDark": "Koyu",
+    "themeLight": "Açık",
+    "themeSystem": "Sistem",
+    "toggleSidebar": "Menüyü daralt veya genişlet",
+    "unboundText": "Bir stüdyodan davet geldiğinde seansların burada görünür.",
+    "unboundTitle": "Henüz bir stüdyoya bağlı değilsin"
   }
 }

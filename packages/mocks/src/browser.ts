@@ -6,6 +6,7 @@ import { generateDataset } from "./seed/generate"
 import { createDb } from "./store"
 
 const authKey = "studiom.mock.personId"
+const verifiedKey = "studiom.mock.platformVerified"
 
 /** Keeps the signed-in sample person for the tab; storage may be unavailable. */
 const tabAuth = {
@@ -18,10 +19,25 @@ const tabAuth = {
   },
   set(personId: string | null) {
     try {
+      sessionStorage.removeItem(verifiedKey)
       if (personId === null) sessionStorage.removeItem(authKey)
       else sessionStorage.setItem(authKey, personId)
     } catch {
       // Without storage the sign-in lasts until the next reload.
+    }
+  },
+  platformVerified(): boolean {
+    try {
+      return sessionStorage.getItem(verifiedKey) === "yes"
+    } catch {
+      return false
+    }
+  },
+  verifyPlatform() {
+    try {
+      sessionStorage.setItem(verifiedKey, "yes")
+    } catch {
+      // Without storage the Platform shell asks again.
     }
   },
 }

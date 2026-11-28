@@ -10,33 +10,255 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as StudioRouteImport } from './routes/studio'
+import { Route as AuthAccountDeletedRouteImport } from './routes/auth/account-deleted'
+import { Route as AuthForgotRouteImport } from './routes/auth/forgot'
+import { Route as AuthInviteRouteImport } from './routes/auth/invite'
+import { Route as AuthInviteExpiredRouteImport } from './routes/auth/invite-expired'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthMfaRouteImport } from './routes/auth/mfa'
+import { Route as AuthNoAccessRouteImport } from './routes/auth/no-access'
+import { Route as AuthResetRouteImport } from './routes/auth/reset'
+import { Route as AuthSignupRouteImport } from './routes/auth/signup'
+import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
+import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
+import { Route as MeModuleRouteImport } from './routes/me/$module'
+import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
+import { Route as StudioGroupModulePageRouteImport } from './routes/studio/$group.$module.$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAccountDeletedRoute = AuthAccountDeletedRouteImport.update({
+  id: '/auth/account-deleted',
+  path: '/auth/account-deleted',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/auth/forgot',
+  path: '/auth/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthInviteRoute = AuthInviteRouteImport.update({
+  id: '/auth/invite',
+  path: '/auth/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthInviteExpiredRoute = AuthInviteExpiredRouteImport.update({
+  id: '/auth/invite-expired',
+  path: '/auth/invite-expired',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthMfaRoute = AuthMfaRouteImport.update({
+  id: '/auth/mfa',
+  path: '/auth/mfa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthNoAccessRoute = AuthNoAccessRouteImport.update({
+  id: '/auth/no-access',
+  path: '/auth/no-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth/reset',
+  path: '/auth/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthStepUpRoute = AuthStepUpRouteImport.update({
+  id: '/auth/step-up',
+  path: '/auth/step-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/auth/verify',
+  path: '/auth/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeModuleRoute = MeModuleRouteImport.update({
+  id: '/$module',
+  path: '/$module',
+  getParentRoute: () => MeRoute,
+} as any)
+const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
+  id: '/$module/$page',
+  path: '/$module/$page',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const StudioGroupModulePageRoute = StudioGroupModulePageRouteImport.update({
+  id: '/$group/$module/$page',
+  path: '/$group/$module/$page',
+  getParentRoute: () => StudioRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/me': typeof MeRouteWithChildren
+  '/platform': typeof PlatformRouteWithChildren
+  '/studio': typeof StudioRouteWithChildren
+  '/auth/account-deleted': typeof AuthAccountDeletedRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/invite': typeof AuthInviteRoute
+  '/auth/invite-expired': typeof AuthInviteExpiredRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/mfa': typeof AuthMfaRoute
+  '/auth/no-access': typeof AuthNoAccessRoute
+  '/auth/reset': typeof AuthResetRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/step-up': typeof AuthStepUpRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/me/$module': typeof MeModuleRoute
+  '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/me': typeof MeRouteWithChildren
+  '/platform': typeof PlatformRouteWithChildren
+  '/studio': typeof StudioRouteWithChildren
+  '/auth/account-deleted': typeof AuthAccountDeletedRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/invite': typeof AuthInviteRoute
+  '/auth/invite-expired': typeof AuthInviteExpiredRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/mfa': typeof AuthMfaRoute
+  '/auth/no-access': typeof AuthNoAccessRoute
+  '/auth/reset': typeof AuthResetRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/step-up': typeof AuthStepUpRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/me/$module': typeof MeModuleRoute
+  '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/me': typeof MeRouteWithChildren
+  '/platform': typeof PlatformRouteWithChildren
+  '/studio': typeof StudioRouteWithChildren
+  '/auth/account-deleted': typeof AuthAccountDeletedRoute
+  '/auth/forgot': typeof AuthForgotRoute
+  '/auth/invite': typeof AuthInviteRoute
+  '/auth/invite-expired': typeof AuthInviteExpiredRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/mfa': typeof AuthMfaRoute
+  '/auth/no-access': typeof AuthNoAccessRoute
+  '/auth/reset': typeof AuthResetRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/step-up': typeof AuthStepUpRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/me/$module': typeof MeModuleRoute
+  '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/me'
+    | '/platform'
+    | '/studio'
+    | '/auth/account-deleted'
+    | '/auth/forgot'
+    | '/auth/invite'
+    | '/auth/invite-expired'
+    | '/auth/login'
+    | '/auth/mfa'
+    | '/auth/no-access'
+    | '/auth/reset'
+    | '/auth/signup'
+    | '/auth/step-up'
+    | '/auth/verify'
+    | '/me/$module'
+    | '/platform/$module/$page'
+    | '/studio/$group/$module/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/me'
+    | '/platform'
+    | '/studio'
+    | '/auth/account-deleted'
+    | '/auth/forgot'
+    | '/auth/invite'
+    | '/auth/invite-expired'
+    | '/auth/login'
+    | '/auth/mfa'
+    | '/auth/no-access'
+    | '/auth/reset'
+    | '/auth/signup'
+    | '/auth/step-up'
+    | '/auth/verify'
+    | '/me/$module'
+    | '/platform/$module/$page'
+    | '/studio/$group/$module/$page'
+  id:
+    | '__root__'
+    | '/'
+    | '/me'
+    | '/platform'
+    | '/studio'
+    | '/auth/account-deleted'
+    | '/auth/forgot'
+    | '/auth/invite'
+    | '/auth/invite-expired'
+    | '/auth/login'
+    | '/auth/mfa'
+    | '/auth/no-access'
+    | '/auth/reset'
+    | '/auth/signup'
+    | '/auth/step-up'
+    | '/auth/verify'
+    | '/me/$module'
+    | '/platform/$module/$page'
+    | '/studio/$group/$module/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MeRoute: typeof MeRouteWithChildren
+  PlatformRoute: typeof PlatformRouteWithChildren
+  StudioRoute: typeof StudioRouteWithChildren
+  AuthAccountDeletedRoute: typeof AuthAccountDeletedRoute
+  AuthForgotRoute: typeof AuthForgotRoute
+  AuthInviteRoute: typeof AuthInviteRoute
+  AuthInviteExpiredRoute: typeof AuthInviteExpiredRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthMfaRoute: typeof AuthMfaRoute
+  AuthNoAccessRoute: typeof AuthNoAccessRoute
+  AuthResetRoute: typeof AuthResetRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+  AuthStepUpRoute: typeof AuthStepUpRoute
+  AuthVerifyRoute: typeof AuthVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +270,177 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/platform': {
+      id: '/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/account-deleted': {
+      id: '/auth/account-deleted'
+      path: '/auth/account-deleted'
+      fullPath: '/auth/account-deleted'
+      preLoaderRoute: typeof AuthAccountDeletedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/forgot': {
+      id: '/auth/forgot'
+      path: '/auth/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/invite': {
+      id: '/auth/invite'
+      path: '/auth/invite'
+      fullPath: '/auth/invite'
+      preLoaderRoute: typeof AuthInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/invite-expired': {
+      id: '/auth/invite-expired'
+      path: '/auth/invite-expired'
+      fullPath: '/auth/invite-expired'
+      preLoaderRoute: typeof AuthInviteExpiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/mfa': {
+      id: '/auth/mfa'
+      path: '/auth/mfa'
+      fullPath: '/auth/mfa'
+      preLoaderRoute: typeof AuthMfaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/no-access': {
+      id: '/auth/no-access'
+      path: '/auth/no-access'
+      fullPath: '/auth/no-access'
+      preLoaderRoute: typeof AuthNoAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset': {
+      id: '/auth/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/step-up': {
+      id: '/auth/step-up'
+      path: '/auth/step-up'
+      fullPath: '/auth/step-up'
+      preLoaderRoute: typeof AuthStepUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify': {
+      id: '/auth/verify'
+      path: '/auth/verify'
+      fullPath: '/auth/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/$module': {
+      id: '/me/$module'
+      path: '/$module'
+      fullPath: '/me/$module'
+      preLoaderRoute: typeof MeModuleRouteImport
+      parentRoute: typeof MeRoute
+    }
+    '/platform/$module/$page': {
+      id: '/platform/$module/$page'
+      path: '/$module/$page'
+      fullPath: '/platform/$module/$page'
+      preLoaderRoute: typeof PlatformModulePageRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/studio/$group/$module/$page': {
+      id: '/studio/$group/$module/$page'
+      path: '/$group/$module/$page'
+      fullPath: '/studio/$group/$module/$page'
+      preLoaderRoute: typeof StudioGroupModulePageRouteImport
+      parentRoute: typeof StudioRoute
+    }
   }
 }
 
+interface MeRouteChildren {
+  MeModuleRoute: typeof MeModuleRoute
+}
+
+const MeRouteChildren: MeRouteChildren = {
+  MeModuleRoute: MeModuleRoute,
+}
+
+const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
+
+interface PlatformRouteChildren {
+  PlatformModulePageRoute: typeof PlatformModulePageRoute
+}
+
+const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformModulePageRoute: PlatformModulePageRoute,
+}
+
+const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
+  PlatformRouteChildren,
+)
+
+interface StudioRouteChildren {
+  StudioGroupModulePageRoute: typeof StudioGroupModulePageRoute
+}
+
+const StudioRouteChildren: StudioRouteChildren = {
+  StudioGroupModulePageRoute: StudioGroupModulePageRoute,
+}
+
+const StudioRouteWithChildren =
+  StudioRoute._addFileChildren(StudioRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MeRoute: MeRouteWithChildren,
+  PlatformRoute: PlatformRouteWithChildren,
+  StudioRoute: StudioRouteWithChildren,
+  AuthAccountDeletedRoute: AuthAccountDeletedRoute,
+  AuthForgotRoute: AuthForgotRoute,
+  AuthInviteRoute: AuthInviteRoute,
+  AuthInviteExpiredRoute: AuthInviteExpiredRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthMfaRoute: AuthMfaRoute,
+  AuthNoAccessRoute: AuthNoAccessRoute,
+  AuthResetRoute: AuthResetRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  AuthStepUpRoute: AuthStepUpRoute,
+  AuthVerifyRoute: AuthVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

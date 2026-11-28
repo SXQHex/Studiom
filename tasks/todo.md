@@ -15,7 +15,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ## Faz 1: Temel
 
-**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (ilk form) ve FullCalendar (ilk takvim görevi) bekliyor.
+**Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (seans formu, T19; [ADR-022](../docs/decisions/ADR-022-self-sign-up.md)) ve FullCalendar (ilk takvim görevi) bekliyor.
 
 ### T01: Monorepo iskeleti; taslağın referans klasörüne taşınması
 
@@ -66,7 +66,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T07: Durum bileşenleri
 
 - [x] `StateView` (boş, hata, yetkisiz, plan dışı, bulunamadı) ve `LoadingState` (400 ms altında görünmez) `packages/ui` içindedir. Yönlendiricinin hata, bekleme ve bulunamadı ekranları bunları kullanır.
-- [ ] Yetkisiz ve plan dışı metinleri, ilk kullanıldıkları görevde (T11, T12) taslaktaki "durumlar" ekranından eklenir. Kullanılmayan çeviri anahtarı `pnpm check`'i kırar.
+- [x] Yetkisiz ve plan dışı metinleri T12 ile eklendi.
 
 **Bağımlılık:** T06, T09 · **Boyut:** S
 
@@ -103,8 +103,8 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T12: Uygulama kabuk çerçevesi
 
-- [ ] TanStack Router dosya rotaları: `platform`, `studio`, `me`, `public`, `auth`. Kabuk ve modül başına tembel yükleme, niyetle ön yükleme.
-- [ ] Yerleşim: masaüstünde ikon şeridi ve modül paneli, mobilde alt çubuk ve üstte sayfa listesi. Daraltılabilir. Tema düğmesi ve bildirim zili.
+- [x] TanStack Router dosya rotaları: `platform`, `studio`, `me`, `public`, `auth`. Kabuk başına tembel yükleme, niyetle ön yükleme. Çizilmemiş sayfalar tek bir dinamik rotadır; sayfa çizilince kendi rota dosyası onun önüne geçer.
+- [x] Yerleşim: masaüstünde ikon şeridi ve modül paneli (`shadcn add sidebar`), mobilde alt çubuk ve üstte sayfa listesi. Daraltılabilir. Tema (yüksek kontrast dahil) ve bildirim zili. Adresi açılmayan sayfa yetkisiz, plan dışı ya da bulunamadı gösterir.
 
 **Bağımlılık:** T06, T09, T11 · **Boyut:** M
 
@@ -116,8 +116,10 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T14: Giriş yüzeyi
 
-- [ ] Ekranlar: giriş (e-posta + parola, "Google ile devam et" ve mock "Örnek kullanıcılar" hızlı girişi), parolamı unuttum ve yeni parola, MFA, yeniden doğrulama, davet, süresi dolmuş davet, hesap silindi. Metinler taslaktan alınır.
-- [ ] e2e: her örnek kullanıcı giriş yapar ve doğru kabuğa düşer.
+- [x] Giriş (e-posta + parola, "Google ile devam et", mock "Örnek kullanıcılar"), kayıt ve e-posta doğrulama ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md); açık sorular orada). Ekranlar `login-02` / `signup-02` bloklarını izler.
+- [x] Parolamı unuttum ve yeni parola, MFA, yeniden doğrulama, davet, süresi dolmuş davet, erişim yok, hesap silindi. Metinler taslaktan alınır.
+- [x] e2e: her örnek kullanıcı giriş yapar ve doğru kabuğa düşer.
+- [ ] Var olan hesabın daveti kabul etmesi.
 
 **Bağımlılık:** T13 · **Boyut:** M
 
@@ -453,7 +455,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T54: Tam matris sağlamlaştırma
 
 - [ ] Her senaryo için dört profil yeşil.
-- [ ] en, açık tema ve RTL'de smoke testleri.
+- [ ] en, açık tema ve RTL'de smoke testleri. Sağdan sola yazılan bir dil eklenirken Geist'in yanına Noto yedek yazı tipi yeni bir ADR ile değerlendirilir.
 - [ ] Her sayfa × 4 durum için görsel kapsam.
 - [ ] Koyu ve açık temada a11y.
 - [ ] Boyut bütçesi.

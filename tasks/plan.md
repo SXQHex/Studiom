@@ -95,4 +95,6 @@ Her faz bir kontrol noktasıyla biter. Kontrol noktasında tüm kapılar yeşil 
 
 - 2026-11-28: Önizleme ve yayın Cloudflare'de, adres `studiom.fethiyetango.com` (ADR-011).
 - 2026-11-28: Google ile giriş şimdi çizilecek (ADR-004).
+- 2026-11-28: Yeni parola kuralı, "Google ile kayıt ol"un hesap açması, e-posta doğrulama adımı, bağsız hesabın "Erişimin yok" ekranı ve giriş ekranlarının login/signup sayfalarından türetilmesi ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
+- 2026-11-28: Giriş formları tarayıcı doğrulamasıyla kalır; TanStack Form seans formunda (T19) eklenir ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
 - 2026-11-28: Taslak T01'de `docs/reference/prototype-v2/` altına taşınacak.
