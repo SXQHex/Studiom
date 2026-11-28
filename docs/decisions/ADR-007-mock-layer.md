@@ -27,9 +27,9 @@ Kabul edildi
   - Ayrı bir geliştirici paneli yoktur.
 - **Veri kümesi:**
   - 1 platform
-  - **Starter** (yoga): 1 merkez, **97/100** öğrenci
-  - **Pro** (dans + reformer): 1 merkez, 3 salon, **150/250** öğrenci
-  - **Business** (dans, yoga, pilates): 3 merkez, biri `Europe/Berlin`; **300/1.250** öğrenci
+  - **Starter** (yoga): 1 merkez, **97/100** üye
+  - **Pro** (dans + reformer): 1 merkez, 3 salon, **150/250** üye
+  - **Business** (dans, yoga, pilates): 3 merkez, biri `Europe/Berlin`; **300/1.250** üye
   - Bunlara ek olarak eğitmenler, personel ve adaylar.
   - Dört bağlı bir kişi vardır: platform sahibi, org. sahibi, merkez yöneticisi, eğitmen.
 

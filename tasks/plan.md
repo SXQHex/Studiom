@@ -78,14 +78,14 @@ Her faz bir kontrol noktasıyla biter. Kontrol noktasında tüm kapılar yeşil 
 
 ## Riskler ve önlemler
 
-| Risk                                                                                          | Etki   | Önlem                                                                                                             |
-| --------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
-| react-aria + shadcn bileşen boşlukları (örneğin haftalık takvimde sürükleme ve boyutlandırma) | Yüksek | T06'da keşif çalışması yapılır. Takvim react-aria hook'ları üzerine kurulur, taslaktaki etkileşim tarifi korunur. |
-| `@msw/data` kullanımı düşük                                                                   | Orta   | T08'de doğrulanır. Sorun çıkarsa hazır bir seçenek yeniden değerlendirilir (ADR-017).                             |
-| Üretilen rota ağacı ve i18n tipleriyle oxlint, knip ve dependency-cruiser sürtünmesi          | Orta   | Sadece üretilen dosyalar için istisna tanımlanır. Kurallar asla esnetilmez.                                       |
-| WebKit görsel yanlış alarmları                                                                | Orta   | Tabanlar sadece CI Docker'ında üretilir. Yazı tipleri kendi sunucumuzdan gelir. Animasyonlar kapatılır.           |
-| Kapsam büyüklüğü (~80 sayfa × 4 durum)                                                        | Yüksek | Kabuklar arası ortak domain görünümleri kullanılır. Durumlar senaryo ile üretilir. Faz kontrol noktaları konur.   |
-| Çalışma anında düzenlenebilen plan verisinin kapı mantığını karmaşıklaştırması                | Orta   | Tek yetenek kaydı kullanılır ve her kapı ondan geçer. Her plan için e2e kapı testleri yazılır.                    |
+| Risk                                                                                          | Etki   | Önlem                                                                                                                    |
+| --------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| react-aria + shadcn bileşen boşlukları (örneğin haftalık takvimde sürükleme ve boyutlandırma) | Yüksek | Takvim FullCalendar ile kurulur; sınırları ve erişilebilir yol [ADR-018](../docs/decisions/ADR-018-tech-stack.md)'dedir. |
+| `@msw/data` kullanımı düşük                                                                   | Orta   | T08'de doğrulandı ve kullanılıyor (2026-11-28). Sorun çıkarsa ADR-017'ye göre yeniden değerlendirilir.                   |
+| Üretilen rota ağacı ve i18n tipleriyle oxlint, knip ve dependency-cruiser sürtünmesi          | Orta   | Sadece üretilen dosyalar için istisna tanımlanır. Kurallar asla esnetilmez.                                              |
+| WebKit görsel yanlış alarmları                                                                | Orta   | Tabanlar sadece CI Docker'ında üretilir. Yazı tipleri kendi sunucumuzdan gelir. Animasyonlar kapatılır.                  |
+| Kapsam büyüklüğü (~80 sayfa × 4 durum)                                                        | Yüksek | Kabuklar arası ortak domain görünümleri kullanılır. Durumlar senaryo ile üretilir. Faz kontrol noktaları konur.          |
+| Çalışma anında düzenlenebilen plan verisinin kapı mantığını karmaşıklaştırması                | Orta   | Tek yetenek kaydı kullanılır ve her kapı ondan geçer. Her plan için e2e kapı testleri yazılır.                           |
 
 ## Açık sorular
 

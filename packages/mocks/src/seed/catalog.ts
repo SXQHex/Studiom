@@ -281,7 +281,7 @@ export const organizations: OrganizationSeed[] = [
     templates: [
       {
         id: "tpl_starter_8",
-        name: "Aylık 8 ders",
+        name: "Aylık 8 seans",
         kind: "standard",
         disciplineIds: ["dis_starter_hatha"],
         credits: 8,
@@ -395,7 +395,7 @@ export const organizations: OrganizationSeed[] = [
     templates: [
       {
         id: "tpl_pro_dance8",
-        name: "Dans 8 ders",
+        name: "Dans 8 seans",
         kind: "standard",
         disciplineIds: ["dis_pro_salsa", "dis_pro_bachata", "dis_pro_tango"],
         credits: 8,
@@ -569,7 +569,7 @@ export const organizations: OrganizationSeed[] = [
     templates: [
       {
         id: "tpl_biz_flex12",
-        name: "Esnek 12 ders",
+        name: "Esnek 12 seans",
         kind: "standard",
         disciplineIds: ["dis_biz_salsa", "dis_biz_vinyasa", "dis_biz_mat"],
         credits: 12,
@@ -583,7 +583,7 @@ export const organizations: OrganizationSeed[] = [
       },
       {
         id: "tpl_biz_reformer8",
-        name: "Reformer 8 ders",
+        name: "Reformer 8 seans",
         kind: "standard",
         disciplineIds: ["dis_biz_reformer"],
         credits: 8,
