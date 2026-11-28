@@ -1,51 +1,33 @@
-import { CalendarDaysIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { useTranslation } from "react-i18next"
-
-import { LinkButton } from "@workspace/ui/components/button"
+import { Link } from "react-aria-components"
 
 /**
- * The two column frame of the sign-in screens, from the shadcn `login-02` block.
- * The side panel carries the prototype's text instead of the block's picture.
+ * The page of the shadcn `login-02` and `signup-02` blocks. The block's picture
+ * (placeholder.svg) is not in the repository yet, so its column is empty.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
-  const { t } = useTranslation("public-auth")
-  const points = [
-    { Icon: CalendarDaysIcon, text: t("panel.schedule") },
-    { Icon: WalletIcon, text: t("panel.money") },
-    { Icon: UsersIcon, text: t("panel.members") },
-  ]
-
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex justify-center md:justify-start">
-          <LinkButton href="/" variant="ghost">
+        <div className="flex justify-center gap-2 md:justify-start">
+          <Link href="/" className="flex items-center gap-2 font-medium">
+            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <GalleryVerticalEndIcon aria-hidden className="size-4" />
+            </div>
             Studiom
-          </LinkButton>
+          </Link>
         </div>
-        <main className="flex flex-1 items-center justify-center">
-          <div className="flex w-full max-w-xs flex-col gap-6">{children}</div>
-        </main>
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-xs">{children}</div>
+        </div>
       </div>
-      {/* Stays in view while a long form column scrolls. */}
-      <aside className="sticky top-0 hidden h-svh flex-col justify-center gap-5 border-s bg-muted p-12 lg:flex">
-        <p className="max-w-sm text-2xl font-semibold tracking-tight text-balance">
-          {t("panel.headline")}
-        </p>
-        <ul className="flex max-w-sm flex-col gap-3 text-muted-foreground">
-          {points.map(({ Icon, text }) => (
-            <li key={text} className="flex gap-3">
-              <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </aside>
+      <div className="relative hidden bg-muted lg:block" />
     </div>
   )
 }
 
+/** The block's form heading, for the steps after sign-up. */
 export function AuthHeading({ title, hint }: { title: string; hint: string }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">

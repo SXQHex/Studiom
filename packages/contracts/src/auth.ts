@@ -4,18 +4,10 @@ import { defineOperation } from "./operation"
 import { currentSession } from "./person"
 import { locale } from "./primitives"
 
-/** Password rules of self sign-up (ADR-022). */
-export const passwordRules = {
-  minLength: 10,
-  letter: /\p{L}/u,
-  digit: /\d/,
-} as const
+/** Password rule of self sign-up, as the sign-up block states it. */
+export const passwordRules = { minLength: 8 } as const
 
-const newPassword = z
-  .string()
-  .min(passwordRules.minLength)
-  .regex(passwordRules.letter)
-  .regex(passwordRules.digit)
+const newPassword = z.string().min(passwordRules.minLength)
 
 export const signIn = defineOperation("auth_sign_in_v1", {
   request: z.object({ email: z.email(), password: z.string().min(1) }),
@@ -28,7 +20,6 @@ export const signUp = defineOperation("auth_sign_up_v1", {
     lastName: z.string().trim().min(1),
     email: z.email(),
     password: newPassword,
-    acceptTerms: z.literal(true),
     locale,
   }),
   // The answer is the same whether or not the address already has an account.

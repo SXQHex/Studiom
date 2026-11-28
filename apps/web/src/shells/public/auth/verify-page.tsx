@@ -38,7 +38,7 @@ export function VerifyPage() {
           <LinkButton href="/auth/signup">{t("verify.again")}</LinkButton>
         </StateView>
       ) : (
-        <>
+        <div className="flex flex-col gap-6">
           <AuthHeading title={t("verify.title")} hint={t("verify.text")} />
           <Button
             isDisabled={verify.isPending}
@@ -48,7 +48,7 @@ export function VerifyPage() {
           >
             {t("verify.submit")}
           </Button>
-        </>
+        </div>
       )}
     </AuthLayout>
   )

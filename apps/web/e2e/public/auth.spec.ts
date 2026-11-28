@@ -17,15 +17,8 @@ test("a shell sends a signed-out visitor to sign in", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("e-mail and password open the person's shell", async ({ page }) => {
+test("a wrong e-mail is refused with a message", async ({ page }) => {
   await page.goto("/auth/login")
-  await press(page, "Giriş yap")
-  await expect(page.getByText("Geçerli bir e-posta yaz.")).toBeVisible()
-  await expect(page.getByLabel("E-posta", { exact: true })).toHaveAttribute(
-    "aria-invalid",
-    "true"
-  )
-
   await fill(page, "E-posta", "yok@example.com")
   await fill(page, "Parola", "herhangi")
   await press(page, "Giriş yap")
@@ -37,21 +30,27 @@ test("e-mail and password open the person's shell", async ({ page }) => {
 test("a new account is verified and has no studio yet", async ({ page }) => {
   await page.goto("/auth/login")
   await page.getByRole("link", { name: "Hesap oluştur" }).click()
-  await expect(heading(page, "Hesap oluştur")).toBeVisible()
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
 
+  // The block relies on the browser's own validation: nothing is sent.
+  await fill(page, "Ad soyad", "Lale")
   await press(page, "Hesap oluştur")
-  await expect(
-    page.getByText("Devam etmek için kabul etmelisin.")
-  ).toBeVisible()
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByLabel("Ad soyad")).toHaveJSProperty(
+    "validity.patternMismatch",
+    true
+  )
 
-  await fill(page, "Ad", "Lale")
-  await fill(page, "Soyad", "Aksoy")
+  await fill(page, "Ad soyad", "Lale Aksoy")
   await fill(page, "E-posta", "lale@example.com")
-  await fill(page, "Parola", "kisaparola")
-  await expect(page.getByText("Parolada harf ve rakam olmalı.")).toBeVisible()
-  await fill(page, "Parola", "dans-gecesi-2026")
-  await page.getByText("Kullanım şartlarını").click()
-  await expect(page.getByRole("checkbox")).toBeChecked()
+  await fill(page, "Parola", "dans-gecesi")
+  await fill(page, "Parola tekrar", "dans-gunleri")
+  await press(page, "Hesap oluştur")
+  await expect(page.getByLabel("Parola tekrar")).toHaveJSProperty(
+    "validationMessage",
+    "Parolalar aynı değil."
+  )
+  await fill(page, "Parola tekrar", "dans-gecesi")
   await press(page, "Hesap oluştur")
 
   await expect(heading(page, "E-postanı kontrol et")).toBeVisible()
@@ -67,6 +66,13 @@ test("a new account is verified and has no studio yet", async ({ page }) => {
       .getByRole("navigation", { name: "Modüller" })
       .getByRole("link", { name: "Talepler" })
   ).toHaveCount(0)
+})
+
+test("sign in links to the forgotten password address", async ({ page }) => {
+  await page.goto("/auth/login")
+  await expect(
+    page.getByRole("link", { name: "Parolanı mı unuttun?" })
+  ).toHaveAttribute("href", "/auth/forgot")
 })
 
 test("a verification link that does not work says so", async ({ page }) => {

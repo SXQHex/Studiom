@@ -23,7 +23,6 @@ const form = {
   lastName: "Aksoy",
   email: "lale@example.com",
   password: "dans-dersi-2026",
-  acceptTerms: true,
   locale: "tr",
 }
 
@@ -52,10 +51,8 @@ describe("self sign-up", () => {
     expect(taken).toEqual({ status: 200, body: { previewToken: null } })
   })
 
-  test("weak passwords and refused terms are invalid", async () => {
-    const weak = await call(signUp, { ...form, password: "kisa1" })
-    expect(weak.status).toBe(400)
-    const refused = await call(signUp, { ...form, acceptTerms: false })
-    expect(refused.status).toBe(400)
+  test("a short password is invalid", async () => {
+    const short = await call(signUp, { ...form, password: "kisa123" })
+    expect(short.status).toBe(400)
   })
 })

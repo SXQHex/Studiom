@@ -115,7 +115,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T14: Giriş yüzeyi
 
-- [x] Giriş (e-posta + parola, "Google ile devam et", mock "Örnek kullanıcılar"), kayıt ve e-posta doğrulama ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)). Düzen `login-02` / `signup-02` bloklarındandır.
+- [x] Giriş (e-posta + parola, "Google ile devam et", mock "Örnek kullanıcılar"), kayıt ve e-posta doğrulama ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md); açık sorular orada). Ekranlar `login-02` / `signup-02` bloklarını izler.
 - [ ] Parolamı unuttum ve yeni parola (girişteki bağlantı bu ekranla gelir), MFA, yeniden doğrulama, davet, süresi dolmuş davet, hesap silindi. Metinler taslaktan alınır.
 - [ ] e2e: her örnek kullanıcı giriş yapar ve doğru kabuğa düşer.
 

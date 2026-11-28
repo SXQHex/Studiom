@@ -6,7 +6,10 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <LoginForm />
-      <SampleUsers />
+      {/* Not part of the block: the sample users of mock mode (ADR-007). */}
+      <div className="mt-6">
+        <SampleUsers />
+      </div>
     </AuthLayout>
   )
 }

@@ -15,7 +15,7 @@ export function SignupPage() {
       {sent === null ? (
         <SignupForm onSent={setSent} />
       ) : (
-        <>
+        <div className="flex flex-col gap-6">
           <AuthHeading
             title={t("sent.title")}
             hint={t("sent.text", { email: sent.email })}
@@ -28,7 +28,7 @@ export function SignupPage() {
           <LinkButton href="/auth/login" variant="outline">
             {t("sent.back")}
           </LinkButton>
-        </>
+        </div>
       )}
     </AuthLayout>
   )
