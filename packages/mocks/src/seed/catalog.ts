@@ -1,6 +1,6 @@
 import type { Plan } from "@workspace/contracts/plan"
 import type { Currency } from "@workspace/contracts/primitives"
-import type { SalesRight, StaffModule } from "@workspace/contracts/person"
+import type { StaffModule } from "@workspace/contracts/person"
 
 /**
  * The fixed part of the mock world (ADR-007): plans, tenants, centers, rooms, disciplines,
@@ -213,8 +213,6 @@ export interface TemplateSeed {
   price: number
   currency: Currency
   makeupMax: number
-  /** Omitted: refundable. */
-  refundable?: boolean
 }
 
 export interface CenterSeed {
@@ -231,7 +229,6 @@ export interface CenterSeed {
   staff: {
     person: PersonKey
     modules: StaffModule[]
-    salesRights: SalesRight[]
   }[]
   instructors: PersonKey[]
   assistants: PersonKey[]
@@ -415,7 +412,6 @@ export const organizations: OrganizationSeed[] = [
       },
       {
         id: "tpl_pro_salsa_course",
-        refundable: false,
         name: "Salsa başlangıç kuru",
         kind: "course",
         disciplineIds: ["dis_pro_salsa"],
@@ -458,7 +454,6 @@ export const organizations: OrganizationSeed[] = [
           {
             person: "zeynep",
             modules: ["program", "people", "sales"],
-            salesRights: ["sell", "collect"],
           },
         ],
         instructors: ["deniz", "can", "elif", "burak"],
@@ -652,7 +647,6 @@ export const organizations: OrganizationSeed[] = [
           {
             person: "nil",
             modules: ["people", "sales"],
-            salesRights: ["sell"],
           },
         ],
         instructors: ["melis", "emre", "gizem"],

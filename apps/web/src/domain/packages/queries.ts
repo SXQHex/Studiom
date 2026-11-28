@@ -1,11 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { packagesList } from "@workspace/contracts/commerce"
 import {
-  centerPriceSet,
   centerPricesList,
-  packageAdjustCredits,
-  packageChange,
-  packageChangePreview,
   packageFreeze,
   packageSell,
   packageUnfreeze,
@@ -30,13 +26,6 @@ export function centerPricesQuery(centerId: string) {
   })
 }
 
-// Package actions move money, credits and bookings, so success refreshes everything.
-export const setPriceMutation = mutationOptions({
-  mutationFn: (input: z.input<typeof centerPriceSet.request>) =>
-    callOperation(centerPriceSet, input),
-  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
-})
-
 export const sellMutation = mutationOptions({
   mutationFn: (input: z.input<typeof packageSell.request>) =>
     callOperation(packageSell, input),
@@ -52,27 +41,5 @@ export const freezeMutation = mutationOptions({
 export const unfreezeMutation = mutationOptions({
   mutationFn: (input: z.input<typeof packageUnfreeze.request>) =>
     callOperation(packageUnfreeze, input),
-  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
-})
-
-export const adjustCreditsMutation = mutationOptions({
-  mutationFn: (input: z.input<typeof packageAdjustCredits.request>) =>
-    callOperation(packageAdjustCredits, input),
-  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
-})
-
-/** What changing a package would cost; asked before it is confirmed. */
-export function changePreviewQuery(
-  input: z.input<typeof packageChangePreview.request>
-) {
-  return queryOptions({
-    queryKey: ["packages", "change-preview", input],
-    queryFn: () => callOperation(packageChangePreview, input),
-  })
-}
-
-export const changePackageMutation = mutationOptions({
-  mutationFn: (input: z.input<typeof packageChange.request>) =>
-    callOperation(packageChange, input),
   onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
 })

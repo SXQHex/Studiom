@@ -13,7 +13,6 @@ import type {
 } from "@workspace/contracts/schedule"
 import type {
   Debt,
-  MemberCredit,
   PackageTemplate,
   Payment,
   SoldPackage,
@@ -24,7 +23,6 @@ import type {
   Organization,
   Room,
 } from "@workspace/contracts/organization"
-import type { AuditEvent } from "@workspace/contracts/audit"
 import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
@@ -62,11 +60,8 @@ export interface Dataset {
   bookings: Booking[]
   /** Filled by actions during the session; the seed starts without any. */
   exceptions: ExceptionEvent[]
-  audit: AuditEvent[]
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
-  /** Filled by package changes during the session. */
-  memberCredits: MemberCredit[]
 }
 
 export interface GenerateOptions {
@@ -111,9 +106,7 @@ export function generateDataset({
     sessions: [],
     bookings: [],
     exceptions: [],
-    audit: [],
     centerPrices: [],
-    memberCredits: [],
   }
 
   const counters = new Map<string, number>()
@@ -338,7 +331,6 @@ export function generateDataset({
       centerId: center.id,
       role: "center_manager",
       modules: ["program", "people", "sales", "center"],
-      salesRights: ["sell", "collect", "refund"],
       createdAt,
     })
     for (const staff of center.staff) {
@@ -349,7 +341,6 @@ export function generateDataset({
         centerId: center.id,
         role: "staff",
         modules: staff.modules,
-        salesRights: staff.salesRights,
         createdAt,
       })
     }
@@ -818,7 +809,6 @@ function toTemplate(org: OrganizationSeed, t: TemplateSeed): PackageTemplate {
     cancelHours: t.cancelHours,
     centerIds: t.centerIds,
     suggestedPrice: { amountMinor: t.price * 100, currency: t.currency },
-    refundable: t.refundable ?? true,
     makeup:
       t.makeupMax > 0
         ? { allowed: true, max: t.makeupMax }

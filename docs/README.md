@@ -43,6 +43,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [021](decisions/ADR-021-booking-and-attendance-rules.md)   | Rezervasyon ve yoklama kuralları                  |
 | [022](decisions/ADR-022-self-sign-up.md)                   | Kendi kendine kayıt                               |
 | [023](decisions/ADR-023-sales-rules.md)                    | Paket satışı ve para kuralları                    |
+| [024](decisions/ADR-024-mock-scope.md)                     | Mock kapsamı                                      |
 
 ## Belge kuralları
 

@@ -39,11 +39,3 @@ export function saleRequest(
 }
 
 export const freezeForm = z.object({ days: z.number().int().positive() })
-
-export const creditsForm = z.object({
-  delta: z
-    .number()
-    .int()
-    .refine((value) => value !== 0),
-  reason: reason.min(1),
-})

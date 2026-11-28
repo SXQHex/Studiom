@@ -25,9 +25,7 @@ export const ruleReason = z.enum([
   "not_cancellable",
   // Attendance
   "attendance_not_open",
-  "attendance_closed",
   "reason_required",
-  "already_approved",
   // Session changes
   "in_past",
   "invalid_room",
@@ -46,15 +44,7 @@ export const ruleReason = z.enum([
   "already_frozen",
   "not_frozen",
   "package_closed",
-  "invalid_credits",
   "overpayment",
-  "refund_too_high",
-  "not_refundable",
-  "same_template",
-  "manager_decision",
-  "nothing_to_forfeit",
-  "credit_spent",
-  "debt_mismatch",
   "debt_closed",
   // People
   "already_member",

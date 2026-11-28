@@ -32,7 +32,7 @@ export const session = z.object({
   }),
   /** Sessions of one weekly series share the series id. */
   seriesId: id.nullable(),
-  /** A closed session takes no bookings, except from the center manager with a reason. */
+  /** A closed session takes a booking only with a written reason. */
   sales: z.enum(["open", "closed"]),
   status: z.enum(["scheduled", "cancelled"]),
   cancelReason: z.string().nullable(),
@@ -135,12 +135,6 @@ export const rosterEntry = z.object({
 })
 export type RosterEntry = z.infer<typeof rosterEntry>
 
-export const attendanceApproval = z.object({
-  byPersonId: id,
-  at: utcDateTime,
-})
-export type AttendanceApproval = z.infer<typeof attendanceApproval>
-
 /** How many places are taken beyond the limits; resolves when numbers fit again. */
 export const capacityWarning = z.object({
   places: z.number().int().nonnegative(),
@@ -160,17 +154,9 @@ export const sessionDetail = z.object({
     followers: z.number().int().nonnegative(),
     takenSeats: z.array(z.string()),
   }),
-  /** null when the signed-in person may not see who attends. */
-  roster: z.array(rosterEntry).nullable(),
+  roster: z.array(rosterEntry),
   /** The signed-in person as a participant; null when they are not a member here. */
   viewer: z.object({ booking: booking.nullable(), eligibility }).nullable(),
-  /** The manager's sign-off of the attendance; null while there is none. */
-  approval: attendanceApproval.nullable(),
-  permissions: z.object({
-    manage: z.boolean(),
-    takeAttendance: z.boolean(),
-    approveAttendance: z.boolean(),
-  }),
 })
 export type SessionDetail = z.infer<typeof sessionDetail>
 
@@ -214,7 +200,7 @@ export const bookingsCreate = defineOperation("bookings_create_v1", {
     ...bookingChoice,
     /** Join the waiting list of a full session instead of taking a place. */
     waitlist: z.boolean().default(false),
-    /** Required when a manager books into a closed session (ADR-021). */
+    /** Booking into a closed session needs a written reason. */
     reason: z.string().trim().min(1).optional(),
   }),
   response: booking,
@@ -230,7 +216,7 @@ export const seriesPreview = defineOperation("bookings_series_preview_v1", {
 export const seriesJoin = defineOperation("bookings_series_join_v1", {
   request: z.object({
     ...bookingChoice,
-    /** Center manager only: enroll although some sessions are full (ADR-021). */
+    /** Enroll although some sessions are full; the screen asks first. */
     confirmFull: z.boolean().default(false),
   }),
   response: z.object({ items: z.array(booking) }),
@@ -246,14 +232,8 @@ export const attendanceSet = defineOperation("attendance_set_v1", {
     bookingId: id,
     /** `booked` takes a mark back. */
     status: z.enum(["attended", "no_show", "booked"]),
-    /** Required once the session ended: an exception on record (ADR-021). */
+    /** Required once the session ended. */
     reason: z.string().trim().min(1).optional(),
   }),
   response: booking,
-})
-
-/** The center manager signs off an ended session's attendance as it stands. */
-export const attendanceApprove = defineOperation("attendance_approve_v1", {
-  request: z.object({ sessionId: id }),
-  response: attendanceApproval,
 })

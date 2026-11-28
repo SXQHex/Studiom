@@ -32,10 +32,6 @@ const bindingBase = {
   createdAt: utcDateTime,
 }
 
-/** Money actions inside the Sales module, each granted on its own (ADR-023). */
-export const salesRight = z.enum(["sell", "collect", "refund"])
-export type SalesRight = z.infer<typeof salesRight>
-
 /** A binding is a scope plus a role (ADR-001). */
 export const binding = z.discriminatedUnion("scope", [
   z.object({
@@ -57,8 +53,6 @@ export const binding = z.discriminatedUnion("scope", [
     role: z.enum(["center_manager", "staff"]),
     /** Modules opened for staff; a center manager has every module. */
     modules: z.array(staffModule),
-    /** Granted to staff one by one (absent: none); a manager has every right. */
-    salesRights: z.array(salesRight).optional(),
   }),
   z.object({
     ...bindingBase,
