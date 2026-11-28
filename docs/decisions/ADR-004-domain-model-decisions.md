@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi
+Kabul edildi. Kendi kendine kayıt maddesi [ADR-022](ADR-022-self-sign-up.md) ile geçersiz.
 
 ## Tarih
 
