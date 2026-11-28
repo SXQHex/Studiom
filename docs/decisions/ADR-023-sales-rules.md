@@ -26,6 +26,10 @@ ADR-003 personele modülün tamamını açar. Para işlemlerinde bu fazla geniş
   - Paket tanımında iade kapalıysa iade yapılmaz. Satılan paket, satıldığı şablon sürümüne uyar.
   - Kullanılan kısım hakka (sınırsız pakette güne) göre hesaplanır; ileri tarihli rezervasyonlar kullanılmış sayılmaz. Ödenip kullanılmayan tutar önerilir, ödenmemiş kullanım borç kalır.
   - Tutar elle değiştirilebilir ama ödenenden fazla olamaz. İade paketi kapatır ve ileri tarihli rezervasyonları iptal eder.
+- **Paket değişikliği** satış yetkisi ister ve Pro ve üzerindedir. Eski paket kapanır, ileri tarihli rezervasyonları iptal olur, yenisi bugün başlar.
+  - Eski paketin ödenip kullanılmayan tutarı (iade hesabıyla aynı) yeni fiyattan düşülür. Artan tutar üyenin **alacağı** olarak kalır.
+  - Alacak, aynı merkezde üyenin bir borcundan düşülebilir; bu tahsilat yetkisi ister.
+  - İadesi kapalı bir paketten artan tutar doğacaksa değişiklik yapılmaz.
 - **Yazabilen okur:** Bir konuda yazma yetkisi olan o konuyu okuyabilir. İstisnaları organizasyon rolleri her merkez için, merkez yöneticisi kendi merkezi için, satış ya da iade yetkili personel kendi merkezinde yazabildiği türler için görür.
 
 ## Sonuçlar

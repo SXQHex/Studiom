@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import {
   debt,
+  memberCredit,
   packageTemplate,
   payment,
   paymentMethod,
@@ -103,6 +104,71 @@ export const packageAdjustCredits = defineOperation(
     response: soldPackage,
   }
 )
+
+const changeTarget = {
+  packageId: id,
+  templateId: id,
+  /** Omit to charge the center's price. */
+  amountMinor: z.number().int().nonnegative().optional(),
+}
+
+/** What changing a package would do, shown before it is confirmed. */
+export const packageChangePreview = defineOperation(
+  "package_change_preview_v1",
+  {
+    request: z.object(changeTarget),
+    response: z.object({
+      price: money,
+      /** Unused money of the old package taken off the new price. */
+      applied: money,
+      /** What is left to pay for the new package. */
+      due: money,
+      /** Unused money beyond the new price: stays as the member's credit. */
+      surplus: money,
+      /** What the member still owes for what was used of the old one. */
+      debtAfter: money,
+      bookingsToCancel: z.number().int().nonnegative(),
+    }),
+  }
+)
+
+/** Closes a package and sells another in its place, starting today. */
+export const packageChange = defineOperation("package_change_v1", {
+  request: z.object({
+    ...changeTarget,
+    payment: z.object({ amountMinor, method: paymentMethod }).optional(),
+    debtDueOn: calendarDate.optional(),
+    /** Required when the price differs from the center's price. */
+    reason: reason.optional(),
+  }),
+  response: z.object({
+    previous: soldPackage,
+    package: soldPackage,
+    payment: payment.nullable(),
+    debt: debt.nullable(),
+    credit: memberCredit.nullable(),
+  }),
+})
+
+export const memberCreditsList = defineOperation("member_credits_list_v1", {
+  request: z.object({
+    organizationId: id.optional(),
+    centerId: id.optional(),
+    personId: id.optional(),
+  }),
+  response: listResponse(memberCredit),
+})
+
+/** Sets a member's credit off against one of their debts at the same center. */
+export const creditApply = defineOperation("credit_apply_v1", {
+  request: z.object({
+    creditId: id,
+    debtId: id,
+    /** Omit to apply as much as fits. */
+    amountMinor: amountMinor.optional(),
+  }),
+  response: z.object({ credit: memberCredit, debt }),
+})
 
 /** What refunding a package would do, shown before it is confirmed. */
 export const refundPreview = defineOperation("package_refund_preview_v1", {

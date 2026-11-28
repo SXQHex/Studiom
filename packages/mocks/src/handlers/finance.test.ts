@@ -3,6 +3,10 @@ import { exceptionsList } from "@workspace/contracts/exception"
 import {
   centerPriceSet,
   centerPricesList,
+  creditApply,
+  memberCreditsList,
+  packageChange,
+  packageChangePreview,
   debtCorrect,
   packageAdjustCredits,
   packageFreeze,
@@ -619,5 +623,130 @@ describe("who sees money and exceptions", () => {
       organizationId: "org_business",
     })
     expect(new Set(items.map((e) => e.centerId)).size).toBeGreaterThan(1)
+  })
+})
+
+/** A dance package paid in full, with two of its eight credits spent. */
+async function usedPackage(index: number) {
+  const sale = await ok(packageSell, {
+    centerId: pro,
+    personId: memberOf(pro, index),
+    templateId: "tpl_pro_dance8",
+    payment: { amountMinor: 320_000, method: "cash" },
+  })
+  await mock.db.packages.update((q) => q.where({ id: sale.package.id }), {
+    data(draft) {
+      draft.creditsUsed = 2
+    },
+  })
+  return sale.package
+}
+
+describe("changing a package", () => {
+  // Earlier tests set their own center prices.
+  beforeAll(() => {
+    mock.db.centerPrices.deleteMany((q) => q.where({ centerId: pro }))
+  })
+
+  test("unused money pays the new package and the rest is asked", async () => {
+    const old = await usedPackage(12)
+    const body = { packageId: old.id, templateId: "tpl_pro_reformer10" }
+    // 2.400 TL unused against 7.500 TL.
+    expect(await ok(packageChangePreview, body)).toMatchObject({
+      applied: { amountMinor: 240_000 },
+      due: { amountMinor: 510_000 },
+      surplus: { amountMinor: 0 },
+    })
+    const done = await ok(packageChange, {
+      ...body,
+      payment: { amountMinor: 10_000, method: "card" },
+    })
+    expect(done.previous.status).toBe("closed")
+    expect(done.package).toMatchObject({ startsOn: today, status: "active" })
+    expect(done.debt?.amount.amountMinor).toBe(500_000)
+    expect(done.credit).toBeNull()
+    const records = mock.db.payments.findMany((q) =>
+      q.where({ packageId: done.package.id })
+    )
+    expect(records.map((p) => [p.method, p.amount.amountMinor])).toEqual([
+      ["credit", 240_000],
+      ["card", 10_000],
+    ])
+  })
+
+  test("a surplus stays as credit and can be set off against a debt", async () => {
+    const old = await usedPackage(13)
+    await ok(centerPriceSet, {
+      centerId: pro,
+      templateId: "tpl_pro_reformer10",
+      amountMinor: 200_000,
+      reason: "Deneme fiyatı",
+    })
+    const done = await ok(packageChange, {
+      packageId: old.id,
+      templateId: "tpl_pro_reformer10",
+    })
+    expect(done.debt).toBeNull()
+    expect(done.credit).toMatchObject({
+      status: "open",
+      amount: { amountMinor: 40_000 },
+    })
+    const other = await ok(packageSell, {
+      centerId: pro,
+      personId: old.personId,
+      templateId: "tpl_pro_dance8",
+      payment: { amountMinor: 300_000, method: "cash" },
+    })
+    const creditId = done.credit?.id ?? ""
+    const debtId = other.debt?.id ?? ""
+    await refused(
+      creditApply,
+      { creditId, debtId, amountMinor: 30_000 },
+      "overpayment"
+    )
+    const applied = await ok(creditApply, { creditId, debtId })
+    expect(applied.debt.status).toBe("closed")
+    expect(applied.credit.amount.amountMinor).toBe(20_000)
+    const list = await ok(memberCreditsList, { personId: old.personId })
+    expect(list.items.map((c) => c.amount.amountMinor)).toEqual([20_000])
+    await refused(creditApply, { creditId, debtId }, "debt_closed")
+  })
+
+  test("the same template, a plan without changes and refund-free surplus refuse", async () => {
+    const old = await usedPackage(14)
+    await refused(
+      packageChange,
+      { packageId: old.id, templateId: "tpl_pro_dance8" },
+      "same_template"
+    )
+    const course = await ok(packageSell, {
+      centerId: pro,
+      personId: memberOf(pro, 15),
+      templateId: "tpl_pro_salsa_course",
+      payment: { amountMinor: 560_000, method: "cash" },
+    })
+    await refused(
+      packageChange,
+      { packageId: course.package.id, templateId: "tpl_pro_dance8" },
+      "not_refundable"
+    )
+    // Upgrading uses all the money, so it is fine.
+    await ok(packageChange, {
+      packageId: course.package.id,
+      templateId: "tpl_pro_reformer10",
+      amountMinor: 750_000,
+      reason: "Liste fiyatı",
+    })
+    mock.signIn("per_ayse")
+    const small = first(
+      mock.db.packages.findMany((q) =>
+        q.where({ centerId: starter, templateId: "tpl_starter_8" })
+      )
+    )
+    await refused(
+      packageChange,
+      { packageId: small.id, templateId: "tpl_starter_unlimited" },
+      "plan_feature"
+    )
   })
 })

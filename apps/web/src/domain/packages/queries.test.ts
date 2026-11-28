@@ -1,4 +1,5 @@
 import { MutationObserver, QueryClient } from "@tanstack/react-query"
+import { applyCreditMutation, creditsQuery } from "@/domain/finance/queries"
 import { createMockServer } from "@workspace/mocks/node"
 import { afterAll, beforeAll, expect, test } from "vitest"
 
@@ -6,6 +7,8 @@ import { creditsForm, freezeForm, saleForm, saleRequest } from "./forms"
 import {
   adjustCreditsMutation,
   centerPricesQuery,
+  changePackageMutation,
+  changePreviewQuery,
   freezeMutation,
   packagesQuery,
   sellMutation,
@@ -98,4 +101,42 @@ test("the sale form refuses paying more than the price", () => {
       { centerId, personId: "p" }
     )
   ).toMatchObject({ payment: { amountMinor: 5 }, reason: "x" })
+})
+
+test("change a paid package, then use the credit on a debt", async () => {
+  mock.signIn("per_mert")
+  const member = mock.db.bindings
+    .findMany((q) => q.where({ status: "active" }))
+    .filter((b) => b.scope === "member" && b.homeCenterId === centerId)[1]
+  if (!member) throw new Error("no member")
+  const target = { centerId, personId: member.personId }
+  const sell = new MutationObserver(client, sellMutation)
+  const paid = await sell.mutate({
+    ...target,
+    templateId: "tpl_pro_reformer10",
+    payment: { amountMinor: 750_000, method: "cash" },
+  })
+  const input = {
+    packageId: paid.package.id,
+    templateId: "tpl_pro_dance8",
+  }
+  const preview = await client.fetchQuery(changePreviewQuery(input))
+  expect(preview.surplus.amountMinor).toBeGreaterThan(0)
+  const change = new MutationObserver(client, changePackageMutation)
+  await change.mutate(input)
+  const owing = await sell.mutate({
+    ...target,
+    templateId: "tpl_pro_dance8",
+  })
+  const credits = await client.fetchQuery(
+    creditsQuery({ personId: member.personId })
+  )
+  const apply = new MutationObserver(client, applyCreditMutation)
+  const result = await apply.mutate({
+    creditId: credits.items[0]?.id ?? "",
+    debtId: owing.debt?.id ?? "",
+  })
+  expect(result.debt.amount.amountMinor).toBeLessThan(
+    owing.debt?.amount.amountMinor ?? 0
+  )
 })

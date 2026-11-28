@@ -205,7 +205,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 - [x] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
 - [x] İstisna sınıfındaki her işlem gerekçe ister ve bir istisna olayı üretir.
 
-Satış, yenileme, dondurma, finans ve istisna kayıtları ([ADR-023](../docs/decisions/ADR-023-sales-rules.md)) sorgu, eylem ve form şeması olarak hazırdır. Açık kalanlar: paket değişikliği, telafi hakkının kullanımı ve yanlış tahsilatın iptali.
+Satış, yenileme, dondurma, finans ve istisna kayıtları ([ADR-023](../docs/decisions/ADR-023-sales-rules.md)) sorgu, eylem ve form şeması olarak hazırdır. Paket değişikliği ve alacak da hazırdır. Açık kalanlar: telafi hakkının kullanımı ve yanlış tahsilatın iptali.
 
 **Bağımlılık:** T10 · **Boyut:** M
 

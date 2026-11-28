@@ -1,5 +1,7 @@
+import { parseDate } from "@internationalized/date"
 import type {
   Debt,
+  MemberCredit,
   PackageTemplate,
   Payment,
   SoldPackage,
@@ -16,6 +18,10 @@ import {
 import {
   centerPriceSet,
   centerPricesList,
+  creditApply,
+  memberCreditsList,
+  packageChange,
+  packageChangePreview,
   debtCorrect,
   packageAdjustCredits,
   packageFreeze,
@@ -143,7 +149,7 @@ export function financeHandlers(
 
   /** A list of money records, cut down to what the viewer may see. */
   const moneyList = (
-    op: typeof paymentsList | typeof debtsList,
+    op: typeof paymentsList | typeof debtsList | typeof memberCreditsList,
     records: () => readonly (CommerceRecord & object)[]
   ) =>
     respond(op, (filter) => {
@@ -332,6 +338,122 @@ export function financeHandlers(
     return pkg ? { debt, pkg, who } : problem("internal", "Package missing")
   }
 
+  /** Template, price and exception of a sale, or why it cannot happen. */
+  const planSale = (
+    center: Center,
+    templateId: string,
+    amountMinor: number | undefined
+  ) => {
+    const template = templateOf(templateId)
+    if (!template || !soldHere(center, template)) {
+      return refuse("template_not_sold_here")
+    }
+    const list = priceOf(center, template).price
+    if (list.currency !== center.currency) return refuse("invalid_currency")
+    const price: Money = {
+      amountMinor: amountMinor ?? list.amountMinor,
+      currency: list.currency,
+    }
+    const exception = saleException(price.amountMinor, list.amountMinor)
+    // Discounts belong to the advanced CRM of Pro and above (ADR-010).
+    if (
+      exception === "discount" &&
+      !lookups.planOf(center.organizationId)?.features.includes("advancedCrm")
+    ) {
+      return refuse("plan_feature")
+    }
+    return { template, price, exception }
+  }
+
+  const createPackage = async (
+    who: Seller,
+    personId: string,
+    template: PackageTemplate,
+    price: Money,
+    startsOn: string
+  ) => {
+    const today = who.today.toString()
+    const start = who.today.add({ days: daysBetween(today, startsOn) })
+    const pkg: SoldPackage = {
+      id: ids("pkg"),
+      organizationId: who.center.organizationId,
+      centerId: who.center.id,
+      personId,
+      templateId: template.id,
+      templateVersion: template.version,
+      soldAt: now().toISOString(),
+      startsOn,
+      expiresOn: start.add({ days: template.validityDays }).toString(),
+      creditsTotal:
+        template.credits.kind === "limited" ? template.credits.count : null,
+      creditsUsed: 0,
+      makeupsUsed: 0,
+      price,
+      freezeDaysUsed: 0,
+      freeze: null,
+      status: "active",
+    }
+    await db.packages.create(pkg)
+    return pkg
+  }
+
+  /** The unpaid part of a new package, due 14 days after its start by default. */
+  const createDebt = async (
+    pkg: SoldPackage,
+    amountMinor: number,
+    dueOn: string | undefined
+  ) => {
+    if (amountMinor <= 0) return null
+    const debt: Debt = {
+      id: ids("debt"),
+      organizationId: pkg.organizationId,
+      centerId: pkg.centerId,
+      personId: pkg.personId,
+      packageId: pkg.id,
+      amount: { amountMinor, currency: pkg.price.currency },
+      dueOn: dueOn ?? parseDate(pkg.startsOn).add({ days: 14 }).toString(),
+      status: "open",
+    }
+    await db.debts.create(debt)
+    return debt
+  }
+
+  /** The package to change, the plan of its successor and how the money moves. */
+  const changePlan = (input: {
+    packageId: string
+    templateId: string
+    amountMinor?: number | undefined
+  }) => {
+    const found = forPackage(input.packageId, "sell")
+    if (found instanceof Response) return found
+    const { pkg, who } = found
+    const features = lookups.planOf(pkg.organizationId)?.features
+    // "Freezing and package change" is one plan feature (ADR-010).
+    if (!features?.includes("freeze")) return refuse("plan_feature")
+    if (pkg.expiresOn <= who.today.toString()) return refuse("package_closed")
+    if (input.templateId === pkg.templateId) return refuse("same_template")
+    const sale = planSale(who.center, input.templateId, input.amountMinor)
+    if (sale instanceof Response) return sale
+    const facts = refundFacts(pkg, who)
+    const applied = Math.min(facts.suggested, sale.price.amountMinor)
+    const surplus = facts.suggested - applied
+    // Money a refund-free package would give back stays out of reach too.
+    if (surplus > 0 && !refundable(pkg)) return refuse("not_refundable")
+    return { pkg, who, sale, facts, applied, surplus }
+  }
+
+  /** Sets the old package's debt to what its use still costs. */
+  const settleDebt = async (packageId: string, owed: number) => {
+    const open = openDebtOf(packageId)
+    if (!open) return null
+    return saveDebt(
+      Object.assign({}, open, {
+        amount: { amountMinor: owed, currency: open.amount.currency },
+        status: owed > 0 ? ("open" as const) : ("closed" as const),
+      })
+    )
+  }
+
   return [
     respond(packagesList, (filter) => {
       const viewerId = auth.get()
@@ -360,6 +482,7 @@ export function financeHandlers(
     }),
     moneyList(paymentsList, () => db.payments.all()),
     moneyList(debtsList, () => db.debts.all()),
+    moneyList(memberCreditsList, () => db.memberCredits.all()),
 
     handle(exceptionsList, ({ organizationId, centerId }) => {
       const viewerId = auth.get()
@@ -481,26 +604,9 @@ export function financeHandlers(
             (b) => b.scope === "member" && b.organizationId === organizationId
           )
         if (!member) return refuse("not_a_member")
-        const template = templateOf(input.templateId)
-        if (!template || !soldHere(center, template)) {
-          return refuse("template_not_sold_here")
-        }
-        const list = priceOf(center, template).price
-        if (list.currency !== center.currency) {
-          return refuse("invalid_currency")
-        }
-        const price: Money = {
-          amountMinor: input.amountMinor ?? list.amountMinor,
-          currency: list.currency,
-        }
-        const exception = saleException(price.amountMinor, list.amountMinor)
-        // Discounts belong to the advanced CRM of Pro and above (ADR-010).
-        if (
-          exception === "discount" &&
-          !lookups.planOf(organizationId)?.features.includes("advancedCrm")
-        ) {
-          return refuse("plan_feature")
-        }
+        const sale = planSale(center, input.templateId, input.amountMinor)
+        if (sale instanceof Response) return sale
+        const { template, price, exception } = sale
         if (exception !== null && input.reason === undefined) {
           return refuse("reason_required")
         }
@@ -525,27 +631,13 @@ export function financeHandlers(
             : today
         const startsOn = input.startsOn ?? follows
         if (startsOn < today) return refuse("in_past")
-        const start = who.today.add({ days: daysBetween(today, startsOn) })
-        const pkg: SoldPackage = {
-          id: ids("pkg"),
-          organizationId,
-          centerId: center.id,
-          personId: input.personId,
-          templateId: template.id,
-          templateVersion: template.version,
-          soldAt: now().toISOString(),
-          startsOn,
-          expiresOn: start.add({ days: template.validityDays }).toString(),
-          creditsTotal:
-            template.credits.kind === "limited" ? template.credits.count : null,
-          creditsUsed: 0,
-          makeupsUsed: 0,
+        const pkg = await createPackage(
+          who,
+          input.personId,
+          template,
           price,
-          freezeDaysUsed: 0,
-          freeze: null,
-          status: "active",
-        }
-        await db.packages.create(pkg)
+          startsOn
+        )
         const payment = input.payment
           ? await pay(
               pkg,
@@ -555,23 +647,11 @@ export function financeHandlers(
               null
             )
           : null
-        let debt: Debt | null = null
-        if (paid < price.amountMinor) {
-          debt = {
-            id: ids("debt"),
-            organizationId,
-            centerId: center.id,
-            personId: input.personId,
-            packageId: pkg.id,
-            amount: {
-              amountMinor: price.amountMinor - paid,
-              currency: price.currency,
-            },
-            dueOn: input.debtDueOn ?? start.add({ days: 14 }).toString(),
-            status: "open",
-          }
-          await db.debts.create(debt)
-        }
+        const debt = await createDebt(
+          pkg,
+          price.amountMinor - paid,
+          input.debtDueOn
+        )
         if (exception !== null && input.reason !== undefined) {
           await record(who, {
             kind: exception,
@@ -719,16 +799,7 @@ export function financeHandlers(
               )
             : null
         // What was used but not paid stays owed; the rest of the debt goes.
-        const open = openDebtOf(pkg.id)
-        const debt = open
-          ? await saveDebt(
-              Object.assign({}, open, {
-                amount: { amountMinor: facts.debtAfter, currency },
-                status:
-                  facts.debtAfter > 0 ? ("open" as const) : ("closed" as const),
-              })
-            )
-          : null
+        const debt = await settleDebt(pkg.id, facts.debtAfter)
         await record(who, {
           kind: "refund",
           reason,
@@ -737,6 +808,161 @@ export function financeHandlers(
           amount: { amountMinor, currency },
         })
         return { package: next, payment, debt }
+      })
+    ),
+
+    handle(packageChangePreview, (input) => {
+      const plan = changePlan(input)
+      if (plan instanceof Response) return plan
+      const { sale, facts, applied, surplus } = plan
+      const { currency } = sale.price
+      return {
+        price: sale.price,
+        applied: { amountMinor: applied, currency },
+        due: { amountMinor: sale.price.amountMinor - applied, currency },
+        surplus: { amountMinor: surplus, currency },
+        debtAfter: { amountMinor: facts.debtAfter, currency },
+        bookingsToCancel: facts.held.length,
+      }
+    }),
+
+    handle(packageChange, (input) =>
+      write(async () => {
+        const plan = changePlan(input)
+        if (plan instanceof Response) return plan
+        const { pkg, who, sale, facts, applied, surplus } = plan
+        if (input.payment) {
+          const collecting = seller(pkg.centerId, "collect")
+          if (collecting instanceof Response) return collecting
+        }
+        if (sale.exception !== null && input.reason === undefined) {
+          return refuse("reason_required")
+        }
+        const paid = input.payment?.amountMinor ?? 0
+        const due = sale.price.amountMinor - applied
+        if (paid > due) return refuse("overpayment")
+        const { currency } = sale.price
+
+        const previous: SoldPackage = Object.assign({}, pkg, { freeze: null })
+        await release(previous, facts.held)
+        previous.status = "closed"
+        await savePackage(previous)
+        await settleDebt(pkg.id, facts.debtAfter)
+
+        const next = await createPackage(
+          who,
+          pkg.personId,
+          sale.template,
+          sale.price,
+          who.today.toString()
+        )
+        // The unused money leaves the old package and pays for the new one.
+        const moved = applied + surplus
+        if (moved > 0) {
+          await pay(
+            previous,
+            "refund",
+            { amountMinor: moved, currency },
+            "credit",
+            "Paket değişikliği"
+          )
+        }
+        if (applied > 0) {
+          await pay(
+            next,
+            "payment",
+            { amountMinor: applied, currency },
+            "credit",
+            null
+          )
+        }
+        const payment = input.payment
+          ? await pay(
+              next,
+              "payment",
+              { amountMinor: paid, currency },
+              input.payment.method,
+              null
+            )
+          : null
+        const debt = await createDebt(next, due - paid, input.debtDueOn)
+        let credit: MemberCredit | null = null
+        if (surplus > 0) {
+          credit = {
+            id: ids("crd"),
+            organizationId: pkg.organizationId,
+            centerId: pkg.centerId,
+            personId: pkg.personId,
+            packageId: pkg.id,
+            amount: { amountMinor: surplus, currency },
+            createdAt: now().toISOString(),
+            status: "open",
+          }
+          await db.memberCredits.create(credit)
+        }
+        if (sale.exception !== null && input.reason !== undefined) {
+          await record(who, {
+            kind: sale.exception,
+            reason: input.reason,
+            subjectPersonId: pkg.personId,
+            packageId: next.id,
+            amount: sale.price,
+          })
+        }
+        return { previous, package: next, payment, debt, credit }
+      })
+    ),
+
+    handle(creditApply, ({ creditId, debtId, amountMinor }) =>
+      write(async () => {
+        const credit = db.memberCredits.findFirst((q) =>
+          q.where({ id: creditId })
+        )
+        if (!credit) return problem("not_found")
+        const found = forDebt(debtId, "collect")
+        if (found instanceof Response) return found
+        const { debt, pkg } = found
+        if (
+          credit.personId !== debt.personId ||
+          credit.centerId !== debt.centerId
+        ) {
+          return refuse("debt_mismatch")
+        }
+        if (credit.status !== "open") return refuse("credit_spent")
+        const fits = Math.min(
+          credit.amount.amountMinor,
+          debt.amount.amountMinor
+        )
+        const amount = amountMinor ?? fits
+        if (amount > fits) return refuse("overpayment")
+        const { currency } = debt.amount
+        await pay(
+          pkg,
+          "payment",
+          { amountMinor: amount, currency },
+          "credit",
+          null
+        )
+        const owed = debt.amount.amountMinor - amount
+        const left = credit.amount.amountMinor - amount
+        const nextCredit: MemberCredit = Object.assign({}, credit, {
+          amount: { amountMinor: left, currency },
+          status: left > 0 ? ("open" as const) : ("closed" as const),
+        })
+        await db.memberCredits.update((q) => q.where({ id: creditId }), {
+          data(draft) {
+            Object.assign(draft, nextCredit)
+          },
+        })
+        return {
+          credit: nextCredit,
+          debt: await saveDebt(
+            Object.assign({}, debt, {
+              amount: { amountMinor: owed, currency },
+              status: owed > 0 ? ("open" as const) : ("closed" as const),
+            })
+          ),
+        }
       })
     ),
 

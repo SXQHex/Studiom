@@ -13,6 +13,7 @@ import type {
 } from "@workspace/contracts/schedule"
 import type {
   Debt,
+  MemberCredit,
   PackageTemplate,
   Payment,
   SoldPackage,
@@ -64,6 +65,8 @@ export interface Dataset {
   audit: AuditEvent[]
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
+  /** Filled by package changes during the session. */
+  memberCredits: MemberCredit[]
 }
 
 export interface GenerateOptions {
@@ -110,6 +113,7 @@ export function generateDataset({
     exceptions: [],
     audit: [],
     centerPrices: [],
+    memberCredits: [],
   }
 
   const counters = new Map<string, number>()

@@ -1,6 +1,7 @@
 import { Collection } from "@msw/data"
 import {
   debt,
+  memberCredit,
   packageTemplate,
   payment,
   soldPackage,
@@ -56,6 +57,7 @@ export async function createDb(dataset: Dataset) {
     exceptions: collection(exceptionEvent),
     audit: collection(auditEvent),
     centerPrices: collection(storedPrice),
+    memberCredits: collection(memberCredit),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -75,6 +77,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.exceptions, dataset.exceptions),
     fill(db.audit, dataset.audit),
     fill(db.centerPrices, dataset.centerPrices),
+    fill(db.memberCredits, dataset.memberCredits),
   ])
   return db
 }

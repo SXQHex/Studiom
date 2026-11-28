@@ -68,7 +68,8 @@ export const payment = z.object({
   personId: id,
   packageId: id,
   kind: z.enum(["payment", "refund"]),
-  method: paymentMethod,
+  /** `credit` moves value between a member's packages; no money changes hands. */
+  method: z.enum([...paymentMethod.options, "credit"]),
   amount: money,
   paidAt: utcDateTime,
   /** Required for a refund (exception class, ADR-003). */
@@ -88,6 +89,21 @@ export const debt = z.object({
   status: z.enum(["open", "closed"]),
 })
 export type Debt = z.infer<typeof debt>
+
+/** Money a center owes a member after a package change ("alacak", ADR-023). */
+export const memberCredit = z.object({
+  id,
+  organizationId: id,
+  centerId: id,
+  personId: id,
+  /** The package the unused money came from. */
+  packageId: id,
+  /** What is left of it. */
+  amount: money,
+  createdAt: utcDateTime,
+  status: z.enum(["open", "closed"]),
+})
+export type MemberCredit = z.infer<typeof memberCredit>
 
 export const packageTemplatesList = defineOperation(
   "package_templates_list_v1",

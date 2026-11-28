@@ -2,7 +2,9 @@ import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { debtsList, paymentsList } from "@workspace/contracts/commerce"
 import { exceptionsList } from "@workspace/contracts/exception"
 import {
+  creditApply,
   debtCorrect,
+  memberCreditsList,
   packageRefund,
   paymentRecord,
   refundPreview,
@@ -58,5 +60,21 @@ export const correctDebtMutation = mutationOptions({
 export const refundMutation = mutationOptions({
   mutationFn: (input: z.input<typeof packageRefund.request>) =>
     callOperation(packageRefund, input),
+  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
+})
+
+/** What a center owes members after package changes. */
+export function creditsQuery(
+  filter: z.input<typeof memberCreditsList.request>
+) {
+  return queryOptions({
+    queryKey: ["finance", "credits", filter],
+    queryFn: () => callOperation(memberCreditsList, filter),
+  })
+}
+
+export const applyCreditMutation = mutationOptions({
+  mutationFn: (input: z.input<typeof creditApply.request>) =>
+    callOperation(creditApply, input),
   onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
 })

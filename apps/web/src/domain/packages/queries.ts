@@ -4,6 +4,8 @@ import {
   centerPriceSet,
   centerPricesList,
   packageAdjustCredits,
+  packageChange,
+  packageChangePreview,
   packageFreeze,
   packageSell,
   packageUnfreeze,
@@ -56,5 +58,21 @@ export const unfreezeMutation = mutationOptions({
 export const adjustCreditsMutation = mutationOptions({
   mutationFn: (input: z.input<typeof packageAdjustCredits.request>) =>
     callOperation(packageAdjustCredits, input),
+  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
+})
+
+/** What changing a package would cost; asked before it is confirmed. */
+export function changePreviewQuery(
+  input: z.input<typeof packageChangePreview.request>
+) {
+  return queryOptions({
+    queryKey: ["packages", "change-preview", input],
+    queryFn: () => callOperation(packageChangePreview, input),
+  })
+}
+
+export const changePackageMutation = mutationOptions({
+  mutationFn: (input: z.input<typeof packageChange.request>) =>
+    callOperation(packageChange, input),
   onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
 })
