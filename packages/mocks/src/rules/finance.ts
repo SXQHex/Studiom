@@ -25,11 +25,17 @@ export function daysBetween(from: string, to: string): number {
   return parseDate(to).compare(parseDate(from))
 }
 
+/** What a package that is not frozen says about itself. */
+export function statusByCredits(pkg: SoldPackage) {
+  const spent = pkg.creditsTotal !== null && pkg.creditsUsed >= pkg.creditsTotal
+  return spent ? ("used_up" as const) : ("active" as const)
+}
+
 /** A freeze that has run out no longer shows as frozen. */
 export function asOf(pkg: SoldPackage, today: CalendarDate): SoldPackage {
   const over = pkg.freeze !== null && pkg.freeze.until <= today.toString()
   return over && pkg.status === "frozen"
-    ? Object.assign({}, pkg, { status: "active" as const, freeze: null })
+    ? Object.assign({}, pkg, { status: statusByCredits(pkg), freeze: null })
     : pkg
 }
 

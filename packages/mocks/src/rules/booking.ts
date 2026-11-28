@@ -296,7 +296,12 @@ export function drawCredit(pkg: {
   status: SoldPackage["status"]
 }) {
   pkg.creditsUsed += 1
-  if (pkg.creditsTotal !== null && pkg.creditsUsed >= pkg.creditsTotal) {
+  // A running freeze stays, whatever the credits say.
+  if (
+    pkg.status !== "frozen" &&
+    pkg.creditsTotal !== null &&
+    pkg.creditsUsed >= pkg.creditsTotal
+  ) {
     pkg.status = "used_up"
   }
 }

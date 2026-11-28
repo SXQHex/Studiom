@@ -334,6 +334,7 @@ export function generateDataset({
       centerId: center.id,
       role: "center_manager",
       modules: ["program", "people", "sales", "center"],
+      salesRights: ["sell", "collect", "refund"],
       createdAt,
     })
     for (const staff of center.staff) {
@@ -344,6 +345,7 @@ export function generateDataset({
         centerId: center.id,
         role: "staff",
         modules: staff.modules,
+        salesRights: staff.salesRights,
         createdAt,
       })
     }

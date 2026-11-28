@@ -13,7 +13,11 @@ import {
   refundPreview,
 } from "@workspace/contracts/finance"
 import type { Operation } from "@workspace/contracts/operation"
-import { bookingsCreate, sessionsGet } from "@workspace/contracts/schedule"
+import {
+  bookingsCancel,
+  bookingsCreate,
+  sessionsGet,
+} from "@workspace/contracts/schedule"
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import type { z } from "zod"
 
@@ -203,8 +207,83 @@ describe("selling", () => {
     )
   })
 
+  test("selling, collecting and refunding are separate rights", async () => {
+    // Zeynep sells and collects; refunds are the manager's here.
+    mock.signIn("per_zeynep")
+    const body = {
+      centerId: pro,
+      personId: memberOf(pro, 9),
+      templateId: "tpl_pro_dance8",
+    }
+    const sale = await ok(packageSell, {
+      ...body,
+      payment: { amountMinor: 100, method: "cash" },
+    })
+    const refund = {
+      packageId: sale.package.id,
+      amountMinor: 0,
+      method: "cash" as const,
+      reason: "x",
+    }
+    expect((await post(packageRefund, refund)).status).toBe(403)
+    expect(
+      (await post(refundPreview, { packageId: sale.package.id })).status
+    ).toBe(403)
+
+    const only = (salesRights: ("sell" | "collect" | "refund")[]) =>
+      mock.db.bindings.update((q) => q.where({ personId: "per_zeynep" }), {
+        data(draft) {
+          if (draft.scope === "center") draft.salesRights = salesRights
+        },
+      })
+    await only(["sell"])
+    await ok(packageSell, body)
+    expect(
+      (
+        await post(packageSell, {
+          ...body,
+          payment: { amountMinor: 100, method: "cash" },
+        })
+      ).status
+    ).toBe(403)
+    const collect = {
+      debtId: sale.debt?.id ?? "",
+      amountMinor: 100,
+      method: "cash" as const,
+    }
+    expect((await post(paymentRecord, collect)).status).toBe(403)
+    await only(["collect"])
+    await ok(paymentRecord, collect)
+    expect((await post(packageSell, body)).status).toBe(403)
+    await only(["refund"])
+    await ok(packageRefund, refund)
+    await only(["sell", "collect"])
+  })
+
+  test("prices, credits and debt corrections stay with the manager", async () => {
+    mock.signIn("per_zeynep")
+    const debt = first(
+      mock.db.debts.findMany((q) => q.where({ centerId: pro, status: "open" }))
+    )
+    const attempts = [
+      post(centerPriceSet, {
+        centerId: pro,
+        templateId: "tpl_pro_dance8",
+        amountMinor: 320_000,
+      }),
+      post(debtCorrect, { debtId: debt.id, amountMinor: 0, reason: "x" }),
+      post(packageAdjustCredits, {
+        packageId: debt.packageId,
+        delta: 1,
+        reason: "x",
+      }),
+    ]
+    const results = await Promise.all(attempts)
+    expect(results.map((r) => r.status)).toEqual([403, 403, 403])
+  })
+
   test.each(["per_can", "per_ozan", null])(
-    "selling needs the center's Sales module, not %s",
+    "selling needs a sales right at the center, not %s",
     async (actor) => {
       mock.signIn(actor)
       const result = await post(packageSell, {
@@ -319,6 +398,43 @@ describe("freezing", () => {
       expiresOn: "2027-01-17",
     })
     await refused(packageUnfreeze, { packageId: pkg.id }, "not_frozen")
+  })
+
+  test("using the last credit after the freeze does not lift it", async () => {
+    const personId = memberOf(pro, 10)
+    mock.db.packages.deleteMany((q) => q.where({ personId }))
+    mock.db.bookings.deleteMany((q) => q.where({ personId }))
+    const pkg = await freshPackage(personId, "tpl_pro_reformer10")
+    await ok(packageAdjustCredits, {
+      packageId: pkg.id,
+      delta: -9,
+      reason: "Deneme",
+    })
+    await ok(packageFreeze, { packageId: pkg.id, days: 5 })
+    const later = first(
+      mock.db.sessions.findMany(
+        (q) =>
+          q.where({
+            disciplineId: "dis_pro_reformer",
+            status: "scheduled",
+            startsAt: (startsAt) =>
+              sessionDay(startsAt, "Europe/Istanbul") >= "2026-12-07",
+          }),
+        { orderBy: { startsAt: "asc" } }
+      )
+    )
+    mock.db.bookings.deleteMany((q) => q.where({ sessionId: later.id }))
+    const booked = await ok(bookingsCreate, {
+      sessionId: later.id,
+      personId,
+      seat: "R1",
+    })
+    const stored = () =>
+      mock.db.packages.findFirst((q) => q.where({ id: pkg.id }))
+    expect(stored()?.status).toBe("frozen")
+    await ok(bookingsCancel, { bookingId: booked.id })
+    expect(stored()).toMatchObject({ status: "frozen", creditsUsed: 0 })
+    await ok(packageUnfreeze, { packageId: pkg.id })
   })
 
   test("a finished freeze no longer shows as frozen", async () => {

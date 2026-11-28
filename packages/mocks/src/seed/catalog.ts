@@ -1,6 +1,6 @@
 import type { Plan } from "@workspace/contracts/plan"
 import type { Currency } from "@workspace/contracts/primitives"
-import type { StaffModule } from "@workspace/contracts/person"
+import type { SalesRight, StaffModule } from "@workspace/contracts/person"
 
 /**
  * The fixed part of the mock world (ADR-007): plans, tenants, centers, rooms, disciplines,
@@ -226,7 +226,11 @@ export interface CenterSeed {
   /** Active members whose home center this is. */
   members: number
   manager: PersonKey
-  staff: { person: PersonKey; modules: StaffModule[] }[]
+  staff: {
+    person: PersonKey
+    modules: StaffModule[]
+    salesRights: SalesRight[]
+  }[]
   instructors: PersonKey[]
   assistants: PersonKey[]
   rooms: RoomSeed[]
@@ -447,7 +451,13 @@ export const organizations: OrganizationSeed[] = [
         status: "active",
         members: 150,
         manager: "mert",
-        staff: [{ person: "zeynep", modules: ["program", "people", "sales"] }],
+        staff: [
+          {
+            person: "zeynep",
+            modules: ["program", "people", "sales"],
+            salesRights: ["sell", "collect"],
+          },
+        ],
         instructors: ["deniz", "can", "elif", "burak"],
         assistants: ["ipek"],
         rooms: [
@@ -635,7 +645,13 @@ export const organizations: OrganizationSeed[] = [
         status: "active",
         members: 150,
         manager: "deniz",
-        staff: [{ person: "nil", modules: ["people", "sales"] }],
+        staff: [
+          {
+            person: "nil",
+            modules: ["people", "sales"],
+            salesRights: ["sell"],
+          },
+        ],
         instructors: ["melis", "emre", "gizem"],
         assistants: [],
         rooms: [

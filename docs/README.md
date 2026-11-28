@@ -42,6 +42,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [020](decisions/ADR-020-merge-is-visual-approval.md)       | Görsel onay birleştirmedir                        |
 | [021](decisions/ADR-021-booking-and-attendance-rules.md)   | Rezervasyon ve yoklama kuralları                  |
 | [022](decisions/ADR-022-self-sign-up.md)                   | Kendi kendine kayıt                               |
+| [023](decisions/ADR-023-sales-rules.md)                    | Paket satışı ve para kuralları                    |
 
 ## Belge kuralları
 

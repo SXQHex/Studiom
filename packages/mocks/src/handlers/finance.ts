@@ -26,9 +26,15 @@ import {
   refundPreview,
 } from "@workspace/contracts/finance"
 import type { Center } from "@workspace/contracts/organization"
+import type { SalesRight } from "@workspace/contracts/person"
 import type { Money } from "@workspace/contracts/primitives"
 
-import { overseesOrganization, worksAtCenter } from "../rules/access"
+import {
+  managerBinding,
+  maySellAt,
+  overseesOrganization,
+  worksAtCenter,
+} from "../rules/access"
 import { isActive, returnCredit, sessionDay } from "../rules/booking"
 import {
   asOf,
@@ -36,6 +42,7 @@ import {
   deviates,
   refundAmounts,
   saleException,
+  statusByCredits,
 } from "../rules/finance"
 import { isUpcoming } from "../rules/schedule"
 import { localToday } from "../seed/clock"
@@ -94,19 +101,25 @@ export function financeHandlers(
 ) {
   const { db, auth, now, scenario } = context
 
-  /** Sales work needs the center binding with the Sales module (ADR-003). */
-  const seller = (centerId: string) => {
+  /**
+   * The signed-in person, if allowed to act: a named sales right (ADR-023), or
+   * `manager` for what only the center manager does.
+   */
+  const seller = (centerId: string, right: SalesRight | "manager") => {
     const center = lookups.centerOf(centerId)
     if (!center) return problem("not_found")
     const actorId = auth.get()
     if (actorId === null) return problem("forbidden")
     const bindings = lookups.bindingsOfPerson(actorId)
-    if (!worksAtCenter(bindings, centerId, ["sales"])) {
-      return problem("forbidden")
-    }
-    const binding = bindings.find(
-      (b) => b.scope === "center" && b.centerId === centerId
-    )
+    const manager = managerBinding(bindings, centerId)
+    const binding =
+      right === "manager"
+        ? manager
+        : maySellAt(bindings, centerId, right)
+          ? bindings.find(
+              (b) => b.scope === "center" && b.centerId === centerId
+            )
+          : undefined
     if (!binding) return problem("forbidden")
     const result: Seller = {
       center,
@@ -295,19 +308,19 @@ export function financeHandlers(
   }
 
   /** The package and the seller allowed to change it, or the refusal. */
-  const forPackage = (packageId: string) => {
+  const forPackage = (packageId: string, right: SalesRight | "manager") => {
     const pkg = packageOf(packageId)
     if (!pkg) return problem("not_found")
-    const who = seller(pkg.centerId)
+    const who = seller(pkg.centerId, right)
     if (who instanceof Response) return who
     if (pkg.status === "closed") return refuse("package_closed")
     return { pkg: asOf(pkg, who.today), who }
   }
 
-  const forDebt = (debtId: string) => {
+  const forDebt = (debtId: string, right: SalesRight | "manager") => {
     const debt = db.debts.findFirst((q) => q.where({ id: debtId }))
     if (!debt) return problem("not_found")
-    const who = seller(debt.centerId)
+    const who = seller(debt.centerId, right)
     if (who instanceof Response) return who
     if (debt.status !== "open") return refuse("debt_closed")
     const pkg = packageOf(debt.packageId)
@@ -391,7 +404,7 @@ export function financeHandlers(
 
     handle(centerPriceSet, ({ centerId, templateId, amountMinor, reason }) =>
       write(async () => {
-        const who = seller(centerId)
+        const who = seller(centerId, "manager")
         if (who instanceof Response) return who
         const template = templateOf(templateId)
         if (!template || !soldHere(who.center, template)) {
@@ -435,9 +448,14 @@ export function financeHandlers(
 
     handle(packageSell, (input) =>
       write(async () => {
-        const who = seller(input.centerId)
+        const who = seller(input.centerId, "sell")
         if (who instanceof Response) return who
         const { center } = who
+        // Taking money with the sale is a collection of its own.
+        if (input.payment) {
+          const collecting = seller(input.centerId, "collect")
+          if (collecting instanceof Response) return collecting
+        }
         const { organizationId } = center
         const member = db.bindings
           .findMany((q) => q.where({ personId: input.personId }))
@@ -551,7 +569,7 @@ export function financeHandlers(
 
     handle(packageFreeze, ({ packageId, days }) =>
       write(async () => {
-        const found = forPackage(packageId)
+        const found = forPackage(packageId, "sell")
         if (found instanceof Response) return found
         const { pkg, who } = found
         const features = lookups.planOf(pkg.organizationId)?.features
@@ -592,7 +610,7 @@ export function financeHandlers(
 
     handle(packageUnfreeze, ({ packageId }) =>
       write(async () => {
-        const found = forPackage(packageId)
+        const found = forPackage(packageId, "sell")
         if (found instanceof Response) return found
         const { pkg, who } = found
         if (pkg.status !== "frozen" || pkg.freeze === null) {
@@ -602,7 +620,7 @@ export function financeHandlers(
         const unused = daysBetween(today, pkg.freeze.until)
         return savePackage(
           Object.assign({}, pkg, {
-            status: "active" as const,
+            status: statusByCredits(pkg),
             freeze: null,
             freezeDaysUsed: Math.max(0, pkg.freezeDaysUsed - unused),
             expiresOn: who.today
@@ -615,7 +633,7 @@ export function financeHandlers(
 
     handle(packageAdjustCredits, ({ packageId, delta, reason }) =>
       write(async () => {
-        const found = forPackage(packageId)
+        const found = forPackage(packageId, "manager")
         if (found instanceof Response) return found
         const { pkg, who } = found
         if (pkg.creditsTotal === null) return refuse("invalid_credits")
@@ -645,7 +663,7 @@ export function financeHandlers(
     ),
 
     handle(refundPreview, ({ packageId }) => {
-      const found = forPackage(packageId)
+      const found = forPackage(packageId, "refund")
       if (found instanceof Response) return found
       const { pkg, who } = found
       const facts = refundFacts(pkg, who)
@@ -660,7 +678,7 @@ export function financeHandlers(
 
     handle(packageRefund, ({ packageId, amountMinor, method, reason }) =>
       write(async () => {
-        const found = forPackage(packageId)
+        const found = forPackage(packageId, "refund")
         if (found instanceof Response) return found
         const { pkg, who } = found
         const facts = refundFacts(pkg, who)
@@ -704,7 +722,7 @@ export function financeHandlers(
 
     handle(paymentRecord, ({ debtId, amountMinor, method }) =>
       write(async () => {
-        const found = forDebt(debtId)
+        const found = forDebt(debtId, "collect")
         if (found instanceof Response) return found
         const { debt, pkg } = found
         const left = debt.amount.amountMinor - amountMinor
@@ -729,7 +747,7 @@ export function financeHandlers(
 
     handle(debtCorrect, ({ debtId, amountMinor, reason }) =>
       write(async () => {
-        const found = forDebt(debtId)
+        const found = forDebt(debtId, "manager")
         if (found instanceof Response) return found
         const { debt, who } = found
         const amount = { amountMinor, currency: debt.amount.currency }

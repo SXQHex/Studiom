@@ -1,4 +1,8 @@
-import type { Binding, StaffModule } from "@workspace/contracts/person"
+import type {
+  Binding,
+  SalesRight,
+  StaffModule,
+} from "@workspace/contracts/person"
 import type { Session } from "@workspace/contracts/schedule"
 
 /** Who may do what, per binding (ADR-003). A module never merges permissions (ADR-001). */
@@ -101,5 +105,24 @@ export function mayBookFor(
   return (
     actorId === personId ||
     worksAtCenter(bindings, centerId, ["program", "people", "sales"])
+  )
+}
+
+/**
+ * Whether the person may take a money action at the center: the manager always,
+ * staff only with the Sales module and that very right (ADR-023).
+ */
+export function maySellAt(
+  bindings: readonly Binding[],
+  centerId: string,
+  right: SalesRight
+): boolean {
+  return bindings.some(
+    (b) =>
+      b.scope === "center" &&
+      b.centerId === centerId &&
+      (b.role === "center_manager" ||
+        (b.modules.includes("sales") &&
+          b.salesRights?.includes(right) === true))
   )
 }
