@@ -558,15 +558,66 @@ describe("who sees money and exceptions", () => {
     expect((await post(debtsList, {})).status).toBe(403)
   })
 
-  test("exceptions are for the organization", async () => {
+  test("whoever may write an exception may read it", async () => {
+    const read = async (actor: string, organizationId = "org_pro") => {
+      mock.signIn(actor)
+      return post(exceptionsList, { organizationId })
+    }
+    await mock.db.bindings.update((q) => q.where({ personId: "per_zeynep" }), {
+      data(draft) {
+        if (draft.scope === "center") {
+          draft.modules = ["sales"]
+          draft.salesRights = ["sell"]
+        }
+      },
+    })
+    mock.signIn("per_mert")
+    await ok(packageAdjustCredits, {
+      packageId: first(
+        mock.db.packages.findMany((q) =>
+          q.where({ centerId: pro, templateId: "tpl_pro_dance8" })
+        )
+      ).id,
+      delta: 1,
+      reason: "Telafi",
+    })
+    mock.signIn("per_zeynep")
+    const seller = await ok(exceptionsList, { organizationId: "org_pro" })
+    expect(
+      seller.items.every((e) =>
+        ["discount", "free_grant", "price_deviation"].includes(e.kind)
+      )
+    ).toBe(true)
+    expect((await read("per_can")).status).toBe(403)
+
+    // A center manager reads every kind, of their own center only.
+    mock.signIn("per_anna")
+    const berlin = await ok(exceptionsList, {
+      organizationId: "org_business",
+    })
+    expect(berlin.items.every((e) => e.centerId === "ctr_biz_berlin")).toBe(
+      true
+    )
+    expect(berlin.items.length).toBeGreaterThan(0)
+    expect((await read("per_anna")).status).toBe(403)
+  })
+
+  test("a template without refunds refuses them", async () => {
+    mock.signIn("per_mert")
+    const course = await freshPackage(memberOf(pro, 11), "tpl_pro_salsa_course")
+    await refused(refundPreview, { packageId: course.id }, "not_refundable")
+    await refused(
+      packageRefund,
+      { packageId: course.id, amountMinor: 0, method: "cash", reason: "x" },
+      "not_refundable"
+    )
+  })
+
+  test("the organization reads every center", async () => {
     mock.signIn("per_ozan")
     const { items } = await ok(exceptionsList, {
       organizationId: "org_business",
     })
-    expect(items.length).toBeGreaterThan(0)
-    mock.signIn("per_anna")
-    expect(
-      (await post(exceptionsList, { organizationId: "org_business" })).status
-    ).toBe(403)
+    expect(new Set(items.map((e) => e.centerId)).size).toBeGreaterThan(1)
   })
 })

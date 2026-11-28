@@ -49,6 +49,7 @@ export const ruleReason = z.enum([
   "invalid_credits",
   "overpayment",
   "refund_too_high",
+  "not_refundable",
   "debt_closed",
   // People
   "already_member",

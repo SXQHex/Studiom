@@ -34,6 +34,7 @@ import {
   maySellAt,
   overseesOrganization,
   worksAtCenter,
+  writtenKinds,
 } from "../rules/access"
 import { isActive, returnCredit, sessionDay } from "../rules/booking"
 import {
@@ -307,6 +308,10 @@ export function financeHandlers(
     }
   }
 
+  /** Follows the template version the package was sold with. */
+  const refundable = (pkg: SoldPackage) =>
+    templateOf(pkg.templateId, pkg.templateVersion)?.refundable === true
+
   /** The package and the seller allowed to change it, or the refusal. */
   const forPackage = (packageId: string, right: SalesRight | "manager") => {
     const pkg = packageOf(packageId)
@@ -358,15 +363,24 @@ export function financeHandlers(
 
     handle(exceptionsList, ({ organizationId, centerId }) => {
       const viewerId = auth.get()
-      if (
-        viewerId === null ||
-        !overseesOrganization(
-          lookups.bindingsOfPerson(viewerId),
-          organizationId
+      if (viewerId === null) return problem("forbidden")
+      const bindings = lookups.bindingsOfPerson(viewerId)
+      const oversees = overseesOrganization(bindings, organizationId)
+      const writes = bindings.some(
+        (b) =>
+          b.scope === "center" &&
+          b.organizationId === organizationId &&
+          writtenKinds(b).length > 0
+      )
+      if (!oversees && !writes) return problem("forbidden")
+      const mayRead = (e: ExceptionEvent) =>
+        oversees ||
+        bindings.some(
+          (b) =>
+            b.scope === "center" &&
+            b.centerId === e.centerId &&
+            writtenKinds(b).includes(e.kind)
         )
-      ) {
-        return problem("forbidden")
-      }
       const items =
         scenario() === "empty"
           ? []
@@ -374,7 +388,11 @@ export function financeHandlers(
               .findMany((q) => q.where({ organizationId }), {
                 orderBy: { createdAt: "desc" },
               })
-              .filter((e) => centerId === undefined || e.centerId === centerId)
+              .filter(
+                (e) =>
+                  (centerId === undefined || e.centerId === centerId) &&
+                  mayRead(e)
+              )
       return { items, total: items.length }
     }),
 
@@ -666,6 +684,7 @@ export function financeHandlers(
       const found = forPackage(packageId, "refund")
       if (found instanceof Response) return found
       const { pkg, who } = found
+      if (!refundable(pkg)) return refuse("not_refundable")
       const facts = refundFacts(pkg, who)
       const { currency } = pkg.price
       return {
@@ -681,6 +700,7 @@ export function financeHandlers(
         const found = forPackage(packageId, "refund")
         if (found instanceof Response) return found
         const { pkg, who } = found
+        if (!refundable(pkg)) return refuse("not_refundable")
         const facts = refundFacts(pkg, who)
         if (amountMinor > facts.paid) return refuse("refund_too_high")
         const { currency } = pkg.price

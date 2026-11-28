@@ -814,6 +814,7 @@ function toTemplate(org: OrganizationSeed, t: TemplateSeed): PackageTemplate {
     cancelHours: t.cancelHours,
     centerIds: t.centerIds,
     suggestedPrice: { amountMinor: t.price * 100, currency: t.currency },
+    refundable: t.refundable ?? true,
     makeup:
       t.makeupMax > 0
         ? { allowed: true, max: t.makeupMax }

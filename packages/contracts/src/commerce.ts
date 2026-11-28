@@ -24,6 +24,8 @@ export const packageTemplate = z.object({
   cancelHours: z.number().int().nonnegative(),
   centerIds: z.array(id).min(1),
   suggestedPrice: money,
+  /** false: a sold package of this template is never refunded (ADR-023). */
+  refundable: z.boolean(),
   makeup: z.discriminatedUnion("allowed", [
     z.object({ allowed: z.literal(false) }),
     z.object({ allowed: z.literal(true), max: z.number().int().positive() }),

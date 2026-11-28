@@ -213,6 +213,8 @@ export interface TemplateSeed {
   price: number
   currency: Currency
   makeupMax: number
+  /** Omitted: refundable. */
+  refundable?: boolean
 }
 
 export interface CenterSeed {
@@ -413,6 +415,7 @@ export const organizations: OrganizationSeed[] = [
       },
       {
         id: "tpl_pro_salsa_course",
+        refundable: false,
         name: "Salsa başlangıç kuru",
         kind: "course",
         disciplineIds: ["dis_pro_salsa"],

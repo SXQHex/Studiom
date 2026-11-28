@@ -3,20 +3,22 @@ import { z } from "zod"
 import { defineOperation, listResponse } from "./operation"
 import { id, money, utcDateTime } from "./primitives"
 
+export const exceptionKinds = [
+  "retroactive_attendance",
+  "discount",
+  "free_grant",
+  "price_deviation",
+  "credit_adjustment",
+  "debt_correction",
+  "refund",
+] as const
+
 /** An action that needs a reason and shows up in the organization's exceptions (ADR-003). */
 export const exceptionEvent = z.object({
   id,
   organizationId: id,
   centerId: id,
-  kind: z.enum([
-    "retroactive_attendance",
-    "discount",
-    "free_grant",
-    "price_deviation",
-    "credit_adjustment",
-    "debt_correction",
-    "refund",
-  ]),
+  kind: z.enum(exceptionKinds),
   actorPersonId: id,
   /** The binding the actor used (ADR-001). */
   actorBindingId: id,

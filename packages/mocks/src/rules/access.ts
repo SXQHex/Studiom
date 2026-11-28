@@ -3,6 +3,10 @@ import type {
   SalesRight,
   StaffModule,
 } from "@workspace/contracts/person"
+import {
+  exceptionKinds,
+  type ExceptionEvent,
+} from "@workspace/contracts/exception"
 import type { Session } from "@workspace/contracts/schedule"
 
 /** Who may do what, per binding (ADR-003). A module never merges permissions (ADR-001). */
@@ -125,4 +129,27 @@ export function maySellAt(
         (b.modules.includes("sales") &&
           b.salesRights?.includes(right) === true))
   )
+}
+
+/**
+ * The exception kinds a center binding can write, and therefore read: whoever may
+ * write about something may read it (ADR-023).
+ */
+export function writtenKinds(
+  binding: Extract<Binding, { scope: "center" }>
+): ExceptionEvent["kind"][] {
+  if (binding.role === "center_manager") {
+    return [...exceptionKinds]
+  }
+  const may = (right: SalesRight) =>
+    maySellAt([binding], binding.centerId, right)
+  const selling: ExceptionEvent["kind"][] = [
+    "discount",
+    "free_grant",
+    "price_deviation",
+  ]
+  return [
+    ...(may("sell") ? selling : []),
+    ...(may("refund") ? (["refund"] as const) : []),
+  ]
 }

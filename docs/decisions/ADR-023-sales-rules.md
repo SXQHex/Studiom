@@ -20,7 +20,13 @@ ADR-003 personele modülün tamamını açar. Para işlemlerinde bu fazla geniş
 - **Merkez fiyatı** önerilen fiyattan %15'ten fazla saparsa gerekçeyle istisna olur. O fiyattan yapılan satış yeniden istisna sayılmaz.
 - **Borç:** Ödenmeyen kısım borç olur. Vade verilmezse başlangıçtan 14 gün sonradır.
 - **Yenileme** eski paketin bittiği gün başlar.
-- **Dondurma** süreyi dondurulan gün kadar uzatır, aralıktaki rezervasyonları iptal eder ve hakkı iade eder.
+- **Dondurma** süreyi dondurulan gün kadar uzatır, aralıktaki rezervasyonları iptal eder ve hakkı iade eder. Satış yetkisi ister.
+- **Merkez fiyatı, elle hak düzeltme ve borç düzeltme** yalnız merkez yöneticisindedir.
+- **İade:**
+  - Paket tanımında iade kapalıysa iade yapılmaz. Satılan paket, satıldığı şablon sürümüne uyar.
+  - Kullanılan kısım hakka (sınırsız pakette güne) göre hesaplanır; ileri tarihli rezervasyonlar kullanılmış sayılmaz. Ödenip kullanılmayan tutar önerilir, ödenmemiş kullanım borç kalır.
+  - Tutar elle değiştirilebilir ama ödenenden fazla olamaz. İade paketi kapatır ve ileri tarihli rezervasyonları iptal eder.
+- **Yazabilen okur:** Bir konuda yazma yetkisi olan o konuyu okuyabilir. İstisnaları organizasyon rolleri her merkez için, merkez yöneticisi kendi merkezi için, satış ya da iade yetkili personel kendi merkezinde yazabildiği türler için görür.
 
 ## Sonuçlar
 
