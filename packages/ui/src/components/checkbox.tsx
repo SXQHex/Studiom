@@ -18,18 +18,15 @@ function Checkbox({ className, children, ...props }: CheckboxProps) {
     >
       {composeRenderProps(
         children,
-        (children, { isSelected, isIndeterminate }) => (
+        (content, { isSelected, isIndeterminate }) => (
           <>
             <span
               data-slot="checkbox-indicator"
               className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
             >
-              {(isSelected || isIndeterminate) && (
-                <CheckIcon
-                />
-              )}
+              {(isSelected || isIndeterminate) && <CheckIcon />}
             </span>
-            {children}
+            {content}
           </>
         )
       )}

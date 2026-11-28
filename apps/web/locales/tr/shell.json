@@ -20,5 +20,7 @@
   "themeDark": "Koyu",
   "themeLight": "Açık",
   "themeSystem": "Sistem",
-  "toggleSidebar": "Menüyü daralt veya genişlet"
+  "toggleSidebar": "Menüyü daralt veya genişlet",
+  "unboundText": "Bir stüdyodan davet geldiğinde seansların burada görünür.",
+  "unboundTitle": "Henüz bir stüdyoya bağlı değilsin"
 }

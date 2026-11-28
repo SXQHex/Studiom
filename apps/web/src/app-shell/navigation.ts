@@ -3,6 +3,7 @@ import type { Binding } from "@workspace/contracts/person"
 import { lastUsedBinding } from "@/domain/bindings/last-binding"
 import {
   pageAccess,
+  unboundModules,
   visibleModules,
   type ModuleContext,
   type ModuleGroup,
@@ -27,7 +28,8 @@ export function shellOf(binding: Binding): Shell {
 
 /** The bindings one shell works with: the active one first, then its companions. */
 export interface ShellBindings {
-  active: Binding
+  /** Null in the Me shell of someone who has no binding yet. */
+  active: Binding | null
   /** In the Studio shell, one binding per group of the active organization. */
   groups: Partial<Record<ModuleGroup, Binding>>
 }
@@ -35,7 +37,8 @@ export interface ShellBindings {
 /**
  * Picks the bindings of a shell: the one used last if it belongs there, else the
  * first. Studio is one tenant (ADR-001), so both groups come from the same
- * organization. Null when the person has no binding for the shell.
+ * organization. Null when the shell is closed to the person; the Me shell is open
+ * to every account (ADR-022).
  */
 export function shellBindings(
   shell: Shell,
@@ -46,7 +49,9 @@ export function shellBindings(
     (b) => b.status === "active" && shellOf(b) === shell
   )
   const active = own.find((b) => b.id === last?.id) ?? own[0]
-  if (!active) return null
+  if (!active) {
+    return shell === "me" ? { active: null, groups: {} } : null
+  }
   if (shell !== "studio") {
     return { active, groups: { [shell]: active } }
   }
@@ -79,6 +84,13 @@ export function shellModules(
   selection: ShellBindings,
   context: ModuleContext
 ): NavModule[] {
+  if (selection.active === null) {
+    return unboundModules().map(({ id, pages }) => ({
+      id,
+      pages,
+      group: "me" as const,
+    }))
+  }
   return groupOrder.flatMap((group) => {
     const binding = selection.groups[group]
     if (!binding) return []
@@ -101,6 +113,15 @@ export function shellPageAccess(
   context: ModuleContext,
   address: PageAddress
 ): PageAccess {
+  if (selection.active === null) {
+    const open = shellModules(selection, context).some(
+      (m) =>
+        m.group === address.group &&
+        m.id === address.module &&
+        m.pages.includes(address.page)
+    )
+    return open ? "open" : "unknown"
+  }
   const binding = selection.groups[address.group]
   if (!binding) {
     // The group is not this person's; unknown addresses still read as unknown.

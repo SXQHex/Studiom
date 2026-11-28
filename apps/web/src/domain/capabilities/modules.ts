@@ -236,3 +236,8 @@ export function pageAccess(
   if (visible.pages.includes(address.page)) return "open"
   return "outOfPlan"
 }
+
+/** The Ben shell of someone without a studio yet, such as a new account (ADR-022). */
+export function unboundModules(): VisibleModule[] {
+  return resolve(meModules, undefined, (id) => id !== "requests")
+}

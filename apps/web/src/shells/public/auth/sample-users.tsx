@@ -1,5 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { signInAs } from "@workspace/contracts/person"
 import { useTranslation } from "react-i18next"
 
@@ -8,40 +7,28 @@ import { LoadingState } from "@workspace/ui/components/loading-state"
 import { StateView } from "@workspace/ui/components/state-view"
 
 import { callOperation } from "@/api/client"
-import { shellOf } from "@/app-shell/navigation"
-import {
-  lastUsedBinding,
-  rememberBinding,
-} from "@/domain/bindings/last-binding"
-import {
-  currentSessionQuery,
-  sampleUsersQuery,
-} from "@/domain/bindings/queries"
+import { sampleUsersQuery } from "@/domain/bindings/queries"
 
-/** Mock mode: sign in as one of the sample people (ADR-007). The full screen is T14. */
-export function LoginPage() {
-  const { t } = useTranslation(["auth-login", "common"])
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
+import { useSignedIn } from "./use-signed-in"
+
+/** Mock mode: sign in as one of the sample people (ADR-007). */
+export function SampleUsers() {
+  const { t } = useTranslation(["public-auth", "common"])
+  const signedIn = useSignedIn()
   const users = useQuery(sampleUsersQuery)
   const signIn = useMutation({
     mutationFn: (personId: string) => callOperation(signInAs, { personId }),
-    onSuccess: async (session) => {
-      // Nothing of the previous person may stay cached.
-      queryClient.removeQueries()
-      queryClient.setQueryData(currentSessionQuery.queryKey, session)
-      const binding =
-        lastUsedBinding(session.bindings) ?? session.bindings[0] ?? null
-      if (!binding) return
-      rememberBinding(binding)
-      await navigate({ to: `/${shellOf(binding)}` })
-    },
+    onSuccess: signedIn,
   })
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("hint")}</p>
+    <section className="flex flex-col gap-3 border-t pt-6">
+      <div className="flex flex-col gap-1">
+        <h2 id="sample-users" className="font-semibold">
+          {t("sample.title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t("sample.hint")}</p>
+      </div>
       {users.isPending ? (
         <LoadingState label={t("common:loading.label")} />
       ) : null}
@@ -56,9 +43,9 @@ export function LoginPage() {
           </Button>
         </StateView>
       ) : null}
-      {signIn.isError ? <p role="alert">{t("failed")}</p> : null}
+      {signIn.isError ? <p role="alert">{t("login.failed")}</p> : null}
       {users.data ? (
-        <ul aria-label={t("sampleUsers")} className="flex flex-col gap-2">
+        <ul aria-labelledby="sample-users" className="flex flex-col gap-2">
           {users.data.items.map((user) => (
             <li key={user.personId}>
               <Button
@@ -78,6 +65,6 @@ export function LoginPage() {
           ))}
         </ul>
       ) : null}
-    </main>
+    </section>
   )
 }

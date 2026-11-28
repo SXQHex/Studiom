@@ -14,6 +14,8 @@ import { Route as MeRouteImport } from './routes/me'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthSignupRouteImport } from './routes/auth/signup'
+import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
 import { Route as StudioGroupModulePageRouteImport } from './routes/studio/$group.$module.$page'
@@ -43,6 +45,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/auth/verify',
+  path: '/auth/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeModuleRoute = MeModuleRouteImport.update({
   id: '/$module',
   path: '/$module',
@@ -65,6 +77,8 @@ export interface FileRoutesByFullPath {
   '/platform': typeof PlatformRouteWithChildren
   '/studio': typeof StudioRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
@@ -75,6 +89,8 @@ export interface FileRoutesByTo {
   '/platform': typeof PlatformRouteWithChildren
   '/studio': typeof StudioRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
@@ -86,6 +102,8 @@ export interface FileRoutesById {
   '/platform': typeof PlatformRouteWithChildren
   '/studio': typeof StudioRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
@@ -98,6 +116,8 @@ export interface FileRouteTypes {
     | '/platform'
     | '/studio'
     | '/auth/login'
+    | '/auth/signup'
+    | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
     | '/studio/$group/$module/$page'
@@ -108,6 +128,8 @@ export interface FileRouteTypes {
     | '/platform'
     | '/studio'
     | '/auth/login'
+    | '/auth/signup'
+    | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
     | '/studio/$group/$module/$page'
@@ -118,6 +140,8 @@ export interface FileRouteTypes {
     | '/platform'
     | '/studio'
     | '/auth/login'
+    | '/auth/signup'
+    | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
     | '/studio/$group/$module/$page'
@@ -129,6 +153,8 @@ export interface RootRouteChildren {
   PlatformRoute: typeof PlatformRouteWithChildren
   StudioRoute: typeof StudioRouteWithChildren
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+  AuthVerifyRoute: typeof AuthVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -166,6 +192,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/login'
       fullPath: '/auth/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify': {
+      id: '/auth/verify'
+      path: '/auth/verify'
+      fullPath: '/auth/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/me/$module': {
@@ -231,6 +271,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlatformRoute: PlatformRouteWithChildren,
   StudioRoute: StudioRouteWithChildren,
   AuthLoginRoute: AuthLoginRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  AuthVerifyRoute: AuthVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

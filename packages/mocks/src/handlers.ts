@@ -25,6 +25,7 @@ import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
 import { z } from "zod"
 
+import { authHandlers } from "./handlers/auth"
 import { bookingHandlers } from "./handlers/bookings"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
@@ -282,6 +283,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       db.debts.findMany((q) => q.where((r) => matchesFilter(r, filter)))
     ),
 
+    ...authHandlers(context, ids, currentSession),
     ...sessionHandlers(context, lookups, write, ids),
     ...bookingHandlers(context, lookups, write, ids),
     ...peopleHandlers(context, lookups, write, ids),

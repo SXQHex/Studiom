@@ -24,7 +24,7 @@
       "pages": {
         "calendar": "Takvim",
         "events": "Etkinlikler",
-        "privateRequests": "Özel ders talepleri",
+        "privateRequests": "Özel seans talepleri",
         "waitlists": "Bekleme listeleri"
       },
       "title": "Program"

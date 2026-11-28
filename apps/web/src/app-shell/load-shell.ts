@@ -24,7 +24,7 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
   const context: ModuleContext = { bindings }
   const tenant =
     shell === "studio" &&
-    selection !== null &&
+    selection?.active &&
     "organizationId" in selection.active
       ? selection.active.organizationId
       : null

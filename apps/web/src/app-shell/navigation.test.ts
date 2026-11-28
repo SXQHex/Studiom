@@ -49,6 +49,25 @@ describe("shell bindings", () => {
   test("a shell without a binding is closed", () => {
     expect(shellBindings("platform", [owner], null)).toBeNull()
   })
+
+  test("the Me shell is open to an account without a studio", () => {
+    const selection = shellBindings("me", [], null)
+    if (!selection) throw new Error("missing selection")
+    const context = { bindings: [] }
+    expect(shellModules(selection, context).map((m) => m.id)).toEqual([
+      "home",
+      "program",
+      "wallet",
+      "account",
+    ])
+    expect(
+      shellPageAccess(selection, context, {
+        group: "me",
+        module: "requests",
+        page: "requests",
+      })
+    ).toBe("unknown")
+  })
 })
 
 describe("page access", () => {

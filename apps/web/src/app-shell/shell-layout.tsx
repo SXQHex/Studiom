@@ -82,7 +82,15 @@ export function ShellPage({
     return (
       <div className="flex flex-1 flex-col p-4 md:p-6">
         <h1 className="text-2xl font-semibold">{page}</h1>
-        <StateView kind="empty" title={t("notDrawn")} />
+        {selection.active === null ? (
+          <StateView
+            kind="empty"
+            title={t("unboundTitle")}
+            description={t("unboundText")}
+          />
+        ) : (
+          <StateView kind="empty" title={t("notDrawn")} />
+        )}
       </div>
     )
   }

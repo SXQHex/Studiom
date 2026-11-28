@@ -1,0 +1,61 @@
+{
+  "errors": {
+    "email": "Enter a valid email.",
+    "passwordLength": "The password needs at least 10 characters.",
+    "passwordMix": "The password needs a letter and a number.",
+    "required": "This field is required.",
+    "terms": "Accept to continue."
+  },
+  "fields": {
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "password": "Password",
+    "passwordHint": "At least 10 characters, with letters and numbers.",
+    "terms": "I accept the terms of use and the privacy notice"
+  },
+  "google": "Continue with Google",
+  "googleUnavailable": "Google sign-in does not work with sample data.",
+  "login": {
+    "failed": "Could not sign in. Try again.",
+    "hint": "Continue with your email and password.",
+    "noAccount": "No account yet?",
+    "signUp": "Create an account",
+    "submit": "Sign in",
+    "title": "Sign in to your account",
+    "wrong": "Wrong email or password."
+  },
+  "or": "or",
+  "panel": {
+    "headline": "Run sessions, members and payments in one place.",
+    "members": "Members book and cancel from their own panel",
+    "money": "Packages, debts and instructor earnings",
+    "schedule": "Weekly schedule, attendance and waitlist"
+  },
+  "sample": {
+    "hint": "Pick one to try the app with sample data.",
+    "title": "Sample users"
+  },
+  "sent": {
+    "back": "Back to sign in",
+    "preview": "Open the link (sample data)",
+    "text": "We sent a verification link to {{email}}.",
+    "title": "Check your email"
+  },
+  "signup": {
+    "failed": "Could not create the account. Try again.",
+    "haveAccount": "Already have an account?",
+    "hint": "Open your own account. An invitation from your studio joins the same account.",
+    "signIn": "Sign in",
+    "submit": "Create account",
+    "title": "Create an account"
+  },
+  "verify": {
+    "again": "Sign up again",
+    "invalidText": "It may have expired or been used already.",
+    "invalidTitle": "This link does not work",
+    "submit": "Verify email",
+    "text": "Verify your address to open the account.",
+    "title": "Verify your email"
+  }
+}

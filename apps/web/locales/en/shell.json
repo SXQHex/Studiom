@@ -20,5 +20,7 @@
   "themeDark": "Dark",
   "themeLight": "Light",
   "themeSystem": "System",
-  "toggleSidebar": "Collapse or expand the menu"
+  "toggleSidebar": "Collapse or expand the menu",
+  "unboundText": "Your sessions appear here once a studio invites you.",
+  "unboundTitle": "You have not joined a studio yet"
 }

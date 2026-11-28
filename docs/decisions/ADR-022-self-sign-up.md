@@ -10,7 +10,7 @@ Kabul edildi. [ADR-004](ADR-004-domain-model-decisions.md)'ün "Kendi kendine ka
 
 ## Bağlam
 
-Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor (depo sahibi, 2026-11-28). Deneme dersi isteyen ziyaretçiye kayıt zorunluluğu getirilmemeli.
+Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor (depo sahibi, 2026-11-28). Deneme seansı isteyen ziyaretçiye kayıt zorunluluğu getirilmemeli.
 
 ## Karar
 
@@ -19,7 +19,7 @@ Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor (dep
 - **"Google ile devam et"** hesabı olmayan kişiye hesap açar.
 - **Yeni hesabın bağı yoktur.** Kişi Ben kabuğunu boş görür. Bağ yalnız davetle oluşur; davet edilen e-postanın hesabı varsa bağ o hesaba eklenir.
 - **Stüdyo açmak kendi kendine yapılamaz.** Organizasyonu platform oluşturur ve sahibini davet eder (ADR-004 aynen).
-- **Deneme dersi ve bilgi talebi hesap istemez.** Açık sayfadan gelen aday akışı ADR-004'teki gibidir. Başvuru formu kayda zorlamaz.
+- **Deneme seansı ve bilgi talebi hesap istemez.** Açık sayfadan gelen aday akışı ADR-004'teki gibidir. Başvuru formu kayda zorlamaz.
 
 ## Değerlendirilen alternatifler
 
