@@ -34,7 +34,7 @@ Dans, yoga ve pilates rezervasyon biçimlerinde farklılaşıyor: serbest katıl
   - hak sayısı ya da sınırsız
   - geçerlilik süresi
   - dondurma
-  - ders türleri
+  - seans türleri
   - iptal kuralı
   - satılabileceği merkezler
   - önerilen fiyat
@@ -52,7 +52,7 @@ Dans, yoga ve pilates rezervasyon biçimlerinde farklılaşıyor: serbest katıl
 
 - **Kendi kendine kayıt yoktur.** Hesap sadece **davetle** oluşur. Platform, satışı platform dışında yaptıktan sonra organizasyon sahibini davet eder. Merkez de üye ve personeli davet eder.
 - **Açık sayfadan gelen aday akışı:**
-  1. Ziyaretçi "Deneme dersi iste" ya da "Bilgi al" formunu doldurur. Hesap açılmaz, form onay alanları içerir.
+  1. Ziyaretçi "Deneme seansı iste" ya da "Bilgi al" formunu doldurur. Hesap açılmaz, form onay alanları içerir.
   2. Başvuru organizasyonun **Başvurular** sayfasına düşer ve merkeze yönlendirilir.
   3. Merkez **Adaylar**'da başvuruyu eşleştirir ya da yeni aday oluşturur.
   4. Merkez deneme teklifi yapar.
