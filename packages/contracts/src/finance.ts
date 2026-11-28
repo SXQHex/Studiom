@@ -128,6 +128,8 @@ export const packageChangePreview = defineOperation(
       /** What the member still owes for what was used of the old one. */
       debtAfter: money,
       bookingsToCancel: z.number().int().nonnegative(),
+      /** A refund-free package leaves money over: only the manager decides. */
+      needsManager: z.boolean(),
     }),
   }
 )
@@ -138,7 +140,9 @@ export const packageChange = defineOperation("package_change_v1", {
     ...changeTarget,
     payment: z.object({ amountMinor, method: paymentMethod }).optional(),
     debtDueOn: calendarDate.optional(),
-    /** Required when the price differs from the center's price. */
+    /** What happens to money beyond the new price; `forfeit` is the manager's. */
+    surplus: z.enum(["credit", "forfeit"]).default("credit"),
+    /** Required when the price differs from the center's, or to forfeit. */
     reason: reason.optional(),
   }),
   response: z.object({

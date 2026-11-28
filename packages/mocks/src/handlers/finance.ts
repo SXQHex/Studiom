@@ -47,6 +47,7 @@ import {
   asOf,
   daysBetween,
   deviates,
+  owedAfterClosing,
   refundAmounts,
   saleException,
   statusByCredits,
@@ -299,17 +300,26 @@ export function financeHandlers(
     const held = upcomingBookings(pkg.id)
     const reserved = held.filter((h) => h.booking.status === "booked").length
     const paid = paidFor(pkg.id)
+    const amounts = refundAmounts({
+      price: pkg.price.amountMinor,
+      paid,
+      creditsTotal: pkg.creditsTotal,
+      creditsSpent: Math.max(0, pkg.creditsUsed - reserved),
+      startsOn: pkg.startsOn,
+      expiresOn: pkg.expiresOn,
+      freezeDaysUsed: pkg.freezeDaysUsed,
+      frozenUntil: pkg.freeze?.until ?? null,
+      today: who.today.toString(),
+    })
     return {
       held,
       paid,
-      ...refundAmounts({
+      suggested: amounts.suggested,
+      debtAfter: owedAfterClosing({
+        openDebt: openDebtOf(pkg.id)?.amount.amountMinor ?? 0,
         price: pkg.price.amountMinor,
         paid,
-        creditsTotal: pkg.creditsTotal,
-        creditsSpent: Math.max(0, pkg.creditsUsed - reserved),
-        startsOn: pkg.startsOn,
-        expiresOn: pkg.expiresOn,
-        today: who.today.toString(),
+        computed: amounts.debtAfter,
       }),
     }
   }
@@ -437,9 +447,9 @@ export function financeHandlers(
     const facts = refundFacts(pkg, who)
     const applied = Math.min(facts.suggested, sale.price.amountMinor)
     const surplus = facts.suggested - applied
-    // Money a refund-free package would give back stays out of reach too.
-    if (surplus > 0 && !refundable(pkg)) return refuse("not_refundable")
-    return { pkg, who, sale, facts, applied, surplus }
+    // Money left over from a refund-free package is the manager's call.
+    const needsManager = surplus > 0 && !refundable(pkg)
+    return { pkg, who, sale, facts, applied, surplus, needsManager }
   }
 
   /** Sets the old package's debt to what its use still costs. */
@@ -814,7 +824,7 @@ export function financeHandlers(
     handle(packageChangePreview, (input) => {
       const plan = changePlan(input)
       if (plan instanceof Response) return plan
-      const { sale, facts, applied, surplus } = plan
+      const { sale, facts, applied, surplus, needsManager } = plan
       const { currency } = sale.price
       return {
         price: sale.price,
@@ -823,6 +833,7 @@ export function financeHandlers(
         surplus: { amountMinor: surplus, currency },
         debtAfter: { amountMinor: facts.debtAfter, currency },
         bookingsToCancel: facts.held.length,
+        needsManager,
       }
     }),
 
@@ -830,7 +841,17 @@ export function financeHandlers(
       write(async () => {
         const plan = changePlan(input)
         if (plan instanceof Response) return plan
-        const { pkg, who, sale, facts, applied, surplus } = plan
+        const { pkg, who, sale, facts, applied, surplus, needsManager } = plan
+        const forfeit = input.surplus === "forfeit"
+        // Only a refund-free package's surplus can be kept by the studio.
+        if (forfeit && !needsManager) return refuse("nothing_to_forfeit")
+        if (needsManager) {
+          const deciding = seller(pkg.centerId, "manager")
+          if (deciding instanceof Response) return refuse("manager_decision")
+        }
+        if (forfeit && input.reason === undefined) {
+          return refuse("reason_required")
+        }
         if (input.payment) {
           const collecting = seller(pkg.centerId, "collect")
           if (collecting instanceof Response) return collecting
@@ -857,7 +878,8 @@ export function financeHandlers(
           who.today.toString()
         )
         // The unused money leaves the old package and pays for the new one.
-        const moved = applied + surplus
+        const kept = forfeit ? surplus : 0
+        const moved = applied + surplus - kept
         if (moved > 0) {
           await pay(
             previous,
@@ -887,7 +909,7 @@ export function financeHandlers(
           : null
         const debt = await createDebt(next, due - paid, input.debtDueOn)
         let credit: MemberCredit | null = null
-        if (surplus > 0) {
+        if (surplus > 0 && !forfeit) {
           credit = {
             id: ids("crd"),
             organizationId: pkg.organizationId,
@@ -899,6 +921,15 @@ export function financeHandlers(
             status: "open",
           }
           await db.memberCredits.create(credit)
+        }
+        if (forfeit && input.reason !== undefined) {
+          await record(who, {
+            kind: "credit_forfeit",
+            reason: input.reason,
+            subjectPersonId: pkg.personId,
+            packageId: pkg.id,
+            amount: { amountMinor: surplus, currency },
+          })
         }
         if (sale.exception !== null && input.reason !== undefined) {
           await record(who, {

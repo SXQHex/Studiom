@@ -11,6 +11,7 @@ export const exceptionKinds = [
   "credit_adjustment",
   "debt_correction",
   "refund",
+  "credit_forfeit",
 ] as const
 
 /** An action that needs a reason and shows up in the organization's exceptions (ADR-003). */

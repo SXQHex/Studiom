@@ -51,6 +51,8 @@ export const ruleReason = z.enum([
   "refund_too_high",
   "not_refundable",
   "same_template",
+  "manager_decision",
+  "nothing_to_forfeit",
   "credit_spent",
   "debt_mismatch",
   "debt_closed",

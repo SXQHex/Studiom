@@ -543,6 +543,53 @@ describe("corrections and refunds", () => {
   })
 })
 
+describe("closing after corrections and freezes", () => {
+  test("a debt the manager reduced is not raised again by a refund", async () => {
+    const pkg = await freshPackage(memberOf(pro, 17), "tpl_pro_dance8")
+    await mock.db.packages.update((q) => q.where({ id: pkg.id }), {
+      data(draft) {
+        draft.creditsUsed = 4
+      },
+    })
+    const debt = first(
+      mock.db.debts.findMany((q) => q.where({ packageId: pkg.id }))
+    )
+    await ok(debtCorrect, {
+      debtId: debt.id,
+      amountMinor: 10_000,
+      reason: "Anlaşma",
+    })
+    expect(
+      (await ok(refundPreview, { packageId: pkg.id })).debtAfter.amountMinor
+    ).toBe(10_000)
+    const done = await ok(packageRefund, {
+      packageId: pkg.id,
+      amountMinor: 0,
+      method: "cash",
+      reason: "Ayrıldı",
+    })
+    expect(done.debt?.amount.amountMinor).toBe(10_000)
+  })
+
+  test("frozen days of an unlimited package are not charged", async () => {
+    mock.signIn("per_deniz")
+    const { package: pkg } = await ok(packageSell, {
+      centerId: "ctr_biz_besiktas",
+      personId: memberOf("ctr_biz_besiktas"),
+      templateId: "tpl_biz_unlimited",
+      payment: { amountMinor: 600_000, method: "card" },
+    })
+    await ok(packageFreeze, { packageId: pkg.id, days: 7 })
+    mock.setNow(new Date("2026-12-07T06:00:00.000Z"))
+    const preview = await ok(refundPreview, { packageId: pkg.id })
+    expect(preview.suggested.amountMinor).toBe(600_000)
+    // Three days after the freeze, three of thirty days are used.
+    mock.setNow(new Date("2026-12-10T06:00:00.000Z"))
+    const later = await ok(refundPreview, { packageId: pkg.id })
+    expect(later.suggested.amountMinor).toBe(540_000)
+  })
+})
+
 describe("who sees money and exceptions", () => {
   test("program staff see packages without prices and no debts", async () => {
     mock.signIn("per_can")
@@ -712,31 +759,63 @@ describe("changing a package", () => {
     await refused(creditApply, { creditId, debtId }, "debt_closed")
   })
 
-  test("the same template, a plan without changes and refund-free surplus refuse", async () => {
+  /** A paid, unused course package, whose template refuses refunds. */
+  test("a surplus of a refund-free package is the manager's decision", async () => {
+    const sell = (index: number) =>
+      ok(packageSell, {
+        centerId: pro,
+        personId: memberOf(pro, index),
+        templateId: "tpl_pro_salsa_course",
+        payment: { amountMinor: 560_000, method: "cash" },
+      })
+    const course = await sell(15)
+    const body = {
+      packageId: course.package.id,
+      templateId: "tpl_pro_dance8",
+    }
+    expect(await ok(packageChangePreview, body)).toMatchObject({
+      needsManager: true,
+      surplus: { amountMinor: 240_000 },
+    })
+    mock.signIn("per_zeynep")
+    await refused(packageChange, body, "manager_decision")
+    mock.signIn("per_mert")
+    // By default the money stays the member's.
+    const kept = await ok(packageChange, body)
+    expect(kept.credit?.amount.amountMinor).toBe(240_000)
+
+    const other = await sell(16)
+    const forfeit = {
+      packageId: other.package.id,
+      templateId: "tpl_pro_dance8",
+      surplus: "forfeit" as const,
+    }
+    await refused(packageChange, forfeit, "reason_required")
+    const done = await ok(packageChange, {
+      ...forfeit,
+      reason: "Kampanya şartı",
+    })
+    expect(done.credit).toBeNull()
+    expect(exceptionsOf(other.package.personId)).toContain("credit_forfeit")
+  })
+
+  test("the same template, forfeiting without need and a plan without changes refuse", async () => {
     const old = await usedPackage(14)
     await refused(
       packageChange,
       { packageId: old.id, templateId: "tpl_pro_dance8" },
       "same_template"
     )
-    const course = await ok(packageSell, {
-      centerId: pro,
-      personId: memberOf(pro, 15),
-      templateId: "tpl_pro_salsa_course",
-      payment: { amountMinor: 560_000, method: "cash" },
-    })
     await refused(
       packageChange,
-      { packageId: course.package.id, templateId: "tpl_pro_dance8" },
-      "not_refundable"
+      {
+        packageId: old.id,
+        templateId: "tpl_pro_reformer10",
+        surplus: "forfeit",
+        reason: "x",
+      },
+      "nothing_to_forfeit"
     )
-    // Upgrading uses all the money, so it is fine.
-    await ok(packageChange, {
-      packageId: course.package.id,
-      templateId: "tpl_pro_reformer10",
-      amountMinor: 750_000,
-      reason: "Liste fiyatı",
-    })
     mock.signIn("per_ayse")
     const small = first(
       mock.db.packages.findMany((q) =>
