@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import {
   sessionsCancel,
+  sessionsCreate,
   sessionsGet,
   sessionsList,
   sessionsUpdate,
@@ -41,4 +42,11 @@ export const cancelSessionsMutation = mutationOptions({
   mutationFn: (input: z.input<typeof sessionsCancel.request>) =>
     callOperation(sessionsCancel, input),
   onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
+})
+
+export const createSessionsMutation = mutationOptions({
+  mutationFn: (input: z.input<typeof sessionsCreate.request>) =>
+    callOperation(sessionsCreate, input),
+  onSuccess: (_data, _input, _result, { client }) =>
+    client.invalidateQueries({ queryKey: sessionsKey }),
 })
