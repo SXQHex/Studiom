@@ -26,6 +26,10 @@ import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
+import { Route as PlatformOverviewOverviewRouteImport } from './routes/platform/overview/overview'
+import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platform/tenants/organizations'
+import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
+import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
 import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -113,6 +117,29 @@ const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
   path: '/$module/$page',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformOverviewOverviewRoute =
+  PlatformOverviewOverviewRouteImport.update({
+    id: '/overview/overview',
+    path: '/overview/overview',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformTenantsOrganizationsRoute =
+  PlatformTenantsOrganizationsRouteImport.update({
+    id: '/tenants/organizations',
+    path: '/tenants/organizations',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformTenantsSuspendedRoute =
+  PlatformTenantsSuspendedRouteImport.update({
+    id: '/tenants/suspended',
+    path: '/tenants/suspended',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformTenantsTrialsRoute = PlatformTenantsTrialsRouteImport.update({
+  id: '/tenants/trials',
+  path: '/tenants/trials',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const ManagementGroupModulePageRoute =
   ManagementGroupModulePageRouteImport.update({
     id: '/$group/$module/$page',
@@ -138,6 +165,10 @@ export interface FileRoutesByFullPath {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesByTo {
@@ -158,6 +189,10 @@ export interface FileRoutesByTo {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesById {
@@ -179,6 +214,10 @@ export interface FileRoutesById {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRouteTypes {
@@ -201,6 +240,10 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -221,6 +264,10 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
   id:
     | '__root__'
@@ -241,6 +288,10 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
   fileRoutesById: FileRoutesById
 }
@@ -383,6 +434,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformModulePageRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/overview/overview': {
+      id: '/platform/overview/overview'
+      path: '/overview/overview'
+      fullPath: '/platform/overview/overview'
+      preLoaderRoute: typeof PlatformOverviewOverviewRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/organizations': {
+      id: '/platform/tenants/organizations'
+      path: '/tenants/organizations'
+      fullPath: '/platform/tenants/organizations'
+      preLoaderRoute: typeof PlatformTenantsOrganizationsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/suspended': {
+      id: '/platform/tenants/suspended'
+      path: '/tenants/suspended'
+      fullPath: '/platform/tenants/suspended'
+      preLoaderRoute: typeof PlatformTenantsSuspendedRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/trials': {
+      id: '/platform/tenants/trials'
+      path: '/tenants/trials'
+      fullPath: '/platform/tenants/trials'
+      preLoaderRoute: typeof PlatformTenantsTrialsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/management/$group/$module/$page': {
       id: '/management/$group/$module/$page'
       path: '/$group/$module/$page'
@@ -417,10 +496,18 @@ const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
 
 interface PlatformRouteChildren {
   PlatformModulePageRoute: typeof PlatformModulePageRoute
+  PlatformOverviewOverviewRoute: typeof PlatformOverviewOverviewRoute
+  PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
+  PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
+  PlatformTenantsTrialsRoute: typeof PlatformTenantsTrialsRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformModulePageRoute: PlatformModulePageRoute,
+  PlatformOverviewOverviewRoute: PlatformOverviewOverviewRoute,
+  PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
+  PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,
+  PlatformTenantsTrialsRoute: PlatformTenantsTrialsRoute,
 }
 
 const PlatformRouteWithChildren = PlatformRoute._addFileChildren(

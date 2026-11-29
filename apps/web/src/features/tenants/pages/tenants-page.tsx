@@ -1,0 +1,76 @@
+import { useQuery } from "@tanstack/react-query"
+import { SearchIcon } from "lucide-react"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import { Card, CardContent } from "@workspace/ui/components/card"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@workspace/ui/components/input-group"
+
+import { PageBody, PageHeader } from "@/components/layouts/page-header"
+import { QueryState } from "@/components/layouts/query-state"
+
+import { byTrialEnd, tenantsQuery, type TenantStatus } from "../api/queries"
+import { TenantTable } from "../components/tenant-table"
+
+/** Platform › Kiracılar: all organizations, or the ones in one status. */
+export function TenantsPage({
+  status,
+}: {
+  status?: Exclude<TenantStatus, "active">
+}) {
+  const { t } = useTranslation(["platform", "nav"])
+  const [search, setSearch] = useState("")
+  const query = useQuery(tenantsQuery(status, search.trim()))
+  const pages = {
+    all: {
+      title: t("nav:platform.tenants.pages.organizations"),
+      text: t("tenants.organizationsText"),
+    },
+    trial: {
+      title: t("nav:platform.tenants.pages.trials"),
+      text: t("tenants.trialsText"),
+    },
+    suspended: {
+      title: t("nav:platform.tenants.pages.suspended"),
+      text: t("tenants.suspendedText"),
+    },
+  }
+  const { title, text } = pages[status ?? "all"]
+
+  return (
+    <PageBody>
+      <PageHeader title={title} description={text} />
+      <InputGroup className="max-w-sm">
+        <InputGroupAddon>
+          <SearchIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          aria-label={t("tenants.search")}
+          placeholder={t("tenants.search")}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value)
+          }}
+        />
+      </InputGroup>
+      <Card className="py-0">
+        <CardContent className="px-0">
+          <QueryState query={query}>
+            {({ items }) => (
+              <TenantTable
+                tenants={status === "trial" ? byTrialEnd(items) : items}
+                variant={status === "trial" ? "trials" : "all"}
+                label={title}
+              />
+            )}
+          </QueryState>
+        </CardContent>
+      </Card>
+    </PageBody>
+  )
+}

@@ -1,0 +1,56 @@
+{
+  "limits": {
+    "activeStudents": "Aktif üye",
+    "centers": "Merkez",
+    "disciplines": "Disiplin",
+    "instructors": "Eğitmen",
+    "rooms": "Salon"
+  },
+  "overview": {
+    "active": "Aktif organizasyon",
+    "activeHint_one": "Toplam {{count}} organizasyon",
+    "activeHint_other": "Toplam {{count}} organizasyon",
+    "allTrials": "Bütün denemeler",
+    "description": "Organizasyonlar, denemeler ve plan kullanımı bir bakışta.",
+    "endingTrials": "Biten denemeler",
+    "endingTrialsText": "Bitişi en yakın olan önce. Kurulumu bekleyenler aranır.",
+    "nearLimits": "Limite yaklaşanlar",
+    "nearLimitsText": "Plan limitinin %80'ini ya da fazlasını kullanan organizasyonlar.",
+    "noNearLimits": "Limite yaklaşan organizasyon yok",
+    "noSuspended": "Askıda organizasyon yok",
+    "noTrials": "Denemede organizasyon yok",
+    "revenue": "Aylık plan geliri",
+    "revenueHint": "Aktif organizasyonların aylık liste fiyatıyla",
+    "setupPending": "Kurulum bekliyor",
+    "suspended": "Askıda",
+    "trials": "Denemede",
+    "trialsHint": "En yakını {{when}} bitiyor"
+  },
+  "status": {
+    "active": "Aktif",
+    "suspended": "Askıda",
+    "trial": "Deneme"
+  },
+  "tenants": {
+    "columns": {
+      "centers": "Merkez",
+      "members": "Aktif üye",
+      "opened": "Açılış",
+      "organization": "Organizasyon",
+      "owner": "Sahip",
+      "plan": "Plan",
+      "setup": "Kurulum",
+      "status": "Durum",
+      "trialEnds": "Deneme bitişi"
+    },
+    "empty": "Organizasyon bulunamadı",
+    "emptyText": "Aramayı değiştir ya da temizle.",
+    "organizationsText": "Platformdaki bütün organizasyonlar, planları ve kullanımları.",
+    "search": "Ad, adres ya da sahip ara",
+    "setupDone": "Kurulum tamam",
+    "setupPending": "Bekliyor",
+    "suspendedText": "Askıya alınmış organizasyonlar.",
+    "trialsText": "Deneme süresindeki organizasyonlar, bitişi en yakın olan önce."
+  },
+  "unlimited": "Sınırsız"
+}

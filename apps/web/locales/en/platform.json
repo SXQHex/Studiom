@@ -1,0 +1,56 @@
+{
+  "limits": {
+    "activeStudents": "Active members",
+    "centers": "Centers",
+    "disciplines": "Disciplines",
+    "instructors": "Instructors",
+    "rooms": "Rooms"
+  },
+  "overview": {
+    "active": "Active organizations",
+    "activeHint_one": "{{count}} organization in total",
+    "activeHint_other": "{{count}} organizations in total",
+    "allTrials": "All trials",
+    "description": "Organizations, trials and plan usage at a glance.",
+    "endingTrials": "Ending trials",
+    "endingTrialsText": "Nearest end first. Call those still setting up.",
+    "nearLimits": "Close to a limit",
+    "nearLimitsText": "Organizations using 80% or more of a plan limit.",
+    "noNearLimits": "No organization is close to a limit",
+    "noSuspended": "No suspended organization",
+    "noTrials": "No organization on trial",
+    "revenue": "Monthly plan revenue",
+    "revenueHint": "Monthly list price of active organizations",
+    "setupPending": "Setup pending",
+    "suspended": "Suspended",
+    "trials": "On trial",
+    "trialsHint": "The nearest ends {{when}}"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "trial": "Trial"
+  },
+  "tenants": {
+    "columns": {
+      "centers": "Centers",
+      "members": "Active members",
+      "opened": "Opened",
+      "organization": "Organization",
+      "owner": "Owner",
+      "plan": "Plan",
+      "setup": "Setup",
+      "status": "Status",
+      "trialEnds": "Trial ends"
+    },
+    "empty": "No organization found",
+    "emptyText": "Change or clear the search.",
+    "organizationsText": "Every organization on the platform, with its plan and usage.",
+    "search": "Search name, address or owner",
+    "setupDone": "Setup done",
+    "setupPending": "Pending",
+    "suspendedText": "Suspended organizations.",
+    "trialsText": "Organizations on trial, nearest end first."
+  },
+  "unlimited": "Unlimited"
+}
