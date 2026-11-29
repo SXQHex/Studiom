@@ -12,9 +12,16 @@ import {
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
+import { usePlatformRole } from "@/features/bindings/api/platform-role"
 
-import { byTrialEnd, tenantsQuery, type TenantStatus } from "../api/queries"
+import {
+  byTrialEnd,
+  setupRequestsQuery,
+  tenantsQuery,
+  type TenantStatus,
+} from "../api/queries"
 import { CreateOrganization } from "../components/create-organization"
+import { SetupQueue } from "../components/setup-queue"
 import { TenantTable } from "../components/tenant-table"
 
 /** Platform › Kiracılar: all organizations, or the ones in one status. */
@@ -26,6 +33,10 @@ export function TenantsPage({
   const { t } = useTranslation(["platform", "nav"])
   const [search, setSearch] = useState("")
   const query = useQuery(tenantsQuery(status, search.trim()))
+  const all = status === undefined
+  const requests = useQuery({ ...setupRequestsQuery, enabled: all })
+  // Only the platform owner opens organizations; the backend checks again.
+  const canCreate = usePlatformRole() === "platform_owner"
   const pages = {
     all: {
       title: t("nav:platform.tenants.pages.organizations"),
@@ -45,8 +56,11 @@ export function TenantsPage({
   return (
     <PageBody>
       <PageHeader title={title} description={text}>
-        {status === undefined ? <CreateOrganization /> : null}
+        {all && canCreate ? <CreateOrganization /> : null}
       </PageHeader>
+      {all && requests.data ? (
+        <SetupQueue requests={requests.data.items} canCreate={canCreate} />
+      ) : null}
       <InputGroup className="max-w-sm">
         <InputGroupAddon>
           <SearchIcon aria-hidden />

@@ -1,4 +1,25 @@
 {
+  "actions": {
+    "failed": "That did not work. Try again.",
+    "grace": "Give grace",
+    "graceDays": "Days",
+    "graceGiven": "Grace",
+    "graceSpent": "Total grace reached {{max}} days. More needs a payment.",
+    "graceText": "Grace given to {{name}}: {{used}} / {{max}} days. During grace the organization keeps working while the renewal payment is awaited.",
+    "graceUsed": "{{used}} / {{max}} days",
+    "inviteSent": "Invitation sent again: {{email}}",
+    "reason": "Reason",
+    "reasonShown": "Required. Shown to the organization.",
+    "resendInvite": "Resend invitation",
+    "resume": "Lift suspension",
+    "resumeText": "{{name}} can take new actions again. It returns to its previous status: {{status}}.",
+    "resumeTitle": "Lift the suspension?",
+    "suspend": "Suspend",
+    "suspendedBy": "Suspended by {{name}} on {{date}}",
+    "suspendedText": "Nothing is deleted; the organization takes no new actions.",
+    "suspendText": "{{name}} can take no new bookings, sales or invitations; members and managers can still view their data. Nothing is deleted. The period keeps running until the suspension is lifted.",
+    "suspendTitle": "Suspend this organization?"
+  },
   "create": {
     "cancel": "Cancel",
     "description": "The organization opens empty. Once the owner accepts, they set up centers and rooms.",
@@ -47,6 +68,14 @@
     "suspended": "Suspended",
     "trials": "On trial",
     "trialsHint": "The nearest ends {{when}}"
+  },
+  "queue": {
+    "createFor": "Create organization for {{name}}",
+    "empty": "No setup requests waiting.",
+    "ownerOnly": "People who signed up and asked for an organization. The platform owner creates it.",
+    "requested": "Requested on {{date}}",
+    "text": "People who signed up and asked for an organization. Pick a request to create it.",
+    "title": "Setup queue"
   },
   "status": {
     "active": "Active",

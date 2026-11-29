@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import {
+  subscriptionGraceGrant,
   subscriptionPlanChange,
   subscriptionsList,
   subscriptionTrialExtend,
@@ -48,6 +49,15 @@ export function useExtendTrial() {
   return useMutation({
     mutationFn: (input: z.input<typeof subscriptionTrialExtend.request>) =>
       callOperation(subscriptionTrialExtend, input),
+    onSuccess: refresh,
+  })
+}
+
+export function useGrantGrace() {
+  const refresh = useRefreshAfterChange()
+  return useMutation({
+    mutationFn: (input: z.input<typeof subscriptionGraceGrant.request>) =>
+      callOperation(subscriptionGraceGrant, input),
     onSuccess: refresh,
   })
 }

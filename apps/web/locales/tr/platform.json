@@ -1,4 +1,25 @@
 {
+  "actions": {
+    "failed": "İşlem yapılamadı. Yeniden dene.",
+    "grace": "Ek süre ver",
+    "graceDays": "Gün",
+    "graceGiven": "Ek süre",
+    "graceSpent": "Toplam ek süre {{max}} günü doldu. Daha fazlası için ödeme gerekir.",
+    "graceText": "{{name}} için verilen ek süre {{used}} / {{max}} gün. Ek süre boyunca organizasyon çalışır, yenileme ödemesi beklenir.",
+    "graceUsed": "{{used}} / {{max}} gün",
+    "inviteSent": "Davet yeniden gönderildi: {{email}}",
+    "reason": "Gerekçe",
+    "reasonShown": "Zorunlu. Organizasyona gösterilir.",
+    "resendInvite": "Daveti yeniden gönder",
+    "resume": "Askıyı kaldır",
+    "resumeText": "{{name}} yeniden işlem alabilir. Önceki durumuna döner: {{status}}.",
+    "resumeTitle": "Askı kaldırılsın mı?",
+    "suspend": "Askıya al",
+    "suspendedBy": "{{date}} tarihinde {{name}} askıya aldı",
+    "suspendedText": "Veri silinmez, organizasyon yeni işlem kabul etmez.",
+    "suspendText": "{{name}} yeni rezervasyon, satış ve davet alamaz; üyeler ve yöneticiler veriyi görüntüler. Veri silinmez. Askı kaldırılana kadar dönem işlemeye devam eder.",
+    "suspendTitle": "Organizasyon askıya alınsın mı?"
+  },
   "create": {
     "cancel": "Vazgeç",
     "description": "Organizasyon boş açılır. Sahibi daveti kabul edince merkezlerini ve salonlarını kurar.",
@@ -47,6 +68,14 @@
     "suspended": "Askıda",
     "trials": "Denemede",
     "trialsHint": "En yakını {{when}} bitiyor"
+  },
+  "queue": {
+    "createFor": "{{name}} için organizasyon oluştur",
+    "empty": "Bekleyen kurulum kaydı yok.",
+    "ownerOnly": "Kayıt olup organizasyon isteyen kişiler. Organizasyonu platform sahibi oluşturur.",
+    "requested": "{{date}} tarihinde istedi",
+    "text": "Kayıt olup organizasyon isteyen kişiler. Kaydı seçip organizasyonu oluştur.",
+    "title": "Kurulum kuyruğu"
   },
   "status": {
     "active": "Aktif",

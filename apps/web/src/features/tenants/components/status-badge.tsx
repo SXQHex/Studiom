@@ -1,7 +1,8 @@
 import type { Organization } from "@workspace/contracts/organization"
-import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
+
+import { useStatusLabels } from "../api/labels"
 
 const variants = {
   active: "secondary",
@@ -10,11 +11,6 @@ const variants = {
 } as const satisfies Record<Organization["status"], string>
 
 export function StatusBadge({ status }: { status: Organization["status"] }) {
-  const { t } = useTranslation("platform")
-  const labels: Record<Organization["status"], string> = {
-    active: t("status.active"),
-    trial: t("status.trial"),
-    suspended: t("status.suspended"),
-  }
+  const labels = useStatusLabels()
   return <Badge variant={variants[status]}>{labels[status]}</Badge>
 }

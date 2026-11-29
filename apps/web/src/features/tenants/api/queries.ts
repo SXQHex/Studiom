@@ -7,6 +7,10 @@ import {
 import type { Organization } from "@workspace/contracts/organization"
 import {
   organizationCreate,
+  organizationResume,
+  organizationSuspend,
+  ownerInviteResend,
+  setupRequestsList,
   tenantGet,
   tenantNoteAdd,
   tenantsList,
@@ -72,6 +76,51 @@ export function useCreateOrganization() {
   return useMutation({
     mutationFn: (input: z.input<typeof organizationCreate.request>) =>
       callOperation(organizationCreate, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tenants"] }),
+    onSuccess: () =>
+      Promise.all(
+        ["tenants", "setupRequests", "subscriptions"].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] })
+        )
+      ),
+  })
+}
+
+/** People who signed up and wait for their organization, oldest first. */
+export const setupRequestsQuery = queryOptions({
+  queryKey: ["setupRequests"],
+  queryFn: () => callOperation(setupRequestsList, {}),
+})
+
+/** A change of status shows in every tenant list and in the detail. */
+function useRefreshTenants() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      ["tenants", "tenant"].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] })
+      )
+    )
+}
+
+export function useSuspendOrganization(organizationId: string) {
+  const refresh = useRefreshTenants()
+  return useMutation({
+    mutationFn: (reason: string) =>
+      callOperation(organizationSuspend, { organizationId, reason }),
+    onSuccess: refresh,
+  })
+}
+
+export function useResumeOrganization(organizationId: string) {
+  const refresh = useRefreshTenants()
+  return useMutation({
+    mutationFn: () => callOperation(organizationResume, { organizationId }),
+    onSuccess: refresh,
+  })
+}
+
+export function useResendInvite(organizationId: string) {
+  return useMutation({
+    mutationFn: () => callOperation(ownerInviteResend, { organizationId }),
   })
 }

@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
-import type { TenantDetail } from "@workspace/contracts/platform"
+import {
+  graceLimitDays,
+  type TenantDetail,
+} from "@workspace/contracts/platform"
 import { ArrowLeftIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -24,6 +27,7 @@ import { tenantQuery } from "../api/queries"
 import { CenterTable } from "../components/center-table"
 import { PlanUsage } from "../components/plan-usage"
 import { StatusBadge } from "../components/status-badge"
+import { TenantActions } from "../components/tenant-actions"
 import { TenantNotes } from "../components/tenant-notes"
 
 /** Platform › Kiracılar › one organization: centers, plan and usage, owner, notes. */
@@ -67,7 +71,13 @@ export function TenantPage({ organizationId }: { organizationId: string }) {
   )
 }
 
-function Tenant({ tenant, centers, notes }: TenantDetail) {
+function Tenant({
+  tenant,
+  centers,
+  notes,
+  subscription,
+  suspension,
+}: TenantDetail) {
   const { t, i18n } = useTranslation("platform")
   const locale = i18n.resolvedLanguage ?? i18n.language
   const now = useNow()
@@ -86,6 +96,23 @@ function Tenant({ tenant, centers, notes }: TenantDetail) {
         <StatusBadge status={organization.status} />
         <Badge variant="outline">{tenant.planName}</Badge>
       </PageHeader>
+      {suspension === null ? null : (
+        <div
+          role="note"
+          className="flex flex-col gap-0.5 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
+        >
+          <span className="font-medium">
+            {t("actions.suspendedBy", {
+              name: suspension.byName,
+              date: formatDay(suspension.at, locale),
+            })}
+          </span>
+          <span>{suspension.reason}</span>
+          <span className="text-muted-foreground">
+            {t("actions.suspendedText")}
+          </span>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 @5xl/main:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 @5xl/main:col-span-2">
           <Card className="pb-0">
@@ -131,7 +158,7 @@ function Tenant({ tenant, centers, notes }: TenantDetail) {
                 <h2>{t("tenant.account")}</h2>
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-4">
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
                 <dt className="text-muted-foreground">{t("tenant.owner")}</dt>
                 <dd className="flex min-w-0 flex-col">
@@ -164,7 +191,44 @@ function Tenant({ tenant, centers, notes }: TenantDetail) {
                     </dd>
                   </>
                 )}
+                {subscription === null ||
+                subscription.status === "trialing" ? null : (
+                  <>
+                    <dt className="text-muted-foreground">
+                      {t("subscriptions.periodEnds")}
+                    </dt>
+                    <dd>
+                      <time dateTime={subscription.periodEndsAt}>
+                        {formatDay(subscription.periodEndsAt, locale)}
+                      </time>
+                      {subscription.status === "past_due" ? (
+                        <Badge variant="destructive" className="ms-2">
+                          {t("subscriptions.status.past_due")}
+                        </Badge>
+                      ) : null}
+                    </dd>
+                  </>
+                )}
+                {subscription === null ||
+                subscription.graceDays === 0 ? null : (
+                  <>
+                    <dt className="text-muted-foreground">
+                      {t("actions.graceGiven")}
+                    </dt>
+                    <dd className="tabular-nums">
+                      {t("actions.graceUsed", {
+                        used: subscription.graceDays,
+                        max: graceLimitDays,
+                      })}
+                    </dd>
+                  </>
+                )}
               </dl>
+              <TenantActions
+                tenant={tenant}
+                subscription={subscription}
+                suspension={suspension}
+              />
             </CardContent>
           </Card>
         </div>

@@ -26,12 +26,33 @@ test("an organization's page has no WCAG 2.2 AA violations", async ({
   expect(await axeViolations(page)).toEqual([])
 })
 
-test("the create organization dialog has no WCAG 2.2 AA violations", async ({
+test("the setup queue and the create organization dialog have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform yöneticisi", "platform")
+  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
   await page.goto("/platform/tenants/organizations")
-  await page.getByRole("button", { name: "Organizasyon oluştur" }).click()
+  await expect(
+    page.getByRole("list", { name: "Kurulum kuyruğu" })
+  ).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+  await page
+    .getByRole("button", { name: "Organizasyon oluştur", exact: true })
+    .click()
   await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(page.locator("[data-entering]")).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+})
+
+test("a suspended organization and the suspend dialog have no WCAG 2.2 AA violations", async ({
+  page,
+}) => {
+  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await page.goto("/platform/tenants/organizations/org_suspended")
+  await expect(page.getByRole("note")).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+  await page.goto("/platform/tenants/organizations/org_starter")
+  await page.getByRole("button", { name: "Askıya al" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(page.locator("[data-entering]")).toHaveCount(0)
   expect(await axeViolations(page)).toEqual([])
 })

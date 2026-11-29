@@ -379,6 +379,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 - [x] Genel bakış göstergeleri: aktif, denemede, askıda, aylık plan geliri; biten denemeler ve limite yaklaşanlar.
 - [x] Organizasyon listesi ve detayı: merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
 - [x] "Organizasyon oluştur ve sahibini davet et" akışı.
+- [x] Çizimdeki Platform konsoluna göre: kurulum kuyruğu, gerekçeli askıya alma ve kaldırma (Sahip), ek süre verme, daveti yeniden gönderme.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
