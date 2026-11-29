@@ -17,10 +17,10 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **Temel kurulum yenilendi (2026-11-28, [ADR-018](../docs/decisions/ADR-018-tech-stack.md) sırası).** T01–T05 aşağıdaki ölçütlerle yeni iskelet üzerinde yeniden sağlandı. Kullanılmayan bağımlılık knip'i kırdığı için paketler ilk kullanıldıkları görevde resmî komutla eklenir. Vitest, `@msw/data`, Faker ve Geist eklendi; TanStack Form (seans formu, T19; [ADR-022](../docs/decisions/ADR-022-self-sign-up.md)) ve FullCalendar (ilk takvim görevi) bekliyor.
 
-### T01: Monorepo iskeleti; taslağın referans klasörüne taşınması
+### T01: Monorepo iskeleti; referans çizimin `docs/reference` klasörüne taşınması
 
 - [x] pnpm workspaces + Turborepo; `apps/web`. `packages/contracts`, `packages/ui` ve `packages/mocks` boş yer tutucu bırakılmaz, ilk kullanıldıkları görevde açılır (T10, T06, T08). `.nvmrc` ve kök komutları: `dev`, `build`, `check`, `e2e` (T05'te eklendi).
-- [x] Taslak `docs/reference/prototype-v2/` altına taşınır, lint, format ve knip dışında tutulur.
+- [x] Referans çizim `docs/reference/prototype-v2/` altına taşınır, lint, format ve knip dışında tutulur.
 - [x] `pnpm build` boş bir Vite + React uygulaması üretir. Cloudflare yapılandırması `apps/web/wrangler.jsonc` dosyasındadır.
 
 **Bağımlılık:** yok · **Boyut:** M
@@ -57,7 +57,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T06: `packages/ui` temeli, tokenlar ve keşif çalışması
 
-- [x] Taslağın renkleri `packages/ui/src/styles/globals.css` dosyasındadır: açık, koyu, yüksek kontrast, `--success` ve `--now`. Açık temada `--destructive`, 4,5:1 için koyulaştırıldı. Yazı tipi Geist'tir.
+- [x] Referans çizimin renkleri `packages/ui/src/styles/globals.css` dosyasındadır: açık, koyu, yüksek kontrast, `--success` ve `--now`. Açık temada `--destructive`, 4,5:1 için koyulaştırıldı. Yazı tipi Geist'tir.
 - [x] İlkel bileşenler `shadcn add` ile eklendi: Button, Badge, Card, Input, Textarea, InputGroup, Select, Toggle, ToggleGroup, Dialog, Sheet, Table, Sonner, Tooltip, Empty. Uygulamada `toast` kullanan ilk görev `sonner` paketini `apps/web`'e ekler.
 - [x] Takvim ön denemesi (2026-11-28): `@fullcalendar` shadcn kaydı React Aria tabanıyla uyumsuz (`onClick`, `disabled`, farklı `Tabs` API'si, `as any`). ADR-018 gereği FullCalendar'ın kendi teması kullanılır. Salon sütunu sonuçları T19'dadır. Tailwind'de yalnız mantıksal yardımcılar kuralını T09'daki denetim zorlar.
 
@@ -111,14 +111,14 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T13: Çalışma alanı seçici
 
 - [x] Seçici yalnız kabuk adlarını listeler: Platform · Yönetim · Ben (bağlardan). Organizasyonlar ve merkezler panel başlığındaki menüdedir ([ADR-027](../docs/decisions/ADR-027-management-shell-phone.md): Yönetim'de telefonda da kenar çubuğu). Tek bağı olan kişiye gizlenir. Son bağ hatırlanır. Platform seçilince yeniden doğrulama ekranından geçilir.
-- [x] Üst bant ve panel başlığı taslağa göre `sidebar-07` ve `sidebar-16` bloklarından; "sayfaya git" araması (Ctrl K).
+- [x] Üst bant ve panel başlığı referans çizime göre `sidebar-07` ve `sidebar-16` bloklarından; "sayfaya git" araması (Ctrl K).
 
 **Bağımlılık:** T12 · **Boyut:** S
 
 ### T14: Giriş yüzeyi
 
 - [x] Giriş (e-posta + parola, "Google ile devam et", mock "Örnek kullanıcılar"), kayıt ve e-posta doğrulama ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md); açık sorular orada). Ekranlar `login-02` / `signup-02` bloklarını izler.
-- [x] Parolamı unuttum ve yeni parola, MFA, yeniden doğrulama, davet, süresi dolmuş davet, erişim yok, hesap silindi. Metinler taslaktan alınır.
+- [x] Parolamı unuttum ve yeni parola, MFA, yeniden doğrulama, davet, süresi dolmuş davet, erişim yok, hesap silindi. Metinler referans çizimden alınır.
 - [x] e2e: her örnek kullanıcı giriş yapar ve doğru kabuğa düşer.
 - [ ] Var olan hesabın daveti kabul etmesi.
 
@@ -196,7 +196,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T23: Merkez › Kişiler › Gelen kutusu
 
-- [ ] İleti listesi, detay ve arşiv. Taslaktaki boş durumlar kullanılır.
+- [ ] İleti listesi, detay ve arşiv. Referans çizimdeki boş durumlar kullanılır.
 
 **Bağımlılık:** T12 · **Boyut:** S
 
@@ -218,7 +218,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 
 ### T26: Merkez › Satış › Satışlar ve tahsilat, Borçlar
 
-- [ ] Satış akışı (taslaktaki yan panellerden).
+- [ ] Satış akışı (referans çizimdeki yan panellerden).
 - [ ] Nakit, kart ve havale ile tahsilat. Kısmi ödeme. Gerekçeli iade.
 - [ ] Düzeltme işlemli borç listesi.
 

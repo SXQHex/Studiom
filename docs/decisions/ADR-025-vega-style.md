@@ -10,13 +10,13 @@ Kabul edildi. [ADR-018](ADR-018-tech-stack.md)'in kurulum komutundaki `rhea` sti
 
 ## Bağlam
 
-Bileşenler `shadcn` `rhea` stiliyle kurulmuştu: 32 px yükseklik, hap biçimli düğmeler, kenarlıksız ve dolgulu giriş alanları. Ekranlar [taslaktan](../reference/prototype-v2) belirgin biçimde ayrılıyordu. Taslak hazır bir stille yazılmamıştır, ama ölçüleri `vega` stiliyle örtüşür: 36 px yükseklik, 8 px köşe, kenarlıklı ve saydam giriş alanı.
+Bileşenler `shadcn` `rhea` stiliyle kurulmuştu: 32 px yükseklik, hap biçimli düğmeler, kenarlıksız ve dolgulu giriş alanları. Ekranlar [referans çizimden](../reference/prototype-v2) belirgin biçimde ayrılıyordu. Referans çizim hazır bir stille yazılmamıştır, ama ölçüleri `vega` stiliyle örtüşür: 36 px yükseklik, 8 px köşe, kenarlıklı ve saydam giriş alanı.
 
 ## Karar
 
 - **Genel tasarım stili `vega`'dır** (depo sahibi). `components.json` dosyalarında `aria-vega` yazar; yeni bileşen ve bloklar bu stille eklenir.
-- **Taslak tasarım kaynağıdır.** Taslaktan yalnız gerekli olan ya da iyileştirilmesi gereken şeyler değiştirilir. Taslağın HTML ve JavaScript'i taşınmaz; yerine gerçek shadcn blokları indirilip kullanılır (depo sahibi).
-- Yazı tipi, renk değişkenleri ve köşe temel ölçüsü (`--radius`) değişmez; taslaktan gelirler.
+- **Referans çizim tasarım kaynağıdır.** Referans çizimden yalnız gerekli olan ya da iyileştirilmesi gereken şeyler değiştirilir. Referans çizimin HTML ve JavaScript'i taşınmaz; yerine gerçek shadcn blokları indirilip kullanılır (depo sahibi).
+- Yazı tipi, renk değişkenleri ve köşe temel ölçüsü (`--radius`) değişmez; referans çizimden gelirler.
 
 ## Geçiş yöntemi
 

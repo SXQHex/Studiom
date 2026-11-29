@@ -12,8 +12,8 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | Görevler, kabul ölçütleri, kontrol noktaları                 | [`tasks/todo.md`](../tasks/todo.md)                             | Sıradaki iş                             |
 | Mimari ve ürün kararları                                     | [`docs/decisions/`](decisions/) (ADR)                           | Bir karar, gerekçesi ve alternatifleri  |
 | Terimler                                                     | [`docs/glossary.md`](glossary.md)                               | Hangi sözcüğün ne anlama geldiği        |
-| Taslak ekran → yeni yer eşlemesi                             | [`docs/reference/prototype-map.md`](reference/prototype-map.md) | Taslaktan neyin nereye gittiği          |
-| Taslağın kendisi                                             | `docs/reference/prototype-v2/`                                  | Görsel ve metin referansı, salt okunur  |
+| Referans çizim ekranı → yeni yer eşlemesi                    | [`docs/reference/prototype-map.md`](reference/prototype-map.md) | Referans çizimden neyin nereye gittiği  |
+| Referans çizimin kendisi                                     | `docs/reference/prototype-v2/`                                  | Görsel ve metin referansı, salt okunur  |
 | Ajan becerileri ve sayfa kapanış kontrolü                    | [`.agents/skills/README.md`](../.agents/skills/README.md)       | Hangi beceri ne zaman kullanılır        |
 
 ## ADR dizini
@@ -25,7 +25,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [003](decisions/ADR-003-permission-model.md)               | Yetki modeli                                      |
 | [004](decisions/ADR-004-domain-model-decisions.md)         | Alan modeli: seans, paket, aday, giriş ve kurulum |
 | [005](decisions/ADR-005-frontend-stack-and-hosting.md)     | Frontend yığını ve yayın                          |
-| [006](decisions/ADR-006-code-architecture.md)              | Kod mimarisi ve sınırlar                          |
+| [006](decisions/ADR-006-code-architecture.md)              | Kod mimarisi ve sınırlar (web düzeni 026 ile)     |
 | [007](decisions/ADR-007-mock-layer.md)                     | Mock katmanı ve örnek veri                        |
 | [008](decisions/ADR-008-i18n-time-and-rtl.md)              | i18n, saat dilimi ve RTL                          |
 | [009](decisions/ADR-009-testing-and-quality-gates.md)      | Test stratejisi ve kalite kapıları                |
@@ -45,6 +45,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [023](decisions/ADR-023-sales-rules.md)                    | Paket satışı ve para kuralları                    |
 | [024](decisions/ADR-024-mock-scope.md)                     | Mock kapsamı                                      |
 | [025](decisions/ADR-025-vega-style.md)                     | Bileşen stili Vega ve tasarım kaynağı             |
+| [026](decisions/ADR-026-frontend-folder-structure.md)      | apps/web klasör yapısı                            |
 | [027](decisions/ADR-027-management-shell-phone.md)         | Yönetim kabuğunun telefon görünümü                |
 
 ## Belge kuralları

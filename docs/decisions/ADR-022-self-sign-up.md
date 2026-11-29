@@ -17,7 +17,7 @@ Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor. Den
 - **Kişi kendi hesabını açabilir** (`auth/signup`). E-posta ile açılan hesap adres doğrulanınca oluşur (`auth/verify`).
 - **Deneme seansı hesap istemez.** Açık sayfadan gelen aday akışı ADR-004'teki gibidir.
 - **Kayıt ve giriş ekranları shadcn `signup-02` ve `login-02` bloklarını izler.** Bloktan sapma depo sahibinin onayıyla olur. Alanlar blokla aynıdır.
-- **Diğer giriş ekranları bu iki sayfadan türetilir:** aynı iki sütunlu düzen, aynı başlık, alan ve düğme bileşenleri. Alanlar ve metinler taslaktan gelir.
+- **Diğer giriş ekranları bu iki sayfadan türetilir:** aynı iki sütunlu düzen, aynı başlık, alan ve düğme bileşenleri. Alanlar ve metinler referans çizimden gelir.
 - **Yeni parola kuralı:** en az 8 karakter; büyük harf, küçük harf ve rakam. Kayıt, parola yenileme ve davette aynıdır. Girişte parola kuralı denetlenmez.
 - **Dış sağlayıcı Google'dır.** Bloklardaki GitHub düğmesinin yerine [Google markalama kurallarına](https://developers.google.com/identity/branding-guidelines) uyan düğme gelir.
 - **"Google ile kayıt ol" yeni hesap açar.** "Google ile giriş yap" yalnız var olan hesaba girer (ADR-004).
