@@ -48,9 +48,9 @@
     "**/coverage/**",
     "docs/reference/prototype-v2/**",
     ".agents/**",
-    "apps/web/src/routeTree.gen.ts",
+    "apps/web/src/app/routeTree.gen.ts",
     "apps/web/public/mockServiceWorker.js",
-    "apps/web/src/types/**"
+    "apps/web/src/app/types/**"
   ],
   "jsPlugins": ["eslint-plugin-better-tailwindcss"],
   "settings": {

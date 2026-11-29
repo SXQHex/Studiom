@@ -10,7 +10,7 @@ export default defineConfig({
   },
   types: {
     input: ["locales/tr/*.json"],
-    output: "src/types/i18next.d.ts",
-    resourcesFile: "src/types/resources.d.ts",
+    output: "src/app/types/i18next.d.ts",
+    resourcesFile: "src/app/types/resources.d.ts",
   },
 })

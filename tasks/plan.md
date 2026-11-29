@@ -73,8 +73,8 @@ Her faz bir kontrol noktasıyla biter. Kontrol noktasında tüm kapılar yeşil 
 ## Paralel çalışma
 
 - Faz 1 büyük ölçüde sıralıdır, çünkü T01–T05 diğer tüm işlerin önünü açar.
-- Faz 2–4'te sadece `domain/*` paylaşan modüller, ilgili domain varlığı hazır olduktan sonra paralel yürüyebilir. Örneğin T17'den sonra Satış ve Kişiler.
-- Domain varlıkları (`domain/*`), onları kullanan modüllerden önce bitmelidir.
+- Faz 2–4'te sadece başka bir feature'ın `api` parçasını paylaşan modüller, o feature hazır olduktan sonra paralel yürüyebilir. Örneğin T17'den sonra Satış ve Kişiler.
+- Ortak varlık feature'ları (`features/*`), onları kullanan modüllerden önce bitmelidir.
 
 ## Riskler ve önlemler
 

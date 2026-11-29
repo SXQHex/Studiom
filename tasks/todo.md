@@ -35,7 +35,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T03: dependency-cruiser katman kuralları
 
-- [x] ADR-006'daki kurallar uygulanır: domain ↛ shells, kabuk ↛ kabuk, modül ↛ kardeş modül, döngü yok, packages ↛ apps, paketler arası yön (`mocks` → `contracts`, `contracts` bağımsız, `ui` ↛ `contracts`).
+- [x] Kurallar uygulanır ([ADR-026](../docs/decisions/ADR-026-frontend-folder-structure.md) ile yeni yapıya uyarlandı): feature'ın `components` klasörü dışarıya kapalı, `pages` yalnız router'dan, `lib` ve feature'lar `app`'e bağlanmaz, döngü yok, packages ↛ apps, paketler arası yön (`mocks` → `contracts`, `contracts` bağımsız, `ui` ↛ `contracts`).
 - [x] Örnek bir ihlal `pnpm check`'i kırar. Kabuk ve modül kuralları örnek dosyalarla doğrulandı. Paket kuralları, paketler açıldığında (T06, T08, T10) aynı yöntemle doğrulanır.
 
 **Bağımlılık:** T01 · **Boyut:** S
@@ -88,7 +88,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T10: Domain tabanı ve seed veri kümesi
 
-- [x] `packages/contracts` içinde Zod şemaları ve uç nokta tanımları: organization, center, room, discipline, person, binding, session, booking, package-template, package, payment, debt; plan özellik adları ve limit anahtarları. `domain/` bunları içe aktarır, şema tanımlamaz.
+- [x] `packages/contracts` içinde Zod şemaları ve uç nokta tanımları: organization, center, room, discipline, person, binding, session, booking, package-template, package, payment, debt; plan özellik adları ve limit anahtarları. `features/*/api` bunları içe aktarır, şema tanımlamaz.
 - [x] ADR-007'ye göre seed: Starter 97/100, Pro 150/250, Business 3 merkezde (biri Berlin) 300/1.250. Dört bağlı kişi ve adaylar dahil.
 - [x] Ekranlar arası tutarlılık testi: varlıklar arasında sayılar birbirini tutar.
 
@@ -96,7 +96,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T11: Bağlar ve yetenek kaydı
 
-- [x] `domain/bindings`: mevcut kişi, bağları, son kullanılan bağ. `domain/capabilities`: MSW'den plan verisi, özellik adları, limit anahtarları. Yardımcılar: `can(feature)`, `limit(key)`, `visibleModules(binding)`.
+- [x] `features/bindings`: mevcut kişi, bağları, son kullanılan bağ. `features/capabilities`: MSW'den plan verisi, özellik adları, limit anahtarları. Yardımcılar: `can(feature)`, `limit(key)`, `visibleModules(binding)`.
 - [x] Starter, Pro ve Business görünürlüğü için birim testleri.
 
 **Bağımlılık:** T10 · **Boyut:** M
@@ -135,7 +135,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **T15–T17 ve T24 için veri (2026-11-28, [ADR-024](../docs/decisions/ADR-024-mock-scope.md)).** Sorgular, örnek veri ve ekranların sonuç ya da red gösterdiği mock işlemler hazırdır. Yetki, kayıt ve para hesabı backend'e bırakılmıştır. Görünümler açıktır. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de.
 
-### T15: `domain/sessions`: görünümler ve sorgular
+### T15: `features/sessions`: görünümler ve sorgular
 
 - [x] Seans sorguları: merkeze, kişiye ve eğitmene göre.
 - [ ] Görünümler: `SessionCard`, `SessionList` ve role göre eylem yuvaları olan seans detayı.
@@ -143,14 +143,14 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **Bağımlılık:** T10 · **Boyut:** M
 
-### T16: `domain/bookings`: rezervasyon, iptal ve yoklama
+### T16: `features/bookings`: rezervasyon, iptal ve yoklama
 
 - [x] Rezervasyon, iptal, bekleme listesine girme (yetenekle açılır), "Kura katıl", yer seçimi, rol dengesi.
 - [ ] "X aldı" kaydını tutan yoklama bileşeni.
 
 **Bağımlılık:** T15 · **Boyut:** M
 
-### T17: `domain/people`: liste, profil ve arama
+### T17: `features/people`: liste, profil ve arama
 
 - [ ] Arama öncelikli ve sayfalı `PersonTable`. `readOnly` kipi olan `PersonProfile`. Davet durumu.
 
@@ -200,7 +200,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 **Bağımlılık:** T12 · **Boyut:** S
 
-### T24: `domain/packages` ve `domain/finance`
+### T24: `features/packages` ve `features/finance`
 
 - [ ] Paket (satılmış hak) modeli: satış, yenileme, dondurma ve değişiklik (yetenekle açılır), telafi sayısı.
 - [ ] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
@@ -287,7 +287,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 
 ### T34: Org › Gözetim › Kişiler, Takvim, Rezervasyonlar, Finans (salt okunur)
 
-- [ ] Domain görünümleri `readOnly` kipinde ve tek merkez filtresiyle açılır, "Tüm merkezler" yok.
+- [ ] Ortak görünümler `readOnly` kipinde ve tek merkez filtresiyle açılır, "Tüm merkezler" yok.
 - [ ] Bir kişiyi açmak erişim kaydına yazılır.
 
 **Bağımlılık:** T17, T15, T24 · **Boyut:** M

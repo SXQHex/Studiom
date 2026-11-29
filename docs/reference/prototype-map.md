@@ -4,7 +4,7 @@ Vanilla HTML/JS referans çizim **görsel ve içerik referansıdır**. Şu dosya
 
 Şimdiye kadar çizilen ekranlar değiştirilmez. Bundan sonra bir ekran geliştirilirken önce buradaki karşılığına bakılır, gerekli ya da daha iyi bir değişiklik olup olmadığı kontrol edilir, sonra referans çizim hazır bileşenlerimize ve veri yapımıza uygulanır.
 
-Referans çizimdeki her ekran bir kez listelenir. "Kaldırıldı" satırları gerekçesini söyler. Yollar yeni kod düzenine göre yazılmıştır (ADR-006).
+Referans çizimdeki her ekran bir kez listelenir. "Kaldırıldı" satırları gerekçesini söyler. Yollar yeni kod düzenine göre yazılmıştır (ADR-026).
 
 | Referans çizim ekranı (`data-view`)                       | Başlık                | Yeni yeri                                                                                                                                                | Faz | Not                                                                                                                           |
 | --------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------- |

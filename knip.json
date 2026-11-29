@@ -3,12 +3,12 @@
   "ignore": [
     "docs/reference/prototype-v2/**",
     ".agents/**",
-    "apps/web/src/types/**"
+    "apps/web/src/app/types/**"
   ],
   "workspaces": {
     ".": {},
     "apps/web": {
-      "entry": ["i18next.config.ts", "src/index.css"]
+      "entry": ["i18next.config.ts", "src/app/index.css"]
     },
     "packages/ui": {}
   }
