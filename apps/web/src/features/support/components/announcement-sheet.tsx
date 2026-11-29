@@ -136,11 +136,13 @@ function Draft({
   const [title, setTitle] = useState(announcement?.title ?? "")
   const [body, setBody] = useState(announcement?.body ?? "")
   const [planIds, setPlanIds] = useState<PlanId[]>(announcement?.planIds ?? [])
+  // A new draft gets its id on the first save; later saves keep to it.
+  const [savedId, setSavedId] = useState(announcement?.id)
   const save = useSaveAnnouncement()
-  const publish = usePublishAnnouncement()
+  const publish = usePublishAnnouncement(setSavedId)
   const remove = useDeleteAnnouncement()
   const input = {
-    ...(announcement ? { id: announcement.id } : {}),
+    ...(savedId ? { id: savedId } : {}),
     title: title.trim(),
     body: body.trim(),
     planIds,
