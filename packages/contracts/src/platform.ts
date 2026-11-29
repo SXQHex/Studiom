@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { defineOperation, listResponse } from "./operation"
+import { defineOperation, listResponse, noInput } from "./operation"
 import { center, organization } from "./organization"
 import { limit, limitKey, planId } from "./plan"
 import { id, money, utcDateTime } from "./primitives"
@@ -51,40 +51,6 @@ export const tenantCenter = center.extend({
 })
 export type TenantCenter = z.infer<typeof tenantCenter>
 
-export const tenantGet = defineOperation("tenant_get_v1", {
-  request: z.object({ organizationId: id }),
-  response: z.object({
-    tenant,
-    centers: z.array(tenantCenter),
-    notes: z.array(tenantNote),
-  }),
-})
-export type TenantDetail = z.infer<typeof tenantGet.response>
-
-export const tenantNoteAdd = defineOperation("tenant_note_add_v1", {
-  request: z.object({ organizationId: id, body: tenantNote.shape.body }),
-  response: tenantNote,
-})
-
-/**
- * Opens an organization and invites its owner (ADR-022: the platform opens
- * organizations). The owner sets up centers after accepting.
- */
-export const organizationCreate = defineOperation("organization_create_v1", {
-  request: z.object({
-    name: z.string().trim().min(1),
-    slug: organization.shape.slug,
-    planId,
-    start: z.enum(["trial", "active"]),
-    owner: z.object({
-      firstName: z.string().trim().min(1),
-      lastName: z.string().trim().min(1),
-      email: z.email(),
-    }),
-  }),
-  response: tenant,
-})
-
 export const billingCycle = z.enum(["monthly", "yearly"])
 export type BillingCycle = z.infer<typeof billingCycle>
 
@@ -103,8 +69,79 @@ export const subscription = z.object({
   startedAt: utcDateTime,
   /** End of the trial while trialing, else of the paid period. */
   periodEndsAt: utcDateTime,
+  /** Days of grace given while the renewal is late, at most `graceLimitDays` in all. */
+  graceDays: z.number().int().min(0),
 })
 export type Subscription = z.infer<typeof subscription>
+
+/** Why and by whom an organization was suspended; shown to the organization too. */
+export const suspension = z.object({
+  organizationId: id,
+  reason: z.string().trim().min(1).max(500),
+  byName: z.string().min(1),
+  at: utcDateTime,
+  /** The status the organization returns to when the suspension is lifted. */
+  previousStatus: z.enum(["active", "trial"]),
+})
+export type Suspension = z.infer<typeof suspension>
+
+export const tenantGet = defineOperation("tenant_get_v1", {
+  request: z.object({ organizationId: id }),
+  response: z.object({
+    tenant,
+    centers: z.array(tenantCenter),
+    notes: z.array(tenantNote),
+    subscription: subscription.nullable(),
+    suspension: suspension.nullable(),
+  }),
+})
+export type TenantDetail = z.infer<typeof tenantGet.response>
+
+export const tenantNoteAdd = defineOperation("tenant_note_add_v1", {
+  request: z.object({ organizationId: id, body: tenantNote.shape.body }),
+  response: tenantNote,
+})
+
+/**
+ * A person who signed up and asked for an organization (ADR-022). The platform
+ * opens it from this queue; the request leaves the queue then.
+ */
+export const setupRequest = z.object({
+  id,
+  organizationName: z.string().min(1),
+  city: z.string().min(1),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  email: z.email(),
+  requestedAt: utcDateTime,
+})
+export type SetupRequest = z.infer<typeof setupRequest>
+
+export const setupRequestsList = defineOperation("setup_requests_list_v1", {
+  request: noInput,
+  response: listResponse(setupRequest),
+})
+
+/**
+ * Opens an organization and invites its owner (ADR-022: the platform opens
+ * organizations). The owner sets up centers after accepting.
+ */
+export const organizationCreate = defineOperation("organization_create_v1", {
+  request: z.object({
+    /** The queued request this organization answers, if any. */
+    setupRequestId: id.optional(),
+    name: z.string().trim().min(1),
+    slug: organization.shape.slug,
+    planId,
+    start: z.enum(["trial", "active"]),
+    owner: z.object({
+      firstName: z.string().trim().min(1),
+      lastName: z.string().trim().min(1),
+      email: z.email(),
+    }),
+  }),
+  response: tenant,
+})
 
 /** A subscription with the names a list shows. */
 export const subscriptionRow = z.object({
@@ -134,6 +171,42 @@ export const subscriptionTrialExtend = defineOperation(
     request: z.object({
       organizationId: id,
       days: z.union([z.literal(7), z.literal(14), z.literal(30)]),
+    }),
+    response: subscriptionRow,
+  }
+)
+
+/**
+ * Stops new bookings, sales and invitations; data stays readable. The reason is
+ * shown to the organization (T43).
+ */
+export const organizationSuspend = defineOperation("organization_suspend_v1", {
+  request: z.object({ organizationId: id, reason: suspension.shape.reason }),
+  response: tenant,
+})
+
+export const organizationResume = defineOperation("organization_resume_v1", {
+  request: z.object({ organizationId: id }),
+  response: tenant,
+})
+
+/** Sends the owner's invitation of a new organization again. */
+export const ownerInviteResend = defineOperation("owner_invite_resend_v1", {
+  request: z.object({ organizationId: id }),
+  response: z.object({ email: z.email() }),
+})
+
+/** Grace in all, per late renewal; more needs a payment. */
+export const graceLimitDays = 30
+
+/** Keeps a late organization working for a few days while its renewal is awaited. */
+export const subscriptionGraceGrant = defineOperation(
+  "subscription_grace_grant_v1",
+  {
+    request: z.object({
+      organizationId: id,
+      days: z.union([z.literal(3), z.literal(7), z.literal(14)]),
+      reason: z.string().trim().min(1).max(500),
     }),
     response: subscriptionRow,
   }

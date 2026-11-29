@@ -1,6 +1,9 @@
 import type { Binding, Person } from "@workspace/contracts/person"
 import {
   organizationCreate,
+  organizationResume,
+  organizationSuspend,
+  ownerInviteResend,
   tenantGet,
   tenantNoteAdd,
   type Tenant,
@@ -91,6 +94,13 @@ export function platformHandlers(
   const tenantOf = createTenantOf(context, lookups)
   const organizationOf = (organizationId: string) =>
     db.organizations.findFirst((q) => q.where({ id: organizationId }))
+  const signedInName = () => {
+    const personId = auth.get()
+    const person = personId
+      ? db.people.findFirst((q) => q.where({ id: personId }))
+      : undefined
+    return person ? `${person.firstName} ${person.lastName}` : null
+  }
 
   return [
     handle(tenantGet, ({ organizationId }) => {
@@ -120,78 +130,151 @@ export function platformHandlers(
           orderBy: { createdAt: "desc" },
         }
       )
-      return { tenant, centers, notes }
+      return {
+        tenant,
+        centers,
+        notes,
+        subscription:
+          db.subscriptions.findFirst((q) => q.where({ organizationId })) ??
+          null,
+        suspension:
+          db.suspensions.findFirst((q) => q.where({ organizationId })) ?? null,
+      }
     }),
 
-    handle(organizationCreate, ({ name, slug, planId, start, owner }) =>
-      write(async () => {
-        if (db.organizations.findFirst((q) => q.where({ slug }))) {
-          return refuse("slug_taken")
-        }
-        // New organizations take the plan's latest version (ADR-010).
-        const plan = db.plans
-          .findMany((q) => q.where({ id: planId }), {
-            orderBy: { version: "desc" },
+    handle(
+      organizationCreate,
+      ({ setupRequestId, name, slug, planId, start, owner }) =>
+        write(async () => {
+          if (db.organizations.findFirst((q) => q.where({ slug }))) {
+            return refuse("slug_taken")
+          }
+          // New organizations take the plan's latest version (ADR-010).
+          const plan = db.plans
+            .findMany((q) => q.where({ id: planId }), {
+              orderBy: { version: "desc" },
+            })
+            .at(0)
+          if (!plan) return problem("not_found")
+          const createdAt = now().toISOString()
+          const address = owner.email.toLowerCase()
+          // One person is one account (ADR-001): a known e-mail gets a new binding.
+          const existing = db.people.findFirst((q) =>
+            q.where({ email: (value) => value.toLowerCase() === address })
+          )
+          const person: Person = existing ?? {
+            id: ids("per"),
+            firstName: owner.firstName,
+            lastName: owner.lastName,
+            email: address,
+            phone: null,
+            locale: "tr",
+            accountStatus: "invited",
+            createdAt,
+          }
+          if (!existing) await db.people.create(person)
+          const organization = await db.organizations.create({
+            id: ids("org"),
+            slug,
+            name,
+            planId,
+            planVersion: plan.version,
+            status: start,
+            trialEndsAt:
+              start === "trial"
+                ? new Date(now().getTime() + trialDays * dayMs).toISOString()
+                : null,
+            ownerPersonId: person.id,
+            setupCompleted: false,
+            createdAt,
           })
-          .at(0)
-        if (!plan) return problem("not_found")
-        const createdAt = now().toISOString()
-        const address = owner.email.toLowerCase()
-        // One person is one account (ADR-001): a known e-mail gets a new binding.
-        const existing = db.people.findFirst((q) =>
-          q.where({ email: (value) => value.toLowerCase() === address })
+          const binding: Binding = {
+            id: ids("bnd"),
+            personId: person.id,
+            status: "invited",
+            createdAt,
+            scope: "organization",
+            organizationId: organization.id,
+            role: "owner",
+          }
+          await db.bindings.create(binding)
+          await db.subscriptions.create({
+            organizationId: organization.id,
+            planId,
+            planVersion: plan.version,
+            cycle: "monthly",
+            status: start === "trial" ? "trialing" : "active",
+            price: plan.priceMonthly,
+            startedAt: createdAt,
+            periodEndsAt:
+              organization.trialEndsAt ??
+              new Date(now().getTime() + 30 * dayMs).toISOString(),
+            graceDays: 0,
+          })
+          // The queued request is answered: it leaves the queue.
+          if (setupRequestId !== undefined) {
+            db.setupRequests.delete((q) => q.where({ id: setupRequestId }))
+          }
+          return tenantOf(organization) ?? problem("internal")
+        })
+    ),
+
+    handle(organizationSuspend, ({ organizationId, reason }) =>
+      write(async () => {
+        const organization = organizationOf(organizationId)
+        if (!organization) return problem("not_found")
+        if (organization.status === "suspended") {
+          return refuse("already_suspended")
+        }
+        const byName = signedInName()
+        if (!byName) return problem("forbidden")
+        await db.suspensions.create({
+          organizationId,
+          reason,
+          byName,
+          at: now().toISOString(),
+          previousStatus: organization.status,
+        })
+        const updated = await db.organizations.update(
+          (q) => q.where({ id: organizationId }),
+          {
+            data(draft) {
+              draft.status = "suspended"
+            },
+          }
         )
-        const person: Person = existing ?? {
-          id: ids("per"),
-          firstName: owner.firstName,
-          lastName: owner.lastName,
-          email: address,
-          phone: null,
-          locale: "tr",
-          accountStatus: "invited",
-          createdAt,
-        }
-        if (!existing) await db.people.create(person)
-        const organization = await db.organizations.create({
-          id: ids("org"),
-          slug,
-          name,
-          planId,
-          planVersion: plan.version,
-          status: start,
-          trialEndsAt:
-            start === "trial"
-              ? new Date(now().getTime() + trialDays * dayMs).toISOString()
-              : null,
-          ownerPersonId: person.id,
-          setupCompleted: false,
-          createdAt,
-        })
-        const binding: Binding = {
-          id: ids("bnd"),
-          personId: person.id,
-          status: "invited",
-          createdAt,
-          scope: "organization",
-          organizationId: organization.id,
-          role: "owner",
-        }
-        await db.bindings.create(binding)
-        await db.subscriptions.create({
-          organizationId: organization.id,
-          planId,
-          planVersion: plan.version,
-          cycle: "monthly",
-          status: start === "trial" ? "trialing" : "active",
-          price: plan.priceMonthly,
-          startedAt: createdAt,
-          periodEndsAt:
-            organization.trialEndsAt ??
-            new Date(now().getTime() + 30 * dayMs).toISOString(),
-        })
-        return tenantOf(organization) ?? problem("internal")
+        return (updated && tenantOf(updated)) ?? problem("internal")
       })
     ),
+
+    handle(organizationResume, ({ organizationId }) =>
+      write(async () => {
+        const organization = organizationOf(organizationId)
+        if (!organization) return problem("not_found")
+        if (organization.status !== "suspended") return refuse("not_suspended")
+        const suspension = db.suspensions.findFirst((q) =>
+          q.where({ organizationId })
+        )
+        db.suspensions.delete((q) => q.where({ organizationId }))
+        const updated = await db.organizations.update(
+          (q) => q.where({ id: organizationId }),
+          {
+            data(draft) {
+              draft.status = suspension?.previousStatus ?? "active"
+            },
+          }
+        )
+        return (updated && tenantOf(updated)) ?? problem("internal")
+      })
+    ),
+
+    handle(ownerInviteResend, ({ organizationId }) => {
+      const organization = organizationOf(organizationId)
+      const tenant = organization ? tenantOf(organization) : null
+      if (!tenant) return problem("not_found")
+      if (tenant.owner.status !== "invited") return refuse("not_invited")
+      return { email: tenant.owner.email }
+    }),
 
     handle(tenantNoteAdd, ({ organizationId, body }) =>
       write(async () => {

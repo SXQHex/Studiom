@@ -1,4 +1,6 @@
 import {
+  graceLimitDays,
+  subscriptionGraceGrant,
   subscriptionPlanChange,
   subscriptionTrialExtend,
   type Subscription,
@@ -40,7 +42,7 @@ export function subscriptionRowOf(
  * proration and the invoice are the backend's (ADR-024).
  */
 export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
-  const { db } = context
+  const { db, now } = context
   const subscriptionOf = (organizationId: string) =>
     db.subscriptions.findFirst((q) => q.where({ organizationId }))
 
@@ -104,6 +106,33 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
             draft.trialEndsAt = ends
           },
         })
+        return (
+          (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
+        )
+      })
+    ),
+
+    handle(subscriptionGraceGrant, ({ organizationId, days }) =>
+      write(async () => {
+        const current = subscriptionOf(organizationId)
+        if (!current) return problem("not_found")
+        if (current.status !== "past_due") return refuse("not_past_due")
+        if (current.graceDays + days > graceLimitDays) {
+          return refuse("grace_limit")
+        }
+        // Grace runs from today, not from the missed renewal.
+        const ends = new Date(
+          now().getTime() + (current.graceDays + days) * dayMs
+        ).toISOString()
+        const updated = await db.subscriptions.update(
+          (q) => q.where({ organizationId }),
+          {
+            data(draft) {
+              draft.graceDays += days
+              draft.periodEndsAt = ends
+            },
+          }
+        )
         return (
           (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
         )

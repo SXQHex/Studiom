@@ -6,6 +6,11 @@ import {
 } from "@workspace/contracts/person"
 import {
   organizationCreate,
+  organizationResume,
+  organizationSuspend,
+  ownerInviteResend,
+  setupRequestsList,
+  subscriptionGraceGrant,
   subscriptionPlanChange,
   subscriptionsList,
   subscriptionTrialExtend,
@@ -253,4 +258,108 @@ test("subscriptions follow plan changes and trial extensions", async () => {
     days: 7,
   })
   expect(await notTrial.json()).toMatchObject({ reason: "not_trialing" })
+})
+
+test("a queued setup request becomes an organization and leaves the queue", async () => {
+  const queue = setupRequestsList.response.parse(
+    await (await call(setupRequestsList)).json()
+  )
+  const [first] = queue.items
+  if (!first) throw new Error("no seeded setup request")
+  const created = await call(organizationCreate, {
+    setupRequestId: first.id,
+    name: first.organizationName,
+    slug: "kaya-dans",
+    planId: "starter",
+    start: "trial",
+    owner: {
+      firstName: first.firstName,
+      lastName: first.lastName,
+      email: first.email,
+    },
+  })
+  const tenant = organizationCreate.response.parse(await created.json())
+  const after = setupRequestsList.response.parse(
+    await (await call(setupRequestsList)).json()
+  )
+  expect(after.items.map((r) => r.id)).not.toContain(first.id)
+  expect(after.total).toBe(queue.total - 1)
+
+  const resent = ownerInviteResend.response.parse(
+    await (
+      await call(ownerInviteResend, {
+        organizationId: tenant.organization.id,
+      })
+    ).json()
+  )
+  expect(resent.email).toBe(first.email)
+  const accepted = await call(ownerInviteResend, { organizationId: "org_pro" })
+  expect(await accepted.json()).toMatchObject({ reason: "not_invited" })
+})
+
+test("a suspension keeps its reason and lifting it restores the status", async () => {
+  const seeded = tenantGet.response.parse(
+    await (await call(tenantGet, { organizationId: "org_suspended" })).json()
+  )
+  expect(seeded.suspension).toMatchObject({ byName: "Deniz Aydın" })
+
+  signIn("per_deniz")
+  const suspended = organizationSuspend.response.parse(
+    await (
+      await call(organizationSuspend, {
+        organizationId: "org_trial",
+        reason: "Sahte kayıt şüphesi",
+      })
+    ).json()
+  )
+  expect(suspended.organization.status).toBe("suspended")
+  const twice = await call(organizationSuspend, {
+    organizationId: "org_trial",
+    reason: "Yine",
+  })
+  expect(await twice.json()).toMatchObject({ reason: "already_suspended" })
+  const detail = tenantGet.response.parse(
+    await (await call(tenantGet, { organizationId: "org_trial" })).json()
+  )
+  expect(detail.suspension).toMatchObject({
+    reason: "Sahte kayıt şüphesi",
+    previousStatus: "trial",
+  })
+
+  const resumed = organizationResume.response.parse(
+    await (
+      await call(organizationResume, { organizationId: "org_trial" })
+    ).json()
+  )
+  expect(resumed.organization.status).toBe("trial")
+  const notSuspended = await call(organizationResume, {
+    organizationId: "org_trial",
+  })
+  expect(await notSuspended.json()).toMatchObject({ reason: "not_suspended" })
+})
+
+test("grace keeps a late organization working, up to 30 days in all", async () => {
+  const grant = (days: 3 | 7 | 14) =>
+    call(subscriptionGraceGrant, {
+      organizationId: "org_starter",
+      days,
+      reason: "Havale bekleniyor",
+    })
+  const first = subscriptionGraceGrant.response.parse(
+    await (await grant(14)).json()
+  )
+  expect(first.subscription.graceDays).toBe(14)
+  expect(Date.parse(first.subscription.periodEndsAt)).toBeGreaterThan(
+    Date.now()
+  )
+  await grant(14)
+  expect(await (await grant(3)).json()).toMatchObject({
+    reason: "grace_limit",
+  })
+  const onTime = await call(subscriptionGraceGrant, {
+    organizationId: "org_pro",
+    days: 3,
+    reason: "Deneme",
+  })
+  expect(await onTime.json()).toMatchObject({ reason: "not_past_due" })
 })

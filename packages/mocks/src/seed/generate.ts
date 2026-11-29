@@ -27,7 +27,12 @@ import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
-import type { Subscription, TenantNote } from "@workspace/contracts/platform"
+import type {
+  SetupRequest,
+  Subscription,
+  Suspension,
+  TenantNote,
+} from "@workspace/contracts/platform"
 import type { Money } from "@workspace/contracts/primitives"
 
 import {
@@ -36,7 +41,9 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  setupRequestSeeds,
   subscriptionSeeds,
+  suspensionSeeds,
   tenantNotes,
   type CenterSeed,
   type OrganizationSeed,
@@ -67,6 +74,8 @@ export interface Dataset {
   centerPrices: StoredPrice[]
   tenantNotes: TenantNote[]
   subscriptions: Subscription[]
+  suspensions: Suspension[]
+  setupRequests: SetupRequest[]
 }
 
 export interface GenerateOptions {
@@ -114,6 +123,8 @@ export function generateDataset({
     centerPrices: [],
     tenantNotes: [],
     subscriptions: [],
+    suspensions: [],
+    setupRequests: [],
   }
 
   const counters = new Map<string, number>()
@@ -248,6 +259,7 @@ export function generateDataset({
         new Date(
           now.getTime() + (billing?.periodEndsInDays ?? 0) * dayMs
         ).toISOString(),
+      graceDays: 0,
     })
   }
 
@@ -259,6 +271,29 @@ export function generateDataset({
       authorName: `${author.firstName} ${author.lastName}`,
       body: note.body,
       createdAt: daysAgo(note.daysAgo),
+    })
+  }
+
+  for (const held of suspensionSeeds) {
+    const by = namedPeople[held.by]
+    data.suspensions.push({
+      organizationId: held.organizationId,
+      reason: held.reason,
+      byName: `${by.firstName} ${by.lastName}`,
+      at: daysAgo(held.daysAgo),
+      previousStatus: held.previousStatus,
+    })
+  }
+
+  for (const asked of setupRequestSeeds) {
+    data.setupRequests.push({
+      id: nextId("setup"),
+      organizationName: asked.organizationName,
+      city: asked.city,
+      firstName: asked.firstName,
+      lastName: asked.lastName,
+      email: asked.email,
+      requestedAt: daysAgo(asked.daysAgo),
     })
   }
 

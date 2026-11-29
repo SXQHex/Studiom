@@ -880,11 +880,12 @@ export const subscriptionSeeds: {
   status: "active" | "past_due"
   periodEndsInDays: number
 }[] = [
+  // Late by a few days: the platform can give grace while the transfer is awaited.
   {
     organizationId: "org_starter",
     cycle: "monthly",
-    status: "active",
-    periodEndsInDays: 11,
+    status: "past_due",
+    periodEndsInDays: -3,
   },
   {
     organizationId: "org_pro",
@@ -903,6 +904,50 @@ export const subscriptionSeeds: {
     cycle: "monthly",
     status: "past_due",
     periodEndsInDays: -58,
+  },
+]
+
+/** Why the suspended tenant was suspended, and by which platform owner. */
+export const suspensionSeeds: {
+  organizationId: string
+  by: PersonKey
+  daysAgo: number
+  reason: string
+  previousStatus: "active" | "trial"
+}[] = [
+  {
+    organizationId: "org_suspended",
+    by: "deniz",
+    daysAgo: 28,
+    reason: "Abonelik ödemesi iki dönemdir alınamadı",
+    previousStatus: "active",
+  },
+]
+
+/** People who signed up and wait for the platform to open their organization (ADR-022). */
+export const setupRequestSeeds: {
+  organizationName: string
+  city: string
+  firstName: string
+  lastName: string
+  email: string
+  daysAgo: number
+}[] = [
+  {
+    organizationName: "Kaya Dans Atölyesi",
+    city: "Kadıköy",
+    firstName: "Deniz",
+    lastName: "Kaya",
+    email: "deniz.kaya@example.com",
+    daysAgo: 1,
+  },
+  {
+    organizationName: "Pera Latin Dans",
+    city: "Beyoğlu",
+    firstName: "Gizem",
+    lastName: "Aras",
+    email: "gizem.aras@example.com",
+    daysAgo: 3,
   },
 ]
 

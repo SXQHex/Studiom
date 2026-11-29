@@ -15,7 +15,12 @@ import { exceptionEvent } from "@workspace/contracts/exception"
 import { storedPrice } from "@workspace/contracts/finance"
 import { binding, lead, person } from "@workspace/contracts/person"
 import { plan } from "@workspace/contracts/plan"
-import { subscription, tenantNote } from "@workspace/contracts/platform"
+import {
+  setupRequest,
+  subscription,
+  suspension,
+  tenantNote,
+} from "@workspace/contracts/platform"
 import { booking, session } from "@workspace/contracts/schedule"
 import type { z } from "zod"
 
@@ -57,6 +62,8 @@ export async function createDb(dataset: Dataset) {
     centerPrices: collection(storedPrice),
     tenantNotes: collection(tenantNote),
     subscriptions: collection(subscription),
+    suspensions: collection(suspension),
+    setupRequests: collection(setupRequest),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -77,6 +84,8 @@ export async function createDb(dataset: Dataset) {
     fill(db.centerPrices, dataset.centerPrices),
     fill(db.tenantNotes, dataset.tenantNotes),
     fill(db.subscriptions, dataset.subscriptions),
+    fill(db.suspensions, dataset.suspensions),
+    fill(db.setupRequests, dataset.setupRequests),
   ])
   return db
 }
