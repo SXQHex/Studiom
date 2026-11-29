@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useParams } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { CenterRoute } from "@/components/layouts/center-route"
@@ -9,7 +9,10 @@ export const Route = createFileRoute(
   "/management/center/program/sessions/$sessionId"
 )({
   component: function CenterSessionRoute() {
-    const { sessionId } = Route.useParams()
+    const { sessionId } = useParams({
+      // Not Route.useParams(): that would pull this route back into the first load.
+      from: "/management/center/program/sessions/$sessionId",
+    })
     const { t } = useTranslation("nav")
     return (
       <CenterRoute module="program" page="calendar">
