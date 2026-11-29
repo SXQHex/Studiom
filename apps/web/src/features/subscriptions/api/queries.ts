@@ -23,12 +23,12 @@ export function subscriptionsQuery(status?: SubscriptionStatus) {
   })
 }
 
-/** A subscription change also changes what the tenant lists show. */
+/** A subscription change also changes the tenant lists and what the plan lets the organization do. */
 function useRefreshAfterChange() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      ["subscriptions", "tenants", "tenant"].map((key) =>
+      ["subscriptions", "tenants", "tenant", "capabilities"].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] })
       )
     )
