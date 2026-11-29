@@ -21,3 +21,8 @@ export async function sheetSettled(page: Page): Promise<void> {
     "1"
   )
 }
+
+/** No overlay is still animating in or out: colours are read at their final values. */
+export async function overlaysSettled(page: Page): Promise<void> {
+  await expect(page.locator("[data-entering], [data-exiting]")).toHaveCount(0)
+}

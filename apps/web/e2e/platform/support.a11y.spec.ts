@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { axeViolations, sheetSettled } from "../support/axe"
+import { axeViolations, overlaysSettled, sheetSettled } from "../support/axe"
 import { signIn } from "../support/sign-in"
 
 test("the tickets, a ticket, the support dialog and the banner have no WCAG 2.2 AA violations", async ({
@@ -21,10 +21,12 @@ test("the tickets, a ticket, the support dialog and the banner have no WCAG 2.2 
   await sheet.getByRole("button", { name: "Destek olarak aç" }).click()
   const dialog = page.getByRole("dialog", { name: "Destek olarak açılsın mı?" })
   await expect(dialog.getByLabel("Gerekçe")).toBeVisible()
+  await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 
   await dialog.getByRole("button", { name: "Salt okunur aç" }).click()
   await expect(page.getByRole("region", { name: "Destek kipi" })).toBeVisible()
+  await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })
 
