@@ -56,6 +56,7 @@
       "owner_invite_resend": "Owner invitation resent",
       "plan_change": "Plan changed",
       "plan_publish": "Plan version published",
+      "settings_change": "Settings changed",
       "support_elevate": "Writing opened in support",
       "support_start": "Opened as support",
       "team_invite": "Person added to team",
@@ -96,9 +97,11 @@
     "slugTaken": "This address is taken. Choose another one.",
     "start": "Start",
     "startActive": "Active now",
-    "startTrial": "14-day trial",
+    "startTrial_one": "{{count}}-day trial",
+    "startTrial_other": "{{count}}-day trial",
     "submit": "Create and invite",
-    "title": "Create organization"
+    "title": "Create organization",
+    "trial": "Trial"
   },
   "features": {
     "advancedCrm": "Advanced CRM: trial offers, discounts, campaigns, segments",
@@ -196,6 +199,22 @@
     "text": "People who signed up and asked for an organization. Pick a request to create it.",
     "title": "Setup queue"
   },
+  "settings": {
+    "defaultsText": "The trial length of new organizations, the length of support sessions and the support e-mail on the help page. A change is written to the platform audit log.",
+    "defaultsTitle": "Defaults",
+    "description": "The defaults the platform runs with. The whole team sees them; only the platform owner changes them.",
+    "failed": "The settings could not be saved. Check the values and try again.",
+    "ownerOnly": "Only the platform owner changes the settings.",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "supportEmail": "Support e-mail",
+    "supportEmailText": "Shown to everyone on the help page.",
+    "supportSessionMinutes": "Support session length (minutes)",
+    "supportSessionMinutesText": "Between 5 and 240 minutes. Applies to new sessions; a running session closes on its own time.",
+    "trialDays": "Trial length (days)",
+    "trialDaysText": "Between 1 and 90 days. Applies to new trials; running trials stay as they are.",
+    "updated": "Last change: {{name}}, {{at}}"
+  },
   "status": {
     "active": "Active",
     "suspended": "Suspended",
@@ -291,6 +310,7 @@
     "reason": "Reason",
     "running": "Running",
     "sessionsText": "Every time the platform team went in as support: who, into which organization, why and for how long. A session lasts at most {{minutes}} minutes.",
+    "sessionsTextShort": "Every time the platform team went in as support: who, into which organization, why and for how long.",
     "start": {
       "active": "You already have a running support session. Leave it first.",
       "forTicket": "Ticket: {{subject}}",
@@ -299,6 +319,7 @@
       "reasonHint": "Required. Written to the support log and the organization's audit log.",
       "submit": "Open read only",
       "text": "The Yönetim shell of {{name}} opens read only for {{minutes}} minutes. The entry and its reason go to the organization's audit log.",
+      "textShort": "{{name}}'s Yönetim shell opens read only. The entry is written, with its reason, to the organization's audit log.",
       "title": "Open as support?"
     },
     "status": {

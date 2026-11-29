@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
-import { supportSessionMinutes } from "@workspace/contracts/platform"
 import { useTranslation } from "react-i18next"
 
 import { Card, CardContent } from "@workspace/ui/components/card"
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
+
+import { platformSettingsQuery } from "@/features/system/api/settings"
 
 import { supportSessionsQuery } from "../api/queries"
 import { SessionTable } from "../components/session-table"
@@ -14,15 +15,18 @@ import { SessionTable } from "../components/session-table"
 export function SupportSessionsPage() {
   const { t } = useTranslation(["platform", "nav"])
   const query = useQuery(supportSessionsQuery)
+  const minutes = useQuery(platformSettingsQuery).data?.supportSessionMinutes
   const title = t("nav:platform.support.pages.supportSessions")
 
   return (
     <PageBody>
       <PageHeader
         title={title}
-        description={t("support.sessionsText", {
-          minutes: supportSessionMinutes,
-        })}
+        description={
+          minutes === undefined
+            ? t("support.sessionsTextShort")
+            : t("support.sessionsText", { minutes })
+        }
       />
       <Card className="py-0">
         <CardContent className="px-0">
