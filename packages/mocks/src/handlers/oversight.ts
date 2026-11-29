@@ -167,14 +167,15 @@ export function oversightHandlers(
       if (empty()) return { items: [], total: 0 }
       const needle = input.query?.toLocaleLowerCase("tr") ?? ""
       const since = input.from === undefined ? 0 : Date.parse(input.from)
+      // Access records are the organization's; a center reader sees actions only (ADR-003).
+      const asOrganization = access.actorOf(organizationId) !== null
+      const kind = asOrganization ? input.kind : "action"
       const rows = db.auditEntries
         .findMany((q) => q.where({ organizationId }), {
           orderBy: { at: "desc" },
         })
         .filter(inCenter(centerId))
-        // A center's own log has no organization reads (ADR-003).
-        .filter((e) => centerId === undefined || e.kind === "action")
-        .filter((e) => input.kind === undefined || e.kind === input.kind)
+        .filter((e) => kind === undefined || e.kind === kind)
         .filter((e) => input.module === undefined || e.module === input.module)
         .filter((e) => input.result === undefined || e.result === input.result)
         .filter((e) => Date.parse(e.at) >= since)

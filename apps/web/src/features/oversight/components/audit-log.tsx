@@ -70,7 +70,8 @@ export function AuditLog({
     auditQuery({
       organizationId,
       ...(centerId === undefined ? {} : { centerId }),
-      ...(kind === "all" ? {} : { kind }),
+      // A center's own log never lists organization reads (ADR-003).
+      ...(withAccess ? (kind === "all" ? {} : { kind }) : { kind: "action" }),
       ...(module === undefined ? {} : { module }),
       ...(result === undefined ? {} : { result }),
       ...(text === "" ? {} : { query: text }),

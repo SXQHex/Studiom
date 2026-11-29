@@ -41,6 +41,12 @@ function OversightPeople() {
   const { person }: { person?: string } = useSearch({ strict: false })
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
+  // Paging belongs to one center: a new center starts at page 1.
+  const [pageCenter, setPageCenter] = useState(centers.center?.id)
+  if (centers.center && centers.center.id !== pageCenter) {
+    setPageCenter(centers.center.id)
+    setPage(1)
+  }
   const title = t("nav:organization.oversight.pages.people")
   const { center } = centers
 

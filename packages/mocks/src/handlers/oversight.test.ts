@@ -193,6 +193,14 @@ describe("oversight (T33–T35)", () => {
     })
     expect(own.items.some((e) => e.selfAssigned)).toBe(true)
 
+    // A center filter keeps the organization's reads of that center.
+    const centerReads = await ok(auditList, {
+      organizationId: "org_business",
+      centerId: "ctr_biz_cankaya",
+      kind: "access",
+    })
+    expect(centerReads.items.length).toBeGreaterThan(0)
+
     mock.signIn("per_anna")
     const berlin = await ok(auditList, {
       organizationId: "org_business",
