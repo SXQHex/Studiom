@@ -25,6 +25,7 @@ import type {
 } from "@workspace/contracts/organization"
 import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
+import type { AuditEntry } from "@workspace/contracts/oversight"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
@@ -74,6 +75,7 @@ import {
   type OrganizationAdminDataset,
 } from "./organization-admin"
 import { seedDesk } from "./desk"
+import { seedOversight } from "./oversight"
 
 /** Every record of the mock world. The store loads it; tests check it. */
 export interface Dataset extends OrganizationAdminDataset {
@@ -91,8 +93,10 @@ export interface Dataset extends OrganizationAdminDataset {
   debts: Debt[]
   sessions: Session[]
   bookings: Booking[]
-  /** Filled by actions during the session; the seed starts without any. */
+  /** Seeded discounts and Gözetim's sample records of the other kinds. */
   exceptions: ExceptionEvent[]
+  /** The tenants' audit and access log, ready sample data (ADR-024). */
+  auditEntries: AuditEntry[]
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
   tenantNotes: TenantNote[]
@@ -152,6 +156,7 @@ export function generateDataset({
     sessions: [],
     bookings: [],
     exceptions: [],
+    auditEntries: [],
     centerPrices: [],
     tenantNotes: [],
     subscriptions: [],
@@ -507,6 +512,10 @@ export function generateDataset({
         ).length,
     })
   )
+  // Gözetim's sample exceptions and audit log read the finished world (T33, T35).
+  const oversight = seedOversight({ now, ...data })
+  data.exceptions.push(...oversight.exceptions)
+  data.auditEntries = oversight.auditEntries
 
   return data
 

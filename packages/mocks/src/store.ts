@@ -12,6 +12,7 @@ import {
   room,
 } from "@workspace/contracts/organization"
 import { exceptionEvent } from "@workspace/contracts/exception"
+import { auditEntry } from "@workspace/contracts/oversight"
 import { storedPrice } from "@workspace/contracts/finance"
 import { binding, lead, person } from "@workspace/contracts/person"
 import { plan } from "@workspace/contracts/plan"
@@ -71,6 +72,8 @@ export async function createDb(dataset: Dataset) {
     sessions: collection(session),
     bookings: collection(booking),
     exceptions: collection(exceptionEvent),
+    // Gözetim › Denetim (T35).
+    auditEntries: collection(auditEntry),
     centerPrices: collection(storedPrice),
     tenantNotes: collection(tenantNote),
     subscriptions: collection(subscription),
@@ -115,6 +118,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.sessions, dataset.sessions),
     fill(db.bookings, dataset.bookings),
     fill(db.exceptions, dataset.exceptions),
+    fill(db.auditEntries, dataset.auditEntries),
     fill(db.centerPrices, dataset.centerPrices),
     fill(db.tenantNotes, dataset.tenantNotes),
     fill(db.subscriptions, dataset.subscriptions),

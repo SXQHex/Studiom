@@ -267,8 +267,8 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T31: Org › Tanımlar › Paketler (şablonlar)
 
-- [ ] Şablon formu: ADR-004'teki alanlar, telafi N, merkezler, önerilen fiyat, kur paketi türü.
-- [ ] Sürümleme notu: değişiklikler sadece yeni satışlara uygulanır.
+- [x] Şablon formu: ADR-004'teki alanlar, telafi N, merkezler, önerilen fiyat, kur paketi türü.
+- [x] Sürümleme notu: değişiklikler sadece yeni satışlara uygulanır. Her kayıt yeni sürüm yazar; satılmış haklar aldıkları sürümü okur.
 
 **Bağımlılık:** T24 · **Boyut:** M
 
@@ -280,21 +280,21 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T33: Org › Gözetim › İstisnalar
 
-- [ ] Filtreli istisna akışı: tür, merkez, kişi, tarih. Her kayıtta kim, ne ve neden görünür.
+- [x] Filtreli istisna akışı: tür, merkez, kişi, tarih. Her kayıtta kim, ne ve neden görünür.
 
 **Bağımlılık:** T24 · **Boyut:** S
 
 ### T34: Org › Gözetim › Kişiler, Takvim, Rezervasyonlar, Finans (salt okunur)
 
-- [ ] Ortak görünümler `readOnly` kipinde ve tek merkez filtresiyle açılır, "Tüm merkezler" yok.
-- [ ] Bir kişiyi açmak erişim kaydına yazılır.
+- [x] Ortak görünümler `readOnly` kipinde ve tek merkez filtresiyle açılır, "Tüm merkezler" yok.
+- [x] Bir kişiyi açmak erişim kaydına yazılır. Yazımı backend yapar (ADR-024); ekran bunu söyler, erişim kaydı tohum veriden okunur.
 
 **Bağımlılık:** T17, T15, T24 · **Boyut:** M
 
 ### T35: Org › Gözetim › Raporlar ve Denetim; Merkez › Merkez › Raporlar ve Denetim
 
-- [ ] Plana göre kademeli raporlar: temel, gelişmiş, birleşik.
-- [ ] Erişim kaydı ve kullanılan bağ dahil denetim kaydı.
+- [x] Plana göre kademeli raporlar: temel, gelişmiş, birleşik.
+- [x] Erişim kaydı ve kullanılan bağ dahil denetim kaydı.
 
 **Bağımlılık:** T11 · **Boyut:** M
 

@@ -1265,6 +1265,306 @@ export default interface Resources {
       }
     }
   },
+  "oversight": {
+    "action": {
+      "attendance_corrected": "Yoklama düzeltildi",
+      "attendance_taken": "Yoklama alındı",
+      "center_manager_assigned": "Merkez yöneticisi atandı",
+      "document_published": "Belge yayımlandı",
+      "member_invited": "Üye davet edildi",
+      "package_frozen": "Paket donduruldu",
+      "package_sold": "Paket satıldı",
+      "payment_recorded": "Tahsilat kaydedildi",
+      "person_opened": "Kişi kaydı açıldı",
+      "policies_published": "Politikalar yayımlandı",
+      "price_changed": "Satış fiyatı değişti",
+      "refund_issued": "İade yapıldı",
+      "room_changed": "Salon değişti",
+      "security_changed": "Güvenlik ayarı değişti",
+      "session_cancelled": "Seans iptal edildi",
+      "session_moved": "Seans taşındı",
+      "staff_modules_changed": "Personelin modülleri değişti",
+      "support_session": "Destek oturumu açıldı",
+      "template_saved": "Paket şablonu kaydedildi"
+    },
+    "audit": {
+      "binding": "{{role}} · {{scope}}",
+      "centerDescription": "Bu merkezde kim, neyi, ne zaman yaptı. Kayıtlar değiştirilemez ve silinemez.",
+      "columns": {
+        "action": "İşlem",
+        "actor": "Kişi ve bağ",
+        "at": "Zaman",
+        "result": "Sonuç",
+        "target": "Nesne"
+      },
+      "count_one": "{{count}} kayıt",
+      "count_other": "{{count}} kayıt",
+      "description": "Merkezlerin ve organizasyonun işlemleri, kişi kayıtlarının erişim kaydıyla birlikte. Her satır kişiyi ve kullandığı bağı gösterir. Kayıtlar değiştirilemez ve silinemez.",
+      "empty": "Bu süzgeçlerle kayıt yok",
+      "kind": {
+        "access": "Erişim kaydı",
+        "action": "İşlemler",
+        "all": "Tümü"
+      },
+      "next": "Sonraki",
+      "previous": "Önceki",
+      "searchPlaceholder": "Kişi, nesne veya not",
+      "selfAssigned": "Kendi ataması"
+    },
+    "bookings": {
+      "description": "Seçilen merkezin günü, salt okunur. Bir seans seçince yer tutanlar ve yoklama durumu görünür.",
+      "empty": "Bu gün seans yok",
+      "nextDay": "Sonraki gün",
+      "previousDay": "Önceki gün",
+      "roster": "Yer tutanlar",
+      "sessions": "Günün seansları"
+    },
+    "calendar": {
+      "cancelled": "İptal",
+      "description": "Seçilen merkezin haftası, salt okunur. Seansa dokununca bilgileri açılır.",
+      "next": "Sonraki",
+      "places": "Yer",
+      "placesValue": "{{booked}} / {{capacity}}",
+      "previous": "Önceki",
+      "readOnly": "Gözetim salt okunurdur; değişiklik merkezin Takvim sayfasında yapılır.",
+      "room": "Salon",
+      "teacher": "Eğitmen",
+      "today": "Bugün",
+      "waitlist": "Bekleme listesi"
+    },
+    "exceptionKind": {
+      "credit_adjustment": "Hak düzeltme",
+      "debt_correction": "Borç düzeltme",
+      "discount": "İndirim",
+      "free_grant": "Ücretsiz hak",
+      "price_deviation": "Fiyat sapması",
+      "refund": "İade",
+      "retroactive_attendance": "Geriye dönük yoklama"
+    },
+    "exceptions": {
+      "as": "{{role}} olarak, {{scope}}",
+      "count_one": "{{count}} istisna",
+      "count_other": "{{count}} istisna",
+      "description": "İndirimler, ücretsiz haklar, hak ve borç düzeltmeleri, iadeler, geriye dönük yoklamalar ve önerilenden %15'ten fazla sapan fiyatlar. Onay beklemez; kimin yaptığı ve gerekçesiyle burada görünür.",
+      "deviation": "%{{percent}}",
+      "empty": "Bu süzgeçlerle istisna yok",
+      "emptyText": "Dönemi genişlet ya da başka bir tür seç.",
+      "reason": "Gerekçe"
+    },
+    "filters": {
+      "allCenters": "Tüm merkezler",
+      "allKinds": "Tüm türler",
+      "allModules": "Tüm modüller",
+      "allResults": "Tüm sonuçlar",
+      "center": "Merkez",
+      "kind": "Tür",
+      "module": "Modül",
+      "period": "Dönem",
+      "person": "Kişi",
+      "personPlaceholder": "Yapan ya da ilgili kişi",
+      "record": "Kayıt",
+      "result": "Sonuç",
+      "search": "Ara"
+    },
+    "finance": {
+      "columns": {
+        "amount": "Tutar",
+        "date": "Tarih",
+        "due": "Vade",
+        "member": "Üye",
+        "method": "Yöntem",
+        "package": "Paket"
+      },
+      "debtsText_one": "Şu an açık {{count}} borç.",
+      "debtsText_other": "Şu an açık {{count}} borç.",
+      "debtsTitle": "Açık borçlar",
+      "description": "Seçilen merkezin tahsilatları ve açık borçları, salt okunur. Para merkezde alınır.",
+      "method": {
+        "card": "Kart",
+        "cash": "Nakit",
+        "transfer": "Havale"
+      },
+      "noDebts": "Açık borç yok",
+      "noPayments": "Bu dönemde tahsilat yok",
+      "overdue": "Vadesi geçti",
+      "paymentsText_one": "Dönemde {{count}} hareket.",
+      "paymentsText_other": "Dönemde {{count}} hareket.",
+      "paymentsTitle": "Tahsilatlar",
+      "refund": "İade"
+    },
+    "module": {
+      "centers": "Merkez",
+      "definitions": "Tanımlar",
+      "organizations": "Organizasyon",
+      "oversight": "Gözetim",
+      "people": "Kişiler",
+      "program": "Program",
+      "sales": "Satış"
+    },
+    "people": {
+      "accessNote": "Bu kaydı açman organizasyonun erişim kaydına yazılır. Görünüm salt okunurdur.",
+      "description": "Seçilen merkezin üyeleri, salt okunur. Bir kişiyi açmak erişim kaydına yazılır."
+    },
+    "period": {
+      "30": "30 gün",
+      "7": "7 gün",
+      "90": "90 gün",
+      "all": "Tümü"
+    },
+    "reports": {
+      "attendance": "Gelen oranı",
+      "centerDescription": "Bu merkezin satış, tahsilat, doluluk ve yoklama özeti. İçerik plana göre değişir.",
+      "centersText": "Aynı dönemde merkezler yan yana.",
+      "centersTitle": "Merkezlere göre",
+      "collected": "Tahsilat",
+      "columns": {
+        "center": "Merkez",
+        "count": "Adet",
+        "discipline": "Disiplin",
+        "instructor": "Eğitmen",
+        "package": "Paket",
+        "sessions": "Seans"
+      },
+      "debtCount_one": "{{count}} açık borç",
+      "debtCount_other": "{{count}} açık borç",
+      "description": "Satış, tahsilat, doluluk ve yoklama özeti; tüm merkezler ya da biri. İçerik plana göre değişir.",
+      "disciplinesText": "Biten seansların ortalama doluluğu ve yoklamada gelenlerin oranı.",
+      "disciplinesTitle": "Disiplinlere göre doluluk",
+      "instructorsText": "Eğitmenin verdiği biten seanslar, doluluk ve gelen oranı.",
+      "instructorsTitle": "Eğitmenler",
+      "last30": "Son 30 gün",
+      "last90": "Son 90 gün",
+      "leads": {
+        "converted": "Üye oldu",
+        "lost": "Kaybedildi",
+        "manual": "Elle girilen",
+        "open": "Yeni",
+        "publicForm": "Açık sayfadan",
+        "total": "Toplam aday",
+        "trialOffered": "Deneme teklif edildi"
+      },
+      "leadsText": "Adaylar'ın durumu ve nereden geldiği.",
+      "leadsTitle": "Aday hunisi",
+      "members": "Aktif üye",
+      "noSales": "Bu dönemde satış yok",
+      "noSessions": "Bu dönemde biten seans yok",
+      "occupancy": "Doluluk",
+      "openDebt": "Açık borç",
+      "packagesText": "Dönemde satılan paketler, adet ve brüt tutar.",
+      "packagesTitle": "Paketlere göre satış",
+      "sales": "Satış",
+      "salesCount_one": "{{count}} paket",
+      "salesCount_other": "{{count}} paket",
+      "sessions_one": "{{count}} seans",
+      "sessions_other": "{{count}} seans",
+      "weeksLabel": "Haftalık satış, {{currency}}",
+      "weeksText": "Paket satışlarının brüt tutarı, haftalara göre.",
+      "weeksTitle": "Haftalık satış"
+    },
+    "result": {
+      "denied": "Reddedildi",
+      "failed": "Başarısız",
+      "ok": "Başarılı"
+    },
+    "role": {
+      "assistant": "Eğitmen asistanı",
+      "center_manager": "Merkez yöneticisi",
+      "instructor": "Eğitmen",
+      "org_manager": "Org. yöneticisi",
+      "owner": "Sahip",
+      "staff": "Personel",
+      "support": "Platform desteği"
+    }
+  },
+  "packages": {
+    "add": "Paket ekle",
+    "archive": "Arşivle",
+    "archiveText": "Merkezler yeni satış yapamaz. Satılmış haklar bitene kadar sürer.",
+    "archived": "Arşivde",
+    "cancelLabel": "Ücretsiz iptal (saat)",
+    "cancelText": "Seanstan bu kadar saat öncesine kadar iptal hakkı yakmaz.",
+    "centersText": "Paketin satılabileceği merkezler. Fiyat merkezlerin para birimindedir.",
+    "columns": {
+      "active": "Süren hak",
+      "centers": "Merkezler",
+      "disciplines": "Disiplinler",
+      "name": "Paket",
+      "price": "Önerilen fiyat",
+      "rights": "Hak"
+    },
+    "countLabel": "Hak sayısı",
+    "credits": {
+      "count": "Sayılı",
+      "limited_one": "{{count}} hak",
+      "limited_other": "{{count}} hak",
+      "unlimited": "Sınırsız"
+    },
+    "description": "Merkezlerin sattığı paketlerin şablonları. Merkez yalnız satış fiyatını girer; önerilen fiyattan %15'ten fazla sapma İstisnalar'a düşer.",
+    "empty": "Henüz paket yok",
+    "emptyText": "İlk paketi ekle; merkezler satış fiyatını girip satmaya başlar.",
+    "filter": {
+      "active": "Satışta",
+      "all": "Tümü",
+      "archived": "Arşiv"
+    },
+    "freezeLabel": "Dondurma hakkı (gün)",
+    "freezeText": "0 girilirse paket dondurulamaz.",
+    "invalid": {
+      "centers": "En az bir merkez seç.",
+      "currency": "Seçilen merkezler farklı para birimiyle satıyor. Aynı para birimindeki merkezleri seç.",
+      "disciplines": "En az bir disiplin seç.",
+      "name": "Ad 2 ile 60 karakter arasında olmalı.",
+      "positive": "Sıfırdan büyük bir tam sayı gir.",
+      "whole": "Bir tam sayı gir (0 olabilir)."
+    },
+    "kind": {
+      "course": "Kur paketi",
+      "standard": "Standart",
+      "trial": "Deneme"
+    },
+    "kindLabel": "Paket türü",
+    "kindText": {
+      "course": "Bir tekrara bağlanır. Sonradan katılana kalan seanslara göre fiyat önerilir.",
+      "standard": "Seçilen disiplinlerin seanslarında kullanılır.",
+      "trial": "Adaylara deneme teklifiyle verilir; tek seferlik."
+    },
+    "makeup": {
+      "no": "Yok",
+      "yes": "Var"
+    },
+    "makeupLabel": "Telafi",
+    "makeupMaxLabel": "En fazla telafi",
+    "makeupText": "Telafi aynı disiplin ve seviyede yapılır. Kapasiteyi doldurur, rol dengesine sayılmaz.",
+    "priceLabel": "Önerilen fiyat ({{currency}})",
+    "priceText": "Merkezler bu fiyatı görür ve kendi satış fiyatını girer.",
+    "refusal": {
+      "center_archived": "Seçilen merkezlerden biri arşivde.",
+      "failed": "Değişiklik kaydedilemedi. Tekrar dene.",
+      "invalid_currency": "Seçilen merkezler bu para birimiyle satmıyor.",
+      "name_taken": "Bu adda satışta bir paket var.",
+      "no_change": "Değişiklik yok; yeni sürüm yazılmadı.",
+      "plan_feature": "Planında dondurma yok. Dondurma gününü 0 yap.",
+      "support_read_only": "Destek oturumu salt okunur; değişiklik yapılamaz."
+    },
+    "restore": "Satışa geri aç",
+    "restoreText": "Merkezler bu paketi yeniden satabilir.",
+    "rulesTitle": "Kurallar",
+    "save": "Yeni sürümü kaydet",
+    "search": "Paket ara",
+    "sheetText": "Ad, haklar ve kurallar. Merkezler satış fiyatını kendileri girer.",
+    "sheetVersion": "Sürüm {{version}}. Kaydetmek yeni bir sürüm yazar.",
+    "statusFilter": "Durum",
+    "summary_one": "{{count}} paket satışta · {{rights}} süren hak",
+    "summary_other": "{{count}} paket satışta · {{rights}} süren hak",
+    "validityLabel": "Geçerlilik (gün)",
+    "validityText": "Satışın başlangıç gününden sayılır.",
+    "validity_one": "{{count}} gün geçerli",
+    "validity_other": "{{count}} gün geçerli",
+    "version": "s{{version}}",
+    "versionNoteNone": "Değişiklikler yalnız yeni satışlara uygulanır. Bu paketle süren hak yok.",
+    "versionNote_one": "Değişiklikler yalnız yeni satışlara uygulanır. Süren {{count}} hak s{{version}} koşullarıyla devam eder.",
+    "versionNote_other": "Değişiklikler yalnız yeni satışlara uygulanır. Süren {{count}} hak s{{version}} koşullarıyla devam eder."
+  },
   "platform": {
     "actions": {
       "failed": "İşlem yapılamadı. Yeniden dene.",

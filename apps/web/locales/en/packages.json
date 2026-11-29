@@ -1,0 +1,89 @@
+{
+  "add": "Add package",
+  "archive": "Archive",
+  "archived": "Archived",
+  "archiveText": "Centers can no longer sell it. Rights already sold run until they end.",
+  "cancelLabel": "Free cancellation (hours)",
+  "cancelText": "Cancelling up to this many hours before a session keeps the credit.",
+  "centersText": "Centers that may sell the package. The price is in their currency.",
+  "columns": {
+    "active": "Running rights",
+    "centers": "Centers",
+    "disciplines": "Disciplines",
+    "name": "Package",
+    "price": "Suggested price",
+    "rights": "Credits"
+  },
+  "countLabel": "Number of credits",
+  "credits": {
+    "count": "Counted",
+    "limited_one": "{{count}} credit",
+    "limited_other": "{{count}} credits",
+    "unlimited": "Unlimited"
+  },
+  "description": "Templates of the packages the centers sell. A center only sets the sale price; more than 15% off the suggested price lands in Exceptions.",
+  "empty": "No packages yet",
+  "emptyText": "Add the first package; centers set a sale price and start selling.",
+  "filter": {
+    "active": "On sale",
+    "all": "All",
+    "archived": "Archive"
+  },
+  "freezeLabel": "Freeze allowance (days)",
+  "freezeText": "0 means the package cannot be frozen.",
+  "invalid": {
+    "centers": "Choose at least one center.",
+    "currency": "The chosen centers sell in different currencies. Choose centers with the same currency.",
+    "disciplines": "Choose at least one discipline.",
+    "name": "The name must be 2 to 60 characters.",
+    "positive": "Enter a whole number above zero.",
+    "whole": "Enter a whole number (0 is fine)."
+  },
+  "kind": {
+    "course": "Course package",
+    "standard": "Standard",
+    "trial": "Trial"
+  },
+  "kindLabel": "Package type",
+  "kindText": {
+    "course": "Tied to a series. Someone joining late is offered a price for the sessions left.",
+    "standard": "Used in sessions of the chosen disciplines.",
+    "trial": "Given to prospects with a trial offer; one time only."
+  },
+  "makeup": {
+    "no": "None",
+    "yes": "Allowed"
+  },
+  "makeupLabel": "Make-up",
+  "makeupMaxLabel": "Most make-ups",
+  "makeupText": "A make-up is in the same discipline and level. It fills capacity but does not count toward role balance.",
+  "priceLabel": "Suggested price ({{currency}})",
+  "priceText": "Centers see this price and enter their own sale price.",
+  "refusal": {
+    "center_archived": "One of the chosen centers is archived.",
+    "failed": "The change could not be saved. Try again.",
+    "invalid_currency": "The chosen centers do not sell in this currency.",
+    "name_taken": "A package on sale already has this name.",
+    "no_change": "Nothing changed; no new version was written.",
+    "plan_feature": "Your plan has no freezing. Set the freeze days to 0.",
+    "support_read_only": "The support session is read-only; nothing can change."
+  },
+  "restore": "Put back on sale",
+  "restoreText": "Centers can sell this package again.",
+  "rulesTitle": "Rules",
+  "save": "Save new version",
+  "search": "Search packages",
+  "sheetText": "Name, credits and rules. Centers enter their own sale price.",
+  "sheetVersion": "Version {{version}}. Saving writes a new version.",
+  "statusFilter": "Status",
+  "summary_one": "{{count}} package on sale · {{rights}} running rights",
+  "summary_other": "{{count}} packages on sale · {{rights}} running rights",
+  "validity_one": "Valid for {{count}} day",
+  "validity_other": "Valid for {{count}} days",
+  "validityLabel": "Validity (days)",
+  "validityText": "Counted from the sale's start day.",
+  "version": "v{{version}}",
+  "versionNote_one": "Changes apply to new sales only. The {{count}} running right keeps the v{{version}} terms.",
+  "versionNote_other": "Changes apply to new sales only. The {{count}} running rights keep the v{{version}} terms.",
+  "versionNoteNone": "Changes apply to new sales only. No rights of this package are running."
+}
