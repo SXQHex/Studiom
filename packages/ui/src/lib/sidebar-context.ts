@@ -5,6 +5,10 @@ export const SidebarContext = createContext<{
   open: boolean
   setOpen: (open: boolean | ((open: boolean) => boolean)) => void
   toggleSidebar: () => void
+  /** Below the `md` width the sidebar is a drawer with its own open state. */
+  isMobile: boolean
+  openMobile: boolean
+  setOpenMobile: (open: boolean) => void
 } | null>(null)
 
 export function useSidebar() {

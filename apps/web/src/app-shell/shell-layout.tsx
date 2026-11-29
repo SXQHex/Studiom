@@ -18,13 +18,14 @@ import {
 /** One shell: its menus around the current page, or the reason it stays closed. */
 export function ShellLayout({
   shell,
-  data: { selection, context, subtitle },
+  data,
 }: {
   shell: Shell
   data: ShellData
 }) {
   const { t } = useTranslation("shell")
   const params = useParams({ strict: false })
+  const { selection, context } = data
 
   if (!selection) {
     return (
@@ -57,7 +58,7 @@ export function ShellLayout({
   }
 
   return (
-    <AppShell shell={shell} modules={modules} subtitle={subtitle}>
+    <AppShell shell={shell} modules={modules} data={data}>
       <Outlet />
     </AppShell>
   )

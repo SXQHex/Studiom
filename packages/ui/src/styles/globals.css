@@ -146,21 +146,6 @@
   --muted-foreground: oklch(0.86 0 0);
 }
 
-/*
-  Fields of this style are a tinted fill without a border. In high contrast they get
-  a visible border on the page background. Unlayered, so it wins over utilities.
-*/
-:root[data-contrast="high"]
-  :is(
-    [data-slot="input"],
-    [data-slot="textarea"],
-    [data-slot="select-trigger"],
-    [data-slot="input-group"]
-  ):not([aria-invalid="true"], :focus-visible) {
-  border-color: var(--input);
-  background-color: var(--background);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;

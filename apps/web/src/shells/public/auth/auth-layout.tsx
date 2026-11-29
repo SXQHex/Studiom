@@ -1,12 +1,15 @@
 import { GalleryVerticalEndIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-aria-components"
+import { useTranslation } from "react-i18next"
 
 /**
- * The page of the shadcn `login-02` and `signup-02` blocks. The block's picture
- * (placeholder.svg) is not in the repository yet, so its column is empty.
+ * The page of the shadcn `login-02` and `signup-02` blocks. In place of the block's
+ * picture, its column carries a welcome text.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("public-auth")
+
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
@@ -22,7 +25,17 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-xs">{children}</div>
         </div>
       </div>
-      <div className="relative hidden bg-muted lg:block" />
+      <div className="relative hidden bg-muted lg:block">
+        {/* Stays in view: the sign-in page is taller than the window. */}
+        <div className="sticky top-0 flex h-svh flex-col items-center justify-center gap-3 p-10 text-center">
+          <p className="text-2xl font-bold">{t("welcome.title")}</p>
+          <p className="flex max-w-sm flex-col gap-1 text-balance text-muted-foreground">
+            <span>{t("welcome.place")}</span>
+            <span>{t("welcome.focus")}</span>
+            <span>{t("welcome.care")}</span>
+          </p>
+        </div>
+      </div>
     </div>
   )
 }

@@ -89,6 +89,7 @@ export function SignupForm({
             // At least two words: a person record keeps first and last name.
             pattern="\s*\S+(\s+\S+)+\s*"
             title={t("errors.fullName")}
+            className="bg-background"
           />
         </Field>
         <Field>
@@ -100,6 +101,7 @@ export function SignupForm({
             autoComplete="email"
             placeholder="m@example.com"
             required
+            className="bg-background"
           />
           <FieldDescription>{t("fields.emailHint")}</FieldDescription>
         </Field>
@@ -114,6 +116,7 @@ export function SignupForm({
             pattern={passwordRules.pattern}
             title={t("fields.passwordHint")}
             required
+            className="bg-background"
           />
           <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
         </Field>
@@ -127,6 +130,7 @@ export function SignupForm({
             type="password"
             autoComplete="new-password"
             required
+            className="bg-background"
           />
           <FieldDescription>{t("fields.confirmPasswordHint")}</FieldDescription>
         </Field>

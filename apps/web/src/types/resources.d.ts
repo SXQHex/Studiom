@@ -306,24 +306,42 @@ export default interface Resources {
       "submit": "E-postayı doğrula",
       "text": "Hesabını açmak için adresini doğrula.",
       "title": "E-postanı doğrula"
+    },
+    "welcome": {
+      "care": "gerisini düzenli tutmak bizde.",
+      "focus": "Sen salondaki zamana odaklan,",
+      "place": "Programın, paketlerin ve üyeliklerin tek yerde.",
+      "title": "Hoş geldin."
     }
   },
   "shell": {
+    "allCenters": "Tüm merkezler",
+    "center": "Merkez",
     "close": "Kapat",
-    "forbiddenText": "Erişim gerekiyorsa merkez ya da organizasyon yöneticisine yaz.",
+    "forbiddenText": "Erişim gerekiyorsa yöneticine yaz.",
     "forbiddenTitle": "Bu sayfaya erişimin yok",
     "highContrast": "Yüksek kontrast",
+    "location": "Konum",
+    "manageCenters": "Merkezleri yönet",
+    "management": "Yönetim",
     "me": "Ben",
+    "menu": "Menü",
+    "menuHint": "Modüller ve sayfaları.",
     "modules": "Modüller",
     "noNotifications": "Yeni bildirim yok",
     "noShellText": "Başka bir kullanıcıyla giriş yap.",
     "noShellTitle": "Bu alana erişimin yok",
     "notDrawn": "Bu sayfa henüz çizilmedi",
     "notifications": "Bildirimler",
+    "organizationWide": "Tüm organizasyon",
     "pages": "Sayfalar",
     "planText": "Planı yükseltmek için organizasyon sahibine başvur.",
     "planTitle": "{{page}} mevcut planında yok",
     "platform": "Platform",
+    "search": "Ara…",
+    "searchEmpty": "Sayfa bulunamadı.",
+    "searchHint": "Gitmek istediğin sayfayı yaz.",
+    "searchLabel": "Sayfalarda ara",
     "switchUser": "Kullanıcı değiştir",
     "theme": "Tema",
     "themeDark": "Koyu",
@@ -331,6 +349,7 @@ export default interface Resources {
     "themeSystem": "Sistem",
     "toggleSidebar": "Menüyü daralt veya genişlet",
     "unboundText": "Bir organizasyondan davet geldiğinde seansların burada görünür.",
-    "unboundTitle": "Henüz bir organizasyona bağlı değilsin"
+    "unboundTitle": "Henüz bir organizasyona bağlı değilsin",
+    "user": "Kullanıcı"
   }
 }

@@ -20,7 +20,7 @@ export function GoogleButton({
       type="button"
       isDisabled={isDisabled}
       onPress={onPress}
-      className="h-10 gap-2.5 rounded-full border-[#747775] bg-[#ffffff] px-3 font-google text-sm/5 font-medium text-[#1f1f1f] hover:bg-[#eeeeee] hover:text-[#1f1f1f] hover:shadow-[0_1px_2px_0_rgb(60_64_67/0.3),0_1px_3px_1px_rgb(60_64_67/0.15)] dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#262627] dark:hover:text-[#e3e3e3]"
+      className="h-10 gap-2.5 border-[#747775] bg-[#ffffff] px-3 font-google text-sm/5 font-medium text-[#1f1f1f] hover:bg-[#eeeeee] hover:text-[#1f1f1f] hover:shadow-[0_1px_2px_0_rgb(60_64_67/0.3),0_1px_3px_1px_rgb(60_64_67/0.15)] dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#262627] dark:hover:text-[#e3e3e3]"
     >
       <svg
         aria-hidden="true"
