@@ -2,7 +2,7 @@
 
 ## Durum
 
-[ADR-026](ADR-026-frontend-folder-structure.md) ile geçersiz.
+`apps/web/src` düzeni [ADR-026](ADR-026-frontend-folder-structure.md) ile geçersiz. `packages/*` kararları geçerlidir.
 
 ## Tarih
 
