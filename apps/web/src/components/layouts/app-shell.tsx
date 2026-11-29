@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useRouter } from "@tanstack/react-router"
+import { useLocation, useNavigate, useRouter } from "@tanstack/react-router"
 import { UserRoundIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
@@ -25,7 +25,7 @@ import type { ShellData } from "./load-shell"
 import { moduleIcon } from "./module-icons"
 import { useNavLabel } from "./nav-label"
 import { ButtonPageLink, SidebarPageLink } from "./nav-link"
-import type { NavModule, Shell } from "./navigation"
+import { addressOfPath, type NavModule, type Shell } from "./navigation"
 import { Notifications } from "./notifications"
 import { PageSearch } from "./page-search"
 import { ShellSwitcher } from "./shell-switcher"
@@ -72,12 +72,12 @@ export function AppShell({
   const navigate = useNavigate()
   const { subtitle, centerName, workspaces, activeBindingId, shells } = data
   const [searching, setSearching] = useState(false)
-  const params = useParams({ strict: false })
-  const group = params.group ?? (shell === "management" ? undefined : shell)
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const address = addressOfPath(shell, pathname)
   const current = modules.find(
-    (m) => m.group === group && m.id === params.module
+    (m) => m.group === address.group && m.id === address.module
   )
-  const currentPage = params.page ?? params.module
+  const currentPage = address.page
 
   const shellName = t(shell)
   const rail = modules.map((m) => {

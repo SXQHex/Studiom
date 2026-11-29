@@ -10,9 +10,9 @@ import {
 } from "react-aria-components"
 
 type ProgressContextValue = {
-  percentage?: number
+  percentage?: number | undefined
   isIndeterminate: boolean
-  valueText?: string
+  valueText?: string | undefined
 }
 
 const ProgressContext = React.createContext<ProgressContextValue | null>(null)
@@ -130,7 +130,7 @@ function ProgressValue({
   return (
     <span
       className={cn(
-        "ml-auto text-sm text-muted-foreground tabular-nums",
+        "ms-auto text-sm text-muted-foreground tabular-nums",
         className
       )}
       data-slot="progress-value"

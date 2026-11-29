@@ -130,3 +130,35 @@ export function shellPageAccess(
   }
   return pageAccess(binding, context, address)
 }
+
+function entry(module?: string, page?: string): Partial<PageAddress> {
+  return {
+    ...(module === undefined ? {} : { module }),
+    ...(page === undefined ? {} : { page }),
+  }
+}
+
+/**
+ * The menu entry an address belongs to, read from the path, so drawn pages with
+ * their own static routes and their detail pages (`…/organizations/$id`) light up
+ * the same entry as the dynamic route did.
+ */
+export function addressOfPath(
+  shell: Shell,
+  pathname: string
+): Partial<PageAddress> {
+  const [first, ...segments] = pathname.split("/").filter(Boolean)
+  if (first !== shell) return {}
+  const [a, b, c] = segments
+  switch (shell) {
+    case "management":
+      return a === "center" || a === "organization"
+        ? { group: a, ...entry(b, c) }
+        : {}
+    case "platform":
+      return { group: "platform", ...entry(a, b) }
+    default:
+      // A Ben module has one page of the same name.
+      return { group: "me", ...entry(a, a) }
+  }
+}
