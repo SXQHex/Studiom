@@ -28,6 +28,11 @@ import {
   tenantNote,
 } from "@workspace/contracts/platform"
 import { booking, session } from "@workspace/contracts/schedule"
+import {
+  inboxMessage,
+  privateRequest,
+  waitlistOffer,
+} from "@workspace/contracts/desk"
 import type { z } from "zod"
 
 import type { Dataset } from "./seed/generate"
@@ -77,6 +82,9 @@ export async function createDb(dataset: Dataset) {
     announcements: collection(announcement),
     // One record: the platform's defaults.
     platformSettings: collection(platformSettings),
+    privateRequests: collection(privateRequest),
+    inboxMessages: collection(inboxMessage),
+    waitlistOffers: collection(waitlistOffer),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -105,6 +113,9 @@ export async function createDb(dataset: Dataset) {
     fill(db.platformAudit, dataset.platformAudit),
     fill(db.announcements, dataset.announcements),
     fill(db.platformSettings, dataset.platformSettings),
+    fill(db.privateRequests, dataset.privateRequests),
+    fill(db.inboxMessages, dataset.inboxMessages),
+    fill(db.waitlistOffers, dataset.waitlistOffers),
   ])
   return db
 }

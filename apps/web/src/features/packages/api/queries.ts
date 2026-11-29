@@ -1,5 +1,8 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
-import { packagesList } from "@workspace/contracts/commerce"
+import {
+  packageTemplatesList,
+  packagesList,
+} from "@workspace/contracts/commerce"
 import {
   centerPricesList,
   packageFreeze,
@@ -15,6 +18,14 @@ export function packagesQuery(filter: z.input<typeof packagesList.request>) {
   return queryOptions({
     queryKey: ["packages", "list", filter],
     queryFn: () => callOperation(packagesList, filter),
+  })
+}
+
+/** The organization's package templates, every version, for names and rules. */
+export function packageTemplatesQuery(organizationId: string) {
+  return queryOptions({
+    queryKey: ["packages", "templates", organizationId],
+    queryFn: () => callOperation(packageTemplatesList, { organizationId }),
   })
 }
 

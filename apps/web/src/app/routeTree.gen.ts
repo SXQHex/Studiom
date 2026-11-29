@@ -42,7 +42,15 @@ import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platf
 import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
 import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
 import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
+import { Route as ManagementCenterPeopleInboxRouteImport } from './routes/management/center/people/inbox'
+import { Route as ManagementCenterPeopleMembersRouteImport } from './routes/management/center/people/members'
+import { Route as ManagementCenterProgramCalendarRouteImport } from './routes/management/center/program/calendar'
+import { Route as ManagementCenterProgramPrivateRequestsRouteImport } from './routes/management/center/program/privateRequests'
+import { Route as ManagementCenterProgramWaitlistsRouteImport } from './routes/management/center/program/waitlists'
+import { Route as ManagementCenterTodayTodayRouteImport } from './routes/management/center/today/today'
 import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
+import { Route as ManagementCenterPeopleMembersPersonIdRouteImport } from './routes/management/center/people/members_.$personId'
+import { Route as ManagementCenterProgramSessionsSessionIdRouteImport } from './routes/management/center/program/sessions.$sessionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -217,11 +225,59 @@ const ManagementGroupModulePageRoute =
     path: '/$group/$module/$page',
     getParentRoute: () => ManagementRoute,
   } as any)
+const ManagementCenterPeopleInboxRoute =
+  ManagementCenterPeopleInboxRouteImport.update({
+    id: '/center/people/inbox',
+    path: '/center/people/inbox',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterPeopleMembersRoute =
+  ManagementCenterPeopleMembersRouteImport.update({
+    id: '/center/people/members',
+    path: '/center/people/members',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterProgramCalendarRoute =
+  ManagementCenterProgramCalendarRouteImport.update({
+    id: '/center/program/calendar',
+    path: '/center/program/calendar',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterProgramPrivateRequestsRoute =
+  ManagementCenterProgramPrivateRequestsRouteImport.update({
+    id: '/center/program/privateRequests',
+    path: '/center/program/privateRequests',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterProgramWaitlistsRoute =
+  ManagementCenterProgramWaitlistsRouteImport.update({
+    id: '/center/program/waitlists',
+    path: '/center/program/waitlists',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterTodayTodayRoute =
+  ManagementCenterTodayTodayRouteImport.update({
+    id: '/center/today/today',
+    path: '/center/today/today',
+    getParentRoute: () => ManagementRoute,
+  } as any)
 const PlatformTenantsOrganizationsOrganizationIdRoute =
   PlatformTenantsOrganizationsOrganizationIdRouteImport.update({
     id: '/tenants/organizations_/$organizationId',
     path: '/tenants/organizations/$organizationId',
     getParentRoute: () => PlatformRoute,
+  } as any)
+const ManagementCenterPeopleMembersPersonIdRoute =
+  ManagementCenterPeopleMembersPersonIdRouteImport.update({
+    id: '/center/people/members_/$personId',
+    path: '/center/people/members/$personId',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementCenterProgramSessionsSessionIdRoute =
+  ManagementCenterProgramSessionsSessionIdRouteImport.update({
+    id: '/center/program/sessions/$sessionId',
+    path: '/center/program/sessions/$sessionId',
+    getParentRoute: () => ManagementRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -258,7 +314,15 @@ export interface FileRoutesByFullPath {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
+  '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
+  '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
+  '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
+  '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
+  '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -294,7 +358,15 @@ export interface FileRoutesByTo {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
+  '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
+  '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
+  '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
+  '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
+  '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,7 +403,15 @@ export interface FileRoutesById {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
+  '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
+  '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
+  '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
+  '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
   '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
+  '/management/center/people/members_/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -369,7 +449,15 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/management/center/people/inbox'
+    | '/management/center/people/members'
+    | '/management/center/program/calendar'
+    | '/management/center/program/privateRequests'
+    | '/management/center/program/waitlists'
+    | '/management/center/today/today'
     | '/platform/tenants/organizations/$organizationId'
+    | '/management/center/people/members/$personId'
+    | '/management/center/program/sessions/$sessionId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -405,7 +493,15 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/management/center/people/inbox'
+    | '/management/center/people/members'
+    | '/management/center/program/calendar'
+    | '/management/center/program/privateRequests'
+    | '/management/center/program/waitlists'
+    | '/management/center/today/today'
     | '/platform/tenants/organizations/$organizationId'
+    | '/management/center/people/members/$personId'
+    | '/management/center/program/sessions/$sessionId'
   id:
     | '__root__'
     | '/'
@@ -441,7 +537,15 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/management/center/people/inbox'
+    | '/management/center/people/members'
+    | '/management/center/program/calendar'
+    | '/management/center/program/privateRequests'
+    | '/management/center/program/waitlists'
+    | '/management/center/today/today'
     | '/platform/tenants/organizations_/$organizationId'
+    | '/management/center/people/members_/$personId'
+    | '/management/center/program/sessions/$sessionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -695,6 +799,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementGroupModulePageRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/management/center/people/inbox': {
+      id: '/management/center/people/inbox'
+      path: '/center/people/inbox'
+      fullPath: '/management/center/people/inbox'
+      preLoaderRoute: typeof ManagementCenterPeopleInboxRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/people/members': {
+      id: '/management/center/people/members'
+      path: '/center/people/members'
+      fullPath: '/management/center/people/members'
+      preLoaderRoute: typeof ManagementCenterPeopleMembersRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/program/calendar': {
+      id: '/management/center/program/calendar'
+      path: '/center/program/calendar'
+      fullPath: '/management/center/program/calendar'
+      preLoaderRoute: typeof ManagementCenterProgramCalendarRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/program/privateRequests': {
+      id: '/management/center/program/privateRequests'
+      path: '/center/program/privateRequests'
+      fullPath: '/management/center/program/privateRequests'
+      preLoaderRoute: typeof ManagementCenterProgramPrivateRequestsRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/program/waitlists': {
+      id: '/management/center/program/waitlists'
+      path: '/center/program/waitlists'
+      fullPath: '/management/center/program/waitlists'
+      preLoaderRoute: typeof ManagementCenterProgramWaitlistsRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/today/today': {
+      id: '/management/center/today/today'
+      path: '/center/today/today'
+      fullPath: '/management/center/today/today'
+      preLoaderRoute: typeof ManagementCenterTodayTodayRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/platform/tenants/organizations_/$organizationId': {
       id: '/platform/tenants/organizations_/$organizationId'
       path: '/tenants/organizations/$organizationId'
@@ -702,17 +848,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformTenantsOrganizationsOrganizationIdRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/management/center/people/members_/$personId': {
+      id: '/management/center/people/members_/$personId'
+      path: '/center/people/members/$personId'
+      fullPath: '/management/center/people/members/$personId'
+      preLoaderRoute: typeof ManagementCenterPeopleMembersPersonIdRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/center/program/sessions/$sessionId': {
+      id: '/management/center/program/sessions/$sessionId'
+      path: '/center/program/sessions/$sessionId'
+      fullPath: '/management/center/program/sessions/$sessionId'
+      preLoaderRoute: typeof ManagementCenterProgramSessionsSessionIdRouteImport
+      parentRoute: typeof ManagementRoute
+    }
   }
 }
 
 interface ManagementRouteChildren {
   ManagementHelpRoute: typeof ManagementHelpRoute
   ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
+  ManagementCenterPeopleInboxRoute: typeof ManagementCenterPeopleInboxRoute
+  ManagementCenterPeopleMembersRoute: typeof ManagementCenterPeopleMembersRoute
+  ManagementCenterProgramCalendarRoute: typeof ManagementCenterProgramCalendarRoute
+  ManagementCenterProgramPrivateRequestsRoute: typeof ManagementCenterProgramPrivateRequestsRoute
+  ManagementCenterProgramWaitlistsRoute: typeof ManagementCenterProgramWaitlistsRoute
+  ManagementCenterTodayTodayRoute: typeof ManagementCenterTodayTodayRoute
+  ManagementCenterPeopleMembersPersonIdRoute: typeof ManagementCenterPeopleMembersPersonIdRoute
+  ManagementCenterProgramSessionsSessionIdRoute: typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 
 const ManagementRouteChildren: ManagementRouteChildren = {
   ManagementHelpRoute: ManagementHelpRoute,
   ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
+  ManagementCenterPeopleInboxRoute: ManagementCenterPeopleInboxRoute,
+  ManagementCenterPeopleMembersRoute: ManagementCenterPeopleMembersRoute,
+  ManagementCenterProgramCalendarRoute: ManagementCenterProgramCalendarRoute,
+  ManagementCenterProgramPrivateRequestsRoute:
+    ManagementCenterProgramPrivateRequestsRoute,
+  ManagementCenterProgramWaitlistsRoute: ManagementCenterProgramWaitlistsRoute,
+  ManagementCenterTodayTodayRoute: ManagementCenterTodayTodayRoute,
+  ManagementCenterPeopleMembersPersonIdRoute:
+    ManagementCenterPeopleMembersPersonIdRoute,
+  ManagementCenterProgramSessionsSessionIdRoute:
+    ManagementCenterProgramSessionsSessionIdRoute,
 }
 
 const ManagementRouteWithChildren = ManagementRoute._addFileChildren(
