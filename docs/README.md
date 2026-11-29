@@ -25,7 +25,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [003](decisions/ADR-003-permission-model.md)               | Yetki modeli                                      |
 | [004](decisions/ADR-004-domain-model-decisions.md)         | Alan modeli: seans, paket, aday, giriş ve kurulum |
 | [005](decisions/ADR-005-frontend-stack-and-hosting.md)     | Frontend yığını ve yayın                          |
-| [006](decisions/ADR-006-code-architecture.md)              | Kod mimarisi ve sınırlar                          |
+| [006](decisions/ADR-006-code-architecture.md)              | Kod mimarisi ve sınırlar (026 ile geçersiz)       |
 | [007](decisions/ADR-007-mock-layer.md)                     | Mock katmanı ve örnek veri                        |
 | [008](decisions/ADR-008-i18n-time-and-rtl.md)              | i18n, saat dilimi ve RTL                          |
 | [009](decisions/ADR-009-testing-and-quality-gates.md)      | Test stratejisi ve kalite kapıları                |
@@ -44,6 +44,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [022](decisions/ADR-022-self-sign-up.md)                   | Kendi kendine kayıt                               |
 | [023](decisions/ADR-023-sales-rules.md)                    | Paket satışı ve para kuralları                    |
 | [024](decisions/ADR-024-mock-scope.md)                     | Mock kapsamı                                      |
+| [026](decisions/ADR-026-frontend-folder-structure.md)      | Frontend klasör yapısı                            |
 
 ## Belge kuralları
 

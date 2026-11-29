@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi
+[ADR-026](ADR-026-frontend-folder-structure.md) ile geçersiz.
 
 ## Tarih
 
