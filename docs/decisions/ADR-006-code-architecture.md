@@ -10,7 +10,7 @@ Kabul edildi
 
 ## Bağlam
 
-Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon gözetimindeki salt okunur kopyaları buna örnek. Seans listesi de hem Organizasyon'da, hem Ben'de, hem de açık sayfada kullanılıyor. Modüller bağımsız kalmalı. Ama testleri ve çevirileri modül başına bölmek bakımı zorlaştırıyor.
+Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon gözetimindeki salt okunur kopyaları buna örnek. Seans listesi de hem `management` kabuğunda, hem Ben'de, hem de açık sayfada kullanılıyor. Modüller bağımsız kalmalı. Ama testleri ve çevirileri modül başına bölmek bakımı zorlaştırıyor.
 
 ## Karar
 
@@ -19,16 +19,18 @@ Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon 
   - `packages/ui`: shadcn + react-aria ilkel bileşenleri, tokenlar, durum bileşenleri (boş, hata, yükleniyor, yetkisiz, bulunamadı).
   - `packages/mocks`: seed, depo ve MSW işleyicileri. Şemaları ve uç noktaları `packages/contracts`'tan alır, kendisi şema tanımlamaz.
   - `domain/<varlık>`: people, sessions, bookings, packages, finance… Şemaları `packages/contracts`'tan alır, kendisi şema tanımlamaz. Her varlık şunları içerir: `queryOptions`, `readOnly` gibi kipleri olan ortak görünümler, ortak eylemler (yoklama, iptal) ve sadece arayüze ait form şemaları.
-  - `shells/`: `platform`, `organization/{center,organization}`, `me/{home,program,requests,wallet,account}`, `public`. Bir modül sayfaları ve o modüle özgü formları ve akışları taşır.
+  - `shells/`: `platform`, `management/{center,organization}`, `me/{home,program,requests,wallet,account}`, `public`. Bir modül sayfaları ve o modüle özgü formları ve akışları taşır.
 - **Modül klasöründe sadece kod bulunur.**
   - Çeviriler merkezdedir: `apps/web/locales/{tr,en}/<kabuk>-<modül>.json`. Her modül bir i18next ad alanıdır.
   - E2E testleri merkezdedir: `apps/web/e2e/<kabuk>/<modül>.spec.ts`.
   - Mock veri `packages/mocks` içinde kalır.
   - Dosya adları modül adlarını yansıtır.
-- Kodda tanımlayıcılar ve yollar **İngilizcedir**, örneğin `shells/organization/center`, `merkez` değil. Markdown belgeleri Türkçedir.
+- Kodda tanımlayıcılar ve yollar **İngilizcedir**, örneğin `shells/management/center`, `merkez` değil. Markdown belgeleri Türkçedir.
+- **Kabukların koddaki adları** `platform`, `management` ve `me`dir.
+- **Bir kayıt türünü anlatan modülün adı çoğuldur** (`organizations`, `centers`, `subscriptions`), tek kaydın sayfası tekildir.
 - **Sınırları CI'da dependency-cruiser zorlar:**
   - domain ↛ shells
-  - bir kabuk ↛ başka bir kabuk (`organization/center` ↔ `organization/organization` dahil)
+  - bir kabuk ↛ başka bir kabuk (`management/center` ↔ `management/organization` dahil)
   - modül ↛ kardeş modül
   - döngü yok
   - packages ↛ apps

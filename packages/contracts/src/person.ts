@@ -22,7 +22,7 @@ export const person = z.object({
 export type Person = z.infer<typeof person>
 
 /** Whole modules a manager can open for a staff member (ADR-003). */
-export const staffModule = z.enum(["program", "people", "sales", "center"])
+export const staffModule = z.enum(["program", "people", "sales", "centers"])
 export type StaffModule = z.infer<typeof staffModule>
 
 const bindingBase = {

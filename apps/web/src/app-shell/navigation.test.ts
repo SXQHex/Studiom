@@ -36,9 +36,9 @@ const otherTenant: Binding = {
 }
 
 describe("shell bindings", () => {
-  test("the Organization shell shows one tenant with both of its groups", () => {
+  test("the management shell shows one tenant with both of its groups", () => {
     const selection = shellBindings(
-      "organization",
+      "management",
       [owner, otherTenant, staff],
       null
     )
@@ -47,7 +47,7 @@ describe("shell bindings", () => {
 
   test("the last used binding picks the tenant", () => {
     const selection = shellBindings(
-      "organization",
+      "management",
       [owner, otherTenant],
       otherTenant
     )
@@ -79,7 +79,7 @@ describe("shell bindings", () => {
 })
 
 describe("page access", () => {
-  const selection = shellBindings("organization", [staff], null)
+  const selection = shellBindings("management", [staff], null)
   const context = { bindings: [staff] }
 
   test("staff open Today and the modules their manager chose", () => {
@@ -104,7 +104,7 @@ describe("page access", () => {
   })
 
   test("a page the plan lacks is reported as such", () => {
-    const manager = shellBindings("organization", [otherTenant], null)
+    const manager = shellBindings("management", [otherTenant], null)
     if (!manager) throw new Error("missing selection")
     expect(
       shellPageAccess(

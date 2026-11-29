@@ -23,7 +23,7 @@ export default interface Resources {
   },
   "nav": {
     "center": {
-      "center": {
+      "centers": {
         "pages": {
           "audit": "Denetim",
           "closures": "Kapanışlar",
@@ -114,7 +114,7 @@ export default interface Resources {
         },
         "title": "Tanımlar"
       },
-      "organization": {
+      "organizations": {
         "pages": {
           "billing": "Abonelik ve faturalar",
           "centers": "Merkezler",
@@ -146,7 +146,7 @@ export default interface Resources {
         },
         "title": "Genel bakış"
       },
-      "subscription": {
+      "subscriptions": {
         "pages": {
           "invoices": "Faturalar ve iadeler",
           "plans": "Planlar ve fiyatlar",

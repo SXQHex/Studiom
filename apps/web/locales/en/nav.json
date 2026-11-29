@@ -1,6 +1,6 @@
 {
   "center": {
-    "center": {
+    "centers": {
       "pages": {
         "audit": "Audit",
         "closures": "Closures",
@@ -91,7 +91,7 @@
       },
       "title": "Setup"
     },
-    "organization": {
+    "organizations": {
       "pages": {
         "billing": "Subscription and invoices",
         "centers": "Centers",
@@ -123,7 +123,7 @@
       },
       "title": "Overview"
     },
-    "subscription": {
+    "subscriptions": {
       "pages": {
         "invoices": "Invoices and refunds",
         "plans": "Plans and prices",

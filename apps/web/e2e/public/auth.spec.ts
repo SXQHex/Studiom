@@ -18,7 +18,7 @@ async function clickTimes(button: Locator, times: number): Promise<void> {
 }
 
 test("a shell sends a signed-out visitor to sign in", async ({ page }) => {
-  await page.goto("/organization/center/program/calendar")
+  await page.goto("/management/center/program/calendar")
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(
     page.getByRole("list", { name: "Örnek kullanıcılar" })
@@ -185,15 +185,15 @@ test("Google opens an account on sign-up only", async ({ page }) => {
 const sampleUsers = [
   ["Deniz Aydın", "auth/step-up"],
   ["Selin Koç", "auth/step-up"],
-  ["Ayşe Demir", "organization/"],
-  ["Mert Yılmaz", "organization/"],
-  ["Ozan Güneş", "organization/"],
-  ["Anna Schneider", "organization/"],
-  ["Zeynep Arslan", "organization/"],
+  ["Ayşe Demir", "management/"],
+  ["Mert Yılmaz", "management/"],
+  ["Ozan Güneş", "management/"],
+  ["Anna Schneider", "management/"],
+  ["Zeynep Arslan", "management/"],
   ["Can Öztürk", "me/"],
   ["İpek Şen", "me/"],
   ["Ece Şahin", "me/"],
-  ["Cem Tekin", "organization/"],
+  ["Cem Tekin", "management/"],
 ] as const
 
 for (const [name, destination] of sampleUsers) {

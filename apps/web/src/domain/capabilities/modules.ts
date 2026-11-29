@@ -43,7 +43,7 @@ const centerModules = [
     ],
   },
   {
-    id: "center",
+    id: "centers",
     pages: pages("team", "rooms", "closures", "reports", "audit", "settings"),
   },
 ] as const satisfies readonly ModuleDef[]
@@ -74,7 +74,7 @@ const organizationModules = [
     ),
   },
   {
-    id: "organization",
+    id: "organizations",
     pages: pages(
       "overview",
       "profile",
@@ -90,7 +90,7 @@ const organizationModules = [
 const platformModules = [
   { id: "overview", pages: pages("overview") },
   { id: "tenants", pages: pages("organizations", "trials", "suspended") },
-  { id: "subscription", pages: pages("plans", "subscriptions", "invoices") },
+  { id: "subscriptions", pages: pages("plans", "subscriptions", "invoices") },
   {
     id: "support",
     pages: pages("tickets", "supportSessions", "announcements"),
@@ -141,7 +141,7 @@ function resolve(
 
 /**
  * Modules and pages one binding opens, derived from bindings × capabilities (ADR-010).
- * Platform → Platform shell; organization → the Organization shell's organization group;
+ * Platform → Platform shell; organization → the management shell's organization group;
  * center → the same shell's center group; instructor and member → the Ben shell.
  */
 export function visibleModules(

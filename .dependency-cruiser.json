@@ -26,13 +26,13 @@
       }
     },
     {
-      "name": "organization-module-isolated",
-      "comment": "ADR-006: an Organization shell module (organization/<group>/<module>) imports neither sibling modules nor the other group.",
+      "name": "management-module-isolated",
+      "comment": "ADR-006: a management shell module (management/<group>/<module>) imports neither sibling modules nor the other group.",
       "severity": "error",
-      "from": { "path": "^apps/web/src/shells/organization/([^/]+)/([^/]+)/" },
+      "from": { "path": "^apps/web/src/shells/management/([^/]+)/([^/]+)/" },
       "to": {
-        "path": "^apps/web/src/shells/organization/",
-        "pathNot": "^apps/web/src/shells/organization/$1/$2/"
+        "path": "^apps/web/src/shells/management/",
+        "pathNot": "^apps/web/src/shells/management/$1/$2/"
       }
     },
     {

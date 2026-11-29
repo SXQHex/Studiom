@@ -4,7 +4,7 @@
 
 Studiom, dans, yoga ve pilates için çok kiracılı bir platform. Bu planın amacı, platformun frontend'ini herhangi bir backend işinden önce eksiksiz çizmek. Çizim, tutarlı mock veri üzerinde çalışan statik bir SPA olacak ve şunları kapsayacak:
 
-- oturum açılmış üç kabuk (Platform, Organizasyon, Ben) ve oturumsuz açık yüzey
+- oturum açılmış üç kabuk (`platform`, `management`, `me`) ve oturumsuz açık yüzey
 - kabul edilen menüler
 - her sayfanın dört durumu
 - uçtan uca tıklanabilir akışlar
@@ -63,8 +63,8 @@ Kabul ölçütleri ve doğrulamalarıyla ayrıntılı görevler `tasks/todo.md` 
 | Faz                               | Hedef                                                                                                                     | Görevler |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 1. Temel                          | Depo, araçlar ve CI kapıları; ui ve tokenlar; i18n; MSW ve seed; bağlar ve yetenekler; kabuk iskeletleri; giriş ve seçici | T01–T14  |
-| 2. Günlük çekirdek                | Organizasyon › Merkez (Bugün, Program, Kişiler, Satış) ve Ben kabuğu                                                      | T15–T29  |
-| 3. Yönetim                        | Organizasyon › Organizasyon; ekip ve yetkiler; açık sayfa ve aday akışı; istisnalar ve gözetim                            | T30–T42  |
+| 2. Günlük çekirdek                | `management` › Merkez (Bugün, Program, Kişiler, Satış) ve Ben kabuğu                                                      | T15–T29  |
+| 3. Yönetim                        | `management` › Organizasyon; ekip ve yetkiler; açık sayfa ve aday akışı; istisnalar ve gözetim                            | T30–T42  |
 | 4. Platform                       | Kiracılar, planlar ve fiyatlar, destek kipi, platform ekibi                                                               | T43–T48  |
 | 5. Ağır ve az kullanılan modüller | Mutabakat, otomasyon ve segment kurucusu, etkinlikler, platform faturaları ve iadeler; sürüm kontrolleri                  | T49–T55  |
 

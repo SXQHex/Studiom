@@ -5,20 +5,18 @@ import { moduleCatalog, type ModuleGroup } from "@/domain/capabilities/modules"
 import { ShellLayout, ShellPage } from "./shell-layout"
 
 const platform = getRouteApi("/platform")
-const organization = getRouteApi("/organization")
+const management = getRouteApi("/management")
 const me = getRouteApi("/me")
 const platformPage = getRouteApi("/platform/$module/$page")
-const organizationPage = getRouteApi("/organization/$group/$module/$page")
+const managementPage = getRouteApi("/management/$group/$module/$page")
 const mePage = getRouteApi("/me/$module")
 
 export function PlatformShell() {
   return <ShellLayout shell="platform" data={platform.useLoaderData()} />
 }
 
-export function OrganizationShell() {
-  return (
-    <ShellLayout shell="organization" data={organization.useLoaderData()} />
-  )
+export function ManagementShell() {
+  return <ShellLayout shell="management" data={management.useLoaderData()} />
 }
 
 export function MeShell() {
@@ -35,9 +33,9 @@ function isModuleGroup(group: string): group is ModuleGroup {
   return group === "center" || group === "organization"
 }
 
-export function OrganizationPage() {
-  const data = organization.useLoaderData()
-  const { group, module, page } = organizationPage.useParams()
+export function ManagementPage() {
+  const data = management.useLoaderData()
+  const { group, module, page } = managementPage.useParams()
   // An unknown group reads like an unknown page.
   const address = isModuleGroup(group)
     ? { group, module, page }

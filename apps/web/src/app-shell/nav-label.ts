@@ -27,13 +27,13 @@ export function useNavLabel() {
     "center.sales.debts": t("center.sales.pages.debts"),
     "center.sales.payroll": t("center.sales.pages.payroll"),
     "center.sales.settlement": t("center.sales.pages.settlement"),
-    "center.center": t("center.center.title"),
-    "center.center.team": t("center.center.pages.team"),
-    "center.center.rooms": t("center.center.pages.rooms"),
-    "center.center.closures": t("center.center.pages.closures"),
-    "center.center.reports": t("center.center.pages.reports"),
-    "center.center.audit": t("center.center.pages.audit"),
-    "center.center.settings": t("center.center.pages.settings"),
+    "center.centers": t("center.centers.title"),
+    "center.centers.team": t("center.centers.pages.team"),
+    "center.centers.rooms": t("center.centers.pages.rooms"),
+    "center.centers.closures": t("center.centers.pages.closures"),
+    "center.centers.reports": t("center.centers.pages.reports"),
+    "center.centers.audit": t("center.centers.pages.audit"),
+    "center.centers.settings": t("center.centers.pages.settings"),
     "organization.definitions": t("organization.definitions.title"),
     "organization.definitions.disciplines": t(
       "organization.definitions.pages.disciplines"
@@ -70,25 +70,27 @@ export function useNavLabel() {
     "organization.oversight.finance": t("organization.oversight.pages.finance"),
     "organization.oversight.reports": t("organization.oversight.pages.reports"),
     "organization.oversight.audit": t("organization.oversight.pages.audit"),
-    "organization.organization": t("organization.organization.title"),
-    "organization.organization.overview": t(
-      "organization.organization.pages.overview"
+    "organization.organizations": t("organization.organizations.title"),
+    "organization.organizations.overview": t(
+      "organization.organizations.pages.overview"
     ),
-    "organization.organization.profile": t(
-      "organization.organization.pages.profile"
+    "organization.organizations.profile": t(
+      "organization.organizations.pages.profile"
     ),
-    "organization.organization.centers": t(
-      "organization.organization.pages.centers"
+    "organization.organizations.centers": t(
+      "organization.organizations.pages.centers"
     ),
-    "organization.organization.team": t("organization.organization.pages.team"),
-    "organization.organization.security": t(
-      "organization.organization.pages.security"
+    "organization.organizations.team": t(
+      "organization.organizations.pages.team"
     ),
-    "organization.organization.billing": t(
-      "organization.organization.pages.billing"
+    "organization.organizations.security": t(
+      "organization.organizations.pages.security"
     ),
-    "organization.organization.ownership": t(
-      "organization.organization.pages.ownership"
+    "organization.organizations.billing": t(
+      "organization.organizations.pages.billing"
+    ),
+    "organization.organizations.ownership": t(
+      "organization.organizations.pages.ownership"
     ),
     "platform.overview": t("platform.overview.title"),
     "platform.overview.overview": t("platform.overview.pages.overview"),
@@ -96,12 +98,14 @@ export function useNavLabel() {
     "platform.tenants.organizations": t("platform.tenants.pages.organizations"),
     "platform.tenants.trials": t("platform.tenants.pages.trials"),
     "platform.tenants.suspended": t("platform.tenants.pages.suspended"),
-    "platform.subscription": t("platform.subscription.title"),
-    "platform.subscription.plans": t("platform.subscription.pages.plans"),
-    "platform.subscription.subscriptions": t(
-      "platform.subscription.pages.subscriptions"
+    "platform.subscriptions": t("platform.subscriptions.title"),
+    "platform.subscriptions.plans": t("platform.subscriptions.pages.plans"),
+    "platform.subscriptions.subscriptions": t(
+      "platform.subscriptions.pages.subscriptions"
     ),
-    "platform.subscription.invoices": t("platform.subscription.pages.invoices"),
+    "platform.subscriptions.invoices": t(
+      "platform.subscriptions.pages.invoices"
+    ),
     "platform.support": t("platform.support.title"),
     "platform.support.tickets": t("platform.support.pages.tickets"),
     "platform.support.supportSessions": t(

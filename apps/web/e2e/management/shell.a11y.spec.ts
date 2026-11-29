@@ -3,11 +3,9 @@ import { expect, test } from "@playwright/test"
 import { axeViolations } from "../support/axe"
 import { signIn } from "../support/sign-in"
 
-test("the Organization shell has no WCAG 2.2 AA violations", async ({
-  page,
-}) => {
-  await signIn(page, "Pro sahibi (Ritim)", "organization")
-  await page.goto("/organization/center/program/calendar")
+test("the management shell has no WCAG 2.2 AA violations", async ({ page }) => {
+  await signIn(page, "Pro sahibi (Ritim)", "management")
+  await page.goto("/management/center/program/calendar")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 

@@ -79,7 +79,7 @@ describe("visible modules", () => {
       "program",
       "people",
       "sales",
-      "center",
+      "centers",
     ])
     expect(pagesOf(modules, "program")).toEqual(["calendar", "privateRequests"])
     expect(pagesOf(modules, "sales")).toEqual([
@@ -140,7 +140,7 @@ describe("visible modules", () => {
       capabilities: pro,
       centerCount: 1,
     }).map((m) => m.id)
-    expect(ids).toEqual(["definitions", "organization"])
+    expect(ids).toEqual(["definitions", "organizations"])
   })
 
   test("a Business org manager sees oversight and the automation page", async () => {
@@ -155,7 +155,7 @@ describe("visible modules", () => {
     expect(modules.map((m) => m.id)).toEqual([
       "definitions",
       "oversight",
-      "organization",
+      "organizations",
     ])
     expect(pagesOf(modules, "definitions")).toContain("automation")
   })

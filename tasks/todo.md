@@ -103,7 +103,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T12: Uygulama kabuk çerçevesi
 
-- [x] TanStack Router dosya rotaları: `platform`, `organization`, `me`, `public`, `auth`. Kabuk başına tembel yükleme, niyetle ön yükleme. Çizilmemiş sayfalar tek bir dinamik rotadır; sayfa çizilince kendi rota dosyası onun önüne geçer.
+- [x] TanStack Router dosya rotaları: `platform`, `management`, `me`, `public`, `auth`. Kabuk başına tembel yükleme, niyetle ön yükleme. Çizilmemiş sayfalar tek bir dinamik rotadır; sayfa çizilince kendi rota dosyası onun önüne geçer.
 - [x] Yerleşim: masaüstünde ikon şeridi ve modül paneli (`shadcn add sidebar`), mobilde alt çubuk ve üstte sayfa listesi. Daraltılabilir. Tema (yüksek kontrast dahil) ve bildirim zili. Adresi açılmayan sayfa yetkisiz, plan dışı ya da bulunamadı gösterir.
 
 **Bağımlılık:** T06, T09, T11 · **Boyut:** M
@@ -130,7 +130,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ---
 
-## Faz 2: Günlük çekirdek (Organizasyon › Merkez + Ben)
+## Faz 2: Günlük çekirdek (`management` › Merkez + Ben)
 
 **T15–T17 ve T24 için veri (2026-11-28, [ADR-024](../docs/decisions/ADR-024-mock-scope.md)).** Sorgular, örnek veri ve ekranların sonuç ya da red gösterdiği mock işlemler hazırdır. Yetki, kayıt ve para hesabı backend'e bırakılmıştır. Görünümler açıktır. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de.
 
@@ -257,7 +257,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 
 ---
 
-## Faz 3: Yönetim (Organizasyon › Organizasyon, ekip, açık sayfa, adaylar)
+## Faz 3: Yönetim (`management` › Organizasyon, ekip, açık sayfa, adaylar)
 
 ### T30: Org › Tanımlar › Disiplinler, Çalışma takvimi, Şablonlar ve hatırlatmalar
 
@@ -397,7 +397,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 ### T46: Destek kipi
 
 - [ ] Platform › Destek › Talepler ve Destek oturumları kaydı.
-- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Organizasyon kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
+- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur `management` kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
 - [ ] Yazma yetkisine yükseltme (Sahip). Giriş kiracının denetim kaydında görünür.
 
 **Bağımlılık:** T43, T35 · **Boyut:** M

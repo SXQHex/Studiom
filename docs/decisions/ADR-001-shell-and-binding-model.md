@@ -17,7 +17,7 @@ Taslakta platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda t
 - **Bir kişi = bir hesap.** Her rol bir **bağ**dır: kapsam + rol. Kapsamlar şunlardır: platform, organizasyon, merkez, eğitmen/asistan, üye.
 - **Oturum açılmış üç kabuk vardır:**
   - **Platform** (`shells/platform`): Platform Sahibi ve Platform Yöneticisi. Girişte yeniden MFA istenir. Görsel olarak diğer kabuklardan ayrışır.
-  - **Organizasyon** (`shells/organization`): tek bir kiracının kabuğu. Arayüzde organizasyonun adıyla görünür. İki grup içerir:
+  - **`management`** (`shells/management`): tek bir kiracının kabuğu. Arayüzde organizasyonun adıyla görünür. İki grup içerir:
     - **Merkez grubu:** merkez bağı ister.
     - **Organizasyon grubu:** sahip ya da org. yöneticisi bağı ister.
 
@@ -31,7 +31,7 @@ Taslakta platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda t
   - Girişten sonra "hangi organizasyon" ekranı yoktur.
 - Bir modül içinde yetkiler asla birleşmez, her modül kendi bağına bakar. İlke "tek bağ = tek kabuk" değil, "tek kiracı = tek kabuk"tur.
 - **Destek kipi:**
-  - Platform ekibi, gerekçe yazarak bir kiracının Organizasyon kabuğunu 30 dakika salt okunur açabilir.
+  - Platform ekibi, gerekçe yazarak bir kiracının `management` kabuğunu 30 dakika salt okunur açabilir.
   - Yazma yetkisi için ikinci bir gerekçe gerekir ve bu yetkiyi sadece Sahip verebilir.
   - Oturum kiracının denetim kaydına yazılır.
   - Ben kabuğuna destek girişi yapılamaz.

@@ -62,7 +62,7 @@ export function AppShell({
   const { t } = useTranslation("shell")
   const label = useNavLabel()
   const params = useParams({ strict: false })
-  const group = params.group ?? (shell === "organization" ? undefined : shell)
+  const group = params.group ?? (shell === "management" ? undefined : shell)
   const current = modules.find(
     (m) => m.group === group && m.id === params.module
   )
@@ -70,7 +70,7 @@ export function AppShell({
 
   // A tenant sees its own name, not the name of the shell (ADR-001).
   const shellName =
-    shell === "organization"
+    shell === "management"
       ? subtitle
       : t(shell === "platform" ? "platform" : "me")
   // Where the title already names the owner, the second line is left out.

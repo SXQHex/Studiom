@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ManagementRouteImport } from './routes/management'
 import { Route as MeRouteImport } from './routes/me'
-import { Route as OrganizationRouteImport } from './routes/organization'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as AuthAccountDeletedRouteImport } from './routes/auth/account-deleted'
 import { Route as AuthForgotRouteImport } from './routes/auth/forgot'
@@ -26,21 +26,21 @@ import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
-import { Route as OrganizationGroupModulePageRouteImport } from './routes/organization/$group.$module.$page'
+import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagementRoute = ManagementRouteImport.update({
+  id: '/management',
+  path: '/management',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeRoute = MeRouteImport.update({
   id: '/me',
   path: '/me',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizationRoute = OrganizationRouteImport.update({
-  id: '/organization',
-  path: '/organization',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformRoute = PlatformRouteImport.update({
@@ -113,17 +113,17 @@ const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
   path: '/$module/$page',
   getParentRoute: () => PlatformRoute,
 } as any)
-const OrganizationGroupModulePageRoute =
-  OrganizationGroupModulePageRouteImport.update({
+const ManagementGroupModulePageRoute =
+  ManagementGroupModulePageRouteImport.update({
     id: '/$group/$module/$page',
     path: '/$group/$module/$page',
-    getParentRoute: () => OrganizationRoute,
+    getParentRoute: () => ManagementRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
-  '/organization': typeof OrganizationRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
@@ -138,12 +138,12 @@ export interface FileRoutesByFullPath {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/organization/$group/$module/$page': typeof OrganizationGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
-  '/organization': typeof OrganizationRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
@@ -158,13 +158,13 @@ export interface FileRoutesByTo {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/organization/$group/$module/$page': typeof OrganizationGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
-  '/organization': typeof OrganizationRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
@@ -179,14 +179,14 @@ export interface FileRoutesById {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/organization/$group/$module/$page': typeof OrganizationGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/management'
     | '/me'
-    | '/organization'
     | '/platform'
     | '/auth/account-deleted'
     | '/auth/forgot'
@@ -201,12 +201,12 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/organization/$group/$module/$page'
+    | '/management/$group/$module/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/management'
     | '/me'
-    | '/organization'
     | '/platform'
     | '/auth/account-deleted'
     | '/auth/forgot'
@@ -221,12 +221,12 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/organization/$group/$module/$page'
+    | '/management/$group/$module/$page'
   id:
     | '__root__'
     | '/'
+    | '/management'
     | '/me'
-    | '/organization'
     | '/platform'
     | '/auth/account-deleted'
     | '/auth/forgot'
@@ -241,13 +241,13 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/organization/$group/$module/$page'
+    | '/management/$group/$module/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ManagementRoute: typeof ManagementRouteWithChildren
   MeRoute: typeof MeRouteWithChildren
-  OrganizationRoute: typeof OrganizationRouteWithChildren
   PlatformRoute: typeof PlatformRouteWithChildren
   AuthAccountDeletedRoute: typeof AuthAccountDeletedRoute
   AuthForgotRoute: typeof AuthForgotRoute
@@ -271,18 +271,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/management': {
+      id: '/management'
+      path: '/management'
+      fullPath: '/management'
+      preLoaderRoute: typeof ManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me': {
       id: '/me'
       path: '/me'
       fullPath: '/me'
       preLoaderRoute: typeof MeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organization': {
-      id: '/organization'
-      path: '/organization'
-      fullPath: '/organization'
-      preLoaderRoute: typeof OrganizationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/platform': {
@@ -383,15 +383,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformModulePageRouteImport
       parentRoute: typeof PlatformRoute
     }
-    '/organization/$group/$module/$page': {
-      id: '/organization/$group/$module/$page'
+    '/management/$group/$module/$page': {
+      id: '/management/$group/$module/$page'
       path: '/$group/$module/$page'
-      fullPath: '/organization/$group/$module/$page'
-      preLoaderRoute: typeof OrganizationGroupModulePageRouteImport
-      parentRoute: typeof OrganizationRoute
+      fullPath: '/management/$group/$module/$page'
+      preLoaderRoute: typeof ManagementGroupModulePageRouteImport
+      parentRoute: typeof ManagementRoute
     }
   }
 }
+
+interface ManagementRouteChildren {
+  ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
+}
+
+const ManagementRouteChildren: ManagementRouteChildren = {
+  ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
+}
+
+const ManagementRouteWithChildren = ManagementRoute._addFileChildren(
+  ManagementRouteChildren,
+)
 
 interface MeRouteChildren {
   MeModuleRoute: typeof MeModuleRoute
@@ -402,18 +414,6 @@ const MeRouteChildren: MeRouteChildren = {
 }
 
 const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
-
-interface OrganizationRouteChildren {
-  OrganizationGroupModulePageRoute: typeof OrganizationGroupModulePageRoute
-}
-
-const OrganizationRouteChildren: OrganizationRouteChildren = {
-  OrganizationGroupModulePageRoute: OrganizationGroupModulePageRoute,
-}
-
-const OrganizationRouteWithChildren = OrganizationRoute._addFileChildren(
-  OrganizationRouteChildren,
-)
 
 interface PlatformRouteChildren {
   PlatformModulePageRoute: typeof PlatformModulePageRoute
@@ -429,8 +429,8 @@ const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ManagementRoute: ManagementRouteWithChildren,
   MeRoute: MeRouteWithChildren,
-  OrganizationRoute: OrganizationRouteWithChildren,
   PlatformRoute: PlatformRouteWithChildren,
   AuthAccountDeletedRoute: AuthAccountDeletedRoute,
   AuthForgotRoute: AuthForgotRoute,
