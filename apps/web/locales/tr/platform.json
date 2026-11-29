@@ -20,6 +20,34 @@
     "suspendText": "{{name}} yeni rezervasyon, satış ve davet alamaz; üyeler ve yöneticiler veriyi görüntüler. Veri silinmez. Askı kaldırılana kadar dönem işlemeye devam eder.",
     "suspendTitle": "Organizasyon askıya alınsın mı?"
   },
+  "audit": {
+    "actions": {
+      "grace_grant": "Ek süre verildi",
+      "organization_create": "Organizasyon açıldı",
+      "organization_resume": "Askı kaldırıldı",
+      "organization_suspend": "Organizasyon askıya alındı",
+      "owner_invite_resend": "Sahip daveti yeniden gönderildi",
+      "plan_change": "Plan değiştirildi",
+      "plan_publish": "Plan sürümü yayınlandı",
+      "support_elevate": "Destekte yazma açıldı",
+      "support_start": "Destek olarak açıldı",
+      "trial_extend": "Deneme süresi uzatıldı"
+    },
+    "all": "Tüm işlemler",
+    "columns": {
+      "action": "İşlem",
+      "actor": "Yapan",
+      "at": "Zaman",
+      "detail": "Ayrıntı",
+      "organization": "Organizasyon"
+    },
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "description": "Platform ekibinin yaptığı her işlem: kim, ne zaman, hangi organizasyonda ve neden. Kayıt silinmez ve değiştirilmez.",
+    "empty": "Bu işlemde kayıt yok.",
+    "filter": "İşlem",
+    "wholePlatform": "Tüm platform"
+  },
   "create": {
     "cancel": "Vazgeç",
     "description": "Organizasyon boş açılır. Sahibi daveti kabul edince merkezlerini ve salonlarını kurar.",

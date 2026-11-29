@@ -20,6 +20,34 @@
     "suspendText": "{{name}} can take no new bookings, sales or invitations; members and managers can still view their data. Nothing is deleted. The period keeps running until the suspension is lifted.",
     "suspendTitle": "Suspend this organization?"
   },
+  "audit": {
+    "actions": {
+      "grace_grant": "Grace granted",
+      "organization_create": "Organization opened",
+      "organization_resume": "Suspension lifted",
+      "organization_suspend": "Organization suspended",
+      "owner_invite_resend": "Owner invitation resent",
+      "plan_change": "Plan changed",
+      "plan_publish": "Plan version published",
+      "support_elevate": "Writing opened in support",
+      "support_start": "Opened as support",
+      "trial_extend": "Trial extended"
+    },
+    "all": "All actions",
+    "columns": {
+      "action": "Action",
+      "actor": "By",
+      "at": "Time",
+      "detail": "Detail",
+      "organization": "Organization"
+    },
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "description": "Everything the platform team did: who, when, in which organization and why. The log is never deleted or changed.",
+    "empty": "No entries for this action.",
+    "filter": "Action",
+    "wholePlatform": "Whole platform"
+  },
   "create": {
     "cancel": "Cancel",
     "description": "The organization opens empty. Once the owner accepts, they set up centers and rooms.",

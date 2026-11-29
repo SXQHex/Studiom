@@ -31,6 +31,7 @@ import { Route as PlatformSubscriptionsPlansRouteImport } from './routes/platfor
 import { Route as PlatformSubscriptionsSubscriptionsRouteImport } from './routes/platform/subscriptions/subscriptions'
 import { Route as PlatformSupportSupportSessionsRouteImport } from './routes/platform/support/supportSessions'
 import { Route as PlatformSupportTicketsRouteImport } from './routes/platform/support/tickets'
+import { Route as PlatformSystemAuditRouteImport } from './routes/platform/system/audit'
 import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platform/tenants/organizations'
 import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
 import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
@@ -151,6 +152,11 @@ const PlatformSupportTicketsRoute = PlatformSupportTicketsRouteImport.update({
   path: '/support/tickets',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformSystemAuditRoute = PlatformSystemAuditRouteImport.update({
+  id: '/system/audit',
+  path: '/system/audit',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformTenantsOrganizationsRoute =
   PlatformTenantsOrganizationsRouteImport.update({
     id: '/tenants/organizations',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -294,6 +303,7 @@ export interface FileRouteTypes {
     | '/platform/subscriptions/subscriptions'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
+    | '/platform/system/audit'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/platform/subscriptions/subscriptions'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
+    | '/platform/system/audit'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/platform/subscriptions/subscriptions'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
+    | '/platform/system/audit'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -533,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformSupportTicketsRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/system/audit': {
+      id: '/platform/system/audit'
+      path: '/system/audit'
+      fullPath: '/platform/system/audit'
+      preLoaderRoute: typeof PlatformSystemAuditRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/tenants/organizations': {
       id: '/platform/tenants/organizations'
       path: '/tenants/organizations'
@@ -600,6 +619,7 @@ interface PlatformRouteChildren {
   PlatformSubscriptionsSubscriptionsRoute: typeof PlatformSubscriptionsSubscriptionsRoute
   PlatformSupportSupportSessionsRoute: typeof PlatformSupportSupportSessionsRoute
   PlatformSupportTicketsRoute: typeof PlatformSupportTicketsRoute
+  PlatformSystemAuditRoute: typeof PlatformSystemAuditRoute
   PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
   PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
   PlatformTenantsTrialsRoute: typeof PlatformTenantsTrialsRoute
@@ -614,6 +634,7 @@ const PlatformRouteChildren: PlatformRouteChildren = {
     PlatformSubscriptionsSubscriptionsRoute,
   PlatformSupportSupportSessionsRoute: PlatformSupportSupportSessionsRoute,
   PlatformSupportTicketsRoute: PlatformSupportTicketsRoute,
+  PlatformSystemAuditRoute: PlatformSystemAuditRoute,
   PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
   PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,
   PlatformTenantsTrialsRoute: PlatformTenantsTrialsRoute,
