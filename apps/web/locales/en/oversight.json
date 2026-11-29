@@ -1,0 +1,211 @@
+{
+  "action": {
+    "attendance_corrected": "Attendance corrected",
+    "attendance_taken": "Attendance taken",
+    "center_manager_assigned": "Center manager assigned",
+    "document_published": "Document published",
+    "member_invited": "Member invited",
+    "package_frozen": "Package frozen",
+    "package_sold": "Package sold",
+    "payment_recorded": "Payment recorded",
+    "person_opened": "Person record opened",
+    "policies_published": "Policies published",
+    "price_changed": "Sale price changed",
+    "refund_issued": "Refund issued",
+    "room_changed": "Room changed",
+    "security_changed": "Security setting changed",
+    "session_cancelled": "Session cancelled",
+    "session_moved": "Session moved",
+    "staff_modules_changed": "Staff modules changed",
+    "support_session": "Support session opened",
+    "template_saved": "Package template saved"
+  },
+  "audit": {
+    "binding": "{{role}} · {{scope}}",
+    "centerDescription": "Who did what at this center, and when. Records cannot be changed or deleted.",
+    "columns": {
+      "action": "Action",
+      "actor": "Person and binding",
+      "at": "Time",
+      "result": "Result",
+      "target": "Object"
+    },
+    "count_one": "{{count}} record",
+    "count_other": "{{count}} records",
+    "description": "Actions of the centers and the organization, with the access log of person records. Each row shows the person and the binding they used. Records cannot be changed or deleted.",
+    "empty": "No records match these filters",
+    "kind": {
+      "access": "Access log",
+      "action": "Actions",
+      "all": "All"
+    },
+    "next": "Next",
+    "previous": "Previous",
+    "searchPlaceholder": "Person, object or note",
+    "selfAssigned": "Self-assigned"
+  },
+  "bookings": {
+    "description": "The chosen center's day, read-only. Choose a session to see who holds a place and where attendance stands.",
+    "empty": "No sessions on this day",
+    "nextDay": "Next day",
+    "previousDay": "Previous day",
+    "roster": "Places held",
+    "sessions": "Sessions of the day"
+  },
+  "calendar": {
+    "cancelled": "Cancelled",
+    "description": "The chosen center's week, read-only. Tap a session to see its details.",
+    "next": "Next",
+    "places": "Places",
+    "placesValue": "{{booked}} / {{capacity}}",
+    "previous": "Previous",
+    "readOnly": "Oversight is read-only; changes are made on the center's Calendar page.",
+    "room": "Room",
+    "teacher": "Instructor",
+    "today": "Today",
+    "waitlist": "Waiting list"
+  },
+  "exceptionKind": {
+    "credit_adjustment": "Credit correction",
+    "debt_correction": "Debt correction",
+    "discount": "Discount",
+    "free_grant": "Free credit",
+    "price_deviation": "Price deviation",
+    "refund": "Refund",
+    "retroactive_attendance": "Late attendance"
+  },
+  "exceptions": {
+    "as": "as {{role}}, {{scope}}",
+    "count_one": "{{count}} exception",
+    "count_other": "{{count}} exceptions",
+    "description": "Discounts, free credits, credit and debt corrections, refunds, late attendance and prices more than 15% from the suggested one. Nothing waits for approval; each shows here with who did it and why.",
+    "deviation": "{{percent}}%",
+    "empty": "No exceptions match these filters",
+    "emptyText": "Widen the period or choose another type.",
+    "reason": "Reason"
+  },
+  "filters": {
+    "allCenters": "All centers",
+    "allKinds": "All types",
+    "allModules": "All modules",
+    "allResults": "All results",
+    "center": "Center",
+    "kind": "Type",
+    "module": "Module",
+    "period": "Period",
+    "person": "Person",
+    "personPlaceholder": "Who did it or who it concerns",
+    "record": "Record",
+    "result": "Result",
+    "search": "Search"
+  },
+  "finance": {
+    "columns": {
+      "amount": "Amount",
+      "date": "Date",
+      "due": "Due",
+      "member": "Member",
+      "method": "Method",
+      "package": "Package"
+    },
+    "debtsText_one": "{{count}} debt open now.",
+    "debtsText_other": "{{count}} debts open now.",
+    "debtsTitle": "Open debts",
+    "description": "The chosen center's payments and open debts, read-only. Money is taken at the center.",
+    "method": {
+      "card": "Card",
+      "cash": "Cash",
+      "transfer": "Transfer"
+    },
+    "noDebts": "No open debts",
+    "noPayments": "No payments in this period",
+    "overdue": "Overdue",
+    "paymentsText_one": "{{count}} entry in the period.",
+    "paymentsText_other": "{{count}} entries in the period.",
+    "paymentsTitle": "Payments",
+    "refund": "Refund"
+  },
+  "module": {
+    "centers": "Center",
+    "definitions": "Definitions",
+    "organizations": "Organization",
+    "oversight": "Oversight",
+    "people": "People",
+    "program": "Program",
+    "sales": "Sales"
+  },
+  "people": {
+    "accessNote": "Opening this record is written to the organization's access log. The view is read-only.",
+    "description": "The chosen center's members, read-only. Opening a person is written to the access log."
+  },
+  "period": {
+    "7": "7 days",
+    "30": "30 days",
+    "90": "90 days",
+    "all": "All"
+  },
+  "reports": {
+    "attendance": "Attendance",
+    "centerDescription": "This center's sales, payments, occupancy and attendance. What shows depends on the plan.",
+    "centersText": "The centers side by side for the same period.",
+    "centersTitle": "By center",
+    "collected": "Collected",
+    "columns": {
+      "center": "Center",
+      "count": "Count",
+      "discipline": "Discipline",
+      "instructor": "Instructor",
+      "package": "Package",
+      "sessions": "Sessions"
+    },
+    "debtCount_one": "{{count}} open debt",
+    "debtCount_other": "{{count}} open debts",
+    "description": "Sales, payments, occupancy and attendance; all centers or one. What shows depends on the plan.",
+    "disciplinesText": "Average occupancy of finished sessions and the share who came.",
+    "disciplinesTitle": "Occupancy by discipline",
+    "instructorsText": "Finished sessions an instructor taught, occupancy and attendance.",
+    "instructorsTitle": "Instructors",
+    "last30": "Last 30 days",
+    "last90": "Last 90 days",
+    "leads": {
+      "converted": "Became members",
+      "lost": "Lost",
+      "manual": "Entered by hand",
+      "open": "New",
+      "publicForm": "From the public page",
+      "total": "All prospects",
+      "trialOffered": "Trial offered"
+    },
+    "leadsText": "Where prospects stand and where they came from.",
+    "leadsTitle": "Prospect funnel",
+    "members": "Active members",
+    "noSales": "No sales in this period",
+    "noSessions": "No finished sessions in this period",
+    "occupancy": "Occupancy",
+    "openDebt": "Open debt",
+    "packagesText": "Packages sold in the period, count and gross amount.",
+    "packagesTitle": "Sales by package",
+    "sales": "Sales",
+    "salesCount_one": "{{count}} package",
+    "salesCount_other": "{{count}} packages",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "weeksLabel": "Weekly sales, {{currency}}",
+    "weeksText": "Gross package sales by week.",
+    "weeksTitle": "Weekly sales"
+  },
+  "result": {
+    "denied": "Denied",
+    "failed": "Failed",
+    "ok": "Succeeded"
+  },
+  "role": {
+    "assistant": "Assistant instructor",
+    "center_manager": "Center manager",
+    "instructor": "Instructor",
+    "org_manager": "Org. manager",
+    "owner": "Owner",
+    "staff": "Staff",
+    "support": "Platform support"
+  }
+}

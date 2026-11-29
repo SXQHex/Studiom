@@ -63,6 +63,8 @@ import { settingsHandlers } from "./handlers/settings"
 import { createOrganizationAccess } from "./handlers/org-access"
 import { orgAdministrationHandlers } from "./handlers/org-administration"
 import { orgDefinitionHandlers } from "./handlers/org-definitions"
+import { orgPackageHandlers } from "./handlers/org-packages"
+import { oversightHandlers } from "./handlers/oversight"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
 import { countPlaces, isActive } from "./rules/booking"
@@ -378,5 +380,13 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       write,
       ids
     ),
+    ...orgPackageHandlers(
+      context,
+      lookups,
+      createOrganizationAccess(context),
+      write,
+      ids
+    ),
+    ...oversightHandlers(context, lookups, createOrganizationAccess(context)),
   ]
 }

@@ -8,6 +8,10 @@ const pages = {
     default: (await import("@/features/definitions/pages/disciplines-page"))
       .DisciplinesPage,
   })),
+  packages: lazy(async () => ({
+    default: (await import("@/features/packages/pages/package-templates-page"))
+      .PackageTemplatesPage,
+  })),
   workSchedule: lazy(async () => ({
     default: (await import("@/features/definitions/pages/work-schedule-page"))
       .WorkSchedulePage,
@@ -26,7 +30,7 @@ const pages = {
   })),
 }
 
-/** Organizasyon › Tanımlar: one route for the drawn pages (T30, T32). */
+/** Organizasyon › Tanımlar: one route for the drawn pages (T30–T32). */
 export const Route = createFileRoute(
   "/management/organization/definitions/$page"
 )({

@@ -380,6 +380,7 @@ function Grid({
       {...calendar}
       draftLabel={t("calendar.draft")}
       clashLabel={t("calendar.clash")}
+      cancelledLabel={t("calendar.cancelled")}
       sessions={sessions.map((s) => {
         const at = placed(s, drafts)
         return {

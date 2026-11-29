@@ -1,0 +1,89 @@
+{
+  "add": "Paket ekle",
+  "archive": "Arşivle",
+  "archived": "Arşivde",
+  "archiveText": "Merkezler yeni satış yapamaz. Satılmış haklar bitene kadar sürer.",
+  "cancelLabel": "Ücretsiz iptal (saat)",
+  "cancelText": "Seanstan bu kadar saat öncesine kadar iptal hakkı yakmaz.",
+  "centersText": "Paketin satılabileceği merkezler. Fiyat merkezlerin para birimindedir.",
+  "columns": {
+    "active": "Süren hak",
+    "centers": "Merkezler",
+    "disciplines": "Disiplinler",
+    "name": "Paket",
+    "price": "Önerilen fiyat",
+    "rights": "Hak"
+  },
+  "countLabel": "Hak sayısı",
+  "credits": {
+    "count": "Sayılı",
+    "limited_one": "{{count}} hak",
+    "limited_other": "{{count}} hak",
+    "unlimited": "Sınırsız"
+  },
+  "description": "Merkezlerin sattığı paketlerin şablonları. Merkez yalnız satış fiyatını girer; önerilen fiyattan %15'ten fazla sapma İstisnalar'a düşer.",
+  "empty": "Henüz paket yok",
+  "emptyText": "İlk paketi ekle; merkezler satış fiyatını girip satmaya başlar.",
+  "filter": {
+    "active": "Satışta",
+    "all": "Tümü",
+    "archived": "Arşiv"
+  },
+  "freezeLabel": "Dondurma hakkı (gün)",
+  "freezeText": "0 girilirse paket dondurulamaz.",
+  "invalid": {
+    "centers": "En az bir merkez seç.",
+    "currency": "Seçilen merkezler farklı para birimiyle satıyor. Aynı para birimindeki merkezleri seç.",
+    "disciplines": "En az bir disiplin seç.",
+    "name": "Ad 2 ile 60 karakter arasında olmalı.",
+    "positive": "Sıfırdan büyük bir tam sayı gir.",
+    "whole": "Bir tam sayı gir (0 olabilir)."
+  },
+  "kind": {
+    "course": "Kur paketi",
+    "standard": "Standart",
+    "trial": "Deneme"
+  },
+  "kindLabel": "Paket türü",
+  "kindText": {
+    "course": "Bir tekrara bağlanır. Sonradan katılana kalan seanslara göre fiyat önerilir.",
+    "standard": "Seçilen disiplinlerin seanslarında kullanılır.",
+    "trial": "Adaylara deneme teklifiyle verilir; tek seferlik."
+  },
+  "makeup": {
+    "no": "Yok",
+    "yes": "Var"
+  },
+  "makeupLabel": "Telafi",
+  "makeupMaxLabel": "En fazla telafi",
+  "makeupText": "Telafi aynı disiplin ve seviyede yapılır. Kapasiteyi doldurur, rol dengesine sayılmaz.",
+  "priceLabel": "Önerilen fiyat ({{currency}})",
+  "priceText": "Merkezler bu fiyatı görür ve kendi satış fiyatını girer.",
+  "refusal": {
+    "center_archived": "Seçilen merkezlerden biri arşivde.",
+    "failed": "Değişiklik kaydedilemedi. Tekrar dene.",
+    "invalid_currency": "Seçilen merkezler bu para birimiyle satmıyor.",
+    "name_taken": "Bu adda satışta bir paket var.",
+    "no_change": "Değişiklik yok; yeni sürüm yazılmadı.",
+    "plan_feature": "Planında dondurma yok. Dondurma gününü 0 yap.",
+    "support_read_only": "Destek oturumu salt okunur; değişiklik yapılamaz."
+  },
+  "restore": "Satışa geri aç",
+  "restoreText": "Merkezler bu paketi yeniden satabilir.",
+  "rulesTitle": "Kurallar",
+  "save": "Yeni sürümü kaydet",
+  "search": "Paket ara",
+  "sheetText": "Ad, haklar ve kurallar. Merkezler satış fiyatını kendileri girer.",
+  "sheetVersion": "Sürüm {{version}}. Kaydetmek yeni bir sürüm yazar.",
+  "statusFilter": "Durum",
+  "summary_one": "{{count}} paket satışta · {{rights}} süren hak",
+  "summary_other": "{{count}} paket satışta · {{rights}} süren hak",
+  "validity_one": "{{count}} gün geçerli",
+  "validity_other": "{{count}} gün geçerli",
+  "validityLabel": "Geçerlilik (gün)",
+  "validityText": "Satışın başlangıç gününden sayılır.",
+  "version": "s{{version}}",
+  "versionNote_one": "Değişiklikler yalnız yeni satışlara uygulanır. Süren {{count}} hak s{{version}} koşullarıyla devam eder.",
+  "versionNote_other": "Değişiklikler yalnız yeni satışlara uygulanır. Süren {{count}} hak s{{version}} koşullarıyla devam eder.",
+  "versionNoteNone": "Değişiklikler yalnız yeni satışlara uygulanır. Bu paketle süren hak yok."
+}

@@ -35,6 +35,7 @@
     "add": "Add session",
     "allInstructors": "All instructors",
     "allRooms": "All rooms",
+    "cancelled": "Cancelled",
     "changes_one": "{{count}} session changed and is not saved yet.",
     "changes_other": "{{count}} sessions changed and are not saved yet.",
     "clash": "Room taken",
