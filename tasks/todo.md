@@ -120,7 +120,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 - [x] Giriş (e-posta + parola, "Google ile devam et", mock "Örnek kullanıcılar"), kayıt ve e-posta doğrulama ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md); açık sorular orada). Ekranlar `login-02` / `signup-02` bloklarını izler.
 - [x] Parolamı unuttum ve yeni parola, MFA, yeniden doğrulama, davet, süresi dolmuş davet, erişim yok, hesap silindi. Metinler referans çizimden alınır.
 - [x] e2e: her örnek kullanıcı giriş yapar ve doğru kabuğa düşer.
-- [ ] Var olan hesabın daveti kabul etmesi.
+- [x] Var olan hesabın daveti kabul etmesi: giriş yapar, davete döner ve tek düğmeyle katılır; yeni hesap açılmaz (ADR-001). Mock: `auth/invite?token=hesapli-davet` (Ece → Nefes Yoga).
 
 **Bağımlılık:** T13 · **Boyut:** M
 

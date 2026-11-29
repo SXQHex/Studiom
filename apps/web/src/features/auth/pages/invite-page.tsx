@@ -1,7 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { getRouteApi, Navigate } from "@tanstack/react-router"
+import { getRouteApi, Navigate, useRouter } from "@tanstack/react-router"
 import {
   invitationAccept,
+  invitationJoin,
   passwordRules,
   type InvitationRole,
 } from "@workspace/contracts/auth"
@@ -30,6 +31,8 @@ import { splitFullName } from "@/features/auth/components/full-name"
 import { LoadError } from "@/features/auth/components/load-error"
 import { invitationQuery } from "@/features/auth/api/queries"
 import { useSignedIn } from "@/features/auth/components/use-signed-in"
+import { rememberBinding } from "@/features/bindings/api/last-binding"
+import { currentSessionQuery } from "@/features/bindings/api/queries"
 
 const route = getRouteApi("/auth/invite")
 
@@ -47,21 +50,142 @@ function useRoleName(role: InvitationRole) {
   return names[role]
 }
 
+interface OpenInvitation {
+  organizationName: string
+  role: InvitationRole
+  email: string
+  firstName: string
+  lastName: string
+}
+
+function InviteHeading({ invitation }: { invitation: OpenInvitation }) {
+  const { t } = useTranslation("public-auth")
+  const role = useRoleName(invitation.role)
+  return (
+    <AuthHeading
+      title={t("invite.title")}
+      hint={t("invite.hint", {
+        organization: invitation.organizationName,
+        role,
+      })}
+    />
+  )
+}
+
+/** The address the invitation went to; it cannot be changed here. */
+function InvitedEmail({ email, hint }: { email: string; hint: string }) {
+  const { t } = useTranslation("public-auth")
+  return (
+    <Field>
+      <FieldLabel htmlFor="email">{t("fields.email")}</FieldLabel>
+      <Input
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        defaultValue={email}
+        readOnly
+      />
+      <FieldDescription>{hint}</FieldDescription>
+    </Field>
+  )
+}
+
+/**
+ * An invitation to an address that already has an account. One person is one account
+ * (ADR-001): the account signs in, then joins with one press and keeps its other
+ * organizations.
+ */
+function AccountInvite({
+  token,
+  invitation,
+}: {
+  token: string
+  invitation: OpenInvitation
+}) {
+  const { t } = useTranslation(["public-auth", "common"])
+  const router = useRouter()
+  const session = useQuery(currentSessionQuery)
+  const signedIn = useSignedIn()
+  const join = useMutation({
+    mutationFn: () => callOperation(invitationJoin, { token }),
+    onSuccess: async (next) => {
+      const before = new Set(session.data?.bindings.map((b) => b.id))
+      // Opens the organization that was just joined.
+      const joined = next.bindings.find((b) => !before.has(b.id))
+      if (joined) rememberBinding(joined)
+      await signedIn(next)
+    },
+  })
+
+  if (session.isPending) {
+    return <LoadingState label={t("common:loading.label")} />
+  }
+  if (session.isError) {
+    return <LoadError retry={() => void session.refetch()} />
+  }
+
+  const signIn = router.buildLocation({
+    to: "/auth/login",
+    search: { invite: token },
+  }).href
+  const person = session.data?.person
+  const same =
+    person !== undefined &&
+    person.email.toLowerCase() === invitation.email.toLowerCase()
+
+  if (!same) {
+    return (
+      <FieldGroup>
+        <InviteHeading invitation={invitation} />
+        <InvitedEmail
+          email={invitation.email}
+          hint={
+            person === undefined
+              ? t("invite.accountHint")
+              : t("invite.otherAccount", { email: person.email })
+          }
+        />
+        <Field>
+          <LinkButton href={signIn}>
+            {person === undefined ? t("login.submit") : t("invite.otherSignIn")}
+          </LinkButton>
+        </Field>
+      </FieldGroup>
+    )
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        join.mutate()
+      }}
+    >
+      <FieldGroup>
+        <InviteHeading invitation={invitation} />
+        <InvitedEmail email={invitation.email} hint={t("invite.joinHint")} />
+        {join.isError ? <FieldError>{t("failed")}</FieldError> : null}
+        <Field>
+          <Button type="submit" isDisabled={join.isPending}>
+            {t("invite.submit")}
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  )
+}
+
+/** An invitation to a new address: accepting it opens the account. */
 function InviteForm({
   token,
   invitation,
 }: {
   token: string
-  invitation: {
-    organizationName: string
-    role: InvitationRole
-    email: string
-    firstName: string
-    lastName: string
-  }
+  invitation: OpenInvitation
 }) {
   const { t } = useTranslation("public-auth")
-  const role = useRoleName(invitation.role)
   const signedIn = useSignedIn()
   const accept = useMutation({
     mutationFn: (input: z.input<typeof invitationAccept.request>) =>
@@ -87,25 +211,8 @@ function InviteForm({
       }}
     >
       <FieldGroup>
-        <AuthHeading
-          title={t("invite.title")}
-          hint={t("invite.hint", {
-            organization: invitation.organizationName,
-            role,
-          })}
-        />
-        <Field>
-          <FieldLabel htmlFor="email">{t("fields.email")}</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            defaultValue={invitation.email}
-            readOnly
-          />
-          <FieldDescription>{t("invite.emailHint")}</FieldDescription>
-        </Field>
+        <InviteHeading invitation={invitation} />
+        <InvitedEmail email={invitation.email} hint={t("invite.emailHint")} />
         <Field>
           <FieldLabel htmlFor="name">{t("fields.fullName")}</FieldLabel>
           <Input
@@ -177,6 +284,8 @@ export function InvitePage() {
         >
           <LinkButton href="/auth/login">{t("back")}</LinkButton>
         </StateView>
+      ) : invitation.data?.account === "existing" ? (
+        <AccountInvite token={token} invitation={invitation.data} />
       ) : invitation.data ? (
         <InviteForm token={token} invitation={invitation.data} />
       ) : invitation.isError ? (

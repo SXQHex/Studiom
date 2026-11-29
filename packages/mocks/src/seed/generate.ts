@@ -31,6 +31,7 @@ import type { Money } from "@workspace/contracts/primitives"
 
 import {
   crossMembers,
+  invitedAccounts,
   organizations as organizationSeeds,
   people as namedPeople,
   plans,
@@ -220,6 +221,20 @@ export function generateDataset({
 
   seedBookings()
   settlePackages()
+
+  // Last, so the generated records above keep their ids.
+  for (const invited of invitedAccounts) {
+    const center = centersById.get(invited.centerId)
+    if (!center) throw new Error(`Unknown center ${invited.centerId}`)
+    const binding = addBinding({
+      personId: personId(invited.person),
+      scope: "member",
+      organizationId: center.organizationId,
+      homeCenterId: center.id,
+      createdAt: daysAgo(1),
+    })
+    binding.status = "invited"
+  }
 
   return data
 

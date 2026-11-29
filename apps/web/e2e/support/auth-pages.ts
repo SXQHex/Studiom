@@ -48,6 +48,13 @@ export const authPages: {
     },
   },
   {
+    name: "invite-account",
+    heading: "Daveti kabul et",
+    open: async (page) => {
+      await page.goto("/auth/invite?token=hesapli-davet")
+    },
+  },
+  {
     name: "invite-expired",
     heading: "Davetin süresi dolmuş",
     open: async (page) => {

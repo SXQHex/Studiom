@@ -160,6 +160,56 @@ test("an invitation opens the account in the organization", async ({
   await expect(page).toHaveURL(/\/me\/home$/)
 })
 
+test("an account that exists signs in, then joins the organization", async ({
+  page,
+}) => {
+  await page.goto("/auth/invite?token=hesapli-davet")
+  await expect(heading(page, "Daveti kabul et")).toBeVisible()
+  await expect(
+    page.getByText("Nefes Yoga seni Üye olarak davet etti.")
+  ).toBeVisible()
+  // No new account: no name, password or terms to fill.
+  await expect(page.getByLabel("Parola")).toHaveCount(0)
+  await page.getByRole("link", { name: "Giriş yap", exact: true }).click()
+
+  await expect(heading(page, "Hesabına giriş yap")).toBeVisible()
+  await expect(
+    page.getByText("Daveti kabul etmek için hesabına giriş yap.")
+  ).toBeVisible()
+  await fill(page, "E-posta", "ece.sahin@example.com")
+  await fill(page, "Parola", "herhangi")
+  await press(page, "Giriş yap")
+
+  await expect(page).toHaveURL(/\/auth\/invite\?token=hesapli-davet$/)
+  await expect(
+    page.getByText(
+      "Davet bu hesaba eklenir. Diğer organizasyonların aynen kalır."
+    )
+  ).toBeVisible()
+  await press(page, "Daveti kabul et")
+  await expect(page).toHaveURL(/\/me\/home$/)
+})
+
+test("an invitation for another address asks to sign in with it", async ({
+  page,
+}) => {
+  await page.goto("/auth/login")
+  await page.getByRole("button", { name: /Pro sahibi/ }).click()
+  await expect(page).toHaveURL(/\/management/)
+
+  await page.goto("/auth/invite?token=hesapli-davet")
+  await expect(
+    page.getByText(
+      "Davet bu adrese gönderildi. Şu an mert.yilmaz@example.com ile girişlisin."
+    )
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Daveti kabul et" })
+  ).toHaveCount(0)
+  await page.getByRole("link", { name: "Bu adresle giriş yap" }).click()
+  await expect(page).toHaveURL(/\/auth\/login\?invite=hesapli-davet$/)
+})
+
 test("an expired invitation asks the organization", async ({ page }) => {
   await page.goto("/auth/invite?token=suresi-dolmus-davet")
   await expect(page).toHaveURL(/\/auth\/invite-expired$/)

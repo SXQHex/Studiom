@@ -12,4 +12,10 @@ export const sampleAuth = {
     token: "ornek-davet",
     expiredToken: "suresi-dolmus-davet",
   },
+  /** An invitation to an address that already has an account (Ece, to Nefes Yoga). */
+  accountInvitation: {
+    organizationId: "org_starter",
+    personId: "per_ece",
+    token: "hesapli-davet",
+  },
 }

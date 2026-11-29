@@ -233,8 +233,12 @@ export default interface Resources {
       "title": "Parolanı mı unuttun?"
     },
     "invite": {
+      "accountHint": "Bu adresle zaten bir hesabın var. Daveti kabul etmek için giriş yap.",
       "emailHint": "Davetin gittiği adres.",
       "hint": "{{organization}} seni {{role}} olarak davet etti.",
+      "joinHint": "Davet bu hesaba eklenir. Diğer organizasyonların aynen kalır.",
+      "otherAccount": "Davet bu adrese gönderildi. Şu an {{email}} ile girişlisin.",
+      "otherSignIn": "Bu adresle giriş yap",
       "roles": {
         "assistant": "Eğitmen asistanı",
         "centerManager": "Merkez yöneticisi",
@@ -258,6 +262,7 @@ export default interface Resources {
       "google": "Google ile giriş yap",
       "googleUnknown": "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur.",
       "hint": "Giriş yapmak için e-posta adresini yaz.",
+      "inviteHint": "Daveti kabul etmek için hesabına giriş yap.",
       "noAccount": "Hesabın yok mu?",
       "signUp": "Hesap oluştur",
       "submit": "Giriş yap",

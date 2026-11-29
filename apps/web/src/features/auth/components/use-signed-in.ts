@@ -9,8 +9,11 @@ import {
 } from "@/features/bindings/api/last-binding"
 import { currentSessionQuery } from "@/features/bindings/api/queries"
 
-/** Opens the shell of the person who just signed in. */
-export function useSignedIn() {
+/**
+ * Opens the shell of the person who just signed in. With the token of an invitation,
+ * it goes back to that invitation instead, which the account then accepts.
+ */
+export function useSignedIn(invite = "") {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -18,6 +21,10 @@ export function useSignedIn() {
     // Nothing of the previous person may stay cached.
     queryClient.removeQueries()
     queryClient.setQueryData(currentSessionQuery.queryKey, session)
+    if (invite !== "") {
+      await navigate({ to: "/auth/invite", search: { token: invite } })
+      return
+    }
     const binding =
       lastUsedBinding(session.bindings) ?? session.bindings[0] ?? null
     if (binding) rememberBinding(binding)

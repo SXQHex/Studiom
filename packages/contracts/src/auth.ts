@@ -133,12 +133,15 @@ export const invitationGet = defineOperation("auth_invitation_get_v1", {
       organizationName: z.string(),
       role: invitationRole,
       email: z.email(),
+      /** `existing`: the address already has an account, which signs in to join. */
+      account: z.enum(["new", "existing"]),
       ...personName,
     }),
     z.object({ status: z.literal("expired"), organizationName: z.string() }),
   ]),
 })
 
+/** Opens the account of an invitation to a new address. `conflict`: it has one. */
 export const invitationAccept = defineOperation("auth_invitation_accept_v1", {
   request: z.object({
     token: z.string().min(1),
@@ -146,6 +149,15 @@ export const invitationAccept = defineOperation("auth_invitation_accept_v1", {
     password: newPassword,
     acceptTerms: z.literal(true),
   }),
+  response: currentSession,
+})
+
+/**
+ * The signed-in account joins the organization of its invitation: one person is one
+ * account (ADR-001). `forbidden`: signed out, or signed in as someone else.
+ */
+export const invitationJoin = defineOperation("auth_invitation_join_v1", {
+  request: z.object({ token: z.string().min(1) }),
   response: currentSession,
 })
 

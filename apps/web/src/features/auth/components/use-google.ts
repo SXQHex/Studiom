@@ -8,9 +8,9 @@ import { callOperation } from "@/lib/api/client"
 import { useSignedIn } from "./use-signed-in"
 
 /** What the Google button does. In mock mode it stands for one sample account. */
-export function useGoogle(intent: "sign_in" | "sign_up") {
+export function useGoogle(intent: "sign_in" | "sign_up", invite = "") {
   const { i18n } = useTranslation("public-auth")
-  const signedIn = useSignedIn()
+  const signedIn = useSignedIn(invite)
   return useMutation({
     mutationFn: () =>
       callOperation(googleSignIn, {

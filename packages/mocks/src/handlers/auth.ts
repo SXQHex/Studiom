@@ -3,6 +3,7 @@ import {
   googleSignIn,
   invitationAccept,
   invitationGet,
+  invitationJoin,
   invitationRole,
   mfaChallenge,
   mfaVerify,
@@ -88,28 +89,48 @@ export function authHandlers(
     return id
   }
 
-  /** The sample invitation belongs to one invited member of the Pro organization. */
-  const invited = db.bindings.findFirst((q) =>
-    q.where({
-      organizationId: sampleAuth.invitation.organizationId,
-      status: "invited",
+  /**
+   * The sample invitations: one for an invited member of the Pro organization, who has
+   * no account yet, and one for a person who has one (ADR-001).
+   */
+  const sampleInvitations = new Map(
+    [
+      { ...sampleAuth.invitation, personId: undefined },
+      sampleAuth.accountInvitation,
+    ].flatMap(({ token, organizationId, personId }) => {
+      const binding = db.bindings.findFirst((q) =>
+        q.where({
+          organizationId,
+          status: "invited",
+          ...(personId === undefined ? {} : { personId }),
+        })
+      )
+      return binding ? [[token, binding.id] as const] : []
     })
   )
 
-  const organizationName = () =>
-    db.organizations.findFirst((q) =>
-      q.where({ id: sampleAuth.invitation.organizationId })
-    )?.name ?? ""
+  const organizationName = (id: string) =>
+    db.organizations.findFirst((q) => q.where({ id }))?.name ?? ""
 
   const openInvitation = (token: string) => {
-    if (token !== sampleAuth.invitation.token || !invited) return null
-    // Read again: accepting changes both records.
+    const bindingId = sampleInvitations.get(token)
+    if (bindingId === undefined) return null
+    // Read again: accepting changes the records.
     const binding = db.bindings.findFirst((q) =>
-      q.where({ id: invited.id, status: "invited" })
+      q.where({ id: bindingId, status: "invited" })
     )
-    const person = db.people.findFirst((q) => q.where({ id: invited.personId }))
-    return binding && person ? { binding, person } : null
+    const person =
+      binding && db.people.findFirst((q) => q.where({ id: binding.personId }))
+    if (!binding || !person || binding.scope === "platform") return null
+    return { binding, person, existing: person.accountStatus === "active" }
   }
+
+  const activate = (bindingId: string) =>
+    db.bindings.update((q) => q.where({ id: bindingId }), {
+      data(draft) {
+        draft.status = "active"
+      },
+    })
 
   return [
     handle(signIn, ({ email, password }) => {
@@ -219,19 +240,22 @@ export function authHandlers(
       if (token === sampleAuth.invitation.expiredToken) {
         return {
           status: "expired" as const,
-          organizationName: organizationName(),
+          organizationName: organizationName(
+            sampleAuth.invitation.organizationId
+          ),
         }
       }
       const invitation = openInvitation(token)
       if (!invitation) return problem("not_found")
-      const { binding, person } = invitation
+      const { binding, person, existing } = invitation
       return {
         status: "open" as const,
-        organizationName: organizationName(),
+        organizationName: organizationName(binding.organizationId),
         role: invitationRole.parse(
           binding.scope === "member" ? "member" : binding.role
         ),
         email: person.email,
+        account: existing ? ("existing" as const) : ("new" as const),
         firstName: person.firstName,
         lastName: person.lastName,
       }
@@ -239,7 +263,9 @@ export function authHandlers(
     handle(invitationAccept, async (input) => {
       const invitation = openInvitation(input.token)
       if (!invitation) return problem("not_found")
-      const { binding, person } = invitation
+      const { binding, person, existing } = invitation
+      // The account exists: it signs in and joins instead.
+      if (existing) return problem("conflict")
       await db.people.update((q) => q.where({ id: person.id }), {
         data(draft) {
           draft.firstName = input.firstName
@@ -247,13 +273,16 @@ export function authHandlers(
           draft.accountStatus = "active"
         },
       })
-      await db.bindings.update((q) => q.where({ id: binding.id }), {
-        data(draft) {
-          draft.status = "active"
-        },
-      })
+      await activate(binding.id)
       passwords.set(person.id, input.password)
       return enter(person.id)
+    }),
+    handle(invitationJoin, async ({ token }) => {
+      const invitation = openInvitation(token)
+      if (!invitation) return problem("not_found")
+      if (auth.get() !== invitation.person.id) return problem("forbidden")
+      await activate(invitation.binding.id)
+      return session()
     }),
 
     handle(notifyOrganization, () => ({})),

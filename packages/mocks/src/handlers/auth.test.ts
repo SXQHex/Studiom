@@ -3,6 +3,7 @@ import {
   googleSignIn,
   invitationAccept,
   invitationGet,
+  invitationJoin,
   mfaChallenge,
   mfaVerify,
   resendVerification,
@@ -221,6 +222,7 @@ describe("invitation", () => {
     )
     if (invitation.status !== "open") throw new Error("expected an open one")
     expect(invitation.role).toBe("member")
+    expect(invitation.account).toBe("new")
 
     const accept = {
       token,
@@ -240,5 +242,58 @@ describe("invitation", () => {
       { scope: "member", organizationId: "org_pro", status: "active" },
     ])
     expect((await call(invitationGet, { token })).status).toBe(404)
+  })
+
+  test("an account that exists signs in and joins, keeping its other bindings", async () => {
+    const {
+      token: accountToken,
+      organizationId,
+      personId,
+    } = sampleAuth.accountInvitation
+    mock.signIn(null)
+    const invitation = invitationGet.response.parse(
+      (await call(invitationGet, { token: accountToken })).body
+    )
+    if (invitation.status !== "open") throw new Error("expected an open one")
+    expect(invitation).toMatchObject({
+      account: "existing",
+      organizationName: "Nefes Yoga",
+      role: "member",
+    })
+    // No second account for the same address.
+    expect(
+      (
+        await call(invitationAccept, {
+          token: accountToken,
+          firstName: invitation.firstName,
+          lastName: invitation.lastName,
+          password: "Davetli-Uye-1",
+          acceptTerms: true,
+        })
+      ).status
+    ).toBe(409)
+
+    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
+      403
+    )
+    mock.signIn("per_mert")
+    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
+      403
+    )
+
+    mock.signIn(personId)
+    const before = sessionCurrent.response.parse(
+      (await call(sessionCurrent, {})).body
+    )
+    const session = invitationJoin.response.parse(
+      (await call(invitationJoin, { token: accountToken })).body
+    )
+    expect(session.bindings).toHaveLength((before?.bindings.length ?? 0) + 1)
+    expect(session.bindings).toContainEqual(
+      expect.objectContaining({ organizationId, status: "active" })
+    )
+    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
+      404
+    )
   })
 })

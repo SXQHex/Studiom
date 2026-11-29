@@ -51,8 +51,12 @@
     "title": "Forgot your password?"
   },
   "invite": {
+    "accountHint": "This address already has an account. Sign in to accept the invitation.",
     "emailHint": "The address the invitation was sent to.",
     "hint": "{{organization}} invited you as {{role}}.",
+    "joinHint": "The invitation is added to this account. Your other organizations stay as they are.",
+    "otherAccount": "The invitation went to this address. You are signed in as {{email}}.",
+    "otherSignIn": "Sign in with this address",
     "roles": {
       "assistant": "Assistant instructor",
       "centerManager": "Center manager",
@@ -76,6 +80,7 @@
     "google": "Sign in with Google",
     "googleUnknown": "No account uses this Google account. Create an account first.",
     "hint": "Enter your email below to sign in to your account.",
+    "inviteHint": "Sign in to your account to accept the invitation.",
     "noAccount": "No account yet?",
     "signUp": "Create an account",
     "submit": "Login",
