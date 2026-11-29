@@ -79,6 +79,7 @@ const organizationModules = [
       "overview",
       "profile",
       "centers",
+      "applications",
       "team",
       "security",
       "billing",

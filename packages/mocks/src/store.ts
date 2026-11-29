@@ -31,6 +31,7 @@ import { booking, session } from "@workspace/contracts/schedule"
 import type { z } from "zod"
 
 import type { Dataset } from "./seed/generate"
+import { organizationAdminSchemas } from "./seed/organization-admin"
 
 /** One `@msw/data` collection per contract schema; records are validated on the way in. */
 function collection<Schema extends z.ZodType>(schema: Schema) {
@@ -77,6 +78,18 @@ export async function createDb(dataset: Dataset) {
     announcements: collection(announcement),
     // One record: the platform's defaults.
     platformSettings: collection(platformSettings),
+    // Yönetim › Organizasyon (T30, T32, T36–T38, T41).
+    workSchedules: collection(organizationAdminSchemas.workSchedules),
+    messageTemplates: collection(organizationAdminSchemas.messageTemplates),
+    reminderSettings: collection(organizationAdminSchemas.reminderSettings),
+    documents: collection(organizationAdminSchemas.documents),
+    policies: collection(organizationAdminSchemas.policies),
+    profiles: collection(organizationAdminSchemas.profiles),
+    securitySettings: collection(organizationAdminSchemas.securitySettings),
+    billingProfiles: collection(organizationAdminSchemas.billingProfiles),
+    ownership: collection(organizationAdminSchemas.ownership),
+    assignmentRequests: collection(organizationAdminSchemas.assignmentRequests),
+    applications: collection(organizationAdminSchemas.applications),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -105,6 +118,17 @@ export async function createDb(dataset: Dataset) {
     fill(db.platformAudit, dataset.platformAudit),
     fill(db.announcements, dataset.announcements),
     fill(db.platformSettings, dataset.platformSettings),
+    fill(db.workSchedules, dataset.workSchedules),
+    fill(db.messageTemplates, dataset.messageTemplates),
+    fill(db.reminderSettings, dataset.reminderSettings),
+    fill(db.documents, dataset.documents),
+    fill(db.policies, dataset.policies),
+    fill(db.profiles, dataset.profiles),
+    fill(db.securitySettings, dataset.securitySettings),
+    fill(db.billingProfiles, dataset.billingProfiles),
+    fill(db.ownership, dataset.ownership),
+    fill(db.assignmentRequests, dataset.assignmentRequests),
+    fill(db.applications, dataset.applications),
   ])
   return db
 }

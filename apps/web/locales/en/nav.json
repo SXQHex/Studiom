@@ -93,6 +93,7 @@
     },
     "organizations": {
       "pages": {
+        "applications": "Applications",
         "billing": "Subscription and invoices",
         "centers": "Centers",
         "overview": "Overview",

@@ -59,6 +59,9 @@ import {
 import { teamHandlers } from "./handlers/team"
 import { announcementHandlers } from "./handlers/announcements"
 import { settingsHandlers } from "./handlers/settings"
+import { createOrganizationAccess } from "./handlers/org-access"
+import { orgAdministrationHandlers } from "./handlers/org-administration"
+import { orgDefinitionHandlers } from "./handlers/org-definitions"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
 import { isActive } from "./rules/booking"
@@ -346,5 +349,19 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...teamHandlers(context, write, ids),
     ...announcementHandlers(context, write, ids),
     ...settingsHandlers(context, write, ids),
+    ...orgAdministrationHandlers(
+      context,
+      lookups,
+      createOrganizationAccess(context),
+      write,
+      ids
+    ),
+    ...orgDefinitionHandlers(
+      context,
+      lookups,
+      createOrganizationAccess(context),
+      write,
+      ids
+    ),
   ]
 }

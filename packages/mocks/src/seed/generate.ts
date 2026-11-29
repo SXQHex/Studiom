@@ -63,9 +63,14 @@ import {
   type TemplateSeed,
 } from "./catalog"
 import { addMinutes, localTimeToUtc, localToday } from "./clock"
+import {
+  emptyOrganizationAdmin,
+  seedOrganizationAdmin,
+  type OrganizationAdminDataset,
+} from "./organization-admin"
 
 /** Every record of the mock world. The store loads it; tests check it. */
-export interface Dataset {
+export interface Dataset extends OrganizationAdminDataset {
   plans: Plan[]
   organizations: Organization[]
   centers: Center[]
@@ -157,6 +162,7 @@ export function generateDataset({
     ],
     supportTickets: [],
     supportSessions: [],
+    ...emptyOrganizationAdmin(),
   }
 
   const counters = new Map<string, number>()
@@ -468,6 +474,25 @@ export function generateDataset({
       requestedAt: daysAgo(asked.daysAgo),
     })
   }
+
+  Object.assign(
+    data,
+    seedOrganizationAdmin({
+      now,
+      organizations: data.organizations,
+      centerIds: (organizationId) =>
+        data.centers
+          .filter((c) => c.organizationId === organizationId)
+          .map((c) => c.id),
+      members: (organizationId) =>
+        data.bindings.filter(
+          (b) =>
+            b.scope === "member" &&
+            b.organizationId === organizationId &&
+            b.status === "active"
+        ).length,
+    })
+  )
 
   return data
 
