@@ -64,5 +64,6 @@ export const ruleReason = z.enum([
   "support_active",
   "support_ended",
   "support_read_only",
+  "last_owner",
 ])
 export type RuleReason = z.infer<typeof ruleReason>

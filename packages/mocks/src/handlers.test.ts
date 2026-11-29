@@ -13,6 +13,10 @@ import {
   supportTicketsList,
   organizationCreate,
   platformAuditList,
+  platformMemberInvite,
+  platformMemberRemove,
+  platformMemberRoleChange,
+  platformTeamList,
   planReleasesList,
   planVersionPublish,
   organizationResume,
@@ -562,4 +566,87 @@ test("the platform audit log keeps what the team did, and not what was refused",
   )
   expect(only.items.length).toBeGreaterThan(0)
   expect(only.items.every((e) => e.action === "support_start")).toBe(true)
+})
+
+test("only the platform owner changes the team, and the last owner stays", async () => {
+  const team = async () =>
+    platformTeamList.response.parse(
+      await (await call(platformTeamList, {})).json()
+    ).items
+  signIn("per_selin")
+  const seeded = await team()
+  expect(seeded.map((m) => [m.name, m.role])).toEqual([
+    ["Deniz Aydın", "platform_owner"],
+    ["Selin Koç", "platform_manager"],
+  ])
+  const byManager = await call(platformMemberInvite, {
+    firstName: "Ali",
+    lastName: "Can",
+    email: "ali.can@example.com",
+    role: "platform_manager",
+  })
+  expect(byManager.status).toBe(403)
+
+  signIn("per_deniz")
+  const invited = platformMemberInvite.response.parse(
+    await (
+      await call(platformMemberInvite, {
+        firstName: "Ali",
+        lastName: "Can",
+        email: "Ali.Can@example.com",
+        role: "platform_manager",
+      })
+    ).json()
+  )
+  expect(invited).toMatchObject({
+    status: "invited",
+    email: "ali.can@example.com",
+  })
+  const again = await call(platformMemberInvite, {
+    firstName: "Ali",
+    lastName: "Can",
+    email: "ali.can@example.com",
+    role: "platform_owner",
+  })
+  expect(await again.json()).toMatchObject({ reason: "already_member" })
+
+  const owner = seeded[0]
+  const demote = await call(platformMemberRoleChange, {
+    bindingId: owner?.bindingId,
+    role: "platform_manager",
+  })
+  expect(await demote.json()).toMatchObject({ reason: "last_owner" })
+  const remove = await call(platformMemberRemove, {
+    bindingId: owner?.bindingId,
+  })
+  expect(await remove.json()).toMatchObject({ reason: "last_owner" })
+
+  // With a second active owner, the first may step down.
+  const selin = seeded[1]
+  await call(platformMemberRoleChange, {
+    bindingId: selin?.bindingId,
+    role: "platform_owner",
+  })
+  const stepDown = platformMemberRoleChange.response.parse(
+    await (
+      await call(platformMemberRoleChange, {
+        bindingId: owner?.bindingId,
+        role: "platform_manager",
+      })
+    ).json()
+  )
+  expect(stepDown.role).toBe("platform_manager")
+  // Back as it was, for the tests after this one.
+  signIn("per_selin")
+  await call(platformMemberRoleChange, {
+    bindingId: owner?.bindingId,
+    role: "platform_owner",
+  })
+  signIn("per_deniz")
+  await call(platformMemberRoleChange, {
+    bindingId: selin?.bindingId,
+    role: "platform_manager",
+  })
+  await call(platformMemberRemove, { bindingId: invited.bindingId })
+  expect(await team()).toHaveLength(2)
 })

@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse, noInput } from "./operation"
 import { center, organization } from "./organization"
-import { binding } from "./person"
+import { binding, platformRole } from "./person"
 import { limit, limitKey, plan, planFeature, planId } from "./plan"
 import { id, money, utcDateTime } from "./primitives"
 
@@ -337,6 +337,9 @@ export const platformAuditAction = z.enum([
   "plan_publish",
   "support_start",
   "support_elevate",
+  "team_invite",
+  "team_role_change",
+  "team_remove",
 ])
 export type PlatformAuditAction = z.infer<typeof platformAuditAction>
 
@@ -360,3 +363,56 @@ export const platformAuditList = defineOperation("platform_audit_list_v1", {
   request: z.object({ action: platformAuditAction.optional() }),
   response: listResponse(platformAuditEntry),
 })
+
+/** One person of the platform team, by their platform binding. */
+export const platformMember = z.object({
+  bindingId: id,
+  personId: id,
+  name: z.string().min(1),
+  email: z.email(),
+  role: platformRole,
+  /** Invited: the person has no account yet and opens it from the invitation. */
+  status: z.enum(["active", "invited"]),
+  since: utcDateTime,
+})
+export type PlatformMember = z.infer<typeof platformMember>
+
+export const platformTeamList = defineOperation("platform_team_list_v1", {
+  request: noInput,
+  response: listResponse(platformMember),
+})
+
+/**
+ * Adds a person to the platform team; the platform owner's alone. A known e-mail
+ * binds that account (one person, one account); a new one is invited.
+ */
+export const platformMemberInvite = defineOperation(
+  "platform_member_invite_v1",
+  {
+    request: z.object({
+      firstName: z.string().trim().min(1),
+      lastName: z.string().trim().min(1),
+      email: z.email(),
+      role: platformRole,
+    }),
+    response: platformMember,
+  }
+)
+
+/** The team keeps at least one active owner: the last one is not demoted. */
+export const platformMemberRoleChange = defineOperation(
+  "platform_member_role_change_v1",
+  {
+    request: z.object({ bindingId: id, role: platformRole }),
+    response: platformMember,
+  }
+)
+
+/** The team keeps at least one active owner: the last one is not removed. */
+export const platformMemberRemove = defineOperation(
+  "platform_member_remove_v1",
+  {
+    request: z.object({ bindingId: id }),
+    response: z.object({ bindingId: id }),
+  }
+)
