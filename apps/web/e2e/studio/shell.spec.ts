@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { closeMenu, isPhone, menu, showMenu, signIn } from "../support/sign-in"
+import { isPhone, menu, showMenu, signIn } from "../support/sign-in"
 
 const pro = "Pro sahibi (Ritim)"
 const starter = "Starter sahibi (Nefes Yoga)"
@@ -15,12 +15,13 @@ test("modules and their pages lead to one address each", async ({ page }) => {
     .getByRole("link", { name: "Bekleme listeleri" })
     .click()
   await expect(
-    menu(page, "Sayfalar").getByRole("link", { name: "Bekleme listeleri" })
-  ).toHaveAttribute("aria-current", "page")
-  await closeMenu(page)
-  await expect(
     page.getByRole("heading", { level: 1, name: "Bekleme listeleri" })
   ).toBeVisible()
+  await showMenu(page)
+  await expect(
+    menu(page, "Sayfalar").getByRole("link", { name: "Bekleme listeleri" })
+  ).toHaveAttribute("aria-current", "page")
+  if (isPhone(page)) await page.keyboard.press("Escape")
   // One click is one history entry.
   await page.goBack()
   await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
@@ -112,11 +113,14 @@ test("a phone keeps the Yönetim menu in a drawer, with no bars", async ({
   await menu(page, "Sayfalar")
     .getByRole("link", { name: "Etkinlikler" })
     .click()
+  // The drawer stays for the page choice and closes once a page is chosen.
   await expect(page).toHaveURL(/\/program\/events$/)
-  await closeMenu(page)
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Etkinlikler" })
-  ).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeHidden()
+  // A module with one page closes it at once.
+  await showMenu(page)
+  await menu(page, "Modüller").getByRole("link", { name: "Bugün" }).click()
+  await expect(page).toHaveURL(/\/today\//)
+  await expect(page.getByRole("dialog")).toBeHidden()
 })
 
 test("the phone bar keeps the current module in sight", async ({ page }) => {

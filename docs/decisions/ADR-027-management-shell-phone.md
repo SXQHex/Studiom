@@ -15,10 +15,10 @@ Yönetim kabuğunda sekiz modül ve kırktan fazla sayfa vardır. Telefondaki al
 ## Karar
 
 - **Yönetim kabuğunda telefon görünümü, daraltılmış masaüstü görünümüdür.** Alt çubuk, sayfa satırı ve telefona özel düğme yoktur.
-- Kenar çubuğu dar ekranda gizlidir ve üst banttaki düğmeyle açılır; bu, shadcn `sidebar` bileşeninin kendi davranışıdır. Üstüne telefona özel davranış yazılmaz (depo sahibi).
+- Kenar çubuğu dar ekranda gizlidir ve üst banttaki düğmeyle açılır; bu, shadcn `sidebar` bileşeninin kendi davranışıdır. Tek ek davranış: açılan menü sayfa seçilince kendiliğinden kapanır (depo sahibi).
 - Platform ve Ben kabukları telefonda ADR-002'deki gibi kalır.
 
 ## Sonuçlar
 
-- Açılan menü sayfa seçilince kendiliğinden kapanmaz; dışına dokunulur.
+- Birden çok sayfalı modül seçilince menü açık kalır, sayfa seçilince kapanır. Tek sayfalı modül menüyü hemen kapatır.
 - Merkez seçimi ve "Kullanıcı değiştir" masaüstündeki yerlerindedir: menünün başında ve sol alt köşesinde.

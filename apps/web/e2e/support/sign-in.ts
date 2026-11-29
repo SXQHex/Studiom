@@ -35,13 +35,6 @@ export async function showMenu(page: Page) {
   await expect(modules).toBeVisible()
 }
 
-/** Closes the phone drawer, which stays open over the page until dismissed. */
-export async function closeMenu(page: Page) {
-  if (!isPhone(page)) return
-  await page.keyboard.press("Escape")
-  await expect(page.getByRole("dialog")).toBeHidden()
-}
-
 /** The visible menu: the sidebar on a desktop, the bars or the drawer on a phone. */
 export function menu(page: Page, name: "Modüller" | "Sayfalar") {
   return page.getByRole("navigation", { name })
