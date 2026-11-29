@@ -44,6 +44,7 @@ import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/ten
 import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
 import { Route as ManagementCenterPeopleInboxRouteImport } from './routes/management/center/people/inbox'
 import { Route as ManagementCenterPeopleMembersRouteImport } from './routes/management/center/people/members'
+import { Route as ManagementCenterProgramCalendarRouteImport } from './routes/management/center/program/calendar'
 import { Route as ManagementCenterProgramPrivateRequestsRouteImport } from './routes/management/center/program/privateRequests'
 import { Route as ManagementCenterProgramWaitlistsRouteImport } from './routes/management/center/program/waitlists'
 import { Route as ManagementCenterTodayTodayRouteImport } from './routes/management/center/today/today'
@@ -236,6 +237,12 @@ const ManagementCenterPeopleMembersRoute =
     path: '/center/people/members',
     getParentRoute: () => ManagementRoute,
   } as any)
+const ManagementCenterProgramCalendarRoute =
+  ManagementCenterProgramCalendarRouteImport.update({
+    id: '/center/program/calendar',
+    path: '/center/program/calendar',
+    getParentRoute: () => ManagementRoute,
+  } as any)
 const ManagementCenterProgramPrivateRequestsRoute =
   ManagementCenterProgramPrivateRequestsRouteImport.update({
     id: '/center/program/privateRequests',
@@ -309,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
   '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
   '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
@@ -352,6 +360,7 @@ export interface FileRoutesByTo {
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
   '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
   '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
@@ -396,6 +405,7 @@ export interface FileRoutesById {
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
   '/management/center/people/inbox': typeof ManagementCenterPeopleInboxRoute
   '/management/center/people/members': typeof ManagementCenterPeopleMembersRoute
+  '/management/center/program/calendar': typeof ManagementCenterProgramCalendarRoute
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
@@ -441,6 +451,7 @@ export interface FileRouteTypes {
     | '/management/$group/$module/$page'
     | '/management/center/people/inbox'
     | '/management/center/people/members'
+    | '/management/center/program/calendar'
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/management/$group/$module/$page'
     | '/management/center/people/inbox'
     | '/management/center/people/members'
+    | '/management/center/program/calendar'
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
@@ -527,6 +539,7 @@ export interface FileRouteTypes {
     | '/management/$group/$module/$page'
     | '/management/center/people/inbox'
     | '/management/center/people/members'
+    | '/management/center/program/calendar'
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
@@ -800,6 +813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementCenterPeopleMembersRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/management/center/program/calendar': {
+      id: '/management/center/program/calendar'
+      path: '/center/program/calendar'
+      fullPath: '/management/center/program/calendar'
+      preLoaderRoute: typeof ManagementCenterProgramCalendarRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/management/center/program/privateRequests': {
       id: '/management/center/program/privateRequests'
       path: '/center/program/privateRequests'
@@ -850,6 +870,7 @@ interface ManagementRouteChildren {
   ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
   ManagementCenterPeopleInboxRoute: typeof ManagementCenterPeopleInboxRoute
   ManagementCenterPeopleMembersRoute: typeof ManagementCenterPeopleMembersRoute
+  ManagementCenterProgramCalendarRoute: typeof ManagementCenterProgramCalendarRoute
   ManagementCenterProgramPrivateRequestsRoute: typeof ManagementCenterProgramPrivateRequestsRoute
   ManagementCenterProgramWaitlistsRoute: typeof ManagementCenterProgramWaitlistsRoute
   ManagementCenterTodayTodayRoute: typeof ManagementCenterTodayTodayRoute
@@ -862,6 +883,7 @@ const ManagementRouteChildren: ManagementRouteChildren = {
   ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
   ManagementCenterPeopleInboxRoute: ManagementCenterPeopleInboxRoute,
   ManagementCenterPeopleMembersRoute: ManagementCenterPeopleMembersRoute,
+  ManagementCenterProgramCalendarRoute: ManagementCenterProgramCalendarRoute,
   ManagementCenterProgramPrivateRequestsRoute:
     ManagementCenterProgramPrivateRequestsRoute,
   ManagementCenterProgramWaitlistsRoute: ManagementCenterProgramWaitlistsRoute,

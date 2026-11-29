@@ -33,6 +33,33 @@ export default interface Resources {
         "waitlisted": "Sırada"
       }
     },
+    "calendar": {
+      "add": "Seans ekle",
+      "allInstructors": "Tüm eğitmenler",
+      "allRooms": "Tüm salonlar",
+      "changes_one": "{{count}} seans değişti, henüz kaydedilmedi.",
+      "changes_other": "{{count}} seans değişti, henüz kaydedilmedi.",
+      "clash": "Salon dolu",
+      "clashing_one": "{{count}} seans aynı salonda başka bir seansla çakışıyor. Çakışma bitene kadar kaydedilemez.",
+      "clashing_other": "{{count}} seans aynı salonda başka bir seansla çakışıyor. Çakışma bitene kadar kaydedilemez.",
+      "day": "Gün",
+      "description": "Seansı sürükleyerek gün ve saatini değiştir, değişiklikleri tek seferde kaydet.",
+      "draft": "Taslak",
+      "draftKey": "Taslak (kaydedilmedi)",
+      "failed_one": "{{count}} değişiklik kaydedilemedi.",
+      "failed_other": "{{count}} değişiklik kaydedilemedi.",
+      "hint": "Alt kenardan çekerek süreyi değiştir. Saatler 15 dakikalık adımlarla değişir.",
+      "instructor": "Eğitmen",
+      "next": "Sonraki",
+      "previous": "Önceki",
+      "room": "Salon",
+      "save": "Kaydet",
+      "today": "Bugün",
+      "undo": "Geri al",
+      "unsaved": "Kaydedilmemiş değişiklikler",
+      "view": "Görünüm",
+      "week": "Hafta"
+    },
     "detail": {
       "cancel": "Seansı iptal et",
       "cancelConfirm": "İptal et",

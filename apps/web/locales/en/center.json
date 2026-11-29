@@ -31,6 +31,33 @@
       "waitlisted": "Waiting"
     }
   },
+  "calendar": {
+    "add": "Add session",
+    "allInstructors": "All instructors",
+    "allRooms": "All rooms",
+    "changes_one": "{{count}} session changed and is not saved yet.",
+    "changes_other": "{{count}} sessions changed and are not saved yet.",
+    "clash": "Room taken",
+    "clashing_one": "{{count}} session overlaps another session in the same room. It cannot be saved until the overlap is gone.",
+    "clashing_other": "{{count}} sessions overlap another session in the same room. They cannot be saved until the overlap is gone.",
+    "day": "Day",
+    "description": "Drag a session to change its day and time, then save every change at once.",
+    "draft": "Draft",
+    "draftKey": "Draft (not saved)",
+    "failed_one": "{{count}} change could not be saved.",
+    "failed_other": "{{count}} changes could not be saved.",
+    "hint": "Drag the bottom edge to change the length. Times move in 15 minute steps.",
+    "instructor": "Instructor",
+    "next": "Next",
+    "previous": "Previous",
+    "room": "Room",
+    "save": "Save",
+    "today": "Today",
+    "undo": "Undo",
+    "unsaved": "Unsaved changes",
+    "view": "View",
+    "week": "Week"
+  },
   "detail": {
     "cancel": "Cancel session",
     "cancelConfirm": "Cancel session",

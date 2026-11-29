@@ -138,7 +138,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T15: `features/sessions`: görünümler ve sorgular
 
 - [x] Seans sorguları: merkeze, kişiye ve eğitmene göre.
-- [ ] Görünümler: `SessionCard`, `SessionList` ve role göre eylem yuvaları olan seans detayı.
+- [x] Görünümler: `SessionCard`, `SessionList` ve role göre eylem yuvaları olan seans detayı. Detay sayfası katılımcı bölümlerini rotadan yuva olarak alır; özellik başka özelliğin sayfasını içe aktarmaz (dependency-cruiser).
 - [x] Düzenleme kapsamlı tekrar modeli: yalnız bu / bu ve sonrakiler / tümü.
 
 **Bağımlılık:** T10 · **Boyut:** M
@@ -146,26 +146,26 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T16: `features/bookings`: rezervasyon, iptal ve yoklama
 
 - [x] Rezervasyon, iptal, bekleme listesine girme (yetenekle açılır), "Kura katıl", yer seçimi, rol dengesi.
-- [ ] "X aldı" kaydını tutan yoklama bileşeni.
+- [x] "X aldı" kaydını tutan yoklama bileşeni. Seans bittikten sonra her işaret düzeltmedir ve gerekçe ister.
 
 **Bağımlılık:** T15 · **Boyut:** M
 
 ### T17: `features/people`: liste, profil ve arama
 
-- [ ] Arama öncelikli ve sayfalı `PersonTable`. `readOnly` kipi olan `PersonProfile`. Davet durumu.
+- [x] Arama öncelikli ve sayfalı `PersonTable`. `readOnly` kipi olan `PersonProfile`. Davet durumu.
 
 **Bağımlılık:** T10 · **Boyut:** M
 
 ### T18: Merkez › Bugün
 
-- [ ] Pano: şimdi çizgili zaman akışı, sıradaki seans paneli, bekleyen işler listesi. Dört durum.
+- [x] Pano: şimdi çizgili zaman akışı, sıradaki seans paneli, bekleyen işler listesi (yoklama, talepler, bekleme listeleri, gelen kutusu). Dört durum.
 
 **Bağımlılık:** T12, T15 · **Boyut:** M
 
 ### T19: Merkez › Program › Takvim
 
-- [ ] Hafta ve gün takvimi; salon ve eğitmen filtreleri. Sürükleme ve boyutlandırma; klavyeyle taşıma yerine seans düzenleme formu (ADR-018). Taslak ve kaydet çubuğu.
-- [ ] Koşullu seçenekleri olan seans oluşturma ve düzenleme formu (TanStack Form + Zod).
+- [x] Hafta ve gün takvimi; salon ve eğitmen filtreleri. Sürükleme ve boyutlandırma; klavyeyle taşıma yerine seans düzenleme formu (ADR-018). Taslak ve kaydet çubuğu. Aynı salonda çakışan taslak kaydedilmez. Telefon gün görünümüyle açılır. FullCalendar 7 monarch teması, değişkenleri `src/app/calendar.css` içinde tokenlara bağlı. Gün görünümünde salon başına yan yana sütun yerine salon filtresi kullanıldı (çizimdeki gibi); salonlar arası sürükleme ileride.
+- [x] Koşullu seçenekleri olan seans oluşturma ve düzenleme formu (TanStack Form + Zod). Mock `sessions_create_v1`: haftalık seri, salon/eğitmen çakışması, geçmiş tarih reddi.
 - Ön deneme bulguları (2026-11-28, Mac, salon başına 8 seans):
   - İlk çizim 3 / 6 / 10 salonda Chromium'da 123 / 146 / 158 ms, 4 kat yavaş işlemcide 393 / 469 / 545 ms, WebKit'te 189 / 179 / 203 ms. Gün değişimi 105 ms altında.
   - Salonlar arası sürükleme Chromium ve WebKit'te çalıştı. Fazla saat ekseni `slotHeaderInnerClass: "invisible !w-0 !min-w-0 !px-0 overflow-hidden"` ile gizlenir. Koyu tema `colorScheme` seçeneğiyle verilir; tema değişkenleri tokenlara bağlanmalıdır.
@@ -176,27 +176,27 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T20: Merkez › Program › Seans detayı
 
-- [ ] Katılımcılar, yoklama, bekleme listesi, kapasite, gerekçeli iptal.
+- [x] Katılımcılar, yoklama, bekleme listesi, kapasite, gerekçeli iptal.
 
 **Bağımlılık:** T16, T19 · **Boyut:** M
 
 ### T21: Merkez › Program › Özel seans talepleri ve Bekleme listeleri
 
-- [ ] Talep listesi: kabul et, öner, reddet.
-- [ ] Bekleme listesi sayfası (Pro ve üzeri) ve süreli yer teklifi.
+- [x] Talep listesi: kabul et, öner, reddet. Mock `private_requests_*` ve `packages/contracts/src/desk.ts`.
+- [x] Bekleme listesi sayfası (Pro ve üzeri) ve süreli yer teklifi. Teklif seans başlangıcını geçmez.
 
 **Bağımlılık:** T16 · **Boyut:** M
 
 ### T22: Merkez › Kişiler › Üyeler ve üye profili
 
-- [ ] Davet eylemleri ve filtresi olan üye listesi.
-- [ ] Profil: haklar, rezervasyon ve yoklama geçmişi, borç, belgeler.
+- [x] Davet eylemleri ve filtresi olan üye listesi.
+- [x] Profil: haklar, rezervasyon ve yoklama geçmişi, borç, belgeler. Belgeler mock'ta sabit üç metin; gerçek sürümler T32'de.
 
 **Bağımlılık:** T17 · **Boyut:** M
 
 ### T23: Merkez › Kişiler › Gelen kutusu
 
-- [ ] İleti listesi, detay ve arşiv. Referans çizimdeki boş durumlar kullanılır.
+- [x] İleti listesi, detay ve arşiv. Referans çizimdeki boş durumlar kullanılır. Açılan ileti okundu sayılır; yanıt e-posta istemcisinde açılır.
 
 **Bağımlılık:** T12 · **Boyut:** S
 
