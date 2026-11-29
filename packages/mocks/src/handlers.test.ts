@@ -12,6 +12,7 @@ import {
   supportSessionStart,
   supportTicketsList,
   organizationCreate,
+  platformAuditList,
   planReleasesList,
   planVersionPublish,
   organizationResume,
@@ -524,4 +525,41 @@ test("support opens a tenant read only; only the platform owner opens writing", 
   // Two seeded sessions and the two above, which every one is kept.
   expect(log.total).toBe(4)
   expect(log.items.filter((s) => s.endedAt === null)).toEqual([])
+})
+
+test("the platform audit log keeps what the team did, and not what was refused", async () => {
+  const log = async () =>
+    platformAuditList.response.parse(
+      await (await call(platformAuditList, {})).json()
+    ).items
+  signIn("per_selin")
+  const seeded = await log()
+  expect(seeded.map((e) => e.action)).toEqual(
+    expect.arrayContaining([
+      "organization_suspend",
+      "support_start",
+      "plan_publish",
+    ])
+  )
+  await call(organizationSuspend, {
+    organizationId: "org_trial",
+    reason: "Denetim kaydı denemesi",
+  })
+  // Refused: already suspended. No second line.
+  await call(organizationSuspend, { organizationId: "org_trial", reason: "x" })
+  const after = await log()
+  expect(after).toHaveLength(seeded.length + 1)
+  // Tests pin the clock, so lines tie on time: find this one by its reason.
+  expect(
+    after.find((e) => e.detail === "Denetim kaydı denemesi")
+  ).toMatchObject({
+    action: "organization_suspend",
+    actorName: "Selin Koç",
+    organizationName: "Akış Pilates",
+  })
+  const only = platformAuditList.response.parse(
+    await (await call(platformAuditList, { action: "support_start" })).json()
+  )
+  expect(only.items.length).toBeGreaterThan(0)
+  expect(only.items.every((e) => e.action === "support_start")).toBe(true)
 })

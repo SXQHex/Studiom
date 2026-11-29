@@ -18,6 +18,7 @@ import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
 import {
   planReleasesList,
   setupRequestsList,
+  platformAuditList,
   supportSessionsList,
   supportTicketsList,
   subscriptionsList,
@@ -214,6 +215,12 @@ export function createHandlers(context: MockContext): RequestHandler[] {
         { orderBy: { openedAt: "desc" } }
       )
     ),
+    list(platformAuditList, ({ action }) =>
+      db.platformAudit.findMany(
+        (q) => q.where(action === undefined ? {} : { action }),
+        { orderBy: { at: "desc" } }
+      )
+    ),
     list(supportSessionsList, () =>
       db.supportSessions.findMany(undefined, {
         orderBy: { startedAt: "desc" },
@@ -331,7 +338,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...peopleHandlers(context, lookups, write, ids),
     ...financeHandlers(context, lookups, write, ids),
     ...platformHandlers(context, lookups, write, ids),
-    ...subscriptionHandlers(context, write),
+    ...subscriptionHandlers(context, write, ids),
     ...supportHandlers(context, write, ids),
   ]
 }

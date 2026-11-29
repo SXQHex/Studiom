@@ -26,6 +26,7 @@ import {
   type MockContext,
   type WriteQueue,
 } from "./respond"
+import { createPlatformAudit } from "./platform-audit"
 
 const minuteMs = 60_000
 
@@ -148,6 +149,7 @@ export function supportHandlers(
   ids: Ids
 ) {
   const { db, auth, now } = context
+  const record = createPlatformAudit(context, ids)
   const operator = () => {
     const personId = auth.get()
     const person = personId
@@ -209,6 +211,7 @@ export function supportHandlers(
           ).toISOString(),
           endedAt: null,
         })
+        await record("support_start", organizationId, reason)
         return { session, binding: supportBindingOf(session, by.person.id) }
       })
     ),
@@ -232,6 +235,7 @@ export function supportHandlers(
             },
           }
         )
+        await record("support_elevate", session.organizationId, reason)
         return updated ?? problem("internal")
       })
     ),

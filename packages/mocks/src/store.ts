@@ -18,6 +18,7 @@ import { plan } from "@workspace/contracts/plan"
 import {
   planRelease,
   supportSession,
+  platformAuditEntry,
   supportTicket,
   setupRequest,
   subscription,
@@ -70,6 +71,7 @@ export async function createDb(dataset: Dataset) {
     planReleases: collection(planRelease),
     supportTickets: collection(supportTicket),
     supportSessions: collection(supportSession),
+    platformAudit: collection(platformAuditEntry),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -95,6 +97,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.planReleases, dataset.planReleases),
     fill(db.supportTickets, dataset.supportTickets),
     fill(db.supportSessions, dataset.supportSessions),
+    fill(db.platformAudit, dataset.platformAudit),
   ])
   return db
 }

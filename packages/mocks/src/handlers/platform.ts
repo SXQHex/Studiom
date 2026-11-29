@@ -12,6 +12,7 @@ import type { Organization } from "@workspace/contracts/organization"
 
 import { organizationUsage } from "../usage"
 import type { Lookups } from "./lookups"
+import { createPlatformAudit } from "./platform-audit"
 import {
   handle,
   problem,
@@ -92,6 +93,7 @@ export function platformHandlers(
 ) {
   const { db, auth, now } = context
   const tenantOf = createTenantOf(context, lookups)
+  const record = createPlatformAudit(context, ids)
   const organizationOf = (organizationId: string) =>
     db.organizations.findFirst((q) => q.where({ id: organizationId }))
   const signedInName = () => {
@@ -215,6 +217,7 @@ export function platformHandlers(
           if (setupRequestId !== undefined) {
             db.setupRequests.delete((q) => q.where({ id: setupRequestId }))
           }
+          await record("organization_create", organization.id, address)
           return tenantOf(organization) ?? problem("internal")
         })
     ),
@@ -243,6 +246,7 @@ export function platformHandlers(
             },
           }
         )
+        await record("organization_suspend", organizationId, reason)
         return (updated && tenantOf(updated)) ?? problem("internal")
       })
     ),
@@ -264,17 +268,21 @@ export function platformHandlers(
             },
           }
         )
+        await record("organization_resume", organizationId, null)
         return (updated && tenantOf(updated)) ?? problem("internal")
       })
     ),
 
-    handle(ownerInviteResend, ({ organizationId }) => {
-      const organization = organizationOf(organizationId)
-      const tenant = organization ? tenantOf(organization) : null
-      if (!tenant) return problem("not_found")
-      if (tenant.owner.status !== "invited") return refuse("not_invited")
-      return { email: tenant.owner.email }
-    }),
+    handle(ownerInviteResend, ({ organizationId }) =>
+      write(async () => {
+        const organization = organizationOf(organizationId)
+        const tenant = organization ? tenantOf(organization) : null
+        if (!tenant) return problem("not_found")
+        if (tenant.owner.status !== "invited") return refuse("not_invited")
+        await record("owner_invite_resend", organizationId, tenant.owner.email)
+        return { email: tenant.owner.email }
+      })
+    ),
 
     handle(tenantNoteAdd, ({ organizationId, body }) =>
       write(async () => {

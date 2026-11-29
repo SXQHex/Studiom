@@ -29,6 +29,7 @@ import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
   PlanRelease,
+  PlatformAuditEntry,
   SupportSession,
   SupportTicket,
   SetupRequest,
@@ -83,6 +84,7 @@ export interface Dataset {
   suspensions: Suspension[]
   setupRequests: SetupRequest[]
   planReleases: PlanRelease[]
+  platformAudit: PlatformAuditEntry[]
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
 }
@@ -135,6 +137,7 @@ export function generateDataset({
     suspensions: [],
     setupRequests: [],
     planReleases: [],
+    platformAudit: [],
     supportTickets: [],
     supportSessions: [],
   }
@@ -345,6 +348,54 @@ export function generateDataset({
       byName: `${by.firstName} ${by.lastName}`,
       at: daysAgo(held.daysAgo),
       previousStatus: held.previousStatus,
+    })
+  }
+
+  // The platform audit log starts with what the seeds above already did.
+  const audit = (entry: Omit<PlatformAuditEntry, "id" | "days">) => {
+    data.platformAudit.push({ id: nextId("pau"), days: null, ...entry })
+  }
+  for (const release of planReleaseSeeds) {
+    const by = namedPeople[release.by]
+    audit({
+      at: daysAgo(release.daysAgo),
+      actorName: `${by.firstName} ${by.lastName}`,
+      action: "plan_publish",
+      organizationId: null,
+      organizationName: null,
+      detail: `${
+        data.plans.find((p) => p.id === release.planId)?.name ?? release.planId
+      } v${release.version}: ${release.note}`,
+    })
+  }
+  for (const visit of data.supportSessions) {
+    audit({
+      at: visit.startedAt,
+      actorName: visit.operatorName,
+      action: "support_start",
+      organizationId: visit.organizationId,
+      organizationName: visit.organizationName,
+      detail: visit.reason,
+    })
+    if (visit.writeReason !== null) {
+      audit({
+        at: visit.startedAt,
+        actorName: visit.operatorName,
+        action: "support_elevate",
+        organizationId: visit.organizationId,
+        organizationName: visit.organizationName,
+        detail: visit.writeReason,
+      })
+    }
+  }
+  for (const held of data.suspensions) {
+    audit({
+      at: held.at,
+      actorName: held.byName,
+      action: "organization_suspend",
+      organizationId: held.organizationId,
+      organizationName: organizationName(held.organizationId),
+      detail: held.reason,
     })
   }
 

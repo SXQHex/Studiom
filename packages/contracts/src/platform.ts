@@ -324,3 +324,39 @@ export const supportSessionEnd = defineOperation("support_session_end_v1", {
   request: z.object({ sessionId: id }),
   response: supportSession,
 })
+
+/** What the platform team did; each one leaves a line in the platform audit log. */
+export const platformAuditAction = z.enum([
+  "organization_create",
+  "organization_suspend",
+  "organization_resume",
+  "owner_invite_resend",
+  "trial_extend",
+  "grace_grant",
+  "plan_change",
+  "plan_publish",
+  "support_start",
+  "support_elevate",
+])
+export type PlatformAuditAction = z.infer<typeof platformAuditAction>
+
+/** One line of the platform audit log: who did what, to which organization. */
+export const platformAuditEntry = z.object({
+  id,
+  at: utcDateTime,
+  actorName: z.string().min(1),
+  action: platformAuditAction,
+  organizationId: id.nullable(),
+  organizationName: z.string().nullable(),
+  /** The reason, note or address the person wrote, or the plan they chose. */
+  detail: z.string().nullable(),
+  /** Days given, for a trial extension or grace. */
+  days: z.number().int().positive().nullable(),
+})
+export type PlatformAuditEntry = z.infer<typeof platformAuditEntry>
+
+/** The platform audit log, newest first. */
+export const platformAuditList = defineOperation("platform_audit_list_v1", {
+  request: z.object({ action: platformAuditAction.optional() }),
+  response: listResponse(platformAuditEntry),
+})

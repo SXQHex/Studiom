@@ -11,10 +11,12 @@ import {
 import { limitKeys, type Plan } from "@workspace/contracts/plan"
 
 import type { MockDb } from "../store"
+import { createPlatformAudit } from "./platform-audit"
 import {
   handle,
   problem,
   refuse,
+  type Ids,
   type MockContext,
   type WriteQueue,
 } from "./respond"
@@ -56,8 +58,13 @@ export function subscriptionRowOf(
  * Plan changes and trial extensions show their result; who may make them, the
  * proration and the invoice are the backend's (ADR-024).
  */
-export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
+export function subscriptionHandlers(
+  context: MockContext,
+  write: WriteQueue,
+  ids: Ids
+) {
   const { db, now, auth } = context
+  const record = createPlatformAudit(context, ids)
   const subscriptionOf = (organizationId: string) =>
     db.subscriptions.findFirst((q) => q.where({ organizationId }))
 
@@ -94,6 +101,7 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
             draft.planVersion = plan.version
           },
         })
+        await record("plan_change", organizationId, plan.name)
         return (
           (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
         )
@@ -121,13 +129,14 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
             draft.trialEndsAt = ends
           },
         })
+        await record("trial_extend", organizationId, null, days)
         return (
           (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
         )
       })
     ),
 
-    handle(subscriptionGraceGrant, ({ organizationId, days }) =>
+    handle(subscriptionGraceGrant, ({ organizationId, days, reason }) =>
       write(async () => {
         const current = subscriptionOf(organizationId)
         if (!current) return problem("not_found")
@@ -151,6 +160,7 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
             },
           }
         )
+        await record("grace_grant", organizationId, reason, days)
         return (
           (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
         )
@@ -189,6 +199,11 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
           byName: `${by.firstName} ${by.lastName}`,
           note: input.note,
         })
+        await record(
+          "plan_publish",
+          null,
+          `${next.name} v${next.version}: ${input.note}`
+        )
         return next
       })
     ),
