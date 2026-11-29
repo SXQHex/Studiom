@@ -53,6 +53,52 @@
     "suspended": "Suspended",
     "trial": "Trial"
   },
+  "subscriptions": {
+    "all": "All",
+    "changeFailed": "The change could not be saved. Try again.",
+    "changePlan": "Change plan",
+    "changePlanText": "New plan and billing cycle for {{name}}.",
+    "changeWhen": "The plan changes now. The new price applies from the next period.",
+    "columns": {
+      "cycle": "Billing cycle",
+      "organization": "Organization",
+      "periodEnds": "Period ends",
+      "plan": "Plan",
+      "price": "Price",
+      "status": "Status"
+    },
+    "cycle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "description": "Each organization's plan, billing cycle and period end.",
+    "empty": "No subscription found",
+    "extendBy": "Extend by",
+    "extendTrial": "Extend trial",
+    "extendTrialText": "The trial of {{name}} ends on {{date}}.",
+    "filter": "By status",
+    "impact": "Effect of the change",
+    "newPlan": "New plan",
+    "newTrialEnd": "New end: {{date}}",
+    "openOrganization": "Open organization",
+    "overLimit": "{{limit}} {{used}}, new limit {{max}}. The excess stays read-only.",
+    "ownerOnly": "Plan changes are made by the platform owner.",
+    "pastDueText": "Payment failed. The organization is suspended.",
+    "per": {
+      "monthly": "/mo",
+      "yearly": "/yr"
+    },
+    "periodEnds": "Period ends",
+    "started": "Started",
+    "status": {
+      "active": "Active",
+      "past_due": "Past due",
+      "trialing": "Trial"
+    },
+    "trialEnds": "Trial ends"
+  },
   "tenant": {
     "account": "Account",
     "addNote": "Add note",

@@ -53,6 +53,52 @@
     "suspended": "Askıda",
     "trial": "Deneme"
   },
+  "subscriptions": {
+    "all": "Tümü",
+    "changeFailed": "Değişiklik kaydedilemedi. Tekrar dene.",
+    "changePlan": "Planı değiştir",
+    "changePlanText": "{{name}} için yeni plan ve ödeme dönemi.",
+    "changeWhen": "Plan hemen değişir. Yeni tutar sonraki dönemden alınır.",
+    "columns": {
+      "cycle": "Ödeme dönemi",
+      "organization": "Organizasyon",
+      "periodEnds": "Dönem sonu",
+      "plan": "Plan",
+      "price": "Tutar",
+      "status": "Durum"
+    },
+    "cycle": {
+      "monthly": "Aylık",
+      "yearly": "Yıllık"
+    },
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "description": "Her organizasyonun planı, ödeme dönemi ve dönem sonu.",
+    "empty": "Abonelik bulunamadı",
+    "extendBy": "Uzatma",
+    "extendTrial": "Denemeyi uzat",
+    "extendTrialText": "{{name}} denemesi {{date}} tarihinde bitiyor.",
+    "filter": "Duruma göre",
+    "impact": "Değişikliğin etkisi",
+    "newPlan": "Yeni plan",
+    "newTrialEnd": "Yeni bitiş: {{date}}",
+    "openOrganization": "Organizasyonu aç",
+    "overLimit": "{{limit}} {{used}}, yeni limit {{max}}. Fazlası salt okunur kalır.",
+    "ownerOnly": "Plan değişikliğini platform sahibi yapar.",
+    "pastDueText": "Ödeme alınamadı. Organizasyon askıda.",
+    "per": {
+      "monthly": "/ay",
+      "yearly": "/yıl"
+    },
+    "periodEnds": "Dönem sonu",
+    "started": "Başlangıç",
+    "status": {
+      "active": "Aktif",
+      "past_due": "Ödeme gecikti",
+      "trialing": "Deneme"
+    },
+    "trialEnds": "Deneme bitişi"
+  },
   "tenant": {
     "account": "Hesap",
     "addNote": "Notu ekle",

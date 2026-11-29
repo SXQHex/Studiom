@@ -390,7 +390,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T45: Platform › Abonelik › Abonelikler
 
-- [ ] Liste ve detay. Plan değişikliği (sadece Sahip). Deneme süresini uzatma.
+- [x] Liste ve detay. Plan değişikliği (sadece Sahip). Deneme süresini uzatma.
 
 **Bağımlılık:** T44 · **Boyut:** S
 
