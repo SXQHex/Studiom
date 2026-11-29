@@ -43,6 +43,32 @@ test("the owner invites a manager, makes them an owner, and cannot leave the tea
   await expect(table.getByRole("rowheader")).toHaveCount(2)
 })
 
+test("an owner who leaves the team leaves the Platform shell too", async ({
+  page,
+}) => {
+  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await page.goto("/platform/system/team")
+  const table = page.getByRole("grid", { name: "Platform ekibi" })
+
+  await table.getByRole("row", { name: /Selin Koç/ }).click()
+  const selin = page.getByRole("dialog", { name: "Selin Koç" })
+  await selin.getByRole("radio", { name: "Platform sahibi" }).click()
+  await selin.getByRole("button", { name: "Rolü kaydet" }).click()
+  await expect(table.getByRole("row", { name: /Selin Koç/ })).toContainText(
+    "Platform sahibi"
+  )
+  await page.keyboard.press("Escape")
+  await expect(selin).toBeHidden()
+
+  await table.getByRole("row", { name: /Deniz Aydın/ }).click()
+  const deniz = page.getByRole("dialog", { name: "Deniz Aydın" })
+  await deniz.getByRole("button", { name: "Ekipten çıkar" }).click()
+  const remove = page.getByRole("dialog", { name: "Ekipten çıkarılsın mı?" })
+  await remove.getByRole("button", { name: "Ekipten çıkar" }).click()
+  // Another of the person's shells opens instead.
+  await expect(page).not.toHaveURL(/\/platform/)
+})
+
 test("a manager sees the team but changes nothing", async ({ page }) => {
   await signIn(page, "Platform yöneticisi", "platform")
   await page.goto("/platform/system/team")
