@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { axeViolations } from "../support/axe"
+import { axeViolations, sheetSettled } from "../support/axe"
 import { signIn } from "../support/sign-in"
 
 test("subscriptions and their side panel have no WCAG 2.2 AA violations", async ({
@@ -14,6 +14,6 @@ test("subscriptions and their side panel have no WCAG 2.2 AA violations", async 
   await page.getByRole("row", { name: /Akış Pilates/ }).click()
   await expect(page.getByRole("dialog", { name: "Akış Pilates" })).toBeVisible()
   // Half-faded text during the opening animation is not what people read.
-  await expect(page.locator("[data-entering]")).toHaveCount(0)
+  await sheetSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })
