@@ -7,10 +7,10 @@ const starter = "Starter sahibi (Nefes Yoga)"
 const staff = "Personel, resepsiyon (Ritim)"
 
 test("modules and their pages lead to one address each", async ({ page }) => {
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
-  await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
+  await expect(page).toHaveURL(/\/management\/center\/program\/calendar$/)
   await menu(page, "Sayfalar")
     .getByRole("link", { name: "Bekleme listeleri" })
     .click()
@@ -24,11 +24,11 @@ test("modules and their pages lead to one address each", async ({ page }) => {
   if (isPhone(page)) await page.keyboard.press("Escape")
   // One click is one history entry.
   await page.goBack()
-  await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
+  await expect(page).toHaveURL(/\/management\/center\/program\/calendar$/)
 })
 
 test("a plan hides what it does not include", async ({ page }) => {
-  await signIn(page, starter, "studio")
+  await signIn(page, starter, "management")
   await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
   await expect(
@@ -42,7 +42,7 @@ test("a plan hides what it does not include", async ({ page }) => {
     menu(page, "Modüller").getByRole("link", { name: "Gözetim" })
   ).toHaveCount(0)
 
-  await page.goto("/studio/center/program/waitlists")
+  await page.goto("/management/center/program/waitlists")
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -52,7 +52,7 @@ test("a plan hides what it does not include", async ({ page }) => {
 })
 
 test("staff open only the modules their manager chose", async ({ page }) => {
-  await signIn(page, staff, "studio")
+  await signIn(page, staff, "management")
   await showMenu(page)
   await expect(
     menu(page, "Modüller").getByRole("link", { name: "Satış" })
@@ -61,14 +61,14 @@ test("staff open only the modules their manager chose", async ({ page }) => {
     menu(page, "Modüller").getByRole("link", { name: "Merkez" })
   ).toHaveCount(0)
 
-  await page.goto("/studio/center/center/team")
+  await page.goto("/management/center/centers/team")
   await expect(
     page.getByRole("heading", {
       level: 1,
       name: "Bu sayfaya erişimin yok",
     })
   ).toBeVisible()
-  await page.goto("/studio/center/center/nothing")
+  await page.goto("/management/center/centers/nothing")
   await expect(
     page.getByRole("heading", { level: 1, name: "Sayfa bulunamadı" })
   ).toBeVisible()
@@ -76,7 +76,7 @@ test("staff open only the modules their manager chose", async ({ page }) => {
 
 test("the desktop panel collapses to the icon rail", async ({ page }) => {
   test.skip(isPhone(page), "Phones have no sidebar")
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
   const pageLink = menu(page, "Sayfalar").getByRole("link", { name: "Takvim" })
   await expect(pageLink).toBeVisible()
@@ -97,7 +97,7 @@ test("the desktop panel collapses to the icon rail", async ({ page }) => {
 
 test("icon only modules show their name on hover", async ({ page }) => {
   test.skip(isPhone(page), "Phones show the names under the icons")
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   await menu(page, "Modüller").getByRole("link", { name: "Satış" }).hover()
   await expect(page.getByRole("tooltip")).toHaveText("Satış")
 })
@@ -106,7 +106,7 @@ test("a phone keeps the Yönetim menu in a drawer, with no bars", async ({
   page,
 }) => {
   test.skip(!isPhone(page), "Desktops show the sidebar")
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   await expect(page.getByRole("navigation", { name: "Modüller" })).toBeHidden()
   await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
@@ -138,7 +138,7 @@ test("the phone bar keeps the current module in sight", async ({ page }) => {
 test("theme and contrast are chosen in the header and kept", async ({
   page,
 }) => {
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   const html = page.locator("html")
   await page.getByRole("button", { name: "Tema" }).click()
   await page.getByRole("menuitemradio", { name: "Açık" }).click()
@@ -152,7 +152,7 @@ test("theme and contrast are chosen in the header and kept", async ({
 })
 
 test("the bell opens the notification panel", async ({ page }) => {
-  await signIn(page, pro, "studio")
+  await signIn(page, pro, "management")
   await page.getByRole("button", { name: "Bildirimler" }).click()
   const panel = page.getByRole("dialog")
   await expect(panel).toContainText("Yeni bildirim yok")

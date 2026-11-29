@@ -53,7 +53,7 @@ export function PageSearch({
       })
     } else {
       void navigate({
-        to: "/studio/$group/$module/$page",
+        to: "/management/$group/$module/$page",
         params: { group, module, page },
       })
     }

@@ -70,10 +70,10 @@ export function AppShell({
   const label = useNavLabel()
   const router = useRouter()
   const navigate = useNavigate()
-  const { subtitle, centerName, studios, activeBindingId, shells } = data
+  const { subtitle, centerName, workspaces, activeBindingId, shells } = data
   const [searching, setSearching] = useState(false)
   const params = useParams({ strict: false })
-  const group = params.group ?? (shell === "studio" ? undefined : shell)
+  const group = params.group ?? (shell === "management" ? undefined : shell)
   const current = modules.find(
     (m) => m.group === group && m.id === params.module
   )
@@ -110,18 +110,18 @@ export function AppShell({
             : `${current.group}.${current.id}.${currentPage}`
         )
       : shellName
-  const studio = shell === "platform" ? "Studiom" : subtitle
+  const title = shell === "platform" ? "Studiom" : subtitle
   const detail =
-    shell === "studio" ? (centerName ?? t("allCenters")) : shellName
+    shell === "management" ? (centerName ?? t("allCenters")) : shellName
   const manage = data.selection?.groups.organization
     ? {
         label: t("manageCenters"),
         onAction: () =>
           void navigate({
-            to: "/studio/$group/$module/$page",
+            to: "/management/$group/$module/$page",
             params: {
               group: "organization",
-              module: "organization",
+              module: "organizations",
               page: "centers",
             },
           }),
@@ -129,28 +129,28 @@ export function AppShell({
     : undefined
   const centerMenu: TeamMenuProps = {
     groups:
-      shell === "studio"
-        ? centerGroups(studios, {
+      shell === "management"
+        ? centerGroups(workspaces, {
             center: t("center"),
             organizationWide: t("organizationWide"),
           })
         : [],
     activeId: activeBindingId ?? undefined,
-    manage: shell === "studio" ? manage : undefined,
+    manage: shell === "management" ? manage : undefined,
     onSelect: (id) => {
       const chosen = data.context.bindings.find((b) => b.id === id)
       const from = data.selection?.active
       if (!chosen) return
       rememberBinding(chosen)
       void router.invalidate().then(async () => {
-        // The open page may not exist in the other studio.
+        // The open page may not exist in the other organization.
         if (
           from &&
           "organizationId" in from &&
           "organizationId" in chosen &&
           from.organizationId !== chosen.organizationId
         ) {
-          await navigate({ to: "/studio" })
+          await navigate({ to: "/management" })
         }
       })
     },
@@ -158,15 +158,15 @@ export function AppShell({
   const switcher = (
     <TeamSwitcher
       {...centerMenu}
-      current={{ name: studio, logo: initials(studio), detail }}
+      current={{ name: title, logo: initials(title), detail }}
     />
   )
-  // Yönetim has one navigation at every width, its sidebar (ADR-026); the other
+  // Yönetim has one navigation at every width, its sidebar (ADR-027); the other
   // shells have bars on a phone (ADR-002).
-  const phoneBars = shell !== "studio"
+  const phoneBars = shell !== "management"
 
   // A tenant sees its organization's own name in the head and the breadcrumb.
-  const placeName = shell === "studio" ? subtitle : shellName
+  const placeName = shell === "management" ? subtitle : shellName
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen()} style={sidebarWidth}>

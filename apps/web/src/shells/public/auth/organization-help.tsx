@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { notifyStudio } from "@workspace/contracts/auth"
+import { notifyOrganization } from "@workspace/contracts/auth"
 import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
@@ -10,11 +10,17 @@ import { callOperation } from "@/api/client"
 import { AuthLayout } from "./auth-layout"
 import { AuthMessage } from "./auth-message"
 
-/** A way in is closed and only the studio can open it again. */
-export function StudioHelp({ title, hint }: { title: string; hint: string }) {
+/** A way in is closed and only the organization can open it again. */
+export function OrganizationHelp({
+  title,
+  hint,
+}: {
+  title: string
+  hint: string
+}) {
   const { t } = useTranslation("public-auth")
   const notify = useMutation({
-    mutationFn: () => callOperation(notifyStudio, {}),
+    mutationFn: () => callOperation(notifyOrganization, {}),
   })
 
   return (

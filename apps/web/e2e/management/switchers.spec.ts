@@ -20,7 +20,7 @@ test("the switcher lists the shell names and leads to another shell", async ({
     "Ben",
   ])
   await page.getByRole("menuitem", { name: "Yönetim" }).click()
-  await expect(page).toHaveURL(/\/studio\//)
+  await expect(page).toHaveURL(/\/management\//)
   await expect(
     header(page).getByRole("button", { name: "Yönetim", exact: true })
   ).toBeVisible()
@@ -56,7 +56,7 @@ const cornered = async (page: Page) => {
 test("switching user sits in the bottom start corner", async ({ page }) => {
   await signIn(page, "Platform yöneticisi", "platform")
   await cornered(page)
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   await showMenu(page)
   await cornered(page)
 })
@@ -64,19 +64,19 @@ test("switching user sits in the bottom start corner", async ({ page }) => {
 test("the center menu lists the centers and leads to their page", async ({
   page,
 }) => {
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   // At the head of the panel, which a phone opens as a drawer.
   await showMenu(page)
-  await visibleButton(page, /Ritim Kadıköy/).click()
-  await expect(
-    page.getByRole("menuitem", { name: "Ritim Kadıköy" })
-  ).toBeVisible()
+  await visibleButton(page, /Kadıköy/).click()
+  await expect(page.getByRole("menuitem", { name: "Kadıköy" })).toBeVisible()
   await page.getByRole("menuitem", { name: "Merkezleri yönet" }).click()
-  await expect(page).toHaveURL(/\/studio\/organization\/organization\/centers$/)
+  await expect(page).toHaveURL(
+    /\/management\/organization\/organizations\/centers$/
+  )
 })
 
 test("the search window goes to a page", async ({ page }) => {
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   if (isPhone(page)) await page.keyboard.press("Control+k")
   else await page.getByRole("textbox", { name: "Sayfalarda ara" }).click()
   const dialog = page.getByRole("dialog", { name: "Sayfalarda ara" })
@@ -84,12 +84,12 @@ test("the search window goes to a page", async ({ page }) => {
   await page.keyboard.type("bekleme")
   await expect(dialog.getByRole("menuitem")).toHaveCount(1)
   await dialog.getByRole("menuitem", { name: "Bekleme listeleri" }).click()
-  await expect(page).toHaveURL(/\/studio\/center\/program\/waitlists$/)
+  await expect(page).toHaveURL(/\/management\/center\/program\/waitlists$/)
   await expect(dialog).toBeHidden()
 })
 
 test("Control+K opens and closes the search window", async ({ page }) => {
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   // The shortcut also works while a menu entry has the focus.
   await showMenu(page)
   const entry = menu(page, "Modüller").getByRole("link", { name: "Program" })

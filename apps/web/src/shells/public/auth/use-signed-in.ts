@@ -21,7 +21,7 @@ export function useSignedIn() {
     const binding =
       lastUsedBinding(session.bindings) ?? session.bindings[0] ?? null
     if (binding) rememberBinding(binding)
-    // Someone without a studio has nothing to open yet (ADR-022).
+    // Someone without an organization has nothing to open yet (ADR-022).
     await navigate({
       to: binding ? `/${shellOf(binding)}` : "/auth/no-access",
     })

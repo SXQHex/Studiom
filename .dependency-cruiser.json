@@ -26,13 +26,13 @@
       }
     },
     {
-      "name": "studio-module-isolated",
-      "comment": "ADR-006: a Studio module (studio/<group>/<module>) imports neither sibling modules nor the other group.",
+      "name": "management-module-isolated",
+      "comment": "ADR-006: a management shell module (management/<group>/<module>) imports neither sibling modules nor the other group.",
       "severity": "error",
-      "from": { "path": "^apps/web/src/shells/studio/([^/]+)/([^/]+)/" },
+      "from": { "path": "^apps/web/src/shells/management/([^/]+)/([^/]+)/" },
       "to": {
-        "path": "^apps/web/src/shells/studio/",
-        "pathNot": "^apps/web/src/shells/studio/$1/$2/"
+        "path": "^apps/web/src/shells/management/",
+        "pathNot": "^apps/web/src/shells/management/$1/$2/"
       }
     },
     {

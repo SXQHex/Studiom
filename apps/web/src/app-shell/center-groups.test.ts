@@ -1,7 +1,7 @@
 import type { Center, Organization } from "@workspace/contracts/organization"
 import { expect, test } from "vitest"
 
-import type { StudioWorkspace } from "@/domain/bindings/workspaces"
+import type { Workspace } from "@/domain/bindings/workspaces"
 
 import { centerGroups } from "./center-groups"
 
@@ -37,7 +37,7 @@ const base = {
   createdAt: "2026-01-01T00:00:00.000Z",
 }
 
-const withCenter: StudioWorkspace = {
+const withCenter: Workspace = {
   organization: organization("a", "Ada Dans"),
   management: null,
   centers: [
@@ -56,7 +56,7 @@ const withCenter: StudioWorkspace = {
   ],
 }
 
-const managedOnly: StudioWorkspace = {
+const managedOnly: Workspace = {
   organization: organization("b", "Bora Yoga"),
   management: {
     ...base,
@@ -68,7 +68,7 @@ const managedOnly: StudioWorkspace = {
   centers: [],
 }
 
-test("one studio lists its centers under one heading", () => {
+test("one organization lists its centers under one heading", () => {
   expect(centerGroups([withCenter], labels)).toEqual([
     {
       label: "Merkez",
@@ -79,7 +79,7 @@ test("one studio lists its centers under one heading", () => {
   expect(centerGroups([managedOnly], labels)).toEqual([])
 })
 
-test("several studios are headings; a managed one is a single row", () => {
+test("several organizations are headings; a managed one is a single row", () => {
   const groups = centerGroups([withCenter, managedOnly], labels)
   expect(groups.map((g) => g.label)).toEqual(["Ada Dans", "Bora Yoga"])
   expect(groups[1]?.teams).toEqual([

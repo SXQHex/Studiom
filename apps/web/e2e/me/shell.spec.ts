@@ -22,9 +22,9 @@ test("only instructors see Talepler", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("a member has no Studio shell", async ({ page }) => {
+test("a member has no management shell", async ({ page }) => {
   await signIn(page, "Üye, iki organizasyonda", "me")
-  await page.goto("/studio")
+  await page.goto("/management")
   await expect(
     page.getByRole("heading", { level: 1, name: "Bu alana erişimin yok" })
   ).toBeVisible()

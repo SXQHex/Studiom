@@ -208,14 +208,14 @@ describe("second factor", () => {
 describe("invitation", () => {
   const { token, expiredToken } = sampleAuth.invitation
 
-  test("an old link says which studio to ask", async () => {
+  test("an old link says which organization to ask", async () => {
     const answer = invitationGet.response.parse(
       (await call(invitationGet, { token: expiredToken })).body
     )
     expect(answer.status).toBe("expired")
   })
 
-  test("accepting opens the account in that studio, once", async () => {
+  test("accepting opens the account in that organization, once", async () => {
     const invitation = invitationGet.response.parse(
       (await call(invitationGet, { token })).body
     )

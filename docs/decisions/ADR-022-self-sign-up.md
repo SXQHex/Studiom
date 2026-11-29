@@ -21,7 +21,7 @@ Az kullanılsa da bir kişinin davet beklemeden hesap açabilmesi gerekiyor. Den
 - **Yeni parola kuralı:** en az 8 karakter; büyük harf, küçük harf ve rakam. Kayıt, parola yenileme ve davette aynıdır. Girişte parola kuralı denetlenmez.
 - **Dış sağlayıcı Google'dır.** Bloklardaki GitHub düğmesinin yerine [Google markalama kurallarına](https://developers.google.com/identity/branding-guidelines) uyan düğme gelir.
 - **"Google ile kayıt ol" yeni hesap açar.** "Google ile giriş yap" yalnız var olan hesaba girer (ADR-004).
-- **Bağı olmayan hesap "Erişimin yok" ekranına düşer** (`auth/no-access`). Stüdyo bağı yalnız davetle oluşur.
+- **Bağı olmayan hesap "Erişimin yok" ekranına düşer** (`auth/no-access`). Organizasyon bağı yalnız davetle oluşur.
 - **İkinci doğrulama:** Platform hesabı parolayla girerken kod ister (`auth/mfa`). Platform kabuğu her oturumda kodu yeniden ister (`auth/step-up`, ADR-001). Beş hatalı kod denemeyi bitirir.
 - **Giriş yüzeyinin formları** bloklar gibi tarayıcının kendi form ve doğrulama özelliklerini kullanır. [ADR-018](ADR-018-tech-stack.md)'in form seçimi (TanStack Form) geçerlidir; paket ilk form yerine ilk karmaşık formda, seans formunda eklenir.
 - **Parola bağlantısı** 30 dakika geçerlidir ve bir kez kullanılır. Parola değişince oturumlar kapanır. **Davet** 7 gün geçerlidir.

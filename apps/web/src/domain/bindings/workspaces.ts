@@ -6,8 +6,8 @@ type BindingOf<Scope extends Binding["scope"]> = Extract<
   { scope: Scope }
 >
 
-/** A studio the person manages or works in, with the centers they work in. */
-export interface StudioWorkspace {
+/** An organization the person manages or works in, with the centers they work in. */
+export interface Workspace {
   organization: Organization
   /** The organization itself; null for someone who only works in its centers. */
   management: BindingOf<"organization"> | null
@@ -17,12 +17,12 @@ export interface StudioWorkspace {
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "tr")
 
-/** The studios of the switcher (ADR-001), each with its centers, by name. */
-export function studiosOf(
+/** The organizations of the switcher (ADR-001), each with its centers, by name. */
+export function workspacesOf(
   bindings: readonly Binding[],
   organizations: readonly Organization[],
   centers: readonly Center[]
-): StudioWorkspace[] {
+): Workspace[] {
   const active = bindings.filter((b) => b.status === "active")
   return organizations.toSorted(byName).flatMap((organization) => {
     const own = active.filter(

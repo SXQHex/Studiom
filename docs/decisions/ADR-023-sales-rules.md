@@ -29,7 +29,7 @@ ADR-003 personele modülün tamamını açar. Para işlemlerinde bu fazla geniş
 - **Paket değişikliği** satış yetkisi ister ve Pro ve üzerindedir. Eski paket kapanır, ileri tarihli rezervasyonları iptal olur, yenisi bugün başlar.
   - Eski paketin ödenip kullanılmayan tutarı (iade hesabıyla aynı) yeni fiyattan düşülür. Artan tutar üyenin **alacağı** olarak kalır.
   - Alacak, aynı merkezde üyenin bir borcundan düşülebilir; bu tahsilat yetkisi ister.
-  - İadesi kapalı bir paketten tutar artıyorsa kararı **merkez yöneticisi** verir. Varsayılan, artanın alacak olarak kalmasıdır. Yönetici gerekçe yazarak artanı stüdyoda bırakabilir (istisna kaydı) ya da değişikliği yapmaz.
+  - İadesi kapalı bir paketten tutar artıyorsa kararı **merkez yöneticisi** verir. Varsayılan, artanın alacak olarak kalmasıdır. Yönetici gerekçe yazarak artanı organizasyonda bırakabilir (istisna kaydı) ya da değişikliği yapmaz.
   - Kapanan paketin tüm hakları ve onlardan doğanlar (rezervasyon, bekleme listesi, dondurma) iptal olur.
   - Yöneticinin düzelttiği borç paket kapanırken korunur. Sınırsız pakette dondurulan günler kullanım sayılmaz.
 - **Yazabilen okur:** Bir konuda yazma yetkisi olan o konuyu okuyabilir. İstisnaları organizasyon rolleri her merkez için, merkez yöneticisi kendi merkezi için, satış ya da iade yetkili personel kendi merkezinde yazabildiği türler için görür.

@@ -8,7 +8,7 @@
 > Bu depo ve içindeki her şey (kaynak kod, tasarımlar, belgeler, veriler ve varlıklar) mülkiyete tabidir ve gizlidir. Hiçbir lisans verilmemiştir. Hak sahibinin önceden yazılı izni olmadan, herhangi bir amaçla, tamamen ya da kısmen kopyalanamaz, çoğaltılamaz, değiştirilemez, dağıtılamaz, yayımlanamaz, alt lisanslanamaz, satılamaz ve kullanılamaz.
 > **Otomatik erişim yasaktır.** İçeriğin kazınması, taranması, dizine eklenmesi, aynalanması; yapay zekâ veya makine öğrenmesi modellerinin, ajanlarının ya da veri kümelerinin eğitiminde, ince ayarında, değerlendirilmesinde veya istemlerinde kullanılması açıkça yasaktır.
 
-Dans, yoga ve pilates stüdyoları için çok kiracılı yönetim platformunun frontend'i.
+Dans, yoga ve pilates organizasyonları için çok kiracılı yönetim platformunun frontend'i.
 
 Belgeler için başlangıç noktası: [`docs/README.md`](docs/README.md).
 

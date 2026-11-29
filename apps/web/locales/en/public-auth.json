@@ -52,7 +52,7 @@
   },
   "invite": {
     "emailHint": "The address the invitation was sent to.",
-    "hint": "{{studio}} invited you as {{role}}.",
+    "hint": "{{organization}} invited you as {{role}}.",
     "roles": {
       "assistant": "Assistant instructor",
       "centerManager": "Center manager",

@@ -15,7 +15,7 @@ import { useSidebar } from "@workspace/ui/lib/sidebar-context"
 import { Building2Icon, CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
-/** A row of the menu: a center, or a studio managed as a whole. */
+/** A row of the menu: a center, or an organization managed as a whole. */
 interface Team {
   id: string
   name: string
@@ -82,7 +82,7 @@ function TeamMenu({ groups, activeId, onSelect, manage }: TeamMenuProps) {
   )
 }
 
-/** The block's switcher at the head of the page panel: the studio and the center. */
+/** The block's switcher at the head of the page panel: the organization and the center. */
 export function TeamSwitcher({
   current,
   ...menu
