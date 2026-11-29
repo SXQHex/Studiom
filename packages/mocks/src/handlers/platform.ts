@@ -13,6 +13,7 @@ import type { Organization } from "@workspace/contracts/organization"
 import { organizationUsage } from "../usage"
 import type { Lookups } from "./lookups"
 import { createPlatformAudit } from "./platform-audit"
+import { settingsOf } from "./settings"
 import {
   handle,
   problem,
@@ -22,8 +23,6 @@ import {
   type WriteQueue,
 } from "./respond"
 
-/** Length of a new organization's trial; a platform setting later (T47). */
-const trialDays = 14
 const dayMs = 86_400_000
 
 /** Reads of the Platform shell. Who may read them is the backend's to check (ADR-024). */
@@ -184,7 +183,9 @@ export function platformHandlers(
             status: start,
             trialEndsAt:
               start === "trial"
-                ? new Date(now().getTime() + trialDays * dayMs).toISOString()
+                ? new Date(
+                    now().getTime() + settingsOf(db).trialDays * dayMs
+                  ).toISOString()
                 : null,
             ownerPersonId: person.id,
             setupCompleted: false,

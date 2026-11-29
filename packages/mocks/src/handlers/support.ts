@@ -17,13 +17,13 @@ import {
   supportSessionCurrent,
   supportSessionElevate,
   supportSessionEnd,
-  supportSessionMinutes,
   supportSessionStart,
   tenantNoteAdd,
   type SupportSession,
 } from "@workspace/contracts/platform"
 
 import type { MockDb } from "../store"
+import { settingsOf } from "./settings"
 import {
   handle,
   problem,
@@ -218,7 +218,8 @@ export function supportHandlers(
           ticketId: ticketId ?? null,
           startedAt: startedAt.toISOString(),
           expiresAt: new Date(
-            startedAt.getTime() + supportSessionMinutes * minuteMs
+            startedAt.getTime() +
+              settingsOf(db).supportSessionMinutes * minuteMs
           ).toISOString(),
           endedAt: null,
         })
