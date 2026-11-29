@@ -15,7 +15,7 @@ import {
 import { QueryState } from "@/components/layouts/query-state"
 import { can } from "@/features/capabilities/api/capabilities"
 import { capabilitiesQuery } from "@/features/capabilities/api/queries"
-import { useNow } from "@/lib/use-now"
+import { useTicker } from "@/lib/use-now"
 
 import { waitlistsQuery } from "../api/waitlists"
 import { AddParticipant } from "../components/add-participant"
@@ -49,7 +49,8 @@ export function SessionBookings({
   mode: "center" | "teacher"
 }) {
   const { t } = useTranslation("center")
-  const now = useNow()
+  // Ticks, so attendance opens at the start and asks for a reason after the end.
+  const now = new Date(useTicker(30_000))
   const { session, roster, counts } = detail
   const capabilities = useQuery(capabilitiesQuery(center.organizationId)).data
   const waitlistOn = capabilities ? can(capabilities, "waitlist") : false
