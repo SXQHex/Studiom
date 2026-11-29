@@ -48,19 +48,8 @@ import { Route as ManagementCenterProgramCalendarRouteImport } from './routes/ma
 import { Route as ManagementCenterProgramPrivateRequestsRouteImport } from './routes/management/center/program/privateRequests'
 import { Route as ManagementCenterProgramWaitlistsRouteImport } from './routes/management/center/program/waitlists'
 import { Route as ManagementCenterTodayTodayRouteImport } from './routes/management/center/today/today'
-import { Route as ManagementOrganizationDefinitionsDisciplinesRouteImport } from './routes/management/organization/definitions/disciplines'
-import { Route as ManagementOrganizationDefinitionsDocumentsRouteImport } from './routes/management/organization/definitions/documents'
-import { Route as ManagementOrganizationDefinitionsPoliciesRouteImport } from './routes/management/organization/definitions/policies'
-import { Route as ManagementOrganizationDefinitionsTemplatesRouteImport } from './routes/management/organization/definitions/templates'
-import { Route as ManagementOrganizationDefinitionsWorkScheduleRouteImport } from './routes/management/organization/definitions/workSchedule'
-import { Route as ManagementOrganizationOrganizationsApplicationsRouteImport } from './routes/management/organization/organizations/applications'
-import { Route as ManagementOrganizationOrganizationsBillingRouteImport } from './routes/management/organization/organizations/billing'
-import { Route as ManagementOrganizationOrganizationsCentersRouteImport } from './routes/management/organization/organizations/centers'
-import { Route as ManagementOrganizationOrganizationsOverviewRouteImport } from './routes/management/organization/organizations/overview'
-import { Route as ManagementOrganizationOrganizationsOwnershipRouteImport } from './routes/management/organization/organizations/ownership'
-import { Route as ManagementOrganizationOrganizationsProfileRouteImport } from './routes/management/organization/organizations/profile'
-import { Route as ManagementOrganizationOrganizationsSecurityRouteImport } from './routes/management/organization/organizations/security'
-import { Route as ManagementOrganizationOrganizationsTeamRouteImport } from './routes/management/organization/organizations/team'
+import { Route as ManagementOrganizationDefinitionsPageRouteImport } from './routes/management/organization/definitions/$page'
+import { Route as ManagementOrganizationOrganizationsPageRouteImport } from './routes/management/organization/organizations/$page'
 import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
 import { Route as ManagementCenterPeopleMembersPersonIdRouteImport } from './routes/management/center/people/members_.$personId'
 import { Route as ManagementCenterProgramSessionsSessionIdRouteImport } from './routes/management/center/program/sessions.$sessionId'
@@ -274,82 +263,16 @@ const ManagementCenterTodayTodayRoute =
     path: '/center/today/today',
     getParentRoute: () => ManagementRoute,
   } as any)
-const ManagementOrganizationDefinitionsDisciplinesRoute =
-  ManagementOrganizationDefinitionsDisciplinesRouteImport.update({
-    id: '/organization/definitions/disciplines',
-    path: '/organization/definitions/disciplines',
+const ManagementOrganizationDefinitionsPageRoute =
+  ManagementOrganizationDefinitionsPageRouteImport.update({
+    id: '/organization/definitions/$page',
+    path: '/organization/definitions/$page',
     getParentRoute: () => ManagementRoute,
   } as any)
-const ManagementOrganizationDefinitionsDocumentsRoute =
-  ManagementOrganizationDefinitionsDocumentsRouteImport.update({
-    id: '/organization/definitions/documents',
-    path: '/organization/definitions/documents',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationDefinitionsPoliciesRoute =
-  ManagementOrganizationDefinitionsPoliciesRouteImport.update({
-    id: '/organization/definitions/policies',
-    path: '/organization/definitions/policies',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationDefinitionsTemplatesRoute =
-  ManagementOrganizationDefinitionsTemplatesRouteImport.update({
-    id: '/organization/definitions/templates',
-    path: '/organization/definitions/templates',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationDefinitionsWorkScheduleRoute =
-  ManagementOrganizationDefinitionsWorkScheduleRouteImport.update({
-    id: '/organization/definitions/workSchedule',
-    path: '/organization/definitions/workSchedule',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsApplicationsRoute =
-  ManagementOrganizationOrganizationsApplicationsRouteImport.update({
-    id: '/organization/organizations/applications',
-    path: '/organization/organizations/applications',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsBillingRoute =
-  ManagementOrganizationOrganizationsBillingRouteImport.update({
-    id: '/organization/organizations/billing',
-    path: '/organization/organizations/billing',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsCentersRoute =
-  ManagementOrganizationOrganizationsCentersRouteImport.update({
-    id: '/organization/organizations/centers',
-    path: '/organization/organizations/centers',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsOverviewRoute =
-  ManagementOrganizationOrganizationsOverviewRouteImport.update({
-    id: '/organization/organizations/overview',
-    path: '/organization/organizations/overview',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsOwnershipRoute =
-  ManagementOrganizationOrganizationsOwnershipRouteImport.update({
-    id: '/organization/organizations/ownership',
-    path: '/organization/organizations/ownership',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsProfileRoute =
-  ManagementOrganizationOrganizationsProfileRouteImport.update({
-    id: '/organization/organizations/profile',
-    path: '/organization/organizations/profile',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsSecurityRoute =
-  ManagementOrganizationOrganizationsSecurityRouteImport.update({
-    id: '/organization/organizations/security',
-    path: '/organization/organizations/security',
-    getParentRoute: () => ManagementRoute,
-  } as any)
-const ManagementOrganizationOrganizationsTeamRoute =
-  ManagementOrganizationOrganizationsTeamRouteImport.update({
-    id: '/organization/organizations/team',
-    path: '/organization/organizations/team',
+const ManagementOrganizationOrganizationsPageRoute =
+  ManagementOrganizationOrganizationsPageRouteImport.update({
+    id: '/organization/organizations/$page',
+    path: '/organization/organizations/$page',
     getParentRoute: () => ManagementRoute,
   } as any)
 const PlatformTenantsOrganizationsOrganizationIdRoute =
@@ -411,19 +334,8 @@ export interface FileRoutesByFullPath {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
-  '/management/organization/definitions/disciplines': typeof ManagementOrganizationDefinitionsDisciplinesRoute
-  '/management/organization/definitions/documents': typeof ManagementOrganizationDefinitionsDocumentsRoute
-  '/management/organization/definitions/policies': typeof ManagementOrganizationDefinitionsPoliciesRoute
-  '/management/organization/definitions/templates': typeof ManagementOrganizationDefinitionsTemplatesRoute
-  '/management/organization/definitions/workSchedule': typeof ManagementOrganizationDefinitionsWorkScheduleRoute
-  '/management/organization/organizations/applications': typeof ManagementOrganizationOrganizationsApplicationsRoute
-  '/management/organization/organizations/billing': typeof ManagementOrganizationOrganizationsBillingRoute
-  '/management/organization/organizations/centers': typeof ManagementOrganizationOrganizationsCentersRoute
-  '/management/organization/organizations/overview': typeof ManagementOrganizationOrganizationsOverviewRoute
-  '/management/organization/organizations/ownership': typeof ManagementOrganizationOrganizationsOwnershipRoute
-  '/management/organization/organizations/profile': typeof ManagementOrganizationOrganizationsProfileRoute
-  '/management/organization/organizations/security': typeof ManagementOrganizationOrganizationsSecurityRoute
-  '/management/organization/organizations/team': typeof ManagementOrganizationOrganizationsTeamRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -468,19 +380,8 @@ export interface FileRoutesByTo {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
-  '/management/organization/definitions/disciplines': typeof ManagementOrganizationDefinitionsDisciplinesRoute
-  '/management/organization/definitions/documents': typeof ManagementOrganizationDefinitionsDocumentsRoute
-  '/management/organization/definitions/policies': typeof ManagementOrganizationDefinitionsPoliciesRoute
-  '/management/organization/definitions/templates': typeof ManagementOrganizationDefinitionsTemplatesRoute
-  '/management/organization/definitions/workSchedule': typeof ManagementOrganizationDefinitionsWorkScheduleRoute
-  '/management/organization/organizations/applications': typeof ManagementOrganizationOrganizationsApplicationsRoute
-  '/management/organization/organizations/billing': typeof ManagementOrganizationOrganizationsBillingRoute
-  '/management/organization/organizations/centers': typeof ManagementOrganizationOrganizationsCentersRoute
-  '/management/organization/organizations/overview': typeof ManagementOrganizationOrganizationsOverviewRoute
-  '/management/organization/organizations/ownership': typeof ManagementOrganizationOrganizationsOwnershipRoute
-  '/management/organization/organizations/profile': typeof ManagementOrganizationOrganizationsProfileRoute
-  '/management/organization/organizations/security': typeof ManagementOrganizationOrganizationsSecurityRoute
-  '/management/organization/organizations/team': typeof ManagementOrganizationOrganizationsTeamRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -526,19 +427,8 @@ export interface FileRoutesById {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
-  '/management/organization/definitions/disciplines': typeof ManagementOrganizationDefinitionsDisciplinesRoute
-  '/management/organization/definitions/documents': typeof ManagementOrganizationDefinitionsDocumentsRoute
-  '/management/organization/definitions/policies': typeof ManagementOrganizationDefinitionsPoliciesRoute
-  '/management/organization/definitions/templates': typeof ManagementOrganizationDefinitionsTemplatesRoute
-  '/management/organization/definitions/workSchedule': typeof ManagementOrganizationDefinitionsWorkScheduleRoute
-  '/management/organization/organizations/applications': typeof ManagementOrganizationOrganizationsApplicationsRoute
-  '/management/organization/organizations/billing': typeof ManagementOrganizationOrganizationsBillingRoute
-  '/management/organization/organizations/centers': typeof ManagementOrganizationOrganizationsCentersRoute
-  '/management/organization/organizations/overview': typeof ManagementOrganizationOrganizationsOverviewRoute
-  '/management/organization/organizations/ownership': typeof ManagementOrganizationOrganizationsOwnershipRoute
-  '/management/organization/organizations/profile': typeof ManagementOrganizationOrganizationsProfileRoute
-  '/management/organization/organizations/security': typeof ManagementOrganizationOrganizationsSecurityRoute
-  '/management/organization/organizations/team': typeof ManagementOrganizationOrganizationsTeamRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members_/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -585,19 +475,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
-    | '/management/organization/definitions/disciplines'
-    | '/management/organization/definitions/documents'
-    | '/management/organization/definitions/policies'
-    | '/management/organization/definitions/templates'
-    | '/management/organization/definitions/workSchedule'
-    | '/management/organization/organizations/applications'
-    | '/management/organization/organizations/billing'
-    | '/management/organization/organizations/centers'
-    | '/management/organization/organizations/overview'
-    | '/management/organization/organizations/ownership'
-    | '/management/organization/organizations/profile'
-    | '/management/organization/organizations/security'
-    | '/management/organization/organizations/team'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -642,19 +521,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
-    | '/management/organization/definitions/disciplines'
-    | '/management/organization/definitions/documents'
-    | '/management/organization/definitions/policies'
-    | '/management/organization/definitions/templates'
-    | '/management/organization/definitions/workSchedule'
-    | '/management/organization/organizations/applications'
-    | '/management/organization/organizations/billing'
-    | '/management/organization/organizations/centers'
-    | '/management/organization/organizations/overview'
-    | '/management/organization/organizations/ownership'
-    | '/management/organization/organizations/profile'
-    | '/management/organization/organizations/security'
-    | '/management/organization/organizations/team'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -699,19 +567,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
-    | '/management/organization/definitions/disciplines'
-    | '/management/organization/definitions/documents'
-    | '/management/organization/definitions/policies'
-    | '/management/organization/definitions/templates'
-    | '/management/organization/definitions/workSchedule'
-    | '/management/organization/organizations/applications'
-    | '/management/organization/organizations/billing'
-    | '/management/organization/organizations/centers'
-    | '/management/organization/organizations/overview'
-    | '/management/organization/organizations/ownership'
-    | '/management/organization/organizations/profile'
-    | '/management/organization/organizations/security'
-    | '/management/organization/organizations/team'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations_/$organizationId'
     | '/management/center/people/members_/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -1010,95 +867,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementCenterTodayTodayRouteImport
       parentRoute: typeof ManagementRoute
     }
-    '/management/organization/definitions/disciplines': {
-      id: '/management/organization/definitions/disciplines'
-      path: '/organization/definitions/disciplines'
-      fullPath: '/management/organization/definitions/disciplines'
-      preLoaderRoute: typeof ManagementOrganizationDefinitionsDisciplinesRouteImport
+    '/management/organization/definitions/$page': {
+      id: '/management/organization/definitions/$page'
+      path: '/organization/definitions/$page'
+      fullPath: '/management/organization/definitions/$page'
+      preLoaderRoute: typeof ManagementOrganizationDefinitionsPageRouteImport
       parentRoute: typeof ManagementRoute
     }
-    '/management/organization/definitions/documents': {
-      id: '/management/organization/definitions/documents'
-      path: '/organization/definitions/documents'
-      fullPath: '/management/organization/definitions/documents'
-      preLoaderRoute: typeof ManagementOrganizationDefinitionsDocumentsRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/definitions/policies': {
-      id: '/management/organization/definitions/policies'
-      path: '/organization/definitions/policies'
-      fullPath: '/management/organization/definitions/policies'
-      preLoaderRoute: typeof ManagementOrganizationDefinitionsPoliciesRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/definitions/templates': {
-      id: '/management/organization/definitions/templates'
-      path: '/organization/definitions/templates'
-      fullPath: '/management/organization/definitions/templates'
-      preLoaderRoute: typeof ManagementOrganizationDefinitionsTemplatesRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/definitions/workSchedule': {
-      id: '/management/organization/definitions/workSchedule'
-      path: '/organization/definitions/workSchedule'
-      fullPath: '/management/organization/definitions/workSchedule'
-      preLoaderRoute: typeof ManagementOrganizationDefinitionsWorkScheduleRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/applications': {
-      id: '/management/organization/organizations/applications'
-      path: '/organization/organizations/applications'
-      fullPath: '/management/organization/organizations/applications'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsApplicationsRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/billing': {
-      id: '/management/organization/organizations/billing'
-      path: '/organization/organizations/billing'
-      fullPath: '/management/organization/organizations/billing'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsBillingRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/centers': {
-      id: '/management/organization/organizations/centers'
-      path: '/organization/organizations/centers'
-      fullPath: '/management/organization/organizations/centers'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsCentersRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/overview': {
-      id: '/management/organization/organizations/overview'
-      path: '/organization/organizations/overview'
-      fullPath: '/management/organization/organizations/overview'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsOverviewRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/ownership': {
-      id: '/management/organization/organizations/ownership'
-      path: '/organization/organizations/ownership'
-      fullPath: '/management/organization/organizations/ownership'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsOwnershipRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/profile': {
-      id: '/management/organization/organizations/profile'
-      path: '/organization/organizations/profile'
-      fullPath: '/management/organization/organizations/profile'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsProfileRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/security': {
-      id: '/management/organization/organizations/security'
-      path: '/organization/organizations/security'
-      fullPath: '/management/organization/organizations/security'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsSecurityRouteImport
-      parentRoute: typeof ManagementRoute
-    }
-    '/management/organization/organizations/team': {
-      id: '/management/organization/organizations/team'
-      path: '/organization/organizations/team'
-      fullPath: '/management/organization/organizations/team'
-      preLoaderRoute: typeof ManagementOrganizationOrganizationsTeamRouteImport
+    '/management/organization/organizations/$page': {
+      id: '/management/organization/organizations/$page'
+      path: '/organization/organizations/$page'
+      fullPath: '/management/organization/organizations/$page'
+      preLoaderRoute: typeof ManagementOrganizationOrganizationsPageRouteImport
       parentRoute: typeof ManagementRoute
     }
     '/platform/tenants/organizations_/$organizationId': {
@@ -1134,19 +914,8 @@ interface ManagementRouteChildren {
   ManagementCenterProgramPrivateRequestsRoute: typeof ManagementCenterProgramPrivateRequestsRoute
   ManagementCenterProgramWaitlistsRoute: typeof ManagementCenterProgramWaitlistsRoute
   ManagementCenterTodayTodayRoute: typeof ManagementCenterTodayTodayRoute
-  ManagementOrganizationDefinitionsDisciplinesRoute: typeof ManagementOrganizationDefinitionsDisciplinesRoute
-  ManagementOrganizationDefinitionsDocumentsRoute: typeof ManagementOrganizationDefinitionsDocumentsRoute
-  ManagementOrganizationDefinitionsPoliciesRoute: typeof ManagementOrganizationDefinitionsPoliciesRoute
-  ManagementOrganizationDefinitionsTemplatesRoute: typeof ManagementOrganizationDefinitionsTemplatesRoute
-  ManagementOrganizationDefinitionsWorkScheduleRoute: typeof ManagementOrganizationDefinitionsWorkScheduleRoute
-  ManagementOrganizationOrganizationsApplicationsRoute: typeof ManagementOrganizationOrganizationsApplicationsRoute
-  ManagementOrganizationOrganizationsBillingRoute: typeof ManagementOrganizationOrganizationsBillingRoute
-  ManagementOrganizationOrganizationsCentersRoute: typeof ManagementOrganizationOrganizationsCentersRoute
-  ManagementOrganizationOrganizationsOverviewRoute: typeof ManagementOrganizationOrganizationsOverviewRoute
-  ManagementOrganizationOrganizationsOwnershipRoute: typeof ManagementOrganizationOrganizationsOwnershipRoute
-  ManagementOrganizationOrganizationsProfileRoute: typeof ManagementOrganizationOrganizationsProfileRoute
-  ManagementOrganizationOrganizationsSecurityRoute: typeof ManagementOrganizationOrganizationsSecurityRoute
-  ManagementOrganizationOrganizationsTeamRoute: typeof ManagementOrganizationOrganizationsTeamRoute
+  ManagementOrganizationDefinitionsPageRoute: typeof ManagementOrganizationDefinitionsPageRoute
+  ManagementOrganizationOrganizationsPageRoute: typeof ManagementOrganizationOrganizationsPageRoute
   ManagementCenterPeopleMembersPersonIdRoute: typeof ManagementCenterPeopleMembersPersonIdRoute
   ManagementCenterProgramSessionsSessionIdRoute: typeof ManagementCenterProgramSessionsSessionIdRoute
 }
@@ -1161,32 +930,10 @@ const ManagementRouteChildren: ManagementRouteChildren = {
     ManagementCenterProgramPrivateRequestsRoute,
   ManagementCenterProgramWaitlistsRoute: ManagementCenterProgramWaitlistsRoute,
   ManagementCenterTodayTodayRoute: ManagementCenterTodayTodayRoute,
-  ManagementOrganizationDefinitionsDisciplinesRoute:
-    ManagementOrganizationDefinitionsDisciplinesRoute,
-  ManagementOrganizationDefinitionsDocumentsRoute:
-    ManagementOrganizationDefinitionsDocumentsRoute,
-  ManagementOrganizationDefinitionsPoliciesRoute:
-    ManagementOrganizationDefinitionsPoliciesRoute,
-  ManagementOrganizationDefinitionsTemplatesRoute:
-    ManagementOrganizationDefinitionsTemplatesRoute,
-  ManagementOrganizationDefinitionsWorkScheduleRoute:
-    ManagementOrganizationDefinitionsWorkScheduleRoute,
-  ManagementOrganizationOrganizationsApplicationsRoute:
-    ManagementOrganizationOrganizationsApplicationsRoute,
-  ManagementOrganizationOrganizationsBillingRoute:
-    ManagementOrganizationOrganizationsBillingRoute,
-  ManagementOrganizationOrganizationsCentersRoute:
-    ManagementOrganizationOrganizationsCentersRoute,
-  ManagementOrganizationOrganizationsOverviewRoute:
-    ManagementOrganizationOrganizationsOverviewRoute,
-  ManagementOrganizationOrganizationsOwnershipRoute:
-    ManagementOrganizationOrganizationsOwnershipRoute,
-  ManagementOrganizationOrganizationsProfileRoute:
-    ManagementOrganizationOrganizationsProfileRoute,
-  ManagementOrganizationOrganizationsSecurityRoute:
-    ManagementOrganizationOrganizationsSecurityRoute,
-  ManagementOrganizationOrganizationsTeamRoute:
-    ManagementOrganizationOrganizationsTeamRoute,
+  ManagementOrganizationDefinitionsPageRoute:
+    ManagementOrganizationDefinitionsPageRoute,
+  ManagementOrganizationOrganizationsPageRoute:
+    ManagementOrganizationOrganizationsPageRoute,
   ManagementCenterPeopleMembersPersonIdRoute:
     ManagementCenterPeopleMembersPersonIdRoute,
   ManagementCenterProgramSessionsSessionIdRoute:
