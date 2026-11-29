@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { isPhone, menu, showMenu, signIn } from "../support/sign-in"
+import { closeMenu, isPhone, menu, showMenu, signIn } from "../support/sign-in"
 
 const pro = "Pro sahibi (Ritim)"
 const starter = "Starter sahibi (Nefes Yoga)"
@@ -15,13 +15,12 @@ test("modules and their pages lead to one address each", async ({ page }) => {
     .getByRole("link", { name: "Bekleme listeleri" })
     .click()
   await expect(
-    page.getByRole("heading", { level: 1, name: "Bekleme listeleri" })
-  ).toBeVisible()
-  await showMenu(page)
-  await expect(
     menu(page, "Sayfalar").getByRole("link", { name: "Bekleme listeleri" })
   ).toHaveAttribute("aria-current", "page")
-  if (isPhone(page)) await page.keyboard.press("Escape")
+  await closeMenu(page)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Bekleme listeleri" })
+  ).toBeVisible()
   // One click is one history entry.
   await page.goBack()
   await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
@@ -109,18 +108,15 @@ test("a phone keeps the Yönetim menu in a drawer, with no bars", async ({
   await signIn(page, pro, "studio")
   await expect(page.getByRole("navigation", { name: "Modüller" })).toBeHidden()
   await showMenu(page)
-  // A module with several pages keeps the drawer open for the page choice.
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
   await menu(page, "Sayfalar")
     .getByRole("link", { name: "Etkinlikler" })
     .click()
   await expect(page).toHaveURL(/\/program\/events$/)
-  await expect(page.getByRole("dialog")).toBeHidden()
-  // A module with one page closes it at once.
-  await showMenu(page)
-  await menu(page, "Modüller").getByRole("link", { name: "Bugün" }).click()
-  await expect(page).toHaveURL(/\/today\//)
-  await expect(page.getByRole("dialog")).toBeHidden()
+  await closeMenu(page)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Etkinlikler" })
+  ).toBeVisible()
 })
 
 test("the phone bar keeps the current module in sight", async ({ page }) => {

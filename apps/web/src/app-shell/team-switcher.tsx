@@ -11,7 +11,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar"
-import { useSidebar } from "@workspace/ui/lib/sidebar-context"
 import { Building2Icon, CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
@@ -101,21 +100,6 @@ export function TeamSwitcher({
     </>
   )
   const opens = menu.groups.length > 0 || menu.manage !== undefined
-  const { setOpenMobile } = useSidebar()
-  const { manage } = menu
-  // Leaving for another page also closes the menu drawer of a narrow screen.
-  const items: TeamMenuProps = manage
-    ? {
-        ...menu,
-        manage: {
-          label: manage.label,
-          onAction: () => {
-            setOpenMobile(false)
-            manage.onAction()
-          },
-        },
-      }
-    : menu
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -128,7 +112,7 @@ export function TeamSwitcher({
               {face}
               <ChevronsUpDownIcon className="ms-auto" />
             </SidebarMenuButton>
-            <TeamMenu {...items} />
+            <TeamMenu {...menu} />
           </DropdownMenuTrigger>
         ) : (
           <div className="flex h-12 items-center gap-2 overflow-hidden px-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">

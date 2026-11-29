@@ -110,7 +110,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T13: Çalışma alanı seçici
 
-- [x] Seçici yalnız kabuk adlarını listeler: Platform · Yönetim · Ben (bağlardan). Organizasyonlar ve merkezler panel başlığındaki menüdedir (telefonda sayfa adının yanında). Tek bağı olan kişiye gizlenir. Son bağ hatırlanır. Platform seçilince yeniden doğrulama ekranından geçilir.
+- [x] Seçici yalnız kabuk adlarını listeler: Platform · Yönetim · Ben (bağlardan). Organizasyonlar ve merkezler panel başlığındaki menüdedir ([ADR-027](../docs/decisions/ADR-027-management-shell-phone.md): Yönetim'de telefonda da kenar çubuğu). Tek bağı olan kişiye gizlenir. Son bağ hatırlanır. Platform seçilince yeniden doğrulama ekranından geçilir.
 - [x] Üst bant ve panel başlığı taslağa göre `sidebar-07` ve `sidebar-16` bloklarından; "sayfaya git" araması (Ctrl K).
 
 **Bağımlılık:** T12 · **Boyut:** S

@@ -87,7 +87,6 @@ export function AppShell({
       name: label(key),
       Icon: moduleIcon(key),
       isActive: m === current,
-      isSinglePage: m.pages.length < 2,
       address: { group: m.group, module: m.id, page: m.pages[0] ?? m.id },
     }
   })
@@ -199,7 +198,6 @@ export function AppShell({
                         address={item.address}
                         isActive={item.isActive}
                         tooltip={item.name}
-                        closesDrawer={item.isSinglePage}
                         className="size-8 justify-center p-2!"
                       >
                         <item.Icon aria-hidden />
@@ -238,7 +236,6 @@ export function AppShell({
                       <SidebarPageLink
                         address={item.address}
                         isActive={item.isActive}
-                        closesDrawer
                       >
                         <span>{item.name}</span>
                       </SidebarPageLink>
