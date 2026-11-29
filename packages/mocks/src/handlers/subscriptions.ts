@@ -120,10 +120,13 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
         if (current.graceDays + days > graceLimitDays) {
           return refuse("grace_limit")
         }
-        // Grace runs from today, not from the missed renewal.
-        const ends = new Date(
-          now().getTime() + (current.graceDays + days) * dayMs
-        ).toISOString()
+        // The first grant runs from today, not from the missed renewal.
+        // A later one extends the running grace deadline.
+        const from =
+          current.graceDays > 0
+            ? new Date(current.periodEndsAt).getTime()
+            : now().getTime()
+        const ends = new Date(from + days * dayMs).toISOString()
         const updated = await db.subscriptions.update(
           (q) => q.where({ organizationId }),
           {

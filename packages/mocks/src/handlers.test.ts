@@ -352,7 +352,14 @@ test("grace keeps a late organization working, up to 30 days in all", async () =
   expect(Date.parse(first.subscription.periodEndsAt)).toBeGreaterThan(
     Date.now()
   )
-  await grant(14)
+  const second = subscriptionGraceGrant.response.parse(
+    await (await grant(14)).json()
+  )
+  // A later grant extends the running deadline; it does not start over.
+  expect(
+    Date.parse(second.subscription.periodEndsAt) -
+      Date.parse(first.subscription.periodEndsAt)
+  ).toBe(14 * 24 * 60 * 60 * 1000)
   expect(await (await grant(3)).json()).toMatchObject({
     reason: "grace_limit",
   })
