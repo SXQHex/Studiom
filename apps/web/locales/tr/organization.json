@@ -3,7 +3,7 @@
     "all": "Tümü",
     "auto": "Otomatik",
     "autoName": "seans seçimi",
-    "close": "Kapat",
+    "close": "Başvuruyu kapat",
     "closedLine": "{{reason}} gerekçesiyle kapatıldı · {{name}}",
     "closeReason": {
       "duplicate": "Mükerrer",

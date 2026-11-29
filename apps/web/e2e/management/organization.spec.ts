@@ -42,7 +42,8 @@ test("the owner routes a new application to a center", async ({ page }) => {
   await expect(sheet).toBeVisible()
   await sheet.getByRole("button", { name: "Yönlendir", exact: true }).click()
   await expect(sheet).toContainText("merkezine yönlendirildi")
-  await page.keyboard.press("Escape")
+  // Routing removes the footer actions; the sheet's own close button stays.
+  await sheet.getByRole("button", { name: "Kapat", exact: true }).click()
   await expect(sheet).toBeHidden()
   // The list opens on new applications, and none is left.
   await expect(page.getByText("Bu durumda başvuru yok")).toBeVisible()

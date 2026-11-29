@@ -3,7 +3,7 @@
     "all": "All",
     "auto": "Automatic",
     "autoName": "session choice",
-    "close": "Close",
+    "close": "Close application",
     "closedLine": "Closed as {{reason}} · {{name}}",
     "closeReason": {
       "duplicate": "Duplicate",

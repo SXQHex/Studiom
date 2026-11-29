@@ -246,7 +246,7 @@ export default interface Resources {
       "all": "Tümü",
       "auto": "Otomatik",
       "autoName": "seans seçimi",
-      "close": "Kapat",
+      "close": "Başvuruyu kapat",
       "closeReason": {
         "duplicate": "Mükerrer",
         "not_interested": "İlgilenmiyor",
