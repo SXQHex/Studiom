@@ -15,7 +15,7 @@ import {
   type Binding,
 } from "@workspace/contracts/person"
 import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
-import { tenantsList } from "@workspace/contracts/platform"
+import { subscriptionsList, tenantsList } from "@workspace/contracts/platform"
 import { bookingsList, sessionsList } from "@workspace/contracts/schedule"
 import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
@@ -36,6 +36,10 @@ import {
   type MockContext,
 } from "./handlers/respond"
 import { sessionHandlers } from "./handlers/sessions"
+import {
+  subscriptionHandlers,
+  subscriptionRowOf,
+} from "./handlers/subscriptions"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
 import { isActive } from "./rules/booking"
@@ -160,6 +164,13 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       db.organizations.findMany(undefined, { orderBy: { name: "asc" } })
     ),
     list(tenantsList, (input) => listTenants(context, lookups, input)),
+    list(subscriptionsList, ({ status }) =>
+      db.subscriptions
+        .findMany((q) => q.where(status === undefined ? {} : { status }), {
+          orderBy: { periodEndsAt: "asc" },
+        })
+        .flatMap((s) => subscriptionRowOf(db, s) ?? [])
+    ),
     list(centersList, ({ organizationId }) =>
       db.centers.findMany((q) => q.where({ organizationId }))
     ),
@@ -260,5 +271,6 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...peopleHandlers(context, lookups, write, ids),
     ...financeHandlers(context, lookups, write, ids),
     ...platformHandlers(context, lookups, write, ids),
+    ...subscriptionHandlers(context, write),
   ]
 }

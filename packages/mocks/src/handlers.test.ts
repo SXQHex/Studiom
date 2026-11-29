@@ -6,6 +6,9 @@ import {
 } from "@workspace/contracts/person"
 import {
   organizationCreate,
+  subscriptionPlanChange,
+  subscriptionsList,
+  subscriptionTrialExtend,
   tenantGet,
   tenantNoteAdd,
   tenantsList,
@@ -195,4 +198,59 @@ test("the platform opens an organization and invites its owner", async () => {
   const again = await call(organizationCreate, input)
   expect(again.status).toBe(409)
   expect(await again.json()).toMatchObject({ reason: "slug_taken" })
+})
+
+test("subscriptions follow plan changes and trial extensions", async () => {
+  const all = subscriptionsList.response.parse(
+    await (await call(subscriptionsList)).json()
+  )
+  // One subscription per organization, those created by earlier tests included.
+  expect(all.total).toBe(db.organizations.all().length)
+  const pro = all.items.find((r) => r.subscription.organizationId === "org_pro")
+  expect(pro).toMatchObject({
+    planName: "Pro",
+    subscription: {
+      cycle: "yearly",
+      price: { amountMinor: 10_000_000 },
+    },
+  })
+
+  const changed = subscriptionPlanChange.response.parse(
+    await (
+      await call(subscriptionPlanChange, {
+        organizationId: "org_starter",
+        planId: "pro",
+        cycle: "monthly",
+      })
+    ).json()
+  )
+  expect(changed).toMatchObject({
+    planName: "Pro",
+    subscription: { price: { amountMinor: 1_000_000 } },
+  })
+  const same = await call(subscriptionPlanChange, {
+    organizationId: "org_starter",
+    planId: "pro",
+    cycle: "monthly",
+  })
+  expect(await same.json()).toMatchObject({ reason: "same_plan" })
+
+  const trial = all.items.find((r) => r.subscription.status === "trialing")
+  const extended = subscriptionTrialExtend.response.parse(
+    await (
+      await call(subscriptionTrialExtend, {
+        organizationId: "org_trial",
+        days: 7,
+      })
+    ).json()
+  )
+  expect(
+    Date.parse(extended.subscription.periodEndsAt) -
+      Date.parse(trial?.subscription.periodEndsAt ?? "")
+  ).toBe(7 * 86_400_000)
+  const notTrial = await call(subscriptionTrialExtend, {
+    organizationId: "org_pro",
+    days: 7,
+  })
+  expect(await notTrial.json()).toMatchObject({ reason: "not_trialing" })
 })

@@ -1,0 +1,113 @@
+import {
+  subscriptionPlanChange,
+  subscriptionTrialExtend,
+  type Subscription,
+  type SubscriptionRow,
+} from "@workspace/contracts/platform"
+
+import type { MockDb } from "../store"
+import {
+  handle,
+  problem,
+  refuse,
+  type MockContext,
+  type WriteQueue,
+} from "./respond"
+
+const dayMs = 86_400_000
+
+/** A subscription with its organization's and plan's names. */
+export function subscriptionRowOf(
+  db: MockDb,
+  subscription: Subscription
+): SubscriptionRow | null {
+  const organization = db.organizations.findFirst((q) =>
+    q.where({ id: subscription.organizationId })
+  )
+  const plan = db.plans.findFirst((q) =>
+    q.where({ id: subscription.planId, version: subscription.planVersion })
+  )
+  if (!organization || !plan) return null
+  return {
+    subscription,
+    organizationName: organization.name,
+    planName: plan.name,
+  }
+}
+
+/**
+ * Plan changes and trial extensions show their result; who may make them, the
+ * proration and the invoice are the backend's (ADR-024).
+ */
+export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
+  const { db } = context
+  const subscriptionOf = (organizationId: string) =>
+    db.subscriptions.findFirst((q) => q.where({ organizationId }))
+
+  return [
+    handle(subscriptionPlanChange, ({ organizationId, planId, cycle }) =>
+      write(async () => {
+        const current = subscriptionOf(organizationId)
+        if (!current) return problem("not_found")
+        if (current.planId === planId && current.cycle === cycle) {
+          return refuse("same_plan")
+        }
+        // New subscriptions and renewals take the plan's latest version (ADR-010).
+        const plan = db.plans
+          .findMany((q) => q.where({ id: planId }), {
+            orderBy: { version: "desc" },
+          })
+          .at(0)
+        if (!plan) return problem("not_found")
+        const updated = await db.subscriptions.update(
+          (q) => q.where({ organizationId }),
+          {
+            data(draft) {
+              draft.planId = plan.id
+              draft.planVersion = plan.version
+              draft.cycle = cycle
+              draft.price =
+                cycle === "yearly" ? plan.priceYearly : plan.priceMonthly
+            },
+          }
+        )
+        await db.organizations.update((q) => q.where({ id: organizationId }), {
+          data(draft) {
+            draft.planId = plan.id
+            draft.planVersion = plan.version
+          },
+        })
+        return (
+          (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
+        )
+      })
+    ),
+
+    handle(subscriptionTrialExtend, ({ organizationId, days }) =>
+      write(async () => {
+        const current = subscriptionOf(organizationId)
+        if (!current) return problem("not_found")
+        if (current.status !== "trialing") return refuse("not_trialing")
+        const ends = new Date(
+          Date.parse(current.periodEndsAt) + days * dayMs
+        ).toISOString()
+        const updated = await db.subscriptions.update(
+          (q) => q.where({ organizationId }),
+          {
+            data(draft) {
+              draft.periodEndsAt = ends
+            },
+          }
+        )
+        await db.organizations.update((q) => q.where({ id: organizationId }), {
+          data(draft) {
+            draft.trialEndsAt = ends
+          },
+        })
+        return (
+          (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
+        )
+      })
+    ),
+  ]
+}

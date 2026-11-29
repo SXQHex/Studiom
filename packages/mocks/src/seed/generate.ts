@@ -27,7 +27,7 @@ import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
-import type { TenantNote } from "@workspace/contracts/platform"
+import type { Subscription, TenantNote } from "@workspace/contracts/platform"
 import type { Money } from "@workspace/contracts/primitives"
 
 import {
@@ -36,6 +36,7 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  subscriptionSeeds,
   tenantNotes,
   type CenterSeed,
   type OrganizationSeed,
@@ -65,6 +66,7 @@ export interface Dataset {
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
   tenantNotes: TenantNote[]
+  subscriptions: Subscription[]
 }
 
 export interface GenerateOptions {
@@ -111,6 +113,7 @@ export function generateDataset({
     exceptions: [],
     centerPrices: [],
     tenantNotes: [],
+    subscriptions: [],
   }
 
   const counters = new Map<string, number>()
@@ -224,6 +227,29 @@ export function generateDataset({
 
   seedBookings()
   settlePackages()
+
+  for (const org of data.organizations) {
+    const plan = data.plans.find(
+      (p) => p.id === org.planId && p.version === org.planVersion
+    )
+    if (!plan) throw new Error(`Unknown plan ${org.planId}`)
+    const billing = subscriptionSeeds.find((s) => s.organizationId === org.id)
+    const cycle = billing?.cycle ?? "monthly"
+    data.subscriptions.push({
+      organizationId: org.id,
+      planId: org.planId,
+      planVersion: org.planVersion,
+      cycle,
+      status: billing?.status ?? "trialing",
+      price: cycle === "yearly" ? plan.priceYearly : plan.priceMonthly,
+      startedAt: org.createdAt,
+      periodEndsAt:
+        org.trialEndsAt ??
+        new Date(
+          now.getTime() + (billing?.periodEndsInDays ?? 0) * dayMs
+        ).toISOString(),
+    })
+  }
 
   for (const note of tenantNotes) {
     const author = namedPeople[note.author]

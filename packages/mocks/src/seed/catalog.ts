@@ -870,6 +870,42 @@ export const platformTeam: {
   { person: "selin", role: "platform_manager" },
 ]
 
+/**
+ * How each tenant pays. The period end is counted from now; a trial's period is its
+ * trial, so it is not listed here.
+ */
+export const subscriptionSeeds: {
+  organizationId: string
+  cycle: "monthly" | "yearly"
+  status: "active" | "past_due"
+  periodEndsInDays: number
+}[] = [
+  {
+    organizationId: "org_starter",
+    cycle: "monthly",
+    status: "active",
+    periodEndsInDays: 11,
+  },
+  {
+    organizationId: "org_pro",
+    cycle: "yearly",
+    status: "active",
+    periodEndsInDays: 108,
+  },
+  {
+    organizationId: "org_business",
+    cycle: "yearly",
+    status: "active",
+    periodEndsInDays: 190,
+  },
+  {
+    organizationId: "org_suspended",
+    cycle: "monthly",
+    status: "past_due",
+    periodEndsInDays: -58,
+  },
+]
+
 /** Platform team notes on tenants, newest first per tenant. */
 export const tenantNotes: {
   organizationId: string

@@ -84,3 +84,57 @@ export const organizationCreate = defineOperation("organization_create_v1", {
   }),
   response: tenant,
 })
+
+export const billingCycle = z.enum(["monthly", "yearly"])
+export type BillingCycle = z.infer<typeof billingCycle>
+
+/**
+ * An organization's subscription: which plan version it pays for, how often, and
+ * until when the current period runs. Invoices are T49's.
+ */
+export const subscription = z.object({
+  organizationId: id,
+  planId,
+  planVersion: z.number().int().positive(),
+  cycle: billingCycle,
+  status: z.enum(["trialing", "active", "past_due"]),
+  /** The price of one period at the plan version subscribed. */
+  price: money,
+  startedAt: utcDateTime,
+  /** End of the trial while trialing, else of the paid period. */
+  periodEndsAt: utcDateTime,
+})
+export type Subscription = z.infer<typeof subscription>
+
+/** A subscription with the names a list shows. */
+export const subscriptionRow = z.object({
+  subscription,
+  organizationName: z.string().min(1),
+  planName: z.string().min(1),
+})
+export type SubscriptionRow = z.infer<typeof subscriptionRow>
+
+export const subscriptionsList = defineOperation("subscriptions_list_v1", {
+  request: z.object({ status: subscription.shape.status.optional() }),
+  response: listResponse(subscriptionRow),
+})
+
+/** Moves an organization to another plan, at once, from the next period's price. */
+export const subscriptionPlanChange = defineOperation(
+  "subscription_plan_change_v1",
+  {
+    request: z.object({ organizationId: id, planId, cycle: billingCycle }),
+    response: subscriptionRow,
+  }
+)
+
+export const subscriptionTrialExtend = defineOperation(
+  "subscription_trial_extend_v1",
+  {
+    request: z.object({
+      organizationId: id,
+      days: z.union([z.literal(7), z.literal(14), z.literal(30)]),
+    }),
+    response: subscriptionRow,
+  }
+)

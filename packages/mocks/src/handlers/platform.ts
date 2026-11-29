@@ -177,6 +177,18 @@ export function platformHandlers(
           role: "owner",
         }
         await db.bindings.create(binding)
+        await db.subscriptions.create({
+          organizationId: organization.id,
+          planId,
+          planVersion: plan.version,
+          cycle: "monthly",
+          status: start === "trial" ? "trialing" : "active",
+          price: plan.priceMonthly,
+          startedAt: createdAt,
+          periodEndsAt:
+            organization.trialEndsAt ??
+            new Date(now().getTime() + 30 * dayMs).toISOString(),
+        })
         return tenantOf(organization) ?? problem("internal")
       })
     ),

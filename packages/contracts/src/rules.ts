@@ -52,5 +52,7 @@ export const ruleReason = z.enum([
   "not_invited",
   // Platform
   "slug_taken",
+  "not_trialing",
+  "same_plan",
 ])
 export type RuleReason = z.infer<typeof ruleReason>
