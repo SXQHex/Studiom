@@ -1,3 +1,4 @@
+import type { PlanFeature } from "@workspace/contracts/plan"
 import type { BillingCycle, Subscription } from "@workspace/contracts/platform"
 import { useTranslation } from "react-i18next"
 
@@ -25,3 +26,22 @@ export const statusVariant = {
   active: "secondary",
   past_due: "destructive",
 } as const satisfies Record<Subscription["status"], string>
+
+/** Plan feature names, spelled out so i18next-cli sees every key. */
+export function useFeatureLabels(): Record<PlanFeature, string> {
+  const { t } = useTranslation("platform")
+  return {
+    waitlist: t("features.waitlist"),
+    freeze: t("features.freeze"),
+    payroll: t("features.payroll"),
+    events: t("features.events"),
+    advancedCrm: t("features.advancedCrm"),
+    automation: t("features.automation"),
+    emailNotifications: t("features.emailNotifications"),
+    reminders: t("features.reminders"),
+    advancedReports: t("features.advancedReports"),
+    consolidatedReports: t("features.consolidatedReports"),
+    settlement: t("features.settlement"),
+    staffPermissions: t("features.staffPermissions"),
+  }
+}

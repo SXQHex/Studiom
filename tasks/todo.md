@@ -385,7 +385,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T44: Platform › Abonelik › Planlar ve fiyatlar
 
-- [ ] Limit, fiyat ve özellik anahtarlarını düzenleme (sadece Sahip). Etki önizlemeli sürümleme.
+- [x] Limit, fiyat ve özellik anahtarlarını düzenleme (sadece Sahip). Etki önizlemeli sürümleme.
 
 **Bağımlılık:** T11 · **Boyut:** M
 

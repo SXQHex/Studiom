@@ -28,10 +28,10 @@ import { useLimitLabels } from "@/features/tenants/api/labels"
 import { tenantQuery } from "@/features/tenants/api/queries"
 import { formatMoney } from "@/lib/intl"
 
+import { planIds } from "../api/plans"
 import { useChangePlan } from "../api/queries"
 import { useSubscriptionLabels } from "./labels"
 
-const planIds = ["starter", "pro", "business"] as const satisfies PlanId[]
 const cycles = ["monthly", "yearly"] as const satisfies BillingCycle[]
 
 /** "Planı değiştir": the new plan and cycle, what changes, and what no longer fits. */
