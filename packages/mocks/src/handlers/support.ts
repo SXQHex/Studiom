@@ -1,5 +1,8 @@
 import type { Binding } from "@workspace/contracts/person"
 import {
+  announcementDelete,
+  announcementPublish,
+  announcementSave,
   organizationCreate,
   organizationResume,
   organizationSuspend,
@@ -71,6 +74,9 @@ export function supportBindingOf(
 /** Platform writes stay open in a read-only support session; they are not the tenant's. */
 const platformWrites = new Set(
   [
+    announcementDelete,
+    announcementPublish,
+    announcementSave,
     organizationCreate,
     organizationResume,
     organizationSuspend,

@@ -28,6 +28,7 @@ import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
+  Announcement,
   PlanRelease,
   PlatformAuditEntry,
   SupportSession,
@@ -45,6 +46,7 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  announcementSeeds,
   planReleaseSeeds,
   supportSessionSeeds,
   supportTicketSeeds,
@@ -85,6 +87,7 @@ export interface Dataset {
   setupRequests: SetupRequest[]
   planReleases: PlanRelease[]
   platformAudit: PlatformAuditEntry[]
+  announcements: Announcement[]
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
 }
@@ -138,6 +141,7 @@ export function generateDataset({
     setupRequests: [],
     planReleases: [],
     platformAudit: [],
+    announcements: [],
     supportTickets: [],
     supportSessions: [],
   }
@@ -351,6 +355,21 @@ export function generateDataset({
     })
   }
 
+  for (const notice of announcementSeeds) {
+    const by = namedPeople[notice.by]
+    const at = daysAgo(notice.daysAgo)
+    data.announcements.push({
+      id: nextId("ann"),
+      title: notice.title,
+      body: notice.body,
+      planIds: notice.planIds,
+      status: notice.published ? "published" : "draft",
+      authorName: `${by.firstName} ${by.lastName}`,
+      updatedAt: at,
+      publishedAt: notice.published ? at : null,
+    })
+  }
+
   // The platform audit log starts with what the seeds above already did.
   const audit = (entry: Omit<PlatformAuditEntry, "id" | "days">) => {
     data.platformAudit.push({ id: nextId("pau"), days: null, ...entry })
@@ -387,6 +406,17 @@ export function generateDataset({
         detail: visit.writeReason,
       })
     }
+  }
+  for (const notice of data.announcements) {
+    if (notice.publishedAt === null) continue
+    audit({
+      at: notice.publishedAt,
+      actorName: notice.authorName,
+      action: "announcement_publish",
+      organizationId: null,
+      organizationName: null,
+      detail: notice.title,
+    })
   }
   for (const held of data.suspensions) {
     audit({

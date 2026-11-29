@@ -977,6 +977,33 @@ export const supportSessionSeeds: {
   },
 ]
 
+/** One sent notice and one draft, so the Announcements page has both states. */
+export const announcementSeeds: {
+  title: string
+  body: string
+  planIds: ("starter" | "pro" | "business")[]
+  by: PersonKey
+  daysAgo: number
+  published: boolean
+}[] = [
+  {
+    title: "Planlı bakım: 3 Aralık 02.00–03.00",
+    body: "Bu saatlerde uygulamaya kısa süre erişilemeyebilir. Rezervasyonlar ve ödemeler etkilenmez.",
+    planIds: [],
+    by: "selin",
+    daysAgo: 2,
+    published: true,
+  },
+  {
+    title: "Merkezler arası rapor geliyor",
+    body: "Birden çok merkezi olan organizasyonlar için toplu rapor ekranı Aralık sonunda açılacak.",
+    planIds: ["business"],
+    by: "deniz",
+    daysAgo: 1,
+    published: false,
+  },
+]
+
 /** The first release of every plan; later versions are published on the Plans page. */
 export const planReleaseSeeds: {
   planId: "starter" | "pro" | "business"

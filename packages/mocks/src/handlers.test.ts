@@ -11,6 +11,10 @@ import {
   supportSessionsList,
   supportSessionStart,
   supportTicketsList,
+  announcementDelete,
+  announcementPublish,
+  announcementSave,
+  announcementsList,
   organizationCreate,
   platformAuditList,
   platformMemberInvite,
@@ -649,4 +653,44 @@ test("only the platform owner changes the team, and the last owner stays", async
   })
   await call(platformMemberRemove, { bindingId: invited.bindingId })
   expect(await team()).toHaveLength(2)
+})
+
+test("announcements start as drafts; a published one stays as it was sent", async () => {
+  signIn("per_selin")
+  const seeded = announcementsList.response.parse(
+    await (await call(announcementsList)).json()
+  ).items
+  expect(seeded.map((a) => a.status)).toEqual(["draft", "published"])
+
+  const draft = announcementSave.response.parse(
+    await (
+      await call(announcementSave, {
+        title: "Yeni ödeme yöntemi",
+        body: "Havale bildirimi artık uygulamadan yapılabiliyor.",
+        planIds: [],
+      })
+    ).json()
+  )
+  expect(draft).toMatchObject({ status: "draft", authorName: "Selin Koç" })
+  const sent = announcementPublish.response.parse(
+    await (await call(announcementPublish, { id: draft.id })).json()
+  )
+  expect(sent.publishedAt).not.toBeNull()
+  const change = await call(announcementSave, {
+    id: draft.id,
+    title: "Değişti",
+    body: "Değişti",
+    planIds: [],
+  })
+  expect(await change.json()).toMatchObject({ reason: "already_published" })
+  const remove = await call(announcementDelete, { id: draft.id })
+  expect(await remove.json()).toMatchObject({ reason: "already_published" })
+
+  const seededDraft = seeded[0]
+  await call(announcementDelete, { id: seededDraft?.id })
+  const after = announcementsList.response.parse(
+    await (await call(announcementsList)).json()
+  ).items
+  expect(after.map((a) => a.title)).not.toContain(seededDraft?.title)
+  expect(after.map((a) => a.title)).toContain("Yeni ödeme yöntemi")
 })

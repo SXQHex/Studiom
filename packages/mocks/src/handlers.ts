@@ -57,6 +57,7 @@ import {
   subscriptionRowOf,
 } from "./handlers/subscriptions"
 import { teamHandlers } from "./handlers/team"
+import { announcementHandlers } from "./handlers/announcements"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
 import { isActive } from "./rules/booking"
@@ -342,5 +343,6 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...subscriptionHandlers(context, write, ids),
     ...supportHandlers(context, write, ids),
     ...teamHandlers(context, write, ids),
+    ...announcementHandlers(context, write, ids),
   ]
 }

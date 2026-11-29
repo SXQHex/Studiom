@@ -340,6 +340,7 @@ export const platformAuditAction = z.enum([
   "team_invite",
   "team_role_change",
   "team_remove",
+  "announcement_publish",
 ])
 export type PlatformAuditAction = z.infer<typeof platformAuditAction>
 
@@ -416,3 +417,47 @@ export const platformMemberRemove = defineOperation(
     response: z.object({ bindingId: id }),
   }
 )
+
+/**
+ * A notice from the platform to organizations, by plan or to all of them. A
+ * draft can change or go; a published one stays as it was sent.
+ */
+export const announcement = z.object({
+  id,
+  title: z.string().trim().min(1).max(120),
+  body: z.string().trim().min(1).max(2000),
+  /** Empty: every organization. */
+  planIds: z.array(planId),
+  status: z.enum(["draft", "published"]),
+  authorName: z.string().min(1),
+  updatedAt: utcDateTime,
+  publishedAt: utcDateTime.nullable(),
+})
+export type Announcement = z.infer<typeof announcement>
+
+export const announcementsList = defineOperation("announcements_list_v1", {
+  request: noInput,
+  response: listResponse(announcement),
+})
+
+/** Creates a draft, or changes one when `id` is given. */
+export const announcementSave = defineOperation("announcement_save_v1", {
+  request: z.object({
+    id: id.optional(),
+    title: announcement.shape.title,
+    body: announcement.shape.body,
+    planIds: announcement.shape.planIds,
+  }),
+  response: announcement,
+})
+
+export const announcementPublish = defineOperation("announcement_publish_v1", {
+  request: z.object({ id }),
+  response: announcement,
+})
+
+/** Deletes a draft; a published announcement is not taken back. */
+export const announcementDelete = defineOperation("announcement_delete_v1", {
+  request: z.object({ id }),
+  response: z.object({ id }),
+})

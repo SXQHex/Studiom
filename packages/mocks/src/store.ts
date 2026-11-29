@@ -19,6 +19,7 @@ import {
   planRelease,
   supportSession,
   platformAuditEntry,
+  announcement,
   supportTicket,
   setupRequest,
   subscription,
@@ -72,6 +73,7 @@ export async function createDb(dataset: Dataset) {
     supportTickets: collection(supportTicket),
     supportSessions: collection(supportSession),
     platformAudit: collection(platformAuditEntry),
+    announcements: collection(announcement),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -98,6 +100,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.supportTickets, dataset.supportTickets),
     fill(db.supportSessions, dataset.supportSessions),
     fill(db.platformAudit, dataset.platformAudit),
+    fill(db.announcements, dataset.announcements),
   ])
   return db
 }
