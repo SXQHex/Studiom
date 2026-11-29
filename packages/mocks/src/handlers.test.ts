@@ -17,6 +17,8 @@ import {
   announcementsList,
   organizationCreate,
   platformAuditList,
+  platformSettingsGet,
+  platformSettingsSave,
   platformMemberInvite,
   platformMemberRemove,
   platformMemberRoleChange,
@@ -707,4 +709,66 @@ test("announcements start as drafts; a published one stays as it was sent", asyn
   ).items
   expect(after.map((a) => a.title)).not.toContain(seededDraft?.title)
   expect(after.map((a) => a.title)).toContain("Yeni ödeme yöntemi")
+})
+
+test("only the platform owner changes the settings, and new trials and support sessions use them", async () => {
+  const read = platformSettingsGet.response.parse(
+    await (await call(platformSettingsGet)).json()
+  )
+  expect(read).toMatchObject({
+    trialDays: 14,
+    supportSessionMinutes: 30,
+    supportEmail: "destek@example.com",
+    updatedAt: null,
+  })
+  const next = {
+    trialDays: 21,
+    supportSessionMinutes: 45,
+    supportEmail: "yardim@example.com",
+  }
+
+  signIn("per_selin")
+  expect((await call(platformSettingsSave, next)).status).toBe(403)
+
+  signIn("per_deniz")
+  const saved = platformSettingsSave.response.parse(
+    await (await call(platformSettingsSave, next)).json()
+  )
+  expect(saved).toMatchObject({ ...next, updatedByName: "Deniz Aydın" })
+  const log = platformAuditList.response.parse(
+    await (await call(platformAuditList, { action: "settings_change" })).json()
+  )
+  expect(log.items).toHaveLength(1)
+
+  const tenant = organizationCreate.response.parse(
+    await (
+      await call(organizationCreate, {
+        name: "Ayar Dans",
+        slug: "ayar-dans",
+        planId: "starter",
+        start: "trial",
+        owner: {
+          firstName: "Ece",
+          lastName: "Ayar",
+          email: "ece.ayar@example.com",
+        },
+      })
+    ).json()
+  )
+  const { createdAt, trialEndsAt } = tenant.organization
+  expect(Date.parse(trialEndsAt ?? "") - Date.parse(createdAt)).toBe(
+    21 * 86_400_000
+  )
+
+  signIn("per_selin")
+  const started = supportSessionStart.response.parse(
+    await (
+      await call(supportSessionStart, {
+        organizationId: "org_trial",
+        reason: "Ayar denemesi",
+      })
+    ).json()
+  )
+  const { startedAt, expiresAt } = started.session
+  expect(Date.parse(expiresAt) - Date.parse(startedAt)).toBe(45 * 60_000)
 })

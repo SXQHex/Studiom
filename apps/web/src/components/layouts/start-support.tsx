@@ -1,5 +1,5 @@
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { supportSessionMinutes } from "@workspace/contracts/platform"
 import { LifeBuoyIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -23,6 +23,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 
 import { useStartSupport } from "@/features/support/api/queries"
+import { platformSettingsQuery } from "@/features/system/api/settings"
 import { ApiRequestError } from "@/lib/api/client"
 
 /**
@@ -40,6 +41,7 @@ export function StartSupport({
   ticket?: { id: string; subject: string }
 }) {
   const { t } = useTranslation(["platform", "shell"])
+  const minutes = useQuery(platformSettingsQuery).data?.supportSessionMinutes
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const start = useStartSupport()
@@ -76,10 +78,9 @@ export function StartSupport({
           <DialogHeader>
             <DialogTitle>{t("support.start.title")}</DialogTitle>
             <DialogDescription>
-              {t("support.start.text", {
-                name: organizationName,
-                minutes: supportSessionMinutes,
-              })}
+              {minutes === undefined
+                ? t("support.start.textShort", { name: organizationName })
+                : t("support.start.text", { name: organizationName, minutes })}
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>

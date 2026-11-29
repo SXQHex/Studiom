@@ -29,6 +29,7 @@ import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
   Announcement,
+  PlatformSettings,
   PlanRelease,
   PlatformAuditEntry,
   SupportSession,
@@ -90,6 +91,7 @@ export interface Dataset {
   planReleases: PlanRelease[]
   platformAudit: PlatformAuditEntry[]
   announcements: Announcement[]
+  platformSettings: PlatformSettings[]
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
 }
@@ -144,6 +146,15 @@ export function generateDataset({
     planReleases: [],
     platformAudit: [],
     announcements: [],
+    platformSettings: [
+      {
+        trialDays: 14,
+        supportSessionMinutes: 30,
+        supportEmail: "destek@example.com",
+        updatedAt: null,
+        updatedByName: null,
+      },
+    ],
     supportTickets: [],
     supportSessions: [],
   }

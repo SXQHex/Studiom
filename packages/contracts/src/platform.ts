@@ -264,9 +264,6 @@ export const supportTicketsList = defineOperation("support_tickets_list_v1", {
   response: listResponse(supportTicket),
 })
 
-/** How long a support session lasts before it closes by itself (ADR-001). */
-export const supportSessionMinutes = 30
-
 /**
  * The platform team inside a tenant's Yönetim shell (ADR-001): read only, until
  * the platform owner opens writing with a second reason. Every session is kept
@@ -342,6 +339,7 @@ export const platformAuditAction = z.enum([
   "team_role_change",
   "team_remove",
   "announcement_publish",
+  "settings_change",
 ])
 export type PlatformAuditAction = z.infer<typeof platformAuditAction>
 
@@ -462,3 +460,36 @@ export const announcementDelete = defineOperation("announcement_delete_v1", {
   request: z.object({ id }),
   response: z.object({ id }),
 })
+
+/**
+ * Platform › Sistem › Ayarlar: the defaults the platform runs with. Everyone
+ * signed in reads them (the help page shows the support e-mail); only the
+ * platform owner changes them (ADR-003).
+ */
+export const platformSettings = z.object({
+  /** Length of a new organization's trial. */
+  trialDays: z.int().min(1).max(90),
+  /** How long a support session lasts before it closes by itself (ADR-001). */
+  supportSessionMinutes: z.int().min(5).max(240),
+  supportEmail: z.email(),
+  updatedAt: utcDateTime.nullable(),
+  updatedByName: z.string().nullable(),
+})
+export type PlatformSettings = z.infer<typeof platformSettings>
+
+export const platformSettingsGet = defineOperation("platform_settings_get_v1", {
+  request: noInput,
+  response: platformSettings,
+})
+
+export const platformSettingsSave = defineOperation(
+  "platform_settings_save_v1",
+  {
+    request: platformSettings.pick({
+      trialDays: true,
+      supportSessionMinutes: true,
+      supportEmail: true,
+    }),
+    response: platformSettings,
+  }
+)

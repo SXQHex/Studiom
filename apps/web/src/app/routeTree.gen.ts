@@ -36,6 +36,7 @@ import { Route as PlatformSupportAnnouncementsRouteImport } from './routes/platf
 import { Route as PlatformSupportSupportSessionsRouteImport } from './routes/platform/support/supportSessions'
 import { Route as PlatformSupportTicketsRouteImport } from './routes/platform/support/tickets'
 import { Route as PlatformSystemAuditRouteImport } from './routes/platform/system/audit'
+import { Route as PlatformSystemSettingsRouteImport } from './routes/platform/system/settings'
 import { Route as PlatformSystemTeamRouteImport } from './routes/platform/system/team'
 import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platform/tenants/organizations'
 import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
@@ -183,6 +184,11 @@ const PlatformSystemAuditRoute = PlatformSystemAuditRouteImport.update({
   path: '/system/audit',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformSystemSettingsRoute = PlatformSystemSettingsRouteImport.update({
+  id: '/system/settings',
+  path: '/system/settings',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformSystemTeamRoute = PlatformSystemTeamRouteImport.update({
   id: '/system/team',
   path: '/system/team',
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/settings': typeof PlatformSystemSettingsRoute
   '/platform/system/team': typeof PlatformSystemTeamRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/settings': typeof PlatformSystemSettingsRoute
   '/platform/system/team': typeof PlatformSystemTeamRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
@@ -317,6 +325,7 @@ export interface FileRoutesById {
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/settings': typeof PlatformSystemSettingsRoute
   '/platform/system/team': typeof PlatformSystemTeamRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
@@ -354,6 +363,7 @@ export interface FileRouteTypes {
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
+    | '/platform/system/settings'
     | '/platform/system/team'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
@@ -389,6 +399,7 @@ export interface FileRouteTypes {
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
+    | '/platform/system/settings'
     | '/platform/system/team'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
@@ -424,6 +435,7 @@ export interface FileRouteTypes {
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
+    | '/platform/system/settings'
     | '/platform/system/team'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
@@ -641,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformSystemAuditRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/system/settings': {
+      id: '/platform/system/settings'
+      path: '/system/settings'
+      fullPath: '/platform/system/settings'
+      preLoaderRoute: typeof PlatformSystemSettingsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/system/team': {
       id: '/platform/system/team'
       path: '/system/team'
@@ -722,6 +741,7 @@ interface PlatformRouteChildren {
   PlatformSupportSupportSessionsRoute: typeof PlatformSupportSupportSessionsRoute
   PlatformSupportTicketsRoute: typeof PlatformSupportTicketsRoute
   PlatformSystemAuditRoute: typeof PlatformSystemAuditRoute
+  PlatformSystemSettingsRoute: typeof PlatformSystemSettingsRoute
   PlatformSystemTeamRoute: typeof PlatformSystemTeamRoute
   PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
   PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
@@ -740,6 +760,7 @@ const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformSupportSupportSessionsRoute: PlatformSupportSupportSessionsRoute,
   PlatformSupportTicketsRoute: PlatformSupportTicketsRoute,
   PlatformSystemAuditRoute: PlatformSystemAuditRoute,
+  PlatformSystemSettingsRoute: PlatformSystemSettingsRoute,
   PlatformSystemTeamRoute: PlatformSystemTeamRoute,
   PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
   PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,

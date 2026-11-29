@@ -32,6 +32,7 @@ import {
 } from "@workspace/ui/components/toggle-group"
 
 import { plansQuery } from "@/features/capabilities/api/queries"
+import { platformSettingsQuery } from "@/features/system/api/settings"
 import { ApiRequestError } from "@/lib/api/client"
 
 import { useCreateOrganization } from "../api/queries"
@@ -88,6 +89,7 @@ function CreateOrganizationForm({
   onDone: () => void
 }) {
   const { t } = useTranslation(["platform", "shell"])
+  const trialDays = useQuery(platformSettingsQuery).data?.trialDays
   const navigate = useNavigate()
   const plans = useQuery(plansQuery)
   const create = useCreateOrganization()
@@ -217,7 +219,9 @@ function CreateOrganizationForm({
             }}
           >
             <ToggleGroupItem id="trial">
-              {t("create.startTrial")}
+              {trialDays === undefined
+                ? t("create.trial")
+                : t("create.startTrial", { count: trialDays })}
             </ToggleGroupItem>
             <ToggleGroupItem id="active">
               {t("create.startActive")}
