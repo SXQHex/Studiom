@@ -1,4 +1,5 @@
 import type {
+  Announcement,
   SupportSession,
   SupportTicket,
 } from "@workspace/contracts/platform"
@@ -16,7 +17,11 @@ export function useSupportLabels() {
     read: t("support.access.read"),
     write: t("support.access.write"),
   }
-  return { status, access }
+  const notice: Record<Announcement["status"], string> = {
+    draft: t("announcements.status.draft"),
+    published: t("announcements.status.published"),
+  }
+  return { status, access, notice }
 }
 
 export const ticketVariant = {

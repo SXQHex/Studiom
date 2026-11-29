@@ -406,7 +406,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T47: Platform › Destek › Duyurular; Sistem › Platform ekibi, Denetim, Ayarlar
 
-- [ ] Duyurular.
+- [x] Duyurular.
 - [x] Platform ekibi (sadece Sahip).
 - [x] Platform denetim kaydı.
 - [ ] Ayarlar.

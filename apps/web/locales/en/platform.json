@@ -20,8 +20,35 @@
     "suspendText": "{{name}} can take no new bookings, sales or invitations; members and managers can still view their data. Nothing is deleted. The period keeps running until the suspension is lifted.",
     "suspendTitle": "Suspend this organization?"
   },
+  "announcements": {
+    "audienceHint": "With none chosen, it goes to every organization.",
+    "body": "Text",
+    "columns": {
+      "audience": "To",
+      "date": "Date",
+      "status": "Status",
+      "title": "Title"
+    },
+    "deleteDraft": "Delete draft",
+    "description": "Notices to organizations: all of them or the plans you choose. A draft can change; a published notice stays as it was sent.",
+    "draftText": "Only the platform team sees it until it is published.",
+    "editTitle": "Edit draft",
+    "empty": "No announcements yet.",
+    "everyone": "All organizations",
+    "failed": "That did not work. Try again.",
+    "new": "New announcement",
+    "publish": "Publish",
+    "saveDraft": "Save draft",
+    "sentBy": "Sent by",
+    "sentText": "A published notice cannot be changed or taken back. To correct it, publish a new one.",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    }
+  },
   "audit": {
     "actions": {
+      "announcement_publish": "Announcement published",
       "grace_grant": "Grace granted",
       "organization_create": "Organization opened",
       "organization_resume": "Suspension lifted",

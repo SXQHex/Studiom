@@ -20,8 +20,35 @@
     "suspendText": "{{name}} yeni rezervasyon, satış ve davet alamaz; üyeler ve yöneticiler veriyi görüntüler. Veri silinmez. Askı kaldırılana kadar dönem işlemeye devam eder.",
     "suspendTitle": "Organizasyon askıya alınsın mı?"
   },
+  "announcements": {
+    "audienceHint": "Hiçbiri seçilmezse tüm organizasyonlara gider.",
+    "body": "Metin",
+    "columns": {
+      "audience": "Kime",
+      "date": "Tarih",
+      "status": "Durum",
+      "title": "Başlık"
+    },
+    "deleteDraft": "Taslağı sil",
+    "description": "Organizasyonlara giden duyurular: hepsine ya da seçilen planlara. Taslak değişebilir; yayınlanan duyuru gönderildiği gibi kalır.",
+    "draftText": "Yayınlanana kadar yalnız platform ekibi görür.",
+    "editTitle": "Taslağı düzenle",
+    "empty": "Henüz duyuru yok.",
+    "everyone": "Tüm organizasyonlar",
+    "failed": "İşlem yapılamadı. Yeniden dene.",
+    "new": "Yeni duyuru",
+    "publish": "Yayınla",
+    "saveDraft": "Taslağı kaydet",
+    "sentBy": "Gönderen",
+    "sentText": "Yayınlanan duyuru değiştirilemez ve geri alınamaz. Düzeltme için yeni bir duyuru yayınla.",
+    "status": {
+      "draft": "Taslak",
+      "published": "Yayınlandı"
+    }
+  },
   "audit": {
     "actions": {
+      "announcement_publish": "Duyuru yayınlandı",
       "grace_grant": "Ek süre verildi",
       "organization_create": "Organizasyon açıldı",
       "organization_resume": "Askı kaldırıldı",

@@ -29,6 +29,7 @@ import { Route as PlatformModulePageRouteImport } from './routes/platform/$modul
 import { Route as PlatformOverviewOverviewRouteImport } from './routes/platform/overview/overview'
 import { Route as PlatformSubscriptionsPlansRouteImport } from './routes/platform/subscriptions/plans'
 import { Route as PlatformSubscriptionsSubscriptionsRouteImport } from './routes/platform/subscriptions/subscriptions'
+import { Route as PlatformSupportAnnouncementsRouteImport } from './routes/platform/support/announcements'
 import { Route as PlatformSupportSupportSessionsRouteImport } from './routes/platform/support/supportSessions'
 import { Route as PlatformSupportTicketsRouteImport } from './routes/platform/support/tickets'
 import { Route as PlatformSystemAuditRouteImport } from './routes/platform/system/audit'
@@ -142,6 +143,12 @@ const PlatformSubscriptionsSubscriptionsRoute =
     path: '/subscriptions/subscriptions',
     getParentRoute: () => PlatformRoute,
   } as any)
+const PlatformSupportAnnouncementsRoute =
+  PlatformSupportAnnouncementsRouteImport.update({
+    id: '/support/announcements',
+    path: '/support/announcements',
+    getParentRoute: () => PlatformRoute,
+  } as any)
 const PlatformSupportSupportSessionsRoute =
   PlatformSupportSupportSessionsRouteImport.update({
     id: '/support/supportSessions',
@@ -214,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
@@ -245,6 +253,7 @@ export interface FileRoutesByTo {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
@@ -277,6 +286,7 @@ export interface FileRoutesById {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
   '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
   '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/system/audit': typeof PlatformSystemAuditRoute
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
@@ -372,6 +384,7 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
     | '/platform/support/supportSessions'
     | '/platform/support/tickets'
     | '/platform/system/audit'
@@ -543,6 +556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformSubscriptionsSubscriptionsRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/support/announcements': {
+      id: '/platform/support/announcements'
+      path: '/support/announcements'
+      fullPath: '/platform/support/announcements'
+      preLoaderRoute: typeof PlatformSupportAnnouncementsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/support/supportSessions': {
       id: '/platform/support/supportSessions'
       path: '/support/supportSessions'
@@ -636,6 +656,7 @@ interface PlatformRouteChildren {
   PlatformOverviewOverviewRoute: typeof PlatformOverviewOverviewRoute
   PlatformSubscriptionsPlansRoute: typeof PlatformSubscriptionsPlansRoute
   PlatformSubscriptionsSubscriptionsRoute: typeof PlatformSubscriptionsSubscriptionsRoute
+  PlatformSupportAnnouncementsRoute: typeof PlatformSupportAnnouncementsRoute
   PlatformSupportSupportSessionsRoute: typeof PlatformSupportSupportSessionsRoute
   PlatformSupportTicketsRoute: typeof PlatformSupportTicketsRoute
   PlatformSystemAuditRoute: typeof PlatformSystemAuditRoute
@@ -652,6 +673,7 @@ const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformSubscriptionsPlansRoute: PlatformSubscriptionsPlansRoute,
   PlatformSubscriptionsSubscriptionsRoute:
     PlatformSubscriptionsSubscriptionsRoute,
+  PlatformSupportAnnouncementsRoute: PlatformSupportAnnouncementsRoute,
   PlatformSupportSupportSessionsRoute: PlatformSupportSupportSessionsRoute,
   PlatformSupportTicketsRoute: PlatformSupportTicketsRoute,
   PlatformSystemAuditRoute: PlatformSystemAuditRoute,

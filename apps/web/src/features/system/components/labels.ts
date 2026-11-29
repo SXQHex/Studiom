@@ -22,6 +22,7 @@ export function useAuditLabels(): Record<PlatformAuditAction, string> {
     team_invite: t("audit.actions.team_invite"),
     team_role_change: t("audit.actions.team_role_change"),
     team_remove: t("audit.actions.team_remove"),
+    announcement_publish: t("audit.actions.announcement_publish"),
   }
 }
 
