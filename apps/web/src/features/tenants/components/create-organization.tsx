@@ -138,7 +138,7 @@ function CreateOrganizationForm({ onDone }: { onDone: () => void }) {
           <Input
             id="org-slug"
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             title={t("create.slugRule")}
             autoComplete="off"
             aria-invalid={slugTaken || undefined}
