@@ -25,6 +25,10 @@ test("the switcher lists the shell names and leads to another shell", async ({
   await expect(
     header(page).getByRole("button", { name: "Yönetim", exact: true })
   ).toBeVisible()
+  // A long center name must not push the header off a narrow screen.
+  await expect(
+    header(page).getByRole("button", { name: "Bildirimler" })
+  ).toBeInViewport({ ratio: 1 })
 })
 
 test("one place to go shows no switcher; a phone can switch user", async ({

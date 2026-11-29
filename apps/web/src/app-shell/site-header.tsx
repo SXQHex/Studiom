@@ -61,7 +61,7 @@ export function SiteHeader({
           orientation="vertical"
           className="me-2 h-4! self-center! in-data-[shell=platform]:bg-current/25 max-md:hidden"
         />
-        {/* On a phone the page name keeps its room; the two buttons share the rest. */}
+        {/* On a phone the page name keeps its room; the center name takes the rest. */}
         <Breadcrumb
           aria-label={t("location")}
           className="min-w-0 max-sm:max-w-32 max-sm:shrink-0"
@@ -79,7 +79,7 @@ export function SiteHeader({
           </BreadcrumbList>
         </Breadcrumb>
         {afterPage}
-        <div className="ms-auto flex min-w-0 items-center gap-2 md:shrink-0">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           {beforeSearch}
           <SearchForm
             className="max-lg:hidden in-data-[shell=platform]:[&_input]:bg-background in-data-[shell=platform]:[&_input]:text-foreground in-data-[shell=platform]:[&_svg]:text-foreground"
