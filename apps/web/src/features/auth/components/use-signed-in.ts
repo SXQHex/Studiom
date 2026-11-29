@@ -11,13 +11,13 @@ import { currentSessionQuery } from "@/features/bindings/api/queries"
 
 /**
  * Opens the shell of the person who just signed in. With the token of an invitation,
- * it goes back to that invitation instead, which the account then accepts.
+ * it goes back to that invitation instead, which the account then accepts (ADR-028).
  */
-export function useSignedIn(invite = "") {
+export function useSignedIn(defaultInvite = "") {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  return async (session: CurrentSession) => {
+  return async (session: CurrentSession, invite = defaultInvite) => {
     // Nothing of the previous person may stay cached.
     queryClient.removeQueries()
     queryClient.setQueryData(currentSessionQuery.queryKey, session)

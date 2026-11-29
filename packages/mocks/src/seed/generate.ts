@@ -32,6 +32,7 @@ import type { Money } from "@workspace/contracts/primitives"
 import {
   crossMembers,
   invitedAccounts,
+  invitee,
   organizations as organizationSeeds,
   people as namedPeople,
   plans,
@@ -403,13 +404,17 @@ export function generateDataset({
     // Invitations that are not accepted yet do not count as active students.
     if (center.members > 0) {
       for (let i = 0; i < 2; i++) {
+        // The sample invitation of an address without an account is one of the two.
+        const sample = i === 0 && center.id === invitee.centerId
         const person = addPerson(
-          {
-            id: nextId(`per_${center.slug}_inv`),
-            firstName: source.person.firstName(),
-            lastName: source.person.lastName(),
-            locale: source === fakerDe ? "en" : "tr",
-          },
+          sample
+            ? invitee
+            : {
+                id: nextId(`per_${center.slug}_inv`),
+                firstName: source.person.firstName(),
+                lastName: source.person.lastName(),
+                locale: source === fakerDe ? "en" : "tr",
+              },
           "invited",
           daysAgo(i + 1),
           source

@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
-import { invitationGet, mfaChallenge } from "@workspace/contracts/auth"
+import { mfaChallenge } from "@workspace/contracts/auth"
 
 import { callOperation } from "@/lib/api/client"
 
@@ -14,12 +14,5 @@ export const challengeQuery = (challenge: string | undefined) =>
       callOperation(mfaChallenge, challenge === undefined ? {} : { challenge }),
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
-    retry: false,
-  })
-
-export const invitationQuery = (token: string) =>
-  queryOptions({
-    queryKey: ["auth", "invitation", token],
-    queryFn: () => callOperation(invitationGet, { token }),
     retry: false,
   })

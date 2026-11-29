@@ -51,24 +51,21 @@
     "title": "Forgot your password?"
   },
   "invite": {
-    "accountHint": "This address already has an account. Sign in to accept the invitation.",
-    "emailHint": "The address the invitation was sent to.",
-    "hint": "{{organization}} invited you as {{role}}.",
-    "joinHint": "The invitation is added to this account. Your other organizations stay as they are.",
-    "otherAccount": "The invitation went to this address. You are signed in as {{email}}.",
-    "otherSignIn": "Sign in with this address",
-    "roles": {
-      "assistant": "Assistant instructor",
-      "centerManager": "Center manager",
-      "instructor": "Instructor",
-      "member": "Member",
-      "orgManager": "Organization manager",
-      "owner": "Owner",
-      "staff": "Staff"
+    "accepted": {
+      "go": "Go to my account",
+      "text": "Your account now has access to {{organization}}.",
+      "title": "Invitation accepted"
     },
+    "otherAccount": "Sign in with another account",
+    "signedInHint": "The invitation will be accepted with this account.",
+    "signedOutHint": "Sign in or create an account to continue.",
     "submit": "Accept invitation",
-    "terms": "I accept the terms of use",
-    "title": "Accept the invitation"
+    "title": "Accept the invitation",
+    "unusable": {
+      "help": "Help with this link",
+      "text": "The link may have expired, been used before, or been sent to another account.",
+      "title": "The invitation cannot be used"
+    }
   },
   "link": {
     "invalidText": "It may have expired or been used already.",
@@ -80,7 +77,7 @@
     "google": "Sign in with Google",
     "googleUnknown": "No account uses this Google account. Create an account first.",
     "hint": "Enter your email below to sign in to your account.",
-    "inviteHint": "Sign in to your account to accept the invitation.",
+    "inviteHint": "Sign in to accept the invitation. Use the e-mail address it was sent to.",
     "noAccount": "No account yet?",
     "signUp": "Create an account",
     "submit": "Login",
@@ -120,6 +117,7 @@
     "google": "Sign up with Google",
     "haveAccount": "Already have an account?",
     "hint": "Fill in the form below to create your account.",
+    "inviteHint": "Create an account to accept the invitation. Use the e-mail address it was sent to.",
     "signIn": "Sign in",
     "submit": "Create account",
     "title": "Create your account"

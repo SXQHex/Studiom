@@ -17,6 +17,6 @@ export function useGoogle(intent: "sign_in" | "sign_up", invite = "") {
         intent,
         locale: locale.catch("tr").parse(i18n.resolvedLanguage),
       }),
-    onSuccess: signedIn,
+    onSuccess: (session) => signedIn(session),
   })
 }

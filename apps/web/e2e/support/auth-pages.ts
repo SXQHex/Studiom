@@ -48,9 +48,12 @@ export const authPages: {
     },
   },
   {
-    name: "invite-account",
+    name: "invite-signed-in",
     heading: "Daveti kabul et",
     open: async (page) => {
+      await page.goto("/auth/login")
+      await page.getByRole("button", { name: /Ece/ }).click()
+      await page.waitForURL(/\/me\//)
       await page.goto("/auth/invite?token=hesapli-davet")
     },
   },

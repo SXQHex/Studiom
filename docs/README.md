@@ -47,6 +47,7 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [025](decisions/ADR-025-vega-style.md)                     | Bileşen stili Vega ve tasarım kaynağı             |
 | [026](decisions/ADR-026-frontend-folder-structure.md)      | apps/web klasör yapısı                            |
 | [027](decisions/ADR-027-management-shell-phone.md)         | Yönetim kabuğunun telefon görünümü                |
+| [028](decisions/ADR-028-invitation-acceptance.md)          | Davet kabulü                                      |
 
 ## Belge kuralları
 

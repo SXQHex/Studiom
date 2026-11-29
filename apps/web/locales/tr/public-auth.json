@@ -51,24 +51,21 @@
     "title": "Parolanı mı unuttun?"
   },
   "invite": {
-    "accountHint": "Bu adresle zaten bir hesabın var. Daveti kabul etmek için giriş yap.",
-    "emailHint": "Davetin gittiği adres.",
-    "hint": "{{organization}} seni {{role}} olarak davet etti.",
-    "joinHint": "Davet bu hesaba eklenir. Diğer organizasyonların aynen kalır.",
-    "otherAccount": "Davet bu adrese gönderildi. Şu an {{email}} ile girişlisin.",
-    "otherSignIn": "Bu adresle giriş yap",
-    "roles": {
-      "assistant": "Eğitmen asistanı",
-      "centerManager": "Merkez yöneticisi",
-      "instructor": "Eğitmen",
-      "member": "Üye",
-      "orgManager": "Organizasyon yöneticisi",
-      "owner": "Sahip",
-      "staff": "Personel"
+    "accepted": {
+      "go": "Hesabıma git",
+      "text": "{{organization}} organizasyonuna erişimin hesabına bağlandı.",
+      "title": "Davet kabul edildi"
     },
+    "otherAccount": "Başka hesapla giriş yap",
+    "signedInHint": "Davet şu hesapla kabul edilecek.",
+    "signedOutHint": "Devam etmek için giriş yap ya da hesap oluştur.",
     "submit": "Daveti kabul et",
-    "terms": "Kullanım şartlarını kabul ediyorum",
-    "title": "Daveti kabul et"
+    "title": "Daveti kabul et",
+    "unusable": {
+      "help": "Bağlantı hakkında yardım",
+      "text": "Bağlantının süresi dolmuş, daha önce kullanılmış ya da başka bir hesaba gönderilmiş olabilir.",
+      "title": "Davet kullanılamıyor"
+    }
   },
   "link": {
     "invalidText": "Süresi dolmuş ya da daha önce kullanılmış olabilir.",
@@ -80,7 +77,7 @@
     "google": "Google ile giriş yap",
     "googleUnknown": "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur.",
     "hint": "Giriş yapmak için e-posta adresini yaz.",
-    "inviteHint": "Daveti kabul etmek için hesabına giriş yap.",
+    "inviteHint": "Daveti kabul etmek için hesabına giriş yap. Davetin geldiği e-posta adresini kullan.",
     "noAccount": "Hesabın yok mu?",
     "signUp": "Hesap oluştur",
     "submit": "Giriş yap",
@@ -120,6 +117,7 @@
     "google": "Google ile kayıt ol",
     "haveAccount": "Zaten hesabın var mı?",
     "hint": "Hesabını oluşturmak için aşağıdaki formu doldur.",
+    "inviteHint": "Daveti kabul etmek için hesap oluştur. Davetin geldiği e-posta adresini kullan.",
     "signIn": "Giriş yap",
     "submit": "Hesap oluştur",
     "title": "Hesabını oluştur"

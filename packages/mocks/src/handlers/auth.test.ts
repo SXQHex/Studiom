@@ -2,13 +2,12 @@ import {
   forgotPassword,
   googleSignIn,
   invitationAccept,
-  invitationGet,
-  invitationJoin,
   mfaChallenge,
   mfaVerify,
   resendVerification,
   resetPassword,
   signIn,
+  signOut,
   signUp,
   verifyEmail,
 } from "@workspace/contracts/auth"
@@ -206,94 +205,92 @@ describe("second factor", () => {
   })
 })
 
+const accept = (token: string) => call(invitationAccept, { token })
+const bindingsOf = async () =>
+  sessionCurrent.response.parse((await call(sessionCurrent, {})).body)
+    ?.bindings ?? []
+
 describe("invitation", () => {
-  const { token, expiredToken } = sampleAuth.invitation
-
-  test("an old link says which organization to ask", async () => {
-    const answer = invitationGet.response.parse(
-      (await call(invitationGet, { token: expiredToken })).body
-    )
-    expect(answer.status).toBe("expired")
-  })
-
-  test("accepting opens the account in that organization, once", async () => {
-    const invitation = invitationGet.response.parse(
-      (await call(invitationGet, { token })).body
-    )
-    if (invitation.status !== "open") throw new Error("expected an open one")
-    expect(invitation.role).toBe("member")
-    expect(invitation.account).toBe("new")
-
-    const accept = {
-      token,
-      firstName: invitation.firstName,
-      lastName: invitation.lastName,
-      password: "Davetli-Uye-1",
-      acceptTerms: true,
-    }
-    expect(
-      (await call(invitationAccept, { ...accept, acceptTerms: false })).status
-    ).toBe(400)
-    const session = invitationAccept.response.parse(
-      (await call(invitationAccept, accept)).body
-    )
-    expect(session.person.accountStatus).toBe("active")
-    expect(session.bindings).toMatchObject([
-      { scope: "member", organizationId: "org_pro", status: "active" },
-    ])
-    expect((await call(invitationGet, { token })).status).toBe(404)
-  })
-
-  test("an account that exists signs in and joins, keeping its other bindings", async () => {
-    const {
-      token: accountToken,
-      organizationId,
-      personId,
-    } = sampleAuth.accountInvitation
+  const invitation = sampleAuth.invitation
+  test("nobody is signed in: nothing opens", async () => {
     mock.signIn(null)
-    const invitation = invitationGet.response.parse(
-      (await call(invitationGet, { token: accountToken })).body
-    )
-    if (invitation.status !== "open") throw new Error("expected an open one")
-    expect(invitation).toMatchObject({
-      account: "existing",
-      organizationName: "Nefes Yoga",
-      role: "member",
-    })
-    // No second account for the same address.
-    expect(
-      (
-        await call(invitationAccept, {
-          token: accountToken,
-          firstName: invitation.firstName,
-          lastName: invitation.lastName,
-          password: "Davetli-Uye-1",
-          acceptTerms: true,
-        })
-      ).status
-    ).toBe(409)
+    expect((await accept(invitation.token)).status).toBe(403)
+  })
 
-    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
-      403
-    )
+  test("every invitation the account cannot use answers the same", async () => {
+    // Unknown, expired, used and sent to another address: no way to tell them apart.
     mock.signIn("per_mert")
-    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
-      403
+    const before = await bindingsOf()
+    const answers = await Promise.all(
+      [
+        "gecersiz",
+        invitation.expiredToken,
+        invitation.token,
+        invitation.accountToken,
+      ].map(accept)
     )
+    expect(answers).toEqual(Array(4).fill(answers[0]))
+    expect(answers[0]?.status).toBe(404)
+    expect(await bindingsOf()).toEqual(before)
+  })
 
-    mock.signIn(personId)
-    const before = sessionCurrent.response.parse(
-      (await call(sessionCurrent, {})).body
+  test("an account that exists accepts and keeps its other bindings", async () => {
+    mock.signIn(invitation.accountPersonId)
+    const before = await bindingsOf()
+    const answer = invitationAccept.response.parse(
+      (await accept(invitation.accountToken)).body
     )
-    const session = invitationJoin.response.parse(
-      (await call(invitationJoin, { token: accountToken })).body
+    expect(answer.organizationName).toBe("Nefes Yoga")
+    expect(answer.session.bindings).toHaveLength(before.length + 1)
+    expect(answer.session.bindings).toContainEqual(
+      expect.objectContaining({
+        id: answer.bindingId,
+        organizationId: invitation.accountOrganizationId,
+        status: "active",
+      })
     )
-    expect(session.bindings).toHaveLength((before?.bindings.length ?? 0) + 1)
-    expect(session.bindings).toContainEqual(
-      expect.objectContaining({ organizationId, status: "active" })
+    // Used once.
+    expect((await accept(invitation.accountToken)).status).toBe(404)
+  })
+
+  test("signing up with the invited address takes up its record, then accepts", async () => {
+    mock.signIn(null)
+    const invited = (await call(signInAs, { personId: invitation.personId }))
+      .status
+    // An invited address has no account to sign in to yet.
+    expect(invited).toBe(404)
+
+    const email = "yaren.acar@example.com"
+    const asked = signUp.response.parse(
+      (
+        await call(signUp, {
+          firstName: "Yaren",
+          lastName: "Acar",
+          email,
+          password: "Dans-Gecesi-1",
+          locale: "tr",
+        })
+      ).body
     )
-    expect((await call(invitationJoin, { token: accountToken })).status).toBe(
-      404
+    if (asked.previewToken === null) throw new Error("expected a link")
+    const session = verifyEmail.response.parse(
+      (await call(verifyEmail, { token: asked.previewToken })).body
     )
+    // The person that was invited, not a second one.
+    expect(session.person.id).toBe(invitation.personId)
+    expect(session.bindings).toEqual([])
+
+    const answer = invitationAccept.response.parse(
+      (await accept(invitation.token)).body
+    )
+    expect(answer.session.bindings).toMatchObject([
+      { scope: "member", organizationId: invitation.organizationId },
+    ])
+  })
+
+  test("signing out ends the session", async () => {
+    mock.signIn("per_mert")
+    expect((await call(signOut, {})).status).toBe(200)
+    expect((await call(sessionCurrent, {})).body).toBeNull()
   })
 })

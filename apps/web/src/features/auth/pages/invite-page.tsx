@@ -1,281 +1,204 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
-import { getRouteApi, Navigate, useRouter } from "@tanstack/react-router"
 import {
-  invitationAccept,
-  invitationJoin,
-  passwordRules,
-  type InvitationRole,
-} from "@workspace/contracts/auth"
-import type { z } from "zod"
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
+import { getRouteApi, useNavigate } from "@tanstack/react-router"
+import { invitationAccept, signOut } from "@workspace/contracts/auth"
+import type { Binding, CurrentSession } from "@workspace/contracts/person"
+import { useState } from "react"
+import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
-import { Checkbox } from "@workspace/ui/components/checkbox"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@workspace/ui/components/field"
+import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { LoadingState } from "@workspace/ui/components/loading-state"
 import { StateView } from "@workspace/ui/components/state-view"
 
-import { ApiRequestError, callOperation } from "@/lib/api/client"
+import { callOperation } from "@/lib/api/client"
 
+import { shellOf } from "@/components/layouts/navigation"
 import { AuthHeading, AuthLayout } from "@/features/auth/components/auth-layout"
-import { BackToLogin } from "@/features/auth/components/back-to-login"
-import { textOf } from "@/features/auth/components/form-data"
-import { splitFullName } from "@/features/auth/components/full-name"
+import { AuthMessage } from "@/features/auth/components/auth-message"
 import { LoadError } from "@/features/auth/components/load-error"
-import { invitationQuery } from "@/features/auth/api/queries"
-import { useSignedIn } from "@/features/auth/components/use-signed-in"
 import { rememberBinding } from "@/features/bindings/api/last-binding"
 import { currentSessionQuery } from "@/features/bindings/api/queries"
 
 const route = getRouteApi("/auth/invite")
 
-function useRoleName(role: InvitationRole) {
-  const { t } = useTranslation("public-auth")
-  const names = {
-    owner: t("invite.roles.owner"),
-    org_manager: t("invite.roles.orgManager"),
-    center_manager: t("invite.roles.centerManager"),
-    staff: t("invite.roles.staff"),
-    instructor: t("invite.roles.instructor"),
-    assistant: t("invite.roles.assistant"),
-    member: t("invite.roles.member"),
-  } satisfies Record<InvitationRole, string>
-  return names[role]
-}
-
-interface OpenInvitation {
+interface Accepted {
   organizationName: string
-  role: InvitationRole
-  email: string
-  firstName: string
-  lastName: string
+  binding: Binding
 }
 
-function InviteHeading({ invitation }: { invitation: OpenInvitation }) {
-  const { t } = useTranslation("public-auth")
-  const role = useRoleName(invitation.role)
-  return (
-    <AuthHeading
-      title={t("invite.title")}
-      hint={t("invite.hint", {
-        organization: invitation.organizationName,
-        role,
-      })}
-    />
-  )
-}
+const loginOf = (token: string) =>
+  `/auth/login?invite=${encodeURIComponent(token)}`
+const signupOf = (token: string) =>
+  `/auth/signup?invite=${encodeURIComponent(token)}`
 
-/** The address the invitation went to; it cannot be changed here. */
-function InvitedEmail({ email, hint }: { email: string; hint: string }) {
+/** Nobody is signed in: the invitation needs an account, new or existing. */
+function SignedOut({ token }: { token: string }) {
   const { t } = useTranslation("public-auth")
   return (
-    <Field>
-      <FieldLabel htmlFor="email">{t("fields.email")}</FieldLabel>
-      <Input
-        id="email"
-        name="email"
-        type="email"
-        autoComplete="username"
-        defaultValue={email}
-        readOnly
-      />
-      <FieldDescription>{hint}</FieldDescription>
-    </Field>
+    <AuthMessage title={t("invite.title")} hint={t("invite.signedOutHint")}>
+      <Field>
+        <LinkButton href={loginOf(token)}>{t("login.submit")}</LinkButton>
+        <LinkButton href={signupOf(token)} variant="outline">
+          {t("signup.submit")}
+        </LinkButton>
+      </Field>
+    </AuthMessage>
   )
 }
 
 /**
- * An invitation to an address that already has an account. One person is one account
- * (ADR-001): the account signs in, then joins with one press and keeps its other
- * organizations.
+ * Someone is signed in. Nothing here tells whether this is the account the invitation
+ * went to: that is only found out when it is accepted (ADR-028).
  */
-function AccountInvite({
+function SignedIn({
   token,
-  invitation,
+  session,
+  queryClient,
+  onAccepted,
 }: {
   token: string
-  invitation: OpenInvitation
-}) {
-  const { t } = useTranslation(["public-auth", "common"])
-  const router = useRouter()
-  const session = useQuery(currentSessionQuery)
-  const signedIn = useSignedIn()
-  const join = useMutation({
-    mutationFn: () => callOperation(invitationJoin, { token }),
-    onSuccess: async (next) => {
-      const before = new Set(session.data?.bindings.map((b) => b.id))
-      // Opens the organization that was just joined.
-      const joined = next.bindings.find((b) => !before.has(b.id))
-      if (joined) rememberBinding(joined)
-      await signedIn(next)
-    },
-  })
-
-  if (session.isPending) {
-    return <LoadingState label={t("common:loading.label")} />
-  }
-  if (session.isError) {
-    return <LoadError retry={() => void session.refetch()} />
-  }
-
-  const signIn = router.buildLocation({
-    to: "/auth/login",
-    search: { invite: token },
-  }).href
-  const person = session.data?.person
-  const same =
-    person !== undefined &&
-    person.email.toLowerCase() === invitation.email.toLowerCase()
-
-  if (!same) {
-    return (
-      <FieldGroup>
-        <InviteHeading invitation={invitation} />
-        <InvitedEmail
-          email={invitation.email}
-          hint={
-            person === undefined
-              ? t("invite.accountHint")
-              : t("invite.otherAccount", { email: person.email })
-          }
-        />
-        <Field>
-          <LinkButton href={signIn}>
-            {person === undefined ? t("login.submit") : t("invite.otherSignIn")}
-          </LinkButton>
-        </Field>
-      </FieldGroup>
-    )
-  }
-
-  return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        join.mutate()
-      }}
-    >
-      <FieldGroup>
-        <InviteHeading invitation={invitation} />
-        <InvitedEmail email={invitation.email} hint={t("invite.joinHint")} />
-        {join.isError ? <FieldError>{t("failed")}</FieldError> : null}
-        <Field>
-          <Button type="submit" isDisabled={join.isPending}>
-            {t("invite.submit")}
-          </Button>
-        </Field>
-      </FieldGroup>
-    </form>
-  )
-}
-
-/** An invitation to a new address: accepting it opens the account. */
-function InviteForm({
-  token,
-  invitation,
-}: {
-  token: string
-  invitation: OpenInvitation
+  session: CurrentSession
+  queryClient: QueryClient
+  onAccepted: (accepted: Accepted) => void
 }) {
   const { t } = useTranslation("public-auth")
-  const signedIn = useSignedIn()
+  const navigate = useNavigate()
   const accept = useMutation({
-    mutationFn: (input: z.input<typeof invitationAccept.request>) =>
-      callOperation(invitationAccept, input),
-    onSuccess: signedIn,
+    mutationFn: () => callOperation(invitationAccept, { token }),
+    onSuccess: ({ session: next, organizationName, bindingId }) => {
+      queryClient.setQueryData(currentSessionQuery.queryKey, next)
+      const binding = next.bindings.find((b) => b.id === bindingId)
+      if (binding) onAccepted({ organizationName, binding })
+    },
   })
+  const leave = useMutation({
+    mutationFn: () => callOperation(signOut, {}),
+    onSuccess: async () => {
+      queryClient.removeQueries()
+      queryClient.setQueryData(currentSessionQuery.queryKey, null)
+      await navigate({ to: "/auth/login", search: { invite: token } })
+    },
+  })
+  const { person } = session
 
   return (
     <form
       className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const name = splitFullName(textOf(data, "fullName"))
-        if (!name) return
-        accept.mutate({
-          ...name,
-          token,
-          password: textOf(data, "password"),
-          // The required checkbox keeps the form from being sent without it.
-          acceptTerms: true,
-        })
+        accept.mutate()
       }}
     >
       <FieldGroup>
-        <InviteHeading invitation={invitation} />
-        <InvitedEmail email={invitation.email} hint={t("invite.emailHint")} />
+        <AuthHeading
+          title={t("invite.title")}
+          hint={t("invite.signedInHint")}
+        />
+        <Field>
+          <FieldLabel htmlFor="email">{t("fields.email")}</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            value={person.email}
+            readOnly
+          />
+        </Field>
         <Field>
           <FieldLabel htmlFor="name">{t("fields.fullName")}</FieldLabel>
           <Input
             id="name"
             name="fullName"
             type="text"
-            autoComplete="name"
-            defaultValue={`${invitation.firstName} ${invitation.lastName}`}
-            required
-            pattern="\s*\S+(\s+\S+)+\s*"
-            title={t("errors.fullName")}
+            value={`${person.firstName} ${person.lastName}`}
+            readOnly
           />
         </Field>
-        <Field>
-          <FieldLabel htmlFor="password">{t("fields.password")}</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={passwordRules.minLength}
-            pattern={passwordRules.pattern}
-            title={t("fields.passwordHint")}
-            required
-          />
-          <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
-        </Field>
-        <Field orientation="horizontal">
-          <Checkbox id="terms" name="terms" isRequired />
-          <FieldLabel htmlFor="terms">{t("invite.terms")}</FieldLabel>
-        </Field>
-        {accept.isError ? <FieldError>{t("failed")}</FieldError> : null}
+        {accept.isError || leave.isError ? (
+          <div role="alert" className="flex flex-col gap-1 text-center text-sm">
+            <p className="font-medium text-destructive">
+              {accept.isError ? t("invite.unusable.title") : t("failed")}
+            </p>
+            {accept.isError ? (
+              <>
+                <p className="text-muted-foreground">
+                  {t("invite.unusable.text")}
+                </p>
+                <Link
+                  href="/auth/invite-expired"
+                  className="underline underline-offset-4"
+                >
+                  {t("invite.unusable.help")}
+                </Link>
+              </>
+            ) : null}
+          </div>
+        ) : null}
         <Field>
           <Button type="submit" isDisabled={accept.isPending}>
             {t("invite.submit")}
           </Button>
-          <BackToLogin />
+          <Button
+            variant="outline"
+            isDisabled={leave.isPending}
+            onPress={() => {
+              leave.mutate()
+            }}
+          >
+            {t("invite.otherAccount")}
+          </Button>
         </Field>
       </FieldGroup>
     </form>
   )
 }
 
-/** Where the invitation link lands: the only way into an organization (ADR-004). */
+function AcceptedMessage({ accepted }: { accepted: Accepted }) {
+  const { t } = useTranslation("public-auth")
+  const navigate = useNavigate()
+  return (
+    <AuthMessage
+      title={t("invite.accepted.title")}
+      hint={t("invite.accepted.text", {
+        organization: accepted.organizationName,
+      })}
+    >
+      <Field>
+        <Button
+          onPress={() => {
+            rememberBinding(accepted.binding)
+            void navigate({ to: `/${shellOf(accepted.binding)}` })
+          }}
+        >
+          {t("invite.accepted.go")}
+        </Button>
+      </Field>
+    </AuthMessage>
+  )
+}
+
+/**
+ * Where the link of an invitation lands (ADR-028). The screen does not read the
+ * invitation: it is the same for an address with an account, one without, a wrong
+ * account and an old link, so the link tells a stranger nothing.
+ */
 export function InvitePage() {
   const { t } = useTranslation(["public-auth", "common"])
   const { token } = route.useSearch()
-  const invitation = useQuery({
-    ...invitationQuery(token),
-    enabled: token !== "",
-  })
-  const unknown =
-    token === "" ||
-    (invitation.error instanceof ApiRequestError &&
-      invitation.error.code === "not_found")
-
-  if (invitation.data?.status === "expired") {
-    return <Navigate to="/auth/invite-expired" replace />
-  }
+  const queryClient = useQueryClient()
+  const session = useQuery(currentSessionQuery)
+  const [accepted, setAccepted] = useState<Accepted | null>(null)
 
   return (
     <AuthLayout>
-      {unknown ? (
+      {token === "" ? (
         <StateView
           kind="error"
           headingLevel={1}
@@ -284,14 +207,21 @@ export function InvitePage() {
         >
           <LinkButton href="/auth/login">{t("back")}</LinkButton>
         </StateView>
-      ) : invitation.data?.account === "existing" ? (
-        <AccountInvite token={token} invitation={invitation.data} />
-      ) : invitation.data ? (
-        <InviteForm token={token} invitation={invitation.data} />
-      ) : invitation.isError ? (
-        <LoadError retry={() => void invitation.refetch()} />
-      ) : (
+      ) : accepted ? (
+        <AcceptedMessage accepted={accepted} />
+      ) : session.isError ? (
+        <LoadError retry={() => void session.refetch()} />
+      ) : session.isPending ? (
         <LoadingState label={t("common:loading.label")} />
+      ) : session.data ? (
+        <SignedIn
+          token={token}
+          session={session.data}
+          queryClient={queryClient}
+          onAccepted={setAccepted}
+        />
+      ) : (
+        <SignedOut token={token} />
       )}
     </AuthLayout>
   )

@@ -18,7 +18,7 @@ export function SampleUsers({ invite = "" }: { invite?: string }) {
   const users = useQuery(sampleUsersQuery)
   const signIn = useMutation({
     mutationFn: (personId: string) => callOperation(signInAs, { personId }),
-    onSuccess: signedIn,
+    onSuccess: (session) => signedIn(session),
   })
 
   return (

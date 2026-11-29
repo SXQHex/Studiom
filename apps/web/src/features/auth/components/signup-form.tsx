@@ -23,6 +23,7 @@ import { textOf } from "./form-data"
 import { splitFullName } from "./full-name"
 import { GoogleButton } from "./google-button"
 import { clearConfirmationError, passwordsMatch } from "./password-confirmation"
+import { rememberInvite } from "./pending-invite"
 import { useGoogle } from "./use-google"
 
 /** What the person has to do next: open the link sent to this address. */
@@ -33,20 +34,26 @@ export interface SentLink {
 }
 
 export function SignupForm({
+  invite = "",
   className,
   onSent,
   ...props
-}: React.ComponentProps<"form"> & { onSent: (sent: SentLink) => void }) {
+}: React.ComponentProps<"form"> & {
+  /** The invitation to return to once the account is open. */
+  invite?: string
+  onSent: (sent: SentLink) => void
+}) {
   const { t, i18n } = useTranslation("public-auth")
   const register = useMutation({
     mutationFn: (input: z.input<typeof signUp.request>) =>
       callOperation(signUp, input),
     onSuccess: ({ previewToken }, { email }) => {
+      if (invite !== "") rememberInvite(invite)
       onSent({ email, previewToken })
     },
   })
 
-  const google = useGoogle("sign_up")
+  const google = useGoogle("sign_up", invite)
 
   return (
     <form
@@ -74,7 +81,7 @@ export function SignupForm({
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">{t("signup.title")}</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            {t("signup.hint")}
+            {invite === "" ? t("signup.hint") : t("signup.inviteHint")}
           </p>
         </div>
         <Field>
@@ -157,7 +164,15 @@ export function SignupForm({
           ) : null}
           <FieldDescription className="px-6 text-center">
             {t("signup.haveAccount")}{" "}
-            <Link href="/auth/login">{t("signup.signIn")}</Link>
+            <Link
+              href={
+                invite === ""
+                  ? "/auth/login"
+                  : `/auth/login?invite=${encodeURIComponent(invite)}`
+              }
+            >
+              {t("signup.signIn")}
+            </Link>
           </FieldDescription>
         </Field>
       </FieldGroup>

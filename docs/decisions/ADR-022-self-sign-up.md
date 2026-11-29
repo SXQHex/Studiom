@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi. [ADR-004](ADR-004-domain-model-decisions.md)'ün "Kendi kendine kayıt yoktur" maddesinin ve "Google ile giriş yeni hesap açmaz" cümlesinin kayıt ekranı için yerine geçer.
+Kabul edildi. Davet ekranı kısmı [ADR-028](ADR-028-invitation-acceptance.md) ile geçersiz. [ADR-004](ADR-004-domain-model-decisions.md)'ün "Kendi kendine kayıt yoktur" maddesinin ve "Google ile giriş yeni hesap açmaz" cümlesinin kayıt ekranı için yerine geçer.
 
 ## Tarih
 
