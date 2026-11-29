@@ -2,11 +2,13 @@ import { useMutation } from "@tanstack/react-query"
 import { passwordRules, signUp } from "@workspace/contracts/auth"
 import { locale } from "@workspace/contracts/primitives"
 import { cn } from "cn"
+import { useRef } from "react"
 import { Link } from "react-aria-components"
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import type { z } from "zod"
 
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Field,
   FieldDescription,
@@ -54,6 +56,7 @@ export function SignupForm({
   })
 
   const google = useGoogle("sign_up", invite)
+  const terms = useRef<HTMLInputElement>(null)
 
   return (
     <form
@@ -141,6 +144,29 @@ export function SignupForm({
           />
           <FieldDescription>{t("fields.confirmPasswordHint")}</FieldDescription>
         </Field>
+        {/* Asked here for both ways in: the password form and Google (ADR-028). */}
+        <Field orientation="horizontal">
+          <Checkbox id="terms" name="terms" isRequired inputRef={terms} />
+          <FieldLabel htmlFor="terms">
+            {/* One span: the label lays its children out in a row. */}
+            <span>
+              <Trans
+                t={t}
+                i18nKey="signup.terms"
+                components={{
+                  // The terms page does not exist yet: the link answers 404 until it does.
+                  terms: (
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="underline underline-offset-4"
+                    />
+                  ),
+                }}
+              />
+            </span>
+          </FieldLabel>
+        </Field>
         {register.isError ? (
           <FieldError>{t("signup.failed")}</FieldError>
         ) : null}
@@ -154,6 +180,8 @@ export function SignupForm({
           <GoogleButton
             isDisabled={google.isPending}
             onPress={() => {
+              // Google opens the account at once, so the terms are checked first.
+              if (terms.current?.reportValidity() === false) return
               google.mutate()
             }}
           >

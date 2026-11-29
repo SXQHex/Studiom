@@ -20,7 +20,8 @@ Davet bağlantısını açan kişi hakkında ekran bir şey söylememeli: adresi
 - **Kabul sonucu tek tiptir.** Süresi dolmuş, kullanılmış, bilinmeyen ya da başka adrese gönderilmiş davetin hepsi aynı **Davet kullanılamıyor** uyarısını ve **Bağlantı hakkında yardım** bağlantısını (`auth/invite-expired`) gösterir. Başarıda aynı ekranda **Davet kabul edildi** ve **Hesabıma git** görünür.
 - **Giriş ve kayıttan davete dönülür.** `auth/login?invite=` ve `auth/signup?invite=` jetonu taşır; parola, ikinci doğrulama, Google ve kayıt sonrası e-posta doğrulaması aynı sekmede davete döner. Başka sekmede devam eden kişi davet bağlantısını yeniden açar.
 - **Bir kişi bir hesaptır** ([ADR-001](ADR-001-shell-and-binding-model.md)). Davetli adresle kayıt, o adres için bekleyen kişi kaydını devralır; ikinci kayıt açılmaz.
-- **Süre:** davet 7 gün geçerlidir (ADR-022). Kullanım şartları kayıt ekranında değil, bu karar kapsamında ayrıca ele alınacak (açık soru).
+- **Süre:** davet 7 gün geçerlidir (ADR-022).
+- **Kullanım şartları kayıt ekranında kabul edilir** (depo sahibi, 2026-11-29). Parola formunda zorunlu bir onay kutusu vardır; "Google ile kayıt ol" aynı kutuyu denetler, işaretsiz kalırsa hesap açılmaz. Bu, `signup-02` bloğuna eklenen tek alandır (ADR-022: bloktan sapma sahibin onayıyla). Davetle gelen de buradan geçer. Şartlar bağlantısı `/terms` adresine yeni sekmede gider ve sayfa yazılana kadar 404 verir.
 
 ## Mock kipi
 

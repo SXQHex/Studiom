@@ -53,6 +53,14 @@ test("a new account is verified and has no access yet", async ({ page }) => {
   await fill(page, "E-posta", "lale@example.com")
   await fill(page, "Parola", "Dans-Gecesi-1")
   await fill(page, "Parola tekrar", "Dans-Gunleri-1")
+  // The terms are required: nothing is sent without them.
+  await press(page, "Hesap oluştur")
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByRole("checkbox")).toHaveJSProperty(
+    "validity.valueMissing",
+    true
+  )
+  await acceptTerms(page)
   await press(page, "Hesap oluştur")
   await expect(page.getByLabel("Parola tekrar")).toHaveJSProperty(
     "validationMessage",
@@ -144,6 +152,11 @@ test("five wrong codes end the sign-in", async ({ page }) => {
   await expect(heading(page, "Çok fazla hatalı kod")).toBeVisible()
 })
 
+async function acceptTerms(page: Page) {
+  await page.locator('[data-slot="checkbox"]').click()
+  await expect(page.getByRole("checkbox")).toBeChecked()
+}
+
 const link = (page: Page, name: string) =>
   page.getByRole("link", { name, exact: true })
 
@@ -195,6 +208,7 @@ test("an address without an account signs up, verifies and accepts", async ({
   await fill(page, "E-posta", "yaren.acar@example.com")
   await fill(page, "Parola", "Dans-Gecesi-1")
   await fill(page, "Parola tekrar", "Dans-Gecesi-1")
+  await acceptTerms(page)
   await press(page, "Hesap oluştur")
   await page.getByRole("link", { name: "Bağlantıyı aç (örnek veri)" }).click()
   await press(page, "E-postayı doğrula")
@@ -279,8 +293,27 @@ test("Google opens an account on sign-up only", async ({ page }) => {
     "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur."
   )
   await page.getByRole("link", { name: "Hesap oluştur" }).click()
+  // Google opens the account at once, so the terms come first.
+  await press(page, "Google ile kayıt ol")
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByRole("checkbox")).toHaveJSProperty(
+    "validity.valueMissing",
+    true
+  )
+  await acceptTerms(page)
   await press(page, "Google ile kayıt ol")
   await expect(page).toHaveURL(/\/auth\/no-access$/)
+})
+
+test("the link to the terms leads nowhere yet", async ({ page }) => {
+  await page.goto("/auth/signup")
+  const terms = page.getByRole("link", { name: "Kullanım şartlarını" })
+  await expect(terms).toHaveAttribute("href", "/terms")
+  await expect(terms).toHaveAttribute("target", "_blank")
+  await page.goto("/terms")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Sayfa bulunamadı"
+  )
 })
 
 const sampleUsers = [

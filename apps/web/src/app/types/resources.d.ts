@@ -302,6 +302,7 @@ export default interface Resources {
       "inviteHint": "Daveti kabul etmek için hesap oluştur. Davetin geldiği e-posta adresini kullan.",
       "signIn": "Giriş yap",
       "submit": "Hesap oluştur",
+      "terms": "<terms>Kullanım şartlarını</terms> kabul ediyorum",
       "title": "Hesabını oluştur"
     },
     "verify": {

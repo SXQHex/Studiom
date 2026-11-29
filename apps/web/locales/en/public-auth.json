@@ -120,6 +120,7 @@
     "inviteHint": "Create an account to accept the invitation. Use the e-mail address it was sent to.",
     "signIn": "Sign in",
     "submit": "Create account",
+    "terms": "I accept the <terms>terms of use</terms>",
     "title": "Create your account"
   },
   "verify": {
