@@ -141,7 +141,7 @@ export function SessionCalendar({
           const s = byId.get(event.id)
           return cn(
             "rounded-md border text-card-foreground",
-            s?.cancelled && "line-through opacity-50",
+            s?.cancelled && "text-muted-foreground line-through",
             s?.draft && "border-dashed border-primary",
             s?.clashing && "border-destructive bg-destructive/10"
           )
