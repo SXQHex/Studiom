@@ -10,6 +10,8 @@ async function openHelp(page: Page, shell: string) {
   await expect(
     page.getByRole("heading", { level: 1, name: "Yardım" })
   ).toBeVisible()
+  // On a phone the menu drawer closes with the choice.
+  await expect(page.getByRole("dialog")).toHaveCount(0)
 }
 
 for (const [user, shell] of [
@@ -23,6 +25,10 @@ for (const [user, shell] of [
     await signIn(page, user, shell)
     await openHelp(page, shell)
     await expect(page.getByRole("link", { name: /@/ })).toBeVisible()
+    // Every group is a region named by its heading.
+    await expect(
+      page.getByRole("region", { name: "Hesap ve alanlar" })
+    ).toBeVisible()
   })
 }
 

@@ -4,13 +4,18 @@ import { filterFaq } from "./faq"
 
 const groups = [
   {
+    id: "account",
     title: "Hesap",
     items: [
       { question: "Koyu temaya nasıl geçerim?", answer: "Tema düğmesi." },
       { question: "İki adım", answer: "Kod ister." },
     ],
   },
-  { title: "Destek", items: [{ question: "Destek", answer: "E-posta." }] },
+  {
+    id: "support",
+    title: "Destek",
+    items: [{ question: "Destek", answer: "E-posta." }],
+  },
 ]
 
 describe("filterFaq", () => {
@@ -20,7 +25,7 @@ describe("filterFaq", () => {
 
   test("needs every word, in the question or the answer", () => {
     expect(filterFaq(groups, "tema düğmesi", "tr")).toEqual([
-      { title: "Hesap", items: [groups[0]?.items[0]] },
+      { id: "account", title: "Hesap", items: [groups[0]?.items[0]] },
     ])
   })
 

@@ -1,11 +1,11 @@
 import { createLink, Navigate } from "@tanstack/react-router"
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { LinkButton } from "@workspace/ui/components/button"
 import { SidebarMenuButton } from "@workspace/ui/components/sidebar"
 import { useSidebar } from "@workspace/ui/lib/sidebar-context"
 
-import type { PageAddress } from "./navigation"
+import type { PageAddress, Shell } from "./navigation"
 
 type SidebarLinkProps = Omit<ComponentProps<typeof LinkButton>, "variant"> & {
   isActive?: boolean
@@ -140,5 +140,33 @@ export function RedirectToPage({
       params={{ group, module, page }}
       replace
     />
+  )
+}
+
+/** The shell's help page; like a page choice, it closes the phone drawer. */
+export function SidebarHelpLink({
+  shell,
+  isActive,
+  className,
+  children,
+  "aria-label": label,
+}: {
+  shell: Shell
+  isActive: boolean
+  className: string
+  children: ReactNode
+  "aria-label": string
+}) {
+  return (
+    <SidebarLink
+      to={`/${shell}/help`}
+      preload="intent"
+      closesDrawer
+      isActive={isActive}
+      className={className}
+      aria-label={label}
+    >
+      {children}
+    </SidebarLink>
   )
 }

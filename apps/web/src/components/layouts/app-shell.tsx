@@ -24,7 +24,7 @@ import { centerGroups, initials } from "./center-groups"
 import type { ShellData } from "./load-shell"
 import { moduleIcon } from "./module-icons"
 import { useNavLabel } from "./nav-label"
-import { ButtonPageLink, SidebarPageLink } from "./nav-link"
+import { ButtonPageLink, SidebarHelpLink, SidebarPageLink } from "./nav-link"
 import { addressOfPath, type NavModule, type Shell } from "./navigation"
 import { Notifications } from "./notifications"
 import { PageSearch } from "./page-search"
@@ -217,14 +217,14 @@ export function AppShell({
             </nav>
           </SidebarContent>
           <SidebarFooter className="items-center">
-            <SidebarMenuButton
-              href={`/${shell}/help`}
+            <SidebarHelpLink
+              shell={shell}
               aria-label={t("help")}
               isActive={onHelp}
               className="size-8 justify-center p-2!"
             >
               <CircleHelpIcon aria-hidden />
-            </SidebarMenuButton>
+            </SidebarHelpLink>
             <SidebarMenuButton
               href="/auth/login"
               aria-label={t("switchUser")}

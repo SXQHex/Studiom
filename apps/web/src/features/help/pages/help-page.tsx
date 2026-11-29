@@ -57,14 +57,11 @@ export function HelpPage() {
           ) : (
             groups.map((group) => (
               <section
-                key={group.title}
-                aria-labelledby={`help-${group.title}`}
+                key={group.id}
+                aria-labelledby={`help-${group.id}`}
                 className="flex flex-col gap-2"
               >
-                <h2
-                  id={`help-${group.title}`}
-                  className="text-base font-medium"
-                >
+                <h2 id={`help-${group.id}`} className="text-base font-medium">
                   {group.title}
                 </h2>
                 <div className="divide-y rounded-xl border">

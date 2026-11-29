@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next"
 
 export interface FaqGroup {
+  /** Stable and free of spaces, for the heading's id. */
+  id: string
   title: string
   items: { question: string; answer: string }[]
 }
@@ -10,6 +12,7 @@ export function useFaq(): FaqGroup[] {
   const { t } = useTranslation("help")
   return [
     {
+      id: "account",
       title: t("groups.account"),
       items: [
         { question: t("faq.shells.q"), answer: t("faq.shells.a") },
@@ -18,6 +21,7 @@ export function useFaq(): FaqGroup[] {
       ],
     },
     {
+      id: "pages",
       title: t("groups.pages"),
       items: [
         { question: t("faq.search.q"), answer: t("faq.search.a") },
@@ -26,6 +30,7 @@ export function useFaq(): FaqGroup[] {
       ],
     },
     {
+      id: "support",
       title: t("groups.support"),
       items: [
         { question: t("faq.supportMode.q"), answer: t("faq.supportMode.a") },
