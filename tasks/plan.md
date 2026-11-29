@@ -13,11 +13,11 @@ Studiom, dans, yoga ve pilates için çok kiracılı bir platform. Bu planın am
 - RTL hazırlığı
 - dört Playwright profili
 
-`docs/reference/prototype-v2/` altındaki taslak görsel ve içerik referansıdır (`docs/reference/prototype-map.md`).
+`docs/reference/prototype-v2/` altındaki referans çizim görsel ve içerik referansıdır (`docs/reference/prototype-map.md`). Şimdiye kadar çizilen ekranlar değiştirilmez. Bundan sonraki her geliştirmede önce referans çizimdeki karşılığına bakılır ve gerekli ya da daha iyi bir değişiklik olup olmadığı kontrol edilir. Sonra referans çizim, hazır bileşenlerimize ve veri yapımıza uygulanır.
 
 ## Onaylanan niyet
 
-- **Sonuç:** Tüm kabuklar ve kabul edilen menüler mock veri üzerinde uçtan uca çizilmiş ve test edilmiş olur. Taslak sadece başlangıç noktasıdır.
+- **Sonuç:** Tüm kabuklar ve kabul edilen menüler mock veri üzerinde uçtan uca çizilmiş ve test edilmiş olur. Referans çizim her ekranın çıkış noktasıdır.
 - **Kullanıcı:**
   - platform, organizasyon ve merkez rolleri
   - eğitmen ve asistan
@@ -97,4 +97,4 @@ Her faz bir kontrol noktasıyla biter. Kontrol noktasında tüm kapılar yeşil 
 - 2026-11-28: Google ile giriş şimdi çizilecek (ADR-004).
 - 2026-11-28: Yeni parola kuralı, "Google ile kayıt ol"un hesap açması, e-posta doğrulama adımı, bağsız hesabın "Erişimin yok" ekranı ve giriş ekranlarının login/signup sayfalarından türetilmesi ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
 - 2026-11-28: Giriş formları tarayıcı doğrulamasıyla kalır; TanStack Form seans formunda (T19) eklenir ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
-- 2026-11-28: Taslak T01'de `docs/reference/prototype-v2/` altına taşınacak.
+- 2026-11-28: Referans çizim T01'de `docs/reference/prototype-v2/` altına taşınacak.

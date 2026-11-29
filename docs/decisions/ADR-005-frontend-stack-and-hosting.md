@@ -20,7 +20,7 @@ Bu aşama sadece frontend kapsıyor ve tutarlı mock veriyle çalışıyor, back
   - **TanStack Router**: tip güvenli; kabuk ve modül başına tembel rotalar; niyetle ön yükleme
   - **TanStack Query**: sunucu durumu; sorgu anahtarları ADR-002'ye uyar
   - **TanStack Form** + **Zod**: şemalar formlar, mock veri ve ileride API sözleşmesi tarafından ortak kullanılır
-- **Arayüz:** `packages/ui`. **react-aria-components** üzerine kurulu shadcn kalıplarıdır. Taslaktaki `tokens.css` buraya taşınır.
+- **Arayüz:** `packages/ui`. **react-aria-components** üzerine kurulu shadcn kalıplarıdır. Referans çizimdeki `tokens.css` buraya taşınır.
 - **Yayın:** **CDN'den statik SPA.** Sağlayıcı sürümde seçilir, çizim boyunca önizleme yayını kullanılır.
 - **Performans kuralları:**
   - kabuk ve modül başına kod bölme

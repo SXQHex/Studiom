@@ -12,8 +12,8 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | Görevler, kabul ölçütleri, kontrol noktaları                 | [`tasks/todo.md`](../tasks/todo.md)                             | Sıradaki iş                             |
 | Mimari ve ürün kararları                                     | [`docs/decisions/`](decisions/) (ADR)                           | Bir karar, gerekçesi ve alternatifleri  |
 | Terimler                                                     | [`docs/glossary.md`](glossary.md)                               | Hangi sözcüğün ne anlama geldiği        |
-| Taslak ekran → yeni yer eşlemesi                             | [`docs/reference/prototype-map.md`](reference/prototype-map.md) | Taslaktan neyin nereye gittiği          |
-| Taslağın kendisi                                             | `docs/reference/prototype-v2/`                                  | Görsel ve metin referansı, salt okunur  |
+| Referans çizim ekranı → yeni yer eşlemesi                    | [`docs/reference/prototype-map.md`](reference/prototype-map.md) | Referans çizimden neyin nereye gittiği  |
+| Referans çizimin kendisi                                     | `docs/reference/prototype-v2/`                                  | Görsel ve metin referansı, salt okunur  |
 | Ajan becerileri ve sayfa kapanış kontrolü                    | [`.agents/skills/README.md`](../.agents/skills/README.md)       | Hangi beceri ne zaman kullanılır        |
 
 ## ADR dizini
