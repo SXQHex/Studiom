@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -15,10 +16,9 @@ import { StateView } from "@workspace/ui/components/state-view"
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 
-import { filterFaq, useFaq } from "../components/faq"
+import { platformSettingsQuery } from "@/features/system/api/settings"
 
-/** Where the support team answers; a platform setting later (T47). */
-const supportEmail = "destek@example.com"
+import { filterFaq, useFaq } from "../components/faq"
 
 /**
  * The help page every shell opens from its foot: questions, the way to support
@@ -28,6 +28,8 @@ export function HelpPage() {
   const { t, i18n } = useTranslation("help")
   const locale = i18n.resolvedLanguage ?? i18n.language
   const [query, setQuery] = useState("")
+  // Where the support team answers: a platform setting (T47).
+  const supportEmail = useQuery(platformSettingsQuery).data?.supportEmail
   const groups = filterFaq(useFaq(), query, locale)
   const shortcuts = [
     { keys: ["Ctrl", "K"], text: t("shortcuts.search") },
@@ -90,15 +92,21 @@ export function HelpPage() {
             </CardHeader>
             <CardContent>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">{t("contact.email")}</dt>
-                <dd>
-                  <a
-                    href={`mailto:${supportEmail}`}
-                    className="underline underline-offset-4"
-                  >
-                    {supportEmail}
-                  </a>
-                </dd>
+                {supportEmail === undefined ? null : (
+                  <>
+                    <dt className="text-muted-foreground">
+                      {t("contact.email")}
+                    </dt>
+                    <dd>
+                      <a
+                        href={`mailto:${supportEmail}`}
+                        className="underline underline-offset-4"
+                      >
+                        {supportEmail}
+                      </a>
+                    </dd>
+                  </>
+                )}
                 <dt className="text-muted-foreground">
                   {t("contact.response")}
                 </dt>

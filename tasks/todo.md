@@ -409,7 +409,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 - [x] Duyurular.
 - [x] Platform ekibi (sadece Sahip).
 - [x] Platform denetim kaydı.
-- [ ] Ayarlar.
+- [x] Ayarlar: deneme süresi, destek oturumu süresi, destek e-postası (yalnız sahip değiştirir, denetim kaydına yazılır).
 
 **Bağımlılık:** T43 · **Boyut:** M
 

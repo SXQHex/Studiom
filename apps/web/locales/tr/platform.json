@@ -56,6 +56,7 @@
       "owner_invite_resend": "Sahip daveti yeniden gönderildi",
       "plan_change": "Plan değiştirildi",
       "plan_publish": "Plan sürümü yayınlandı",
+      "settings_change": "Ayarlar değiştirildi",
       "support_elevate": "Destekte yazma açıldı",
       "support_start": "Destek olarak açıldı",
       "team_invite": "Ekibe kişi eklendi",
@@ -96,9 +97,11 @@
     "slugTaken": "Bu adres kullanılıyor. Başka bir adres yaz.",
     "start": "Başlangıç",
     "startActive": "Hemen aktif",
-    "startTrial": "14 günlük deneme",
+    "startTrial_one": "{{count}} günlük deneme",
+    "startTrial_other": "{{count}} günlük deneme",
     "submit": "Oluştur ve davet et",
-    "title": "Organizasyon oluştur"
+    "title": "Organizasyon oluştur",
+    "trial": "Deneme"
   },
   "features": {
     "advancedCrm": "Gelişmiş CRM: deneme teklifi, indirim, kampanya, segment",
@@ -196,6 +199,22 @@
     "text": "Kayıt olup organizasyon isteyen kişiler. Kaydı seçip organizasyonu oluştur.",
     "title": "Kurulum kuyruğu"
   },
+  "settings": {
+    "defaultsText": "Yeni organizasyonların deneme süresi, destek oturumlarının süresi ve yardım sayfasındaki destek e-postası. Değişiklik platform denetim kaydına yazılır.",
+    "defaultsTitle": "Varsayılanlar",
+    "description": "Platformun çalıştığı varsayılanlar. Tüm ekip görür, yalnız Platform sahibi değiştirir.",
+    "failed": "Ayarlar kaydedilemedi. Değerleri kontrol edip yeniden dene.",
+    "ownerOnly": "Ayarları yalnız Platform sahibi değiştirir.",
+    "save": "Ayarları kaydet",
+    "saved": "Ayarlar kaydedildi.",
+    "supportEmail": "Destek e-postası",
+    "supportEmailText": "Yardım sayfasında herkese gösterilir.",
+    "supportSessionMinutes": "Destek oturumu süresi (dakika)",
+    "supportSessionMinutesText": "5 ile 240 dakika arası. Yeni açılan oturumlara uygulanır; süren oturum kendi süresiyle kapanır.",
+    "trialDays": "Deneme süresi (gün)",
+    "trialDaysText": "1 ile 90 gün arası. Yeni açılan denemelere uygulanır; süren denemeler değişmez.",
+    "updated": "Son değişiklik: {{name}}, {{at}}"
+  },
   "status": {
     "active": "Aktif",
     "suspended": "Askıda",
@@ -291,6 +310,7 @@
     "reason": "Gerekçe",
     "running": "Sürüyor",
     "sessionsText": "Platform ekibinin her destek girişi: kim, hangi organizasyona, neden ve ne kadar süre. Bir oturum en fazla {{minutes}} dakika sürer.",
+    "sessionsTextShort": "Platform ekibinin her destek girişi: kim, hangi organizasyona, neden ve ne kadar süre.",
     "start": {
       "active": "Açık bir destek oturumun var. Önce ondan çık.",
       "forTicket": "Talep: {{subject}}",
@@ -299,6 +319,7 @@
       "reasonHint": "Zorunlu. Destek oturumları kaydına ve organizasyonun denetim kaydına yazılır.",
       "submit": "Salt okunur aç",
       "text": "{{name}} organizasyonunun Yönetim kabuğu {{minutes}} dakika salt okunur açılır. Giriş, gerekçesiyle birlikte organizasyonun denetim kaydına yazılır.",
+      "textShort": "{{name}} organizasyonunun Yönetim kabuğu salt okunur açılır. Giriş, gerekçesiyle birlikte organizasyonun denetim kaydına yazılır.",
       "title": "Destek olarak açılsın mı?"
     },
     "status": {
