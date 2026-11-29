@@ -104,7 +104,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 ### T12: Uygulama kabuk çerçevesi
 
 - [x] TanStack Router dosya rotaları: `platform`, `management`, `me`, `public`, `auth`. Kabuk başına tembel yükleme, niyetle ön yükleme. Çizilmemiş sayfalar tek bir dinamik rotadır; sayfa çizilince kendi rota dosyası onun önüne geçer.
-- [x] Yerleşim: masaüstünde ikon şeridi ve modül paneli (`shadcn add sidebar`), mobilde alt çubuk ve üstte sayfa listesi. Daraltılabilir. Tema (yüksek kontrast dahil) ve bildirim zili. Adresi açılmayan sayfa yetkisiz, plan dışı ya da bulunamadı gösterir.
+- [x] Yerleşim: masaüstünde ikon şeridi ve modül paneli (`shadcn add sidebar`), mobilde alt çubuk ve üstte sayfa listesi; Yönetim'de telefonda gizli kenar çubuğu ([ADR-027](../docs/decisions/ADR-027-management-shell-phone.md)). Daraltılabilir. Tema (yüksek kontrast dahil) ve bildirim zili. Adresi açılmayan sayfa yetkisiz, plan dışı ya da bulunamadı gösterir.
 
 **Bağımlılık:** T06, T09, T11 · **Boyut:** M
 
@@ -202,11 +202,10 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ### T24: `features/packages` ve `features/finance`
 
-- [ ] Paket (satılmış hak) modeli: satış, yenileme, dondurma ve değişiklik (yetenekle açılır), telafi sayısı.
-- [ ] Finans: ödemeler, kısmi ödeme, iade, borç düzeltme.
-- [ ] İstisna sınıfındaki her işlem gerekçe ister ve bir istisna olayı üretir.
+- [x] Paket sorguları ve işlemleri: liste, merkez fiyatları, satış (yenileme dahil), dondurma ve çözme.
+- [x] Finans sorguları ve işlemleri: ödemeler, borçlar, istisna listesi, tahsilat (kısmi ödeme dahil).
 
-Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-024](../docs/decisions/ADR-024-mock-scope.md)). İade, değişiklik ve düzeltmeler ([ADR-023](../docs/decisions/ADR-023-sales-rules.md)) backend'e bırakılmıştır.
+Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, paket değişikliği, borç düzeltme ve istisna kaydı yazımı ([ADR-023](../docs/decisions/ADR-023-sales-rules.md)) backend'e bırakılmıştır.
 
 **Bağımlılık:** T10 · **Boyut:** M
 
