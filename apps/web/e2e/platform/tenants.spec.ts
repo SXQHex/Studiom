@@ -139,10 +139,10 @@ test("the owner opens an organization from the setup queue", async ({
   await expect(queue.getByRole("listitem")).toHaveCount(1)
 })
 
-test("the owner suspends an organization with a reason and lifts it", async ({
+test("the team suspends an organization with a reason and lifts it", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform yöneticisi", "platform")
   await page.goto("/platform/tenants/organizations/org_trial")
   await page.getByRole("button", { name: "Askıya al" }).click()
   const dialog = page.getByRole("dialog", {
@@ -152,7 +152,7 @@ test("the owner suspends an organization with a reason and lifts it", async ({
   await dialog.getByRole("button", { name: "Askıya al" }).click()
   await expect(dialog).toBeHidden()
   const note = page.getByRole("note")
-  await expect(note).toContainText("Deniz Aydın askıya aldı")
+  await expect(note).toContainText("Selin Koç askıya aldı")
   await expect(note).toContainText("Sahte kayıt şüphesi")
 
   await page.getByRole("button", { name: "Askıyı kaldır" }).click()
@@ -163,7 +163,7 @@ test("the owner suspends an organization with a reason and lifts it", async ({
   await expect(page.getByRole("button", { name: "Askıya al" })).toBeVisible()
 })
 
-test("a manager gives grace to a late organization but cannot suspend", async ({
+test("a manager gives grace to a late organization but cannot create one", async ({
   page,
 }) => {
   await signIn(page, "Platform yöneticisi", "platform")
@@ -177,7 +177,6 @@ test("a manager gives grace to a late organization but cannot suspend", async ({
 
   await page.goto("/platform/tenants/organizations/org_starter")
   await expect(page.getByText("Ödeme gecikti")).toBeVisible()
-  await expect(page.getByRole("button", { name: "Askıya al" })).toHaveCount(0)
   await page.getByRole("button", { name: "Ek süre ver" }).click()
   const dialog = page.getByRole("dialog", { name: "Ek süre ver" })
   await expect(dialog).toContainText("0 / 30 gün")

@@ -44,8 +44,8 @@ const graceChoices = [3, 7, 14] as const
 type GraceDays = (typeof graceChoices)[number]
 
 /**
- * What the platform team can do to one organization. Suspending and lifting it
- * are the owner's; grace and the invitation are the whole team's. The backend
+ * What the platform team can do to one organization. Owner and manager both
+ * suspend and lift, give grace and resend the invitation (ADR-003). The backend
  * checks again (ADR-024).
  */
 export function TenantActions({
@@ -57,22 +57,19 @@ export function TenantActions({
   subscription: Subscription | null
   suspension: Suspension | null
 }) {
-  const role = usePlatformRole()
-  const owner = role === "platform_owner"
+  const team = usePlatformRole() !== null
   const { organization } = tenant
   const suspended = organization.status === "suspended"
   const invited = tenant.owner.status === "invited"
   const late = subscription?.status === "past_due"
-  if (!(owner || invited || (late && !suspended))) return null
+  if (!team) return null
 
   return (
     <div className="flex flex-wrap gap-2">
-      {owner && suspended ? (
+      {suspended ? (
         <ResumeOrganization tenant={tenant} suspension={suspension} />
       ) : null}
-      {owner && !suspended && !invited ? (
-        <SuspendOrganization tenant={tenant} />
-      ) : null}
+      {!suspended && !invited ? <SuspendOrganization tenant={tenant} /> : null}
       {late && !suspended ? (
         <GrantGrace tenant={tenant} subscription={subscription} />
       ) : null}
