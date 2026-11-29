@@ -5,6 +5,12 @@ import {
   signInAs,
 } from "@workspace/contracts/person"
 import {
+  supportSessionCurrent,
+  supportSessionElevate,
+  supportSessionEnd,
+  supportSessionsList,
+  supportSessionStart,
+  supportTicketsList,
   organizationCreate,
   planReleasesList,
   planVersionPublish,
@@ -20,6 +26,7 @@ import {
   tenantNoteAdd,
   tenantsList,
 } from "@workspace/contracts/platform"
+import { peopleInvite } from "@workspace/contracts/profile"
 import { sessionsList } from "@workspace/contracts/schedule"
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest"
 
@@ -419,4 +426,85 @@ test("a plan edit publishes the next version; running subscriptions keep theirs"
     await (await call(tenantGet, { organizationId: "org_pro" })).json()
   )
   expect(ritim.subscription?.planVersion).toBe(1)
+})
+
+test("support opens a tenant read only; only the platform owner opens writing", async () => {
+  const tickets = supportTicketsList.response.parse(
+    await (await call(supportTicketsList, { status: "open" })).json()
+  )
+  expect(tickets.items.map((t) => t.organizationName)).toContain("Nefes Yoga")
+
+  signIn("per_selin")
+  const started = supportSessionStart.response.parse(
+    await (
+      await call(supportSessionStart, {
+        organizationId: "org_starter",
+        reason: "Üye limiti talebi",
+      })
+    ).json()
+  )
+  expect(started.session).toMatchObject({ access: "read", endedAt: null })
+  expect(started.binding).toMatchObject({
+    scope: "organization",
+    organizationId: "org_starter",
+  })
+  const session = sessionCurrent.response.parse(
+    await (await call(sessionCurrent)).json()
+  )
+  expect(session?.bindings.map((b) => b.id)).toContain(started.binding.id)
+  const again = await call(supportSessionStart, {
+    organizationId: "org_trial",
+    reason: "İkinci",
+  })
+  expect(await again.json()).toMatchObject({ reason: "support_active" })
+
+  const blocked = await call(peopleInvite, {})
+  expect(await blocked.json()).toMatchObject({ reason: "support_read_only" })
+  const notOwner = await call(supportSessionElevate, {
+    sessionId: started.session.id,
+    reason: "Deneme",
+  })
+  expect(notOwner.status).toBe(403)
+
+  const ended = supportSessionEnd.response.parse(
+    await (
+      await call(supportSessionEnd, { sessionId: started.session.id })
+    ).json()
+  )
+  expect(ended.endedAt).not.toBeNull()
+  expect(await (await call(supportSessionCurrent)).json()).toBeNull()
+
+  signIn("per_deniz")
+  const own = await call(supportSessionStart, {
+    organizationId: "org_business",
+    reason: "Kendi organizasyonum",
+  })
+  expect(await own.json()).toMatchObject({ reason: "has_binding" })
+  const visit = supportSessionStart.response.parse(
+    await (
+      await call(supportSessionStart, {
+        organizationId: "org_starter",
+        reason: "Limit ayarı",
+      })
+    ).json()
+  )
+  const writing = supportSessionElevate.response.parse(
+    await (
+      await call(supportSessionElevate, {
+        sessionId: visit.session.id,
+        reason: "Sahibin isteğiyle davet gönderilecek",
+      })
+    ).json()
+  )
+  expect(writing).toMatchObject({ access: "write" })
+  const open = await call(peopleInvite, {})
+  expect(await open.json()).not.toMatchObject({ reason: "support_read_only" })
+  await call(supportSessionEnd, { sessionId: visit.session.id })
+
+  const log = supportSessionsList.response.parse(
+    await (await call(supportSessionsList)).json()
+  )
+  // Two seeded sessions and the two above, which every one is kept.
+  expect(log.total).toBe(4)
+  expect(log.items.filter((s) => s.endedAt === null)).toEqual([])
 })

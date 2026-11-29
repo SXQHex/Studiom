@@ -907,6 +907,76 @@ export const subscriptionSeeds: {
   },
 ]
 
+/** Questions tenants sent to the platform team. */
+export const supportTicketSeeds: {
+  organizationId: string
+  openedBy: PersonKey
+  hoursAgo: number
+  status: "open" | "answered" | "closed"
+  subject: string
+  body: string
+}[] = [
+  {
+    organizationId: "org_starter",
+    openedBy: "ayse",
+    hoursAgo: 3,
+    status: "open",
+    subject: "Yeni üye ekleyemiyoruz",
+    body: "Üye davet ederken limit uyarısı çıkıyor. 97 aktif üyemiz var, 100 olduğunu sanıyorduk.",
+  },
+  {
+    organizationId: "org_trial",
+    openedBy: "cem",
+    hoursAgo: 20,
+    status: "open",
+    subject: "Salon tanımı kaydedilmiyor",
+    body: "Reformer salonunu eklerken kaydet düğmesine basınca bir şey olmuyor.",
+  },
+  {
+    organizationId: "org_pro",
+    openedBy: "mert",
+    hoursAgo: 52,
+    status: "answered",
+    subject: "Reformer yer seçimi üyelere görünmüyor",
+    body: "Kadıköy merkezinde üyeler seans sayfasında yer seçemiyor.",
+  },
+  {
+    organizationId: "org_suspended",
+    openedBy: "sena",
+    hoursAgo: 120,
+    status: "closed",
+    subject: "Askı neden başladı?",
+    body: "Hesabımız askıya alınmış. Ödemeyi yaptık, ne kadar sürede açılır?",
+  },
+]
+
+/** Earlier support sessions; none is running when the mock world starts. */
+export const supportSessionSeeds: {
+  organizationId: string
+  operator: PersonKey
+  hoursAgo: number
+  minutes: number
+  reason: string
+  writeReason: string | null
+}[] = [
+  {
+    organizationId: "org_pro",
+    operator: "selin",
+    hoursAgo: 50,
+    minutes: 18,
+    reason: "Reformer yer seçimi talebi: merkez ayarına bakılacak",
+    writeReason: null,
+  },
+  {
+    organizationId: "org_trial",
+    operator: "selin",
+    hoursAgo: 96,
+    minutes: 30,
+    reason: "Kurulum görüşmesi sırasında disiplin tanımı gösterildi",
+    writeReason: "Sahibin isteğiyle ilk disiplin birlikte tanımlandı",
+  },
+]
+
 /** The first release of every plan; later versions are published on the Plans page. */
 export const planReleaseSeeds: {
   planId: "starter" | "pro" | "business"

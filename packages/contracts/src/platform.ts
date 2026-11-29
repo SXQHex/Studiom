@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse, noInput } from "./operation"
 import { center, organization } from "./organization"
+import { binding } from "./person"
 import { limit, limitKey, plan, planFeature, planId } from "./plan"
 import { id, money, utcDateTime } from "./primitives"
 
@@ -243,4 +244,83 @@ export const planVersionPublish = defineOperation("plan_version_publish_v1", {
     note: planRelease.shape.note,
   }),
   response: plan,
+})
+
+/** A question an organization sent to the platform team. */
+export const supportTicket = z.object({
+  id,
+  organizationId: id,
+  organizationName: z.string().min(1),
+  subject: z.string().min(1),
+  body: z.string().min(1),
+  status: z.enum(["open", "answered", "closed"]),
+  openedByName: z.string().min(1),
+  openedAt: utcDateTime,
+})
+export type SupportTicket = z.infer<typeof supportTicket>
+
+export const supportTicketsList = defineOperation("support_tickets_list_v1", {
+  request: z.object({ status: supportTicket.shape.status.optional() }),
+  response: listResponse(supportTicket),
+})
+
+/** How long a support session lasts before it closes by itself (ADR-001). */
+export const supportSessionMinutes = 30
+
+/**
+ * The platform team inside a tenant's Yönetim shell (ADR-001): read only, until
+ * the platform owner opens writing with a second reason. Every session is kept
+ * and written to the tenant's audit log.
+ */
+export const supportSession = z.object({
+  id,
+  organizationId: id,
+  organizationName: z.string().min(1),
+  operatorName: z.string().min(1),
+  reason: z.string().trim().min(1).max(500),
+  access: z.enum(["read", "write"]),
+  writeReason: z.string().nullable(),
+  ticketId: id.nullable(),
+  startedAt: utcDateTime,
+  expiresAt: utcDateTime,
+  endedAt: utcDateTime.nullable(),
+})
+export type SupportSession = z.infer<typeof supportSession>
+
+export const supportSessionsList = defineOperation("support_sessions_list_v1", {
+  request: noInput,
+  response: listResponse(supportSession),
+})
+
+/** The signed-in person's running support session, if any. */
+export const supportSessionCurrent = defineOperation(
+  "support_session_current_v1",
+  { request: noInput, response: supportSession.nullable() }
+)
+
+/**
+ * Opens a tenant's Yönetim shell as support. The answer carries the binding the
+ * shell opens with while the session runs.
+ */
+export const supportSessionStart = defineOperation("support_session_start_v1", {
+  request: z.object({
+    organizationId: id,
+    reason: supportSession.shape.reason,
+    ticketId: id.optional(),
+  }),
+  response: z.object({ session: supportSession, binding }),
+})
+
+/** Opens writing for a running session; the platform owner's alone (ADR-003). */
+export const supportSessionElevate = defineOperation(
+  "support_session_elevate_v1",
+  {
+    request: z.object({ sessionId: id, reason: supportSession.shape.reason }),
+    response: supportSession,
+  }
+)
+
+export const supportSessionEnd = defineOperation("support_session_end_v1", {
+  request: z.object({ sessionId: id }),
+  response: supportSession,
 })

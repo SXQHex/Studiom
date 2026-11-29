@@ -29,6 +29,8 @@ import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
   PlanRelease,
+  SupportSession,
+  SupportTicket,
   SetupRequest,
   Subscription,
   Suspension,
@@ -43,6 +45,8 @@ import {
   plans,
   platformTeam,
   planReleaseSeeds,
+  supportSessionSeeds,
+  supportTicketSeeds,
   setupRequestSeeds,
   subscriptionSeeds,
   suspensionSeeds,
@@ -79,6 +83,8 @@ export interface Dataset {
   suspensions: Suspension[]
   setupRequests: SetupRequest[]
   planReleases: PlanRelease[]
+  supportTickets: SupportTicket[]
+  supportSessions: SupportSession[]
 }
 
 export interface GenerateOptions {
@@ -129,6 +135,8 @@ export function generateDataset({
     suspensions: [],
     setupRequests: [],
     planReleases: [],
+    supportTickets: [],
+    supportSessions: [],
   }
 
   const counters = new Map<string, number>()
@@ -275,6 +283,46 @@ export function generateDataset({
       authorName: `${author.firstName} ${author.lastName}`,
       body: note.body,
       createdAt: daysAgo(note.daysAgo),
+    })
+  }
+
+  const organizationName = (organizationId: string) =>
+    data.organizations.find((o) => o.id === organizationId)?.name ??
+    organizationId
+  const hoursAgo = (hours: number) =>
+    new Date(now.getTime() - hours * 3_600_000).toISOString()
+
+  for (const ticket of supportTicketSeeds) {
+    const by = namedPeople[ticket.openedBy]
+    data.supportTickets.push({
+      id: nextId("tkt"),
+      organizationId: ticket.organizationId,
+      organizationName: organizationName(ticket.organizationId),
+      subject: ticket.subject,
+      body: ticket.body,
+      status: ticket.status,
+      openedByName: `${by.firstName} ${by.lastName}`,
+      openedAt: hoursAgo(ticket.hoursAgo),
+    })
+  }
+
+  for (const visit of supportSessionSeeds) {
+    const by = namedPeople[visit.operator]
+    const startedAt = hoursAgo(visit.hoursAgo)
+    const at = (minutes: number) =>
+      new Date(Date.parse(startedAt) + minutes * 60_000).toISOString()
+    data.supportSessions.push({
+      id: nextId("sup"),
+      organizationId: visit.organizationId,
+      organizationName: organizationName(visit.organizationId),
+      operatorName: `${by.firstName} ${by.lastName}`,
+      reason: visit.reason,
+      access: visit.writeReason === null ? "read" : "write",
+      writeReason: visit.writeReason,
+      ticketId: null,
+      startedAt,
+      expiresAt: at(30),
+      endedAt: at(visit.minutes),
     })
   }
 

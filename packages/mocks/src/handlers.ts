@@ -18,6 +18,8 @@ import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
 import {
   planReleasesList,
   setupRequestsList,
+  supportSessionsList,
+  supportTicketsList,
   subscriptionsList,
   tenantsList,
 } from "@workspace/contracts/platform"
@@ -33,10 +35,17 @@ import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
 import { listTenants, platformHandlers } from "./handlers/platform"
 import {
+  runningSupportOf,
+  supportBindingOf,
+  supportHandlers,
+  writesTenant,
+} from "./handlers/support"
+import {
   createIds,
   createWriteQueue,
   handle,
   problem,
+  refuse,
   respond,
   type MockContext,
 } from "./handlers/respond"
@@ -96,11 +105,16 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     if (personId === null) return null
     const person = db.people.findFirst((q) => q.where({ id: personId }))
     if (!person) return null
+    const support = runningSupportOf(db, personId, context.now())
+    const bindings = db.bindings.findMany((q) =>
+      q.where({ personId, status: "active" })
+    )
     return {
       person,
-      bindings: db.bindings.findMany((q) =>
-        q.where({ personId, status: "active" })
-      ),
+      // A running support session opens the tenant's Yönetim shell (ADR-001).
+      bindings: support
+        ? [...bindings, supportBindingOf(support, personId)]
+        : bindings,
       platformVerified: auth.platformVerified(),
     }
   }
@@ -124,6 +138,17 @@ export function createHandlers(context: MockContext): RequestHandler[] {
         default:
           return undefined
       }
+    }),
+
+    // A read-only support session refuses every change to the tenant (ADR-001).
+    http.all(`*${apiBasePath}/*`, ({ request }) => {
+      const name = new URL(request.url).pathname.split("/").at(-1) ?? ""
+      const personId = auth.get()
+      if (personId === null || !writesTenant(name)) return undefined
+      const support = runningSupportOf(db, personId, context.now())
+      return support?.access === "read"
+        ? refuse("support_read_only")
+        : undefined
     }),
 
     handle(systemHealth, () => ({ status: "ok" as const })),
@@ -172,6 +197,17 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     list(planReleasesList, () =>
       db.planReleases.findMany(undefined, {
         orderBy: { publishedAt: "desc" },
+      })
+    ),
+    list(supportTicketsList, ({ status }) =>
+      db.supportTickets.findMany(
+        (q) => q.where(status === undefined ? {} : { status }),
+        { orderBy: { openedAt: "desc" } }
+      )
+    ),
+    list(supportSessionsList, () =>
+      db.supportSessions.findMany(undefined, {
+        orderBy: { startedAt: "desc" },
       })
     ),
     list(setupRequestsList, () =>
@@ -287,5 +323,6 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...financeHandlers(context, lookups, write, ids),
     ...platformHandlers(context, lookups, write, ids),
     ...subscriptionHandlers(context, write),
+    ...supportHandlers(context, write, ids),
   ]
 }
