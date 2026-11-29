@@ -37,6 +37,7 @@ export default interface Resources {
       "add": "Seans ekle",
       "allInstructors": "Tüm eğitmenler",
       "allRooms": "Tüm salonlar",
+      "cancelled": "İptal",
       "changes_one": "{{count}} seans değişti, henüz kaydedilmedi.",
       "changes_other": "{{count}} seans değişti, henüz kaydedilmedi.",
       "clash": "Salon dolu",

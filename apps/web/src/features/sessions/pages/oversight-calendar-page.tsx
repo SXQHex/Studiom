@@ -168,6 +168,7 @@ function Week({
               editable={false}
               draftLabel=""
               clashLabel=""
+              cancelledLabel={t("calendar.cancelled")}
               onMove={() => undefined}
               onPick={() => undefined}
               onOpen={setOpenId}

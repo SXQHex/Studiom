@@ -29,15 +29,25 @@ export interface CalendarSession {
 function sessionBody(
   byId: ReadonlyMap<string, CalendarSession>,
   draftLabel: string,
-  clashLabel: string
+  clashLabel: string,
+  cancelledLabel: string
 ) {
   return ({ event, timeText }: EventDisplayInfo) => {
     const s = byId.get(event.id)
     if (!s) return null
     return (
       <span className="flex min-w-0 flex-col gap-0.5 overflow-hidden px-1 py-0.5 text-xs leading-tight">
-        <span className="font-medium tabular-nums">{timeText}</span>
-        <span className="truncate font-medium">{s.title}</span>
+        <span className="font-medium tabular-nums">
+          {s.cancelled ? `${timeText} · ${cancelledLabel}` : timeText}
+        </span>
+        <span
+          className={cn(
+            "truncate font-medium",
+            s.cancelled && "text-muted-foreground line-through"
+          )}
+        >
+          {s.title}
+        </span>
         <span className="truncate text-muted-foreground">{s.detail}</span>
         {s.clashing ? (
           <span className="text-destructive">{clashLabel}</span>
@@ -68,6 +78,7 @@ export function SessionCalendar({
   editable,
   draftLabel,
   clashLabel,
+  cancelledLabel,
   onMove,
   onOpen,
   onPick,
@@ -81,6 +92,8 @@ export function SessionCalendar({
   editable: boolean
   draftLabel: string
   clashLabel: string
+  /** Added after the time of a cancelled session. */
+  cancelledLabel: string
   onMove: (id: string, startsAt: string, endsAt: string) => void
   onOpen: (id: string) => void
   /** An empty slot was picked: offer a new session there. */
@@ -141,12 +154,13 @@ export function SessionCalendar({
           const s = byId.get(event.id)
           return cn(
             "rounded-md border text-card-foreground",
-            s?.cancelled && "text-muted-foreground line-through",
+            // A cancelled session stays on the grid, unfilled (reference: .ev.cx).
+            s?.cancelled && "bg-transparent",
             s?.draft && "border-dashed border-primary",
             s?.clashing && "border-destructive bg-destructive/10"
           )
         }}
-        eventContent={sessionBody(byId, draftLabel, clashLabel)}
+        eventContent={sessionBody(byId, draftLabel, clashLabel, cancelledLabel)}
       />
     </div>
   )
