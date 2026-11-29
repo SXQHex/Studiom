@@ -26,7 +26,12 @@ const tenant = (usage: Tenant["usage"]): Tenant => ({
     activeStudents: { kind: "limited", max: 100 },
   },
   usage,
-  owner: { id: "per_x", name: "X Y", email: "x@example.com" },
+  owner: {
+    id: "per_x",
+    name: "X Y",
+    email: "x@example.com",
+    status: "active",
+  },
   activeCenters: 1,
 })
 

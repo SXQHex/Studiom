@@ -14,6 +14,7 @@ import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
 
 import { byTrialEnd, tenantsQuery, type TenantStatus } from "../api/queries"
+import { CreateOrganization } from "../components/create-organization"
 import { TenantTable } from "../components/tenant-table"
 
 /** Platform › Kiracılar: all organizations, or the ones in one status. */
@@ -43,7 +44,9 @@ export function TenantsPage({
 
   return (
     <PageBody>
-      <PageHeader title={title} description={text} />
+      <PageHeader title={title} description={text}>
+        {status === undefined ? <CreateOrganization /> : null}
+      </PageHeader>
       <InputGroup className="max-w-sm">
         <InputGroupAddon>
           <SearchIcon aria-hidden />

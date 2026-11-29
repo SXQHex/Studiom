@@ -25,3 +25,13 @@ test("an organization's page has no WCAG 2.2 AA violations", async ({
   ).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("the create organization dialog has no WCAG 2.2 AA violations", async ({
+  page,
+}) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await page.goto("/platform/tenants/organizations")
+  await page.getByRole("button", { name: "Organizasyon oluştur" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+})

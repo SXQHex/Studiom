@@ -80,3 +80,29 @@ test("an unknown organization says so", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Organizasyon bulunamadı" })
   ).toBeVisible()
 })
+
+test("the platform opens an organization and invites its owner", async ({
+  page,
+}) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await menu(page, "Modüller").getByRole("link", { name: "Kiracılar" }).click()
+  await page.getByRole("button", { name: "Organizasyon oluştur" }).click()
+  const dialog = page.getByRole("dialog", { name: "Organizasyon oluştur" })
+  await dialog.getByLabel("Organizasyon adı").fill("Ritim")
+  await expect(dialog.getByLabel("Adres")).toHaveValue("ritim")
+  await dialog.getByRole("radio", { name: "Pro" }).click()
+  await dialog.getByLabel("Ad", { exact: true }).fill("Derya")
+  await dialog.getByLabel("Soyad").fill("Uçar")
+  await dialog.getByLabel("E-posta").fill("derya.ucar@example.com")
+  await dialog.getByRole("button", { name: "Oluştur ve davet et" }).click()
+  await expect(dialog.getByText("Bu adres kullanılıyor.")).toBeVisible()
+
+  await dialog.getByLabel("Organizasyon adı").fill("Kuzey Barre")
+  await dialog.getByLabel("Adres").fill("kuzey-barre")
+  await dialog.getByRole("button", { name: "Oluştur ve davet et" }).click()
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Kuzey Barre" })
+  ).toBeVisible()
+  await expect(page.getByText("Davet bekliyor")).toBeVisible()
+  await expect(page.getByText("Derya Uçar")).toBeVisible()
+})

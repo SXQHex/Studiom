@@ -1,4 +1,26 @@
 {
+  "create": {
+    "cancel": "Cancel",
+    "description": "The organization opens empty. Once the owner accepts, they set up centers and rooms.",
+    "email": "Email",
+    "emailHint": "The invitation goes to this address. An existing account gets a new binding.",
+    "failed": "The organization could not be created. Try again.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "name": "Organization name",
+    "open": "Create organization",
+    "owner": "Owner",
+    "plan": "Plan",
+    "slug": "Address",
+    "slugHint": "Public page: /s/{{slug}}",
+    "slugRule": "Lowercase letters, digits and dashes",
+    "slugTaken": "This address is taken. Choose another one.",
+    "start": "Start",
+    "startActive": "Active now",
+    "startTrial": "14-day trial",
+    "submit": "Create and invite",
+    "title": "Create organization"
+  },
   "limits": {
     "activeStudents": "Active members",
     "centers": "Centers",
@@ -47,6 +69,7 @@
       "status": "Status",
       "timeZone": "Time zone"
     },
+    "invited": "Invitation pending",
     "newNote": "New note",
     "newNoteHint": "Write the call, the promise or the next step.",
     "noCenters": "No centers",

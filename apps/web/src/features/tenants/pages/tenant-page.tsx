@@ -135,7 +135,12 @@ function Tenant({ tenant, centers, notes }: TenantDetail) {
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
                 <dt className="text-muted-foreground">{t("tenant.owner")}</dt>
                 <dd className="flex min-w-0 flex-col">
-                  <span>{owner.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    {owner.name}
+                    {owner.status === "invited" ? (
+                      <Badge variant="outline">{t("tenant.invited")}</Badge>
+                    ) : null}
+                  </span>
                   <span className="truncate text-muted-foreground">
                     {owner.email}
                   </span>

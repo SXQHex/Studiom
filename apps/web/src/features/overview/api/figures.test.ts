@@ -36,7 +36,12 @@ const tenant = (
     instructors: 1,
     activeStudents: 1,
   },
-  owner: { id: "per_x", name: "X Y", email: "x@example.com" },
+  owner: {
+    id: "per_x",
+    name: "X Y",
+    email: "x@example.com",
+    status: "active",
+  },
   activeCenters: 1,
 })
 

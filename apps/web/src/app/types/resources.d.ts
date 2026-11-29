@@ -181,6 +181,28 @@ export default interface Resources {
     }
   },
   "platform": {
+    "create": {
+      "cancel": "Vazgeç",
+      "description": "Organizasyon boş açılır. Sahibi daveti kabul edince merkezlerini ve salonlarını kurar.",
+      "email": "E-posta",
+      "emailHint": "Davet bu adrese gider. Hesabı varsa yeni bağ eklenir.",
+      "failed": "Organizasyon oluşturulamadı. Tekrar dene.",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "name": "Organizasyon adı",
+      "open": "Organizasyon oluştur",
+      "owner": "Sahip",
+      "plan": "Plan",
+      "slug": "Adres",
+      "slugHint": "Açık sayfa: /s/{{slug}}",
+      "slugRule": "Küçük harf, rakam ve tire",
+      "slugTaken": "Bu adres kullanılıyor. Başka bir adres yaz.",
+      "start": "Başlangıç",
+      "startActive": "Hemen aktif",
+      "startTrial": "14 günlük deneme",
+      "submit": "Oluştur ve davet et",
+      "title": "Organizasyon oluştur"
+    },
     "limits": {
       "activeStudents": "Aktif üye",
       "centers": "Merkez",
@@ -229,6 +251,7 @@ export default interface Resources {
         "status": "Durum",
         "timeZone": "Saat dilimi"
       },
+      "invited": "Davet bekliyor",
       "newNote": "Yeni not",
       "newNoteHint": "Görüşmeyi, sözü ya da sıradaki adımı yaz.",
       "noCenters": "Merkez yok",

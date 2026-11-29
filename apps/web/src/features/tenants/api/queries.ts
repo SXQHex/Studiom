@@ -6,11 +6,14 @@ import {
 } from "@tanstack/react-query"
 import type { Organization } from "@workspace/contracts/organization"
 import {
+  organizationCreate,
   tenantGet,
   tenantNoteAdd,
   tenantsList,
   type Tenant,
 } from "@workspace/contracts/platform"
+
+import type { z } from "zod"
 
 import { ApiRequestError, callOperation } from "@/lib/api/client"
 
@@ -60,5 +63,15 @@ export function useAddTenantNote(organizationId: string) {
       callOperation(tenantNoteAdd, { organizationId, body }),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["tenant", organizationId] }),
+  })
+}
+
+/** Opens an organization and invites its owner; the lists reload. */
+export function useCreateOrganization() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: z.input<typeof organizationCreate.request>) =>
+      callOperation(organizationCreate, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tenants"] }),
   })
 }
