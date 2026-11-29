@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test"
 import { axeViolations } from "../support/axe"
 import { signIn } from "../support/sign-in"
 
-test("the Studio shell has no WCAG 2.2 AA violations", async ({ page }) => {
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
-  await page.goto("/studio/center/program/calendar")
+test("the management shell has no WCAG 2.2 AA violations", async ({ page }) => {
+  await signIn(page, "Pro sahibi (Ritim)", "management")
+  await page.goto("/management/center/program/calendar")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 
@@ -34,15 +34,15 @@ test("the Studio shell has no WCAG 2.2 AA violations", async ({ page }) => {
 test("the search window and the center menu have no violations", async ({
   page,
 }) => {
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   await page.keyboard.press("Control+k")
   const dialog = page.getByRole("dialog", { name: "Sayfalarda ara" })
   await expect(dialog).toHaveCSS("opacity", "1")
   expect(await axeViolations(page)).toEqual([])
-  await page.goto("/studio")
+  await page.goto("/management")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page
-    .getByRole("button", { name: /Ritim Kadıköy/ })
+    .getByRole("button", { name: /Kadıköy/ })
     .filter({ visible: true })
     .click()
   await expect(page.getByRole("menu")).toBeVisible()
@@ -56,7 +56,7 @@ test("the search window and the center menu have no violations", async ({
 
 test("the phone drawer has no violations", async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 851 })
-  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await signIn(page, "Pro sahibi (Ritim)", "management")
   await page
     .getByRole("button", { name: "Menüyü daralt veya genişlet" })
     .click()

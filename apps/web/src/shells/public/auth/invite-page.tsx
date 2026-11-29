@@ -90,7 +90,7 @@ function InviteForm({
         <AuthHeading
           title={t("invite.title")}
           hint={t("invite.hint", {
-            studio: invitation.organizationName,
+            organization: invitation.organizationName,
             role,
           })}
         />
@@ -149,7 +149,7 @@ function InviteForm({
   )
 }
 
-/** Where the invitation link lands: the only way into a studio (ADR-004). */
+/** Where the invitation link lands: the only way into an organization (ADR-004). */
 export function InvitePage() {
   const { t } = useTranslation(["public-auth", "common"])
   const { token } = route.useSearch()

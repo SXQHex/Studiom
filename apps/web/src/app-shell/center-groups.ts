@@ -1,4 +1,4 @@
-import type { StudioWorkspace } from "@/domain/bindings/workspaces"
+import type { Workspace } from "@/domain/bindings/workspaces"
 
 import type { TeamGroup } from "./team-switcher"
 
@@ -11,15 +11,15 @@ export const initials = (name: string) =>
     .toLocaleUpperCase("tr")
 
 /**
- * The rows of the center menu. One studio lists its centers under "Merkez". With
- * more, each studio is a heading; a studio the person only manages is one row.
+ * The rows of the center menu. One organization lists its centers under "Merkez".
+ * With more, each organization is a heading; one the person only manages is one row.
  */
 export function centerGroups(
-  studios: readonly StudioWorkspace[],
+  workspaces: readonly Workspace[],
   labels: { center: string; organizationWide: string }
 ): TeamGroup[] {
-  const several = studios.length > 1
-  return studios.flatMap(({ organization, management, centers }) => {
+  const several = workspaces.length > 1
+  return workspaces.flatMap(({ organization, management, centers }) => {
     const teams = centers.map(({ center, binding }) => ({
       id: binding.id,
       logo: initials(organization.name),

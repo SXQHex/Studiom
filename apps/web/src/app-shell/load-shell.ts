@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { redirect } from "@tanstack/react-router"
 
 import { currentSessionQuery } from "@/domain/bindings/queries"
-import { studiosOf, type StudioWorkspace } from "@/domain/bindings/workspaces"
+import { workspacesOf, type Workspace } from "@/domain/bindings/workspaces"
 import type { ModuleContext } from "@/domain/capabilities/modules"
 import { capabilitiesQuery } from "@/domain/capabilities/queries"
 import {
@@ -29,7 +29,7 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
   const personName = `${person.firstName} ${person.lastName}`
   const context: ModuleContext = { bindings }
   const tenant =
-    shell === "studio" &&
+    shell === "management" &&
     selection?.active &&
     "organizationId" in selection.active
       ? selection.active.organizationId
@@ -38,15 +38,15 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
   const held = new Set<Shell>([...bindings.map(shellOf), "me"])
   const shells =
     bindings.length > 1
-      ? (["platform", "studio", "me"] as const).filter((s) => held.has(s))
+      ? (["platform", "management", "me"] as const).filter((s) => held.has(s))
       : []
-  const noStudios: StudioWorkspace[] = []
+  const noWorkspaces: Workspace[] = []
   const base = {
     selection,
     context,
     shells,
     centerName: null,
-    studios: noStudios,
+    workspaces: noWorkspaces,
     activeBindingId: null,
   }
   if (tenant === null) return { ...base, subtitle: personName }
@@ -72,10 +72,12 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
       : activeCenters?.length === 1
         ? activeCenters[0]?.name
         : undefined) ?? null
-  // Every studio of the person, for the switcher; only a refinement like the above.
+  // Every organization of the person, for the switcher; only a refinement like the above.
   const organizationIds = new Set(
     bindings.flatMap((b) =>
-      shellOf(b) === "studio" && "organizationId" in b ? b.organizationId : []
+      shellOf(b) === "management" && "organizationId" in b
+        ? b.organizationId
+        : []
     )
   )
   const lists = await Promise.all(
@@ -83,7 +85,7 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
       queryClient.ensureQueryData(centersQuery(id)).catch(() => null)
     )
   )
-  const studios = studiosOf(
+  const workspaces = workspacesOf(
     bindings,
     organizations?.items ?? [],
     lists.flatMap((list) =>
@@ -92,7 +94,7 @@ export async function loadShell(shell: Shell, queryClient: QueryClient) {
   )
   return {
     ...base,
-    studios,
+    workspaces,
     activeBindingId: centerId?.id ?? selection?.active?.id ?? null,
     centerName,
     subtitle: organization?.name ?? personName,

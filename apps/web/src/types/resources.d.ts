@@ -23,7 +23,7 @@ export default interface Resources {
   },
   "nav": {
     "center": {
-      "center": {
+      "centers": {
         "pages": {
           "audit": "Denetim",
           "closures": "Kapanışlar",
@@ -114,7 +114,7 @@ export default interface Resources {
         },
         "title": "Tanımlar"
       },
-      "organization": {
+      "organizations": {
         "pages": {
           "billing": "Abonelik ve faturalar",
           "centers": "Merkezler",
@@ -146,7 +146,7 @@ export default interface Resources {
         },
         "title": "Genel bakış"
       },
-      "subscription": {
+      "subscriptions": {
         "pages": {
           "invoices": "Faturalar ve iadeler",
           "plans": "Planlar ve fiyatlar",
@@ -234,7 +234,7 @@ export default interface Resources {
     },
     "invite": {
       "emailHint": "Davetin gittiği adres.",
-      "hint": "{{studio}} seni {{role}} olarak davet etti.",
+      "hint": "{{organization}} seni {{role}} olarak davet etti.",
       "roles": {
         "assistant": "Eğitmen asistanı",
         "centerManager": "Merkez yöneticisi",
@@ -323,6 +323,7 @@ export default interface Resources {
     "highContrast": "Yüksek kontrast",
     "location": "Konum",
     "manageCenters": "Merkezleri yönet",
+    "management": "Yönetim",
     "me": "Ben",
     "menu": "Menü",
     "menuHint": "Modüller ve sayfaları.",
@@ -341,7 +342,6 @@ export default interface Resources {
     "searchEmpty": "Sayfa bulunamadı.",
     "searchHint": "Gitmek istediğin sayfayı yaz.",
     "searchLabel": "Sayfalarda ara",
-    "studio": "Yönetim",
     "switchUser": "Kullanıcı değiştir",
     "theme": "Tema",
     "themeDark": "Koyu",

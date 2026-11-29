@@ -46,7 +46,9 @@ export function SiteHeader({
       <div className="flex h-(--header-height) w-full items-center gap-2 px-4">
         <Button
           // Yönetim keeps the sidebar on a phone too, behind this button.
-          className={shell === "studio" ? "h-8 w-8" : "h-8 w-8 max-md:hidden"}
+          className={
+            shell === "management" ? "h-8 w-8" : "h-8 w-8 max-md:hidden"
+          }
           variant="ghost"
           size="icon"
           aria-label={t("toggleSidebar")}
@@ -57,7 +59,7 @@ export function SiteHeader({
         {/* The block's `data-vertical:` classes do not match this Separator. */}
         <Separator
           orientation="vertical"
-          className={`me-2 h-4! self-center! in-data-[shell=platform]:bg-current/25 ${shell === "studio" ? "" : "max-md:hidden"}`}
+          className={`me-2 h-4! self-center! in-data-[shell=platform]:bg-current/25 ${shell === "management" ? "" : "max-md:hidden"}`}
         />
         <Breadcrumb aria-label={t("location")} className="min-w-0">
           <BreadcrumbList className="flex-nowrap text-inherit">

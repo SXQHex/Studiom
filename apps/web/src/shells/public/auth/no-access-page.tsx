@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { StudioHelp } from "./studio-help"
+import { OrganizationHelp } from "./organization-help"
 
-/** Where an account without a studio lands (ADR-022). */
+/** Where an account without an organization lands (ADR-022). */
 export function NoAccessPage() {
   const { t } = useTranslation("public-auth")
-  return <StudioHelp title={t("noAccess.title")} hint={t("noAccess.text")} />
+  return (
+    <OrganizationHelp title={t("noAccess.title")} hint={t("noAccess.text")} />
+  )
 }

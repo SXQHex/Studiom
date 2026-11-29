@@ -10,9 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ManagementRouteImport } from './routes/management'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as PlatformRouteImport } from './routes/platform'
-import { Route as StudioRouteImport } from './routes/studio'
 import { Route as AuthAccountDeletedRouteImport } from './routes/auth/account-deleted'
 import { Route as AuthForgotRouteImport } from './routes/auth/forgot'
 import { Route as AuthInviteRouteImport } from './routes/auth/invite'
@@ -26,11 +26,16 @@ import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
-import { Route as StudioGroupModulePageRouteImport } from './routes/studio/$group.$module.$page'
+import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagementRoute = ManagementRouteImport.update({
+  id: '/management',
+  path: '/management',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MeRoute = MeRouteImport.update({
@@ -41,11 +46,6 @@ const MeRoute = MeRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudioRoute = StudioRouteImport.update({
-  id: '/studio',
-  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthAccountDeletedRoute = AuthAccountDeletedRouteImport.update({
@@ -113,17 +113,18 @@ const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
   path: '/$module/$page',
   getParentRoute: () => PlatformRoute,
 } as any)
-const StudioGroupModulePageRoute = StudioGroupModulePageRouteImport.update({
-  id: '/$group/$module/$page',
-  path: '/$group/$module/$page',
-  getParentRoute: () => StudioRoute,
-} as any)
+const ManagementGroupModulePageRoute =
+  ManagementGroupModulePageRouteImport.update({
+    id: '/$group/$module/$page',
+    path: '/$group/$module/$page',
+    getParentRoute: () => ManagementRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
-  '/studio': typeof StudioRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/invite': typeof AuthInviteRoute
@@ -137,13 +138,13 @@ export interface FileRoutesByFullPath {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
-  '/studio': typeof StudioRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/invite': typeof AuthInviteRoute
@@ -157,14 +158,14 @@ export interface FileRoutesByTo {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/management': typeof ManagementRouteWithChildren
   '/me': typeof MeRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
-  '/studio': typeof StudioRouteWithChildren
   '/auth/account-deleted': typeof AuthAccountDeletedRoute
   '/auth/forgot': typeof AuthForgotRoute
   '/auth/invite': typeof AuthInviteRoute
@@ -178,15 +179,15 @@ export interface FileRoutesById {
   '/auth/verify': typeof AuthVerifyRoute
   '/me/$module': typeof MeModuleRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
-  '/studio/$group/$module/$page': typeof StudioGroupModulePageRoute
+  '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/management'
     | '/me'
     | '/platform'
-    | '/studio'
     | '/auth/account-deleted'
     | '/auth/forgot'
     | '/auth/invite'
@@ -200,13 +201,13 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/studio/$group/$module/$page'
+    | '/management/$group/$module/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/management'
     | '/me'
     | '/platform'
-    | '/studio'
     | '/auth/account-deleted'
     | '/auth/forgot'
     | '/auth/invite'
@@ -220,13 +221,13 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/studio/$group/$module/$page'
+    | '/management/$group/$module/$page'
   id:
     | '__root__'
     | '/'
+    | '/management'
     | '/me'
     | '/platform'
-    | '/studio'
     | '/auth/account-deleted'
     | '/auth/forgot'
     | '/auth/invite'
@@ -240,14 +241,14 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/me/$module'
     | '/platform/$module/$page'
-    | '/studio/$group/$module/$page'
+    | '/management/$group/$module/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ManagementRoute: typeof ManagementRouteWithChildren
   MeRoute: typeof MeRouteWithChildren
   PlatformRoute: typeof PlatformRouteWithChildren
-  StudioRoute: typeof StudioRouteWithChildren
   AuthAccountDeletedRoute: typeof AuthAccountDeletedRoute
   AuthForgotRoute: typeof AuthForgotRoute
   AuthInviteRoute: typeof AuthInviteRoute
@@ -270,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/management': {
+      id: '/management'
+      path: '/management'
+      fullPath: '/management'
+      preLoaderRoute: typeof ManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me': {
       id: '/me'
       path: '/me'
@@ -282,13 +290,6 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/studio': {
-      id: '/studio'
-      path: '/studio'
-      fullPath: '/studio'
-      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/account-deleted': {
@@ -382,15 +383,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformModulePageRouteImport
       parentRoute: typeof PlatformRoute
     }
-    '/studio/$group/$module/$page': {
-      id: '/studio/$group/$module/$page'
+    '/management/$group/$module/$page': {
+      id: '/management/$group/$module/$page'
       path: '/$group/$module/$page'
-      fullPath: '/studio/$group/$module/$page'
-      preLoaderRoute: typeof StudioGroupModulePageRouteImport
-      parentRoute: typeof StudioRoute
+      fullPath: '/management/$group/$module/$page'
+      preLoaderRoute: typeof ManagementGroupModulePageRouteImport
+      parentRoute: typeof ManagementRoute
     }
   }
 }
+
+interface ManagementRouteChildren {
+  ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
+}
+
+const ManagementRouteChildren: ManagementRouteChildren = {
+  ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
+}
+
+const ManagementRouteWithChildren = ManagementRoute._addFileChildren(
+  ManagementRouteChildren,
+)
 
 interface MeRouteChildren {
   MeModuleRoute: typeof MeModuleRoute
@@ -414,22 +427,11 @@ const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
   PlatformRouteChildren,
 )
 
-interface StudioRouteChildren {
-  StudioGroupModulePageRoute: typeof StudioGroupModulePageRoute
-}
-
-const StudioRouteChildren: StudioRouteChildren = {
-  StudioGroupModulePageRoute: StudioGroupModulePageRoute,
-}
-
-const StudioRouteWithChildren =
-  StudioRoute._addFileChildren(StudioRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ManagementRoute: ManagementRouteWithChildren,
   MeRoute: MeRouteWithChildren,
   PlatformRoute: PlatformRouteWithChildren,
-  StudioRoute: StudioRouteWithChildren,
   AuthAccountDeletedRoute: AuthAccountDeletedRoute,
   AuthForgotRoute: AuthForgotRoute,
   AuthInviteRoute: AuthInviteRoute,

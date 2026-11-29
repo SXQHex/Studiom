@@ -61,7 +61,7 @@ Dans, yoga ve pilates rezervasyon biçimlerinde farklılaşıyor: serbest katıl
   7. Aday "dönüştü" ya da gerekçeli "kaybedildi" olarak kapanır.
 - **Giriş yöntemleri:** e-posta + parola ve **Google ile giriş**. Organizasyonun güvenlik ayarlarında izinli yöntemleri sadece sahip kısıtlayabilir (ADR-003). Google ile giriş de davetle oluşmuş bir hesaba bağlanır, yeni hesap açmaz.
 - **Sahip kurulumu:** Sahip normal giriş yapar. Kurulum bitmemişse sihirbaz modal olarak açılır. Modal kapatılırsa kurulum bitene kadar organizasyonun genel bakışında "Kurulumu tamamla" düğmesi görünür.
-- A stüdyosunun kullanıcısı B'ye başvurursa herkes gibi işlem görür. Organizasyonlar arası otomatik doldurma yapılmaz.
+- A organizasyonunun kullanıcısı B'ye başvurursa herkes gibi işlem görür. Organizasyonlar arası otomatik doldurma yapılmaz.
 
 ## Değerlendirilen alternatifler
 

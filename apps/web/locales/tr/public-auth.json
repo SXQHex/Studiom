@@ -52,7 +52,7 @@
   },
   "invite": {
     "emailHint": "Davetin gittiği adres.",
-    "hint": "{{studio}} seni {{role}} olarak davet etti.",
+    "hint": "{{organization}} seni {{role}} olarak davet etti.",
     "roles": {
       "assistant": "Eğitmen asistanı",
       "centerManager": "Merkez yöneticisi",

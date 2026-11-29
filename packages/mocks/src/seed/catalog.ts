@@ -315,7 +315,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_starter_moda",
         slug: "moda",
-        name: "Nefes Yoga Moda",
+        name: "Moda",
         city: "İstanbul",
         timeZone: "Europe/Istanbul",
         currency: "TRY",
@@ -443,7 +443,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_pro_kadikoy",
         slug: "kadikoy",
-        name: "Ritim Kadıköy",
+        name: "Kadıköy",
         city: "İstanbul",
         timeZone: "Europe/Istanbul",
         currency: "TRY",
@@ -636,7 +636,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_biz_besiktas",
         slug: "besiktas",
-        name: "Mavi Hareket Beşiktaş",
+        name: "Beşiktaş",
         city: "İstanbul",
         timeZone: "Europe/Istanbul",
         currency: "TRY",
@@ -703,7 +703,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_biz_cankaya",
         slug: "cankaya",
-        name: "Mavi Hareket Çankaya",
+        name: "Çankaya",
         city: "Ankara",
         timeZone: "Europe/Istanbul",
         currency: "TRY",
@@ -750,7 +750,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_biz_berlin",
         slug: "berlin",
-        name: "Mavi Hareket Berlin",
+        name: "Berlin",
         city: "Berlin",
         timeZone: "Europe/Berlin",
         currency: "EUR",
@@ -761,7 +761,7 @@ export const organizations: OrganizationSeed[] = [
         instructors: ["lukas", "mia"],
         assistants: [],
         rooms: [
-          { id: "room_biz_ber_studio", name: "Studio 1", capacity: 18 },
+          { id: "room_biz_ber_1", name: "Raum 1", capacity: 18 },
           {
             id: "room_biz_ber_reformer",
             name: "Reformer-Raum",
@@ -775,7 +775,7 @@ export const organizations: OrganizationSeed[] = [
             time: "08:00",
             minutes: 60,
             disciplineId: "dis_biz_vinyasa",
-            roomId: "room_biz_ber_studio",
+            roomId: "room_biz_ber_1",
             instructor: "mia",
             level: "all",
           },
@@ -810,7 +810,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_trial_main",
         slug: "nisantasi",
-        name: "Akış Pilates Nişantaşı",
+        name: "Nişantaşı",
         city: "İstanbul",
         timeZone: "Europe/Istanbul",
         currency: "TRY",
@@ -843,7 +843,7 @@ export const organizations: OrganizationSeed[] = [
       {
         id: "ctr_suspended_main",
         slug: "alsancak",
-        name: "Salsa Sokağı Alsancak",
+        name: "Alsancak",
         city: "İzmir",
         timeZone: "Europe/Istanbul",
         currency: "TRY",

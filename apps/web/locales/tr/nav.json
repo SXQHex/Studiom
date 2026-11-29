@@ -1,6 +1,6 @@
 {
   "center": {
-    "center": {
+    "centers": {
       "pages": {
         "audit": "Denetim",
         "closures": "Kapanışlar",
@@ -91,7 +91,7 @@
       },
       "title": "Tanımlar"
     },
-    "organization": {
+    "organizations": {
       "pages": {
         "billing": "Abonelik ve faturalar",
         "centers": "Merkezler",
@@ -123,7 +123,7 @@
       },
       "title": "Genel bakış"
     },
-    "subscription": {
+    "subscriptions": {
       "pages": {
         "invoices": "Faturalar ve iadeler",
         "plans": "Planlar ve fiyatlar",

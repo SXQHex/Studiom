@@ -330,7 +330,7 @@ export function generateDataset({
       organizationId: org.id,
       centerId: center.id,
       role: "center_manager",
-      modules: ["program", "people", "sales", "center"],
+      modules: ["program", "people", "sales", "centers"],
       createdAt,
     })
     for (const staff of center.staff) {

@@ -18,7 +18,7 @@ async function clickTimes(button: Locator, times: number): Promise<void> {
 }
 
 test("a shell sends a signed-out visitor to sign in", async ({ page }) => {
-  await page.goto("/studio/center/program/calendar")
+  await page.goto("/management/center/program/calendar")
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(
     page.getByRole("list", { name: "Örnek kullanıcılar" })
@@ -144,7 +144,9 @@ test("five wrong codes end the sign-in", async ({ page }) => {
   await expect(heading(page, "Çok fazla hatalı kod")).toBeVisible()
 })
 
-test("an invitation opens the account in the studio", async ({ page }) => {
+test("an invitation opens the account in the organization", async ({
+  page,
+}) => {
   await page.goto("/auth/invite?token=ornek-davet")
   await expect(heading(page, "Daveti kabul et")).toBeVisible()
   await expect(page.getByLabel("E-posta")).toHaveAttribute("readonly", "")
@@ -158,7 +160,7 @@ test("an invitation opens the account in the studio", async ({ page }) => {
   await expect(page).toHaveURL(/\/me\/home$/)
 })
 
-test("an expired invitation asks the studio", async ({ page }) => {
+test("an expired invitation asks the organization", async ({ page }) => {
   await page.goto("/auth/invite?token=suresi-dolmus-davet")
   await expect(page).toHaveURL(/\/auth\/invite-expired$/)
   await press(page, "Organizasyona haber ver")
@@ -183,15 +185,15 @@ test("Google opens an account on sign-up only", async ({ page }) => {
 const sampleUsers = [
   ["Deniz Aydın", "auth/step-up"],
   ["Selin Koç", "auth/step-up"],
-  ["Ayşe Demir", "studio/"],
-  ["Mert Yılmaz", "studio/"],
-  ["Ozan Güneş", "studio/"],
-  ["Anna Schneider", "studio/"],
-  ["Zeynep Arslan", "studio/"],
+  ["Ayşe Demir", "management/"],
+  ["Mert Yılmaz", "management/"],
+  ["Ozan Güneş", "management/"],
+  ["Anna Schneider", "management/"],
+  ["Zeynep Arslan", "management/"],
   ["Can Öztürk", "me/"],
   ["İpek Şen", "me/"],
   ["Ece Şahin", "me/"],
-  ["Cem Tekin", "studio/"],
+  ["Cem Tekin", "management/"],
 ] as const
 
 for (const [name, destination] of sampleUsers) {
