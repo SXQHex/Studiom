@@ -31,6 +31,36 @@
     "suspended": "Suspended",
     "trial": "Trial"
   },
+  "tenant": {
+    "account": "Account",
+    "addNote": "Add note",
+    "backToList": "Organizations",
+    "centerActive": "Active",
+    "centerArchived": "Archived",
+    "centers": "Centers",
+    "centersText_one": "{{count}} active center",
+    "centersText_other": "{{count}} active centers",
+    "columns": {
+      "center": "Center",
+      "members": "Active members",
+      "rooms": "Rooms",
+      "status": "Status",
+      "timeZone": "Time zone"
+    },
+    "newNote": "New note",
+    "newNoteHint": "Write the call, the promise or the next step.",
+    "noCenters": "No centers",
+    "noNotes": "No notes yet.",
+    "noteFailed": "The note could not be added. Try again.",
+    "notes": "Notes",
+    "notesText": "Only the platform team sees them.",
+    "notFound": "Organization not found",
+    "owner": "Owner",
+    "planAndUsage": "Plan and usage",
+    "planPrice": "{{plan}}, {{price}} a month",
+    "setup": "Setup",
+    "summary": "{{slug}} · Opened {{opened}}"
+  },
   "tenants": {
     "columns": {
       "centers": "Centers",

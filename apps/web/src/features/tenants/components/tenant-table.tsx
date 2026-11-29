@@ -81,7 +81,10 @@ export function TenantTable({
           const { organization } = tenant
           const trialEnds = organization.trialEndsAt
           return (
-            <TableRow id={organization.id}>
+            <TableRow
+              id={organization.id}
+              href={`/platform/tenants/organizations/${organization.id}`}
+            >
               <TableCell>
                 <div className="flex flex-col">
                   <span className="font-medium">{organization.name}</span>

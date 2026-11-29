@@ -213,6 +213,36 @@ export default interface Resources {
       "suspended": "Askıda",
       "trial": "Deneme"
     },
+    "tenant": {
+      "account": "Hesap",
+      "addNote": "Notu ekle",
+      "backToList": "Organizasyonlar",
+      "centerActive": "Aktif",
+      "centerArchived": "Arşivde",
+      "centers": "Merkezler",
+      "centersText_one": "{{count}} aktif merkez",
+      "centersText_other": "{{count}} aktif merkez",
+      "columns": {
+        "center": "Merkez",
+        "members": "Aktif üye",
+        "rooms": "Salon",
+        "status": "Durum",
+        "timeZone": "Saat dilimi"
+      },
+      "newNote": "Yeni not",
+      "newNoteHint": "Görüşmeyi, sözü ya da sıradaki adımı yaz.",
+      "noCenters": "Merkez yok",
+      "noNotes": "Henüz not yok.",
+      "notFound": "Organizasyon bulunamadı",
+      "noteFailed": "Not eklenemedi. Tekrar dene.",
+      "notes": "Notlar",
+      "notesText": "Yalnız platform ekibi görür.",
+      "owner": "Sahip",
+      "planAndUsage": "Plan ve kullanım",
+      "planPrice": "{{plan}}, aylık {{price}}",
+      "setup": "Kurulum",
+      "summary": "{{slug}} · Açılış {{opened}}"
+    },
     "tenants": {
       "columns": {
         "centers": "Merkez",

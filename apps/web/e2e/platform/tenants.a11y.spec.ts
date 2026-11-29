@@ -14,3 +14,14 @@ test("the overview and the organization list have no WCAG 2.2 AA violations", as
   await expect(page.getByRole("rowheader").first()).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("an organization's page has no WCAG 2.2 AA violations", async ({
+  page,
+}) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await page.goto("/platform/tenants/organizations/org_trial")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Akış Pilates" })
+  ).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+})

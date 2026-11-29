@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import type { Tenant } from "@workspace/contracts/platform"
+import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -34,6 +35,8 @@ import { useNow } from "@/lib/use-now"
 
 import { platformFigures, type PlatformFigures } from "../api/figures"
 import { StatCard, StatCards } from "../components/stat-cards"
+
+const tenantHref = (id: string) => `/platform/tenants/organizations/${id}`
 
 /** Rows a card shows before "see all". */
 const cardRows = 5
@@ -138,9 +141,12 @@ function EndingTrials({ trials }: { trials: readonly Tenant[] }) {
                 className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-medium">
+                  <Link
+                    href={tenantHref(organization.id)}
+                    className="truncate font-medium hover:underline"
+                  >
                     {organization.name}
-                  </span>
+                  </Link>
                   <span className="text-muted-foreground">
                     {organization.setupCompleted
                       ? t("tenants.setupDone")
@@ -203,9 +209,12 @@ function NearLimits({ tenants }: { tenants: readonly Tenant[] }) {
                 className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="truncate font-medium">
+                  <Link
+                    href={tenantHref(tenant.organization.id)}
+                    className="truncate font-medium hover:underline"
+                  >
                     {tenant.organization.name}
-                  </span>
+                  </Link>
                   <Badge variant="outline">{tenant.planName}</Badge>
                 </div>
                 {limits.map(({ key, used, max }) => (

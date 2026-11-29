@@ -31,6 +31,7 @@ import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platf
 import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
 import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
 import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
+import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -146,6 +147,12 @@ const ManagementGroupModulePageRoute =
     path: '/$group/$module/$page',
     getParentRoute: () => ManagementRoute,
   } as any)
+const PlatformTenantsOrganizationsOrganizationIdRoute =
+  PlatformTenantsOrganizationsOrganizationIdRouteImport.update({
+    id: '/tenants/organizations_/$organizationId',
+    path: '/tenants/organizations/$organizationId',
+    getParentRoute: () => PlatformRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -219,6 +228,7 @@ export interface FileRoutesById {
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations/$organizationId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations/$organizationId'
   id:
     | '__root__'
     | '/'
@@ -293,6 +305,7 @@ export interface FileRouteTypes {
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations_/$organizationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -469,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementGroupModulePageRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/platform/tenants/organizations_/$organizationId': {
+      id: '/platform/tenants/organizations_/$organizationId'
+      path: '/tenants/organizations/$organizationId'
+      fullPath: '/platform/tenants/organizations/$organizationId'
+      preLoaderRoute: typeof PlatformTenantsOrganizationsOrganizationIdRouteImport
+      parentRoute: typeof PlatformRoute
+    }
   }
 }
 
@@ -500,6 +520,7 @@ interface PlatformRouteChildren {
   PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
   PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
   PlatformTenantsTrialsRoute: typeof PlatformTenantsTrialsRoute
+  PlatformTenantsOrganizationsOrganizationIdRoute: typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
@@ -508,6 +529,8 @@ const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
   PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,
   PlatformTenantsTrialsRoute: PlatformTenantsTrialsRoute,
+  PlatformTenantsOrganizationsOrganizationIdRoute:
+    PlatformTenantsOrganizationsOrganizationIdRoute,
 }
 
 const PlatformRouteWithChildren = PlatformRoute._addFileChildren(

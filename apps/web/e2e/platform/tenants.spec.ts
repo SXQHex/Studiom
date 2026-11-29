@@ -41,3 +41,42 @@ test("organizations are searched and listed by status", async ({ page }) => {
   const suspended = page.getByRole("grid", { name: "Askıdakiler" })
   await expect(suspended.getByRole("rowheader")).toHaveText(/Salsa Sokağı/)
 })
+
+test("an organization opens with its centers, usage and notes", async ({
+  page,
+}) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await menu(page, "Modüller").getByRole("link", { name: "Kiracılar" }).click()
+  await page
+    .getByRole("grid", { name: "Organizasyonlar" })
+    .getByRole("row", { name: /Mavi Hareket/ })
+    .click()
+  await expect(page).toHaveURL(
+    /\/platform\/tenants\/organizations\/org_business$/
+  )
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Mavi Hareket" })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("grid", { name: "Merkezler" }).getByRole("rowheader")
+  ).toHaveCount(3)
+  await expect(
+    page.getByRole("progressbar", { name: "Aktif üye" })
+  ).toHaveAttribute("aria-valuetext", "300 / 1.250")
+
+  const note = "Yeni merkez için sözleşme gönderildi."
+  await page.getByLabel("Yeni not").fill(note)
+  await page.getByRole("button", { name: "Notu ekle" }).click()
+  await expect(
+    page.getByRole("listitem").filter({ hasText: note })
+  ).toContainText("Selin Koç")
+  await expect(page.getByLabel("Yeni not")).toHaveValue("")
+})
+
+test("an unknown organization says so", async ({ page }) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await page.goto("/platform/tenants/organizations/org_none")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Organizasyon bulunamadı" })
+  ).toBeVisible()
+})

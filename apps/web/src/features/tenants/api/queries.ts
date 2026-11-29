@@ -1,8 +1,18 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
 import type { Organization } from "@workspace/contracts/organization"
-import { tenantsList, type Tenant } from "@workspace/contracts/platform"
+import {
+  tenantGet,
+  tenantNoteAdd,
+  tenantsList,
+  type Tenant,
+} from "@workspace/contracts/platform"
 
-import { callOperation } from "@/lib/api/client"
+import { ApiRequestError, callOperation } from "@/lib/api/client"
 
 export type TenantStatus = Organization["status"]
 
@@ -28,4 +38,27 @@ export function byTrialEnd(tenants: readonly Tenant[]): Tenant[] {
 function trialEnd(tenant: Tenant) {
   const end = tenant.organization.trialEndsAt
   return end === null ? Number.POSITIVE_INFINITY : Date.parse(end)
+}
+
+/** One organization with its centers and the platform team's notes. */
+export function tenantQuery(organizationId: string) {
+  return queryOptions({
+    queryKey: ["tenant", organizationId],
+    queryFn: () => callOperation(tenantGet, { organizationId }),
+    // A wrong address stays wrong; only failures that may pass are retried.
+    retry: (failures, error) =>
+      !(error instanceof ApiRequestError && error.code === "not_found") &&
+      failures < 3,
+  })
+}
+
+/** Adds a note and reloads the organization, so the note shows on top. */
+export function useAddTenantNote(organizationId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) =>
+      callOperation(tenantNoteAdd, { organizationId, body }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["tenant", organizationId] }),
+  })
 }

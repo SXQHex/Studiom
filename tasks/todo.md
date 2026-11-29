@@ -377,7 +377,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 ### T43: Platform › Genel bakış ve Kiracılar
 
 - [x] Genel bakış göstergeleri: aktif, denemede, askıda, aylık plan geliri; biten denemeler ve limite yaklaşanlar.
-- [ ] Organizasyon listesi ve detayı (liste, Denemeler ve Askıdakiler çizildi; detay bekliyor): merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
+- [x] Organizasyon listesi ve detayı: merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
 - [ ] "Organizasyon oluştur ve sahibini davet et" akışı.
 
 **Bağımlılık:** T11 · **Boyut:** M
