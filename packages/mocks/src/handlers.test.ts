@@ -467,6 +467,20 @@ test("support opens a tenant read only; only the platform owner opens writing", 
   })
   expect(await again.json()).toMatchObject({ reason: "support_active" })
 
+  // Someone else with the same name gets neither the session nor its binding.
+  await db.people.update((q) => q.where({ id: "per_ayse" }), {
+    data(person) {
+      person.firstName = "Selin"
+      person.lastName = "Koç"
+    },
+  })
+  signIn("per_ayse")
+  const namesake = sessionCurrent.response.parse(
+    await (await call(sessionCurrent)).json()
+  )
+  expect(namesake?.bindings.map((b) => b.id)).not.toContain(started.binding.id)
+  signIn("per_selin")
+
   const invite = (centerId: string) =>
     call(peopleInvite, {
       centerId,

@@ -42,12 +42,10 @@ export function runningSupportOf(
   personId: string,
   now: Date
 ): SupportSession | null {
-  const person = db.people.findFirst((q) => q.where({ id: personId }))
-  if (!person) return null
-  const name = `${person.firstName} ${person.lastName}`
+  // By id: two people may share a name.
   return (
     db.supportSessions
-      .findMany((q) => q.where({ operatorName: name, endedAt: null }))
+      .findMany((q) => q.where({ operatorId: personId, endedAt: null }))
       .find((s) => Date.parse(s.expiresAt) > now.getTime()) ?? null
   )
 }
@@ -212,6 +210,7 @@ export function supportHandlers(
           id: ids("sup"),
           organizationId,
           organizationName: organization.name,
+          operatorId: by.person.id,
           operatorName: `${by.person.firstName} ${by.person.lastName}`,
           reason,
           access: "read",

@@ -276,6 +276,7 @@ export const supportSession = z.object({
   id,
   organizationId: id,
   organizationName: z.string().min(1),
+  operatorId: id,
   operatorName: z.string().min(1),
   reason: z.string().trim().min(1).max(500),
   access: z.enum(["read", "write"]),

@@ -322,6 +322,7 @@ export function generateDataset({
       id: nextId("sup"),
       organizationId: visit.organizationId,
       organizationName: organizationName(visit.organizationId),
+      operatorId: by.id,
       operatorName: `${by.firstName} ${by.lastName}`,
       reason: visit.reason,
       access: visit.writeReason === null ? "read" : "write",
