@@ -71,8 +71,10 @@ test("a new account is verified and has no access yet", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/auth\/no-access$/)
   await expect(heading(page, "Erişimin yok")).toBeVisible()
-  await press(page, "Stüdyoya haber ver")
-  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+  await press(page, "Organizasyona haber ver")
+  await expect(page.getByRole("status")).toHaveText(
+    "Organizasyona haber verildi."
+  )
 })
 
 for (const weak of ["dans-gecesi-1", "DANS-GECESI-1", "Dans-Gecesi"]) {
@@ -159,8 +161,10 @@ test("an invitation opens the account in the studio", async ({ page }) => {
 test("an expired invitation asks the studio", async ({ page }) => {
   await page.goto("/auth/invite?token=suresi-dolmus-davet")
   await expect(page).toHaveURL(/\/auth\/invite-expired$/)
-  await press(page, "Stüdyoya haber ver")
-  await expect(page.getByRole("status")).toHaveText("Stüdyoya haber verildi.")
+  await press(page, "Organizasyona haber ver")
+  await expect(page.getByRole("status")).toHaveText(
+    "Organizasyona haber verildi."
+  )
   await page.getByRole("link", { name: "Girişe dön" }).click()
   await expect(page).toHaveURL(/\/auth\/login$/)
 })

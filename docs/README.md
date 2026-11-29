@@ -44,7 +44,9 @@ Bu dosya, depodaki belgelerin tek girişidir. Her bilgi **tek bir yerde** yaşar
 | [022](decisions/ADR-022-self-sign-up.md)                   | Kendi kendine kayıt                               |
 | [023](decisions/ADR-023-sales-rules.md)                    | Paket satışı ve para kuralları                    |
 | [024](decisions/ADR-024-mock-scope.md)                     | Mock kapsamı                                      |
+| [025](decisions/ADR-025-vega-style.md)                     | Bileşen stili Vega ve tasarım kaynağı             |
 | [026](decisions/ADR-026-frontend-folder-structure.md)      | apps/web klasör yapısı                            |
+| [027](decisions/ADR-027-management-shell-phone.md)         | Yönetim kabuğunun telefon görünümü                |
 
 ## Belge kuralları
 

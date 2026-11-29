@@ -3,12 +3,15 @@ import type { ComponentProps } from "react"
 
 import { LinkButton } from "@workspace/ui/components/button"
 import { SidebarMenuButton } from "@workspace/ui/components/sidebar"
+import { useSidebar } from "@workspace/ui/lib/sidebar-context"
 
 import type { PageAddress } from "./navigation"
 
 type SidebarLinkProps = Omit<ComponentProps<typeof LinkButton>, "variant"> & {
   isActive?: boolean
   tooltip?: string
+  /** On a narrow screen, choosing this entry also closes the menu drawer. */
+  closesDrawer?: boolean
 }
 
 // TanStack Router's documented way to give a React Aria link typed routes and
@@ -19,11 +22,16 @@ const SidebarLink = createLink(function SidebarAnchor({
   isActive = false,
   tooltip,
   size: _size,
+  closesDrawer = false,
   ...props
 }: SidebarLinkProps) {
+  const { setOpenMobile } = useSidebar()
   return (
     <SidebarMenuButton
       {...props}
+      onPress={() => {
+        if (closesDrawer) setOpenMobile(false)
+      }}
       href={href}
       isActive={isActive}
       {...(tooltip === undefined ? {} : { tooltip, tooltipAlways: true })}
@@ -46,7 +54,7 @@ export function SidebarPageLink({
   address: { group, module, page },
   tooltip,
   ...props
-}: PageLinkProps & { tooltip?: string }) {
+}: PageLinkProps & { tooltip?: string; closesDrawer?: boolean }) {
   const shared = { preload: "intent" as const, ...props }
   const hint = tooltip === undefined ? {} : { tooltip }
 
