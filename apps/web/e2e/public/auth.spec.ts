@@ -228,6 +228,7 @@ test("another account that is signed in is refused and can switch", async ({
   await page.goto("/auth/login")
   await page.getByRole("button", { name: /Pro sahibi/ }).click()
   await expect(page).toHaveURL(/\/management/)
+  await page.waitForLoadState("networkidle")
 
   await page.goto("/auth/invite?token=hesapli-davet")
   await expect(page.getByLabel("E-posta")).toHaveValue(
@@ -274,6 +275,8 @@ test("an expired invitation looks the same until it is accepted", async ({
 
   await page.goto("/auth/login")
   await page.getByRole("button", { name: /Ece/ }).click()
+  await expect(page).toHaveURL(/\/me\//)
+  await page.waitForLoadState("networkidle")
   await page.goto("/auth/invite?token=suresi-dolmus-davet")
   await press(page, "Daveti kabul et")
   await expect(page.getByRole("alert")).toContainText("Davet kullanılamıyor")
