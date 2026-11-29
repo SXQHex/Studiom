@@ -261,7 +261,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T30: Org › Tanımlar › Disiplinler, Çalışma takvimi, Şablonlar ve hatırlatmalar
 
-- [ ] Ekleme, düzenleme ve silme sayfaları. Disiplin, seans seçeneklerinin varsayılanlarını belirler (örneğin reformer → yer seçimi açık).
+- [x] Ekleme, düzenleme ve silme sayfaları. Disiplin, seans seçeneklerinin varsayılanlarını belirler (örneğin reformer → yer seçimi açık).
 
 **Bağımlılık:** T12 · **Boyut:** M
 
@@ -274,7 +274,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T32: Org › Tanımlar › Belgeler ve Politikalar
 
-- [ ] Belge sürümleri ve yayımlama. Politikalar ve varsayılanlar. Güvenlik kuralları burada değil, T37'de.
+- [x] Belge sürümleri ve yayımlama. Politikalar ve varsayılanlar. Güvenlik kuralları burada değil, T37'de.
 
 **Bağımlılık:** T12 · **Boyut:** M
 
@@ -300,24 +300,24 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T36: Org › Organizasyon › Genel bakış, Profil ve marka, Merkezler
 
-- [ ] "Kurulumu tamamla" düğmesi olan genel bakış ve kurulum sihirbazı modalı.
-- [ ] Marka ve açık sayfa ayarları.
-- [ ] Arşivliler dahil merkez listesi. Kota içinde yeni merkez açma ve limit diyaloğu.
+- [x] "Kurulumu tamamla" düğmesi olan genel bakış ve kurulum sihirbazı modalı.
+- [x] Marka ve açık sayfa ayarları.
+- [x] Arşivliler dahil merkez listesi. Kota içinde yeni merkez açma ve limit diyaloğu.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
 ### T37: Org › Organizasyon › Güvenlik, Abonelik ve faturalar, Sahiplik ve kapatma
 
-- [ ] Güvenlik (sadece sahip): MFA zorunluluğu, oturum süresi, izinli giriş yöntemleri (e-posta + parola, Google).
-- [ ] Abonelik: kullanım ve limitler (org. yöneticisine salt okunur), "yükseltince neler açılır", faturalar.
-- [ ] Sahiplik devrini başlatma. Önizlemeli organizasyon kapatma.
+- [x] Güvenlik (sadece sahip): MFA zorunluluğu, oturum süresi, izinli giriş yöntemleri (e-posta + parola, Google).
+- [x] Abonelik: kullanım ve limitler (org. yöneticisine salt okunur), "yükseltince neler açılır", faturalar.
+- [x] Sahiplik devrini başlatma. Önizlemeli organizasyon kapatma.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
 ### T38: Org › Organizasyon › Ekip ve atama talepleri
 
-- [ ] Org. yöneticileri ve merkez yöneticileri. Önizleme ve devirle atama ve kaldırma.
-- [ ] Org. yöneticisinin kendini ataması sahibe giden bir talebe dönüşür.
+- [x] Org. yöneticileri ve merkez yöneticileri. Önizleme ve devirle atama ve kaldırma.
+- [x] Org. yöneticisinin kendini ataması sahibe giden bir talebe dönüşür.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
@@ -342,7 +342,9 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T41: Org › Başvurular (yönlendirme)
 
-- [ ] Başvuruyu görme, merkeze yönlendirme, kapatma. Seans seçildiyse otomatik yönlendirme.
+- [x] Başvuruyu görme, merkeze yönlendirme, kapatma. Seans seçildiyse otomatik yönlendirme.
+
+Menü yeri [ADR-029](../docs/decisions/ADR-029-organization-applications.md). Başvurunun açık sayfadan gelişi T42, merkezdeki karşılığı T40 ile gelir; şimdilik mock tohumu taşır.
 
 **Bağımlılık:** T40 · **Boyut:** S
 

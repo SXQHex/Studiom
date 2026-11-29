@@ -48,6 +48,8 @@ import { Route as ManagementCenterProgramCalendarRouteImport } from './routes/ma
 import { Route as ManagementCenterProgramPrivateRequestsRouteImport } from './routes/management/center/program/privateRequests'
 import { Route as ManagementCenterProgramWaitlistsRouteImport } from './routes/management/center/program/waitlists'
 import { Route as ManagementCenterTodayTodayRouteImport } from './routes/management/center/today/today'
+import { Route as ManagementOrganizationDefinitionsPageRouteImport } from './routes/management/organization/definitions/$page'
+import { Route as ManagementOrganizationOrganizationsPageRouteImport } from './routes/management/organization/organizations/$page'
 import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
 import { Route as ManagementCenterPeopleMembersPersonIdRouteImport } from './routes/management/center/people/members_.$personId'
 import { Route as ManagementCenterProgramSessionsSessionIdRouteImport } from './routes/management/center/program/sessions.$sessionId'
@@ -261,6 +263,18 @@ const ManagementCenterTodayTodayRoute =
     path: '/center/today/today',
     getParentRoute: () => ManagementRoute,
   } as any)
+const ManagementOrganizationDefinitionsPageRoute =
+  ManagementOrganizationDefinitionsPageRouteImport.update({
+    id: '/organization/definitions/$page',
+    path: '/organization/definitions/$page',
+    getParentRoute: () => ManagementRoute,
+  } as any)
+const ManagementOrganizationOrganizationsPageRoute =
+  ManagementOrganizationOrganizationsPageRouteImport.update({
+    id: '/organization/organizations/$page',
+    path: '/organization/organizations/$page',
+    getParentRoute: () => ManagementRoute,
+  } as any)
 const PlatformTenantsOrganizationsOrganizationIdRoute =
   PlatformTenantsOrganizationsOrganizationIdRouteImport.update({
     id: '/tenants/organizations_/$organizationId',
@@ -320,6 +334,8 @@ export interface FileRoutesByFullPath {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -364,6 +380,8 @@ export interface FileRoutesByTo {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -409,6 +427,8 @@ export interface FileRoutesById {
   '/management/center/program/privateRequests': typeof ManagementCenterProgramPrivateRequestsRoute
   '/management/center/program/waitlists': typeof ManagementCenterProgramWaitlistsRoute
   '/management/center/today/today': typeof ManagementCenterTodayTodayRoute
+  '/management/organization/definitions/$page': typeof ManagementOrganizationDefinitionsPageRoute
+  '/management/organization/organizations/$page': typeof ManagementOrganizationOrganizationsPageRoute
   '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members_/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
@@ -455,6 +475,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -499,6 +521,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -543,6 +567,8 @@ export interface FileRouteTypes {
     | '/management/center/program/privateRequests'
     | '/management/center/program/waitlists'
     | '/management/center/today/today'
+    | '/management/organization/definitions/$page'
+    | '/management/organization/organizations/$page'
     | '/platform/tenants/organizations_/$organizationId'
     | '/management/center/people/members_/$personId'
     | '/management/center/program/sessions/$sessionId'
@@ -841,6 +867,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementCenterTodayTodayRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/management/organization/definitions/$page': {
+      id: '/management/organization/definitions/$page'
+      path: '/organization/definitions/$page'
+      fullPath: '/management/organization/definitions/$page'
+      preLoaderRoute: typeof ManagementOrganizationDefinitionsPageRouteImport
+      parentRoute: typeof ManagementRoute
+    }
+    '/management/organization/organizations/$page': {
+      id: '/management/organization/organizations/$page'
+      path: '/organization/organizations/$page'
+      fullPath: '/management/organization/organizations/$page'
+      preLoaderRoute: typeof ManagementOrganizationOrganizationsPageRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/platform/tenants/organizations_/$organizationId': {
       id: '/platform/tenants/organizations_/$organizationId'
       path: '/tenants/organizations/$organizationId'
@@ -874,6 +914,8 @@ interface ManagementRouteChildren {
   ManagementCenterProgramPrivateRequestsRoute: typeof ManagementCenterProgramPrivateRequestsRoute
   ManagementCenterProgramWaitlistsRoute: typeof ManagementCenterProgramWaitlistsRoute
   ManagementCenterTodayTodayRoute: typeof ManagementCenterTodayTodayRoute
+  ManagementOrganizationDefinitionsPageRoute: typeof ManagementOrganizationDefinitionsPageRoute
+  ManagementOrganizationOrganizationsPageRoute: typeof ManagementOrganizationOrganizationsPageRoute
   ManagementCenterPeopleMembersPersonIdRoute: typeof ManagementCenterPeopleMembersPersonIdRoute
   ManagementCenterProgramSessionsSessionIdRoute: typeof ManagementCenterProgramSessionsSessionIdRoute
 }
@@ -888,6 +930,10 @@ const ManagementRouteChildren: ManagementRouteChildren = {
     ManagementCenterProgramPrivateRequestsRoute,
   ManagementCenterProgramWaitlistsRoute: ManagementCenterProgramWaitlistsRoute,
   ManagementCenterTodayTodayRoute: ManagementCenterTodayTodayRoute,
+  ManagementOrganizationDefinitionsPageRoute:
+    ManagementOrganizationDefinitionsPageRoute,
+  ManagementOrganizationOrganizationsPageRoute:
+    ManagementOrganizationOrganizationsPageRoute,
   ManagementCenterPeopleMembersPersonIdRoute:
     ManagementCenterPeopleMembersPersonIdRoute,
   ManagementCenterProgramSessionsSessionIdRoute:

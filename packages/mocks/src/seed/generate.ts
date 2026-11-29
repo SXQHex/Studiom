@@ -68,10 +68,15 @@ import {
   type TemplateSeed,
 } from "./catalog"
 import { addMinutes, localTimeToUtc, localToday } from "./clock"
+import {
+  emptyOrganizationAdmin,
+  seedOrganizationAdmin,
+  type OrganizationAdminDataset,
+} from "./organization-admin"
 import { seedDesk } from "./desk"
 
 /** Every record of the mock world. The store loads it; tests check it. */
-export interface Dataset {
+export interface Dataset extends OrganizationAdminDataset {
   plans: Plan[]
   organizations: Organization[]
   centers: Center[]
@@ -166,6 +171,7 @@ export function generateDataset({
     ],
     supportTickets: [],
     supportSessions: [],
+    ...emptyOrganizationAdmin(),
     privateRequests: [],
     inboxMessages: [],
     waitlistOffers: [],
@@ -483,6 +489,24 @@ export function generateDataset({
 
   // Last of all, so the draws above stay as they were.
   Object.assign(data, seedDesk({ faker, now, ...data }))
+  Object.assign(
+    data,
+    seedOrganizationAdmin({
+      now,
+      organizations: data.organizations,
+      centerIds: (organizationId) =>
+        data.centers
+          .filter((c) => c.organizationId === organizationId)
+          .map((c) => c.id),
+      members: (organizationId) =>
+        data.bindings.filter(
+          (b) =>
+            b.scope === "member" &&
+            b.organizationId === organizationId &&
+            b.status === "active"
+        ).length,
+    })
+  )
 
   return data
 

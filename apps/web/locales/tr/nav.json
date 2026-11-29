@@ -93,6 +93,7 @@
     },
     "organizations": {
       "pages": {
+        "applications": "Başvurular",
         "billing": "Abonelik ve faturalar",
         "centers": "Merkezler",
         "overview": "Genel bakış",

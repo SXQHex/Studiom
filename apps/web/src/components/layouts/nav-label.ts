@@ -80,6 +80,9 @@ export function useNavLabel() {
     "organization.organizations.centers": t(
       "organization.organizations.pages.centers"
     ),
+    "organization.organizations.applications": t(
+      "organization.organizations.pages.applications"
+    ),
     "organization.organizations.team": t(
       "organization.organizations.pages.team"
     ),

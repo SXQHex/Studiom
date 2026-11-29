@@ -69,5 +69,22 @@ export const ruleReason = z.enum([
   "support_read_only",
   "last_owner",
   "already_published",
+  // Organization definitions and administration
+  "in_use",
+  "missing_field",
+  "required_template",
+  "no_draft",
+  "is_owner",
+  "already_assigned",
+  "already_requested",
+  "request_decided",
+  "transfer_pending",
+  "no_transfer",
+  "already_closing",
+  "not_closing",
+  "name_mismatch",
+  "already_handled",
+  "center_archived",
+  "name_taken",
 ])
 export type RuleReason = z.infer<typeof ruleReason>
