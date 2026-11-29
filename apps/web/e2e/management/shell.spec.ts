@@ -31,6 +31,8 @@ test("a plan hides what it does not include", async ({ page }) => {
   await signIn(page, starter, "management")
   await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
+  // The module opens its first page; let that navigation land before the goto below.
+  await expect(page).toHaveURL(/\/management\/center\/program\/calendar$/)
   await expect(
     menu(page, "Sayfalar").getByRole("link", { name: "Takvim" })
   ).toBeVisible()
