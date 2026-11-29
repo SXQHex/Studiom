@@ -241,6 +241,9 @@ test("another account that is signed in is refused and can switch", async ({
   await page.goBack()
   await press(page, "Başka hesapla giriş yap")
   await expect(page).toHaveURL(/\/auth\/login\?invite=hesapli-davet$/)
+  // Let the sign-out navigation settle before the next one starts.
+  await expect(heading(page, "Hesabına giriş yap")).toBeVisible()
+  await page.waitForLoadState("networkidle")
   // Signed out: the shells ask to sign in again.
   await page.goto("/management/center/program/calendar")
   await expect(page).toHaveURL(/\/auth\/login$/)
