@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse, noInput } from "./operation"
 import { center, organization } from "./organization"
-import { limit, limitKey, planId } from "./plan"
+import { limit, limitKey, plan, planFeature, planId } from "./plan"
 import { id, money, utcDateTime } from "./primitives"
 
 /**
@@ -211,3 +211,36 @@ export const subscriptionGraceGrant = defineOperation(
     response: subscriptionRow,
   }
 )
+
+/** Who published a plan version, when, and why (ADR-010: plan changes are versioned). */
+export const planRelease = z.object({
+  planId,
+  version: z.number().int().positive(),
+  publishedAt: utcDateTime,
+  byName: z.string().min(1),
+  note: z.string().trim().max(200),
+})
+export type PlanRelease = z.infer<typeof planRelease>
+
+export const planReleasesList = defineOperation("plan_releases_list_v1", {
+  request: noInput,
+  response: listResponse(planRelease),
+})
+
+/**
+ * Publishes the next version of a plan. It applies to new subscriptions and
+ * renewals; running periods keep the version they pay for (ADR-010).
+ */
+export const planVersionPublish = defineOperation("plan_version_publish_v1", {
+  request: z.object({
+    planId,
+    /** The version the edit started from; a newer one refuses the publish. */
+    baseVersion: z.number().int().positive(),
+    limits: z.record(limitKey, limit),
+    features: z.array(planFeature),
+    priceMonthly: money,
+    priceYearly: money,
+    note: planRelease.shape.note,
+  }),
+  response: plan,
+})

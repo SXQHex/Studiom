@@ -1,11 +1,14 @@
 import {
   graceLimitDays,
+  planVersionPublish,
   subscriptionGraceGrant,
   subscriptionPlanChange,
   subscriptionTrialExtend,
   type Subscription,
   type SubscriptionRow,
 } from "@workspace/contracts/platform"
+
+import { limitKeys, type Plan } from "@workspace/contracts/plan"
 
 import type { MockDb } from "../store"
 import {
@@ -17,6 +20,18 @@ import {
 } from "./respond"
 
 const dayMs = 86_400_000
+
+/** The commercial terms of a plan version, in a fixed order, to tell whether an edit changed them. */
+function termsOf(
+  plan: Pick<Plan, "limits" | "features" | "priceMonthly" | "priceYearly">
+) {
+  return JSON.stringify([
+    limitKeys.map((key) => plan.limits[key]),
+    plan.features.toSorted(),
+    plan.priceMonthly,
+    plan.priceYearly,
+  ])
+}
 
 /** A subscription with its organization's and plan's names. */
 export function subscriptionRowOf(
@@ -42,7 +57,7 @@ export function subscriptionRowOf(
  * proration and the invoice are the backend's (ADR-024).
  */
 export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
-  const { db, now } = context
+  const { db, now, auth } = context
   const subscriptionOf = (organizationId: string) =>
     db.subscriptions.findFirst((q) => q.where({ organizationId }))
 
@@ -139,6 +154,42 @@ export function subscriptionHandlers(context: MockContext, write: WriteQueue) {
         return (
           (updated && subscriptionRowOf(db, updated)) ?? problem("internal")
         )
+      })
+    ),
+
+    handle(planVersionPublish, (input) =>
+      write(async () => {
+        const latest = db.plans
+          .findMany((q) => q.where({ id: input.planId }), {
+            orderBy: { version: "desc" },
+          })
+          .at(0)
+        if (!latest) return problem("not_found")
+        if (latest.version !== input.baseVersion) return refuse("stale_version")
+        if (termsOf(latest) === termsOf(input)) return refuse("no_change")
+        const personId = auth.get()
+        const by = personId
+          ? db.people.findFirst((q) => q.where({ id: personId }))
+          : undefined
+        if (!by) return problem("forbidden")
+        // Running subscriptions keep their version; new ones and renewals take this one.
+        const next = await db.plans.create({
+          id: latest.id,
+          version: latest.version + 1,
+          name: latest.name,
+          limits: input.limits,
+          features: input.features,
+          priceMonthly: input.priceMonthly,
+          priceYearly: input.priceYearly,
+        })
+        await db.planReleases.create({
+          planId: next.id,
+          version: next.version,
+          publishedAt: now().toISOString(),
+          byName: `${by.firstName} ${by.lastName}`,
+          note: input.note,
+        })
+        return next
       })
     ),
   ]

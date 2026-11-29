@@ -1,4 +1,4 @@
-import { capabilitiesGet } from "@workspace/contracts/plan"
+import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
 import {
   peopleList,
   sessionCurrent,
@@ -6,6 +6,8 @@ import {
 } from "@workspace/contracts/person"
 import {
   organizationCreate,
+  planReleasesList,
+  planVersionPublish,
   organizationResume,
   organizationSuspend,
   ownerInviteResend,
@@ -369,4 +371,52 @@ test("grace keeps a late organization working, up to 30 days in all", async () =
     reason: "Deneme",
   })
   expect(await onTime.json()).toMatchObject({ reason: "not_past_due" })
+})
+
+test("a plan edit publishes the next version; running subscriptions keep theirs", async () => {
+  const plans = plansList.response.parse(await (await call(plansList)).json())
+  const pro = plans.items.find((p) => p.id === "pro" && p.version === 1)
+  if (!pro) throw new Error("no seeded Pro plan")
+  const edit = {
+    planId: "pro",
+    baseVersion: 1,
+    limits: pro.limits,
+    features: pro.features,
+    priceMonthly: pro.priceMonthly,
+    priceYearly: pro.priceYearly,
+    note: "",
+  }
+  signIn("per_deniz")
+  const same = await call(planVersionPublish, edit)
+  expect(await same.json()).toMatchObject({ reason: "no_change" })
+
+  const published = planVersionPublish.response.parse(
+    await (
+      await call(planVersionPublish, {
+        ...edit,
+        priceMonthly: { amountMinor: 1_200_000, currency: "TRY" },
+        note: "Aralık fiyat güncellemesi",
+      })
+    ).json()
+  )
+  expect(published).toMatchObject({ id: "pro", version: 2, name: "Pro" })
+  const stale = await call(planVersionPublish, {
+    ...edit,
+    priceYearly: { amountMinor: 1, currency: "TRY" },
+  })
+  expect(await stale.json()).toMatchObject({ reason: "stale_version" })
+
+  const releases = planReleasesList.response.parse(
+    await (await call(planReleasesList)).json()
+  )
+  expect(releases.items[0]).toMatchObject({
+    planId: "pro",
+    version: 2,
+    byName: "Deniz Aydın",
+    note: "Aralık fiyat güncellemesi",
+  })
+  const ritim = tenantGet.response.parse(
+    await (await call(tenantGet, { organizationId: "org_pro" })).json()
+  )
+  expect(ritim.subscription?.planVersion).toBe(1)
 })

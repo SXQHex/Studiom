@@ -907,6 +907,31 @@ export const subscriptionSeeds: {
   },
 ]
 
+/** The first release of every plan; later versions are published on the Plans page. */
+export const planReleaseSeeds: {
+  planId: "starter" | "pro" | "business"
+  version: number
+  by: PersonKey
+  daysAgo: number
+  note: string
+}[] = [
+  {
+    planId: "starter",
+    version: 1,
+    by: "deniz",
+    daysAgo: 420,
+    note: "İlk yayın",
+  },
+  { planId: "pro", version: 1, by: "deniz", daysAgo: 420, note: "İlk yayın" },
+  {
+    planId: "business",
+    version: 1,
+    by: "deniz",
+    daysAgo: 420,
+    note: "İlk yayın",
+  },
+]
+
 /** Why the suspended tenant was suspended, and by which platform owner. */
 export const suspensionSeeds: {
   organizationId: string

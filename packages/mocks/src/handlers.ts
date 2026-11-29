@@ -16,6 +16,7 @@ import {
 } from "@workspace/contracts/person"
 import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
 import {
+  planReleasesList,
   setupRequestsList,
   subscriptionsList,
   tenantsList,
@@ -168,6 +169,11 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       db.organizations.findMany(undefined, { orderBy: { name: "asc" } })
     ),
     list(tenantsList, (input) => listTenants(context, lookups, input)),
+    list(planReleasesList, () =>
+      db.planReleases.findMany(undefined, {
+        orderBy: { publishedAt: "desc" },
+      })
+    ),
     list(setupRequestsList, () =>
       db.setupRequests.findMany(undefined, {
         orderBy: { requestedAt: "asc" },

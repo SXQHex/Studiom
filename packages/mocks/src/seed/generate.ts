@@ -28,6 +28,7 @@ import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
 import type {
+  PlanRelease,
   SetupRequest,
   Subscription,
   Suspension,
@@ -41,6 +42,7 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  planReleaseSeeds,
   setupRequestSeeds,
   subscriptionSeeds,
   suspensionSeeds,
@@ -76,6 +78,7 @@ export interface Dataset {
   subscriptions: Subscription[]
   suspensions: Suspension[]
   setupRequests: SetupRequest[]
+  planReleases: PlanRelease[]
 }
 
 export interface GenerateOptions {
@@ -125,6 +128,7 @@ export function generateDataset({
     subscriptions: [],
     suspensions: [],
     setupRequests: [],
+    planReleases: [],
   }
 
   const counters = new Map<string, number>()
@@ -271,6 +275,17 @@ export function generateDataset({
       authorName: `${author.firstName} ${author.lastName}`,
       body: note.body,
       createdAt: daysAgo(note.daysAgo),
+    })
+  }
+
+  for (const release of planReleaseSeeds) {
+    const by = namedPeople[release.by]
+    data.planReleases.push({
+      planId: release.planId,
+      version: release.version,
+      publishedAt: daysAgo(release.daysAgo),
+      byName: `${by.firstName} ${by.lastName}`,
+      note: release.note,
     })
   }
 

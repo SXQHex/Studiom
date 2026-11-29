@@ -16,6 +16,7 @@ import { storedPrice } from "@workspace/contracts/finance"
 import { binding, lead, person } from "@workspace/contracts/person"
 import { plan } from "@workspace/contracts/plan"
 import {
+  planRelease,
   setupRequest,
   subscription,
   suspension,
@@ -64,6 +65,7 @@ export async function createDb(dataset: Dataset) {
     subscriptions: collection(subscription),
     suspensions: collection(suspension),
     setupRequests: collection(setupRequest),
+    planReleases: collection(planRelease),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -86,6 +88,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.subscriptions, dataset.subscriptions),
     fill(db.suspensions, dataset.suspensions),
     fill(db.setupRequests, dataset.setupRequests),
+    fill(db.planReleases, dataset.planReleases),
   ])
   return db
 }
