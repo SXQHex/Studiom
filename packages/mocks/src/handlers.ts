@@ -15,6 +15,7 @@ import {
   type Binding,
 } from "@workspace/contracts/person"
 import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
+import { tenantsList } from "@workspace/contracts/platform"
 import { bookingsList, sessionsList } from "@workspace/contracts/schedule"
 import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
@@ -25,6 +26,7 @@ import { bookingHandlers } from "./handlers/bookings"
 import { financeHandlers } from "./handlers/finance"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
+import { listTenants } from "./handlers/platform"
 import {
   createIds,
   createWriteQueue,
@@ -157,6 +159,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     list(organizationsList, () =>
       db.organizations.findMany(undefined, { orderBy: { name: "asc" } })
     ),
+    list(tenantsList, (input) => listTenants(context, lookups, input)),
     list(centersList, ({ organizationId }) =>
       db.centers.findMany((q) => q.where({ organizationId }))
     ),

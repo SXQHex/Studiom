@@ -4,6 +4,7 @@ import {
   sessionCurrent,
   signInAs,
 } from "@workspace/contracts/person"
+import { tenantsList } from "@workspace/contracts/platform"
 import { sessionsList } from "@workspace/contracts/schedule"
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest"
 
@@ -119,4 +120,23 @@ test.each([
     write(new Date(Date.parse(first.startsAt) + offset * 60_000).toISOString())
   expect(await sessionIdsBetween(start, minute(1))).toContain(first.id)
   expect(await sessionIdsBetween(minute(-1), start)).not.toContain(first.id)
+})
+
+test("tenants carry plan, owner and usage; status and search narrow them", async () => {
+  const all = tenantsList.response.parse(await (await call(tenantsList)).json())
+  expect(all.total).toBe(5)
+  const starter = all.items.find((t) => t.organization.id === "org_starter")
+  expect(starter).toMatchObject({
+    planName: "Starter",
+    owner: { name: "Ayşe Demir" },
+    usage: { activeStudents: 97 },
+  })
+  const trials = tenantsList.response.parse(
+    await (await call(tenantsList, { status: "trial" })).json()
+  )
+  expect(trials.items.map((t) => t.organization.id)).toEqual(["org_trial"])
+  const found = tenantsList.response.parse(
+    await (await call(tenantsList, { query: "ritim" })).json()
+  )
+  expect(found.items.map((t) => t.organization.id)).toEqual(["org_pro"])
 })
