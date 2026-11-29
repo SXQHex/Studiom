@@ -1,0 +1,144 @@
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { Input } from "@workspace/ui/components/input"
+import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
+import { StateView } from "@workspace/ui/components/state-view"
+
+import { PageBody, PageHeader } from "@/components/layouts/page-header"
+
+import { filterFaq, useFaq } from "../components/faq"
+
+/** Where the support team answers; a platform setting later (T47). */
+const supportEmail = "destek@example.com"
+
+/**
+ * The help page every shell opens from its foot: questions, the way to support
+ * and the keyboard shortcuts. One page for all, inside the shell it was opened from.
+ */
+export function HelpPage() {
+  const { t, i18n } = useTranslation("help")
+  const locale = i18n.resolvedLanguage ?? i18n.language
+  const [query, setQuery] = useState("")
+  const groups = filterFaq(useFaq(), query, locale)
+  const shortcuts = [
+    { keys: ["Ctrl", "K"], text: t("shortcuts.search") },
+    { keys: ["Esc"], text: t("shortcuts.close") },
+    { keys: ["Enter"], text: t("shortcuts.open") },
+  ]
+
+  return (
+    <PageBody>
+      <PageHeader title={t("title")} description={t("description")} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Field className="max-w-md">
+            <FieldLabel htmlFor="help-search">{t("search")}</FieldLabel>
+            <Input
+              id="help-search"
+              type="search"
+              autoComplete="off"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+              }}
+            />
+          </Field>
+          {groups.length === 0 ? (
+            <StateView kind="empty" title={t("noMatch")} />
+          ) : (
+            groups.map((group) => (
+              <section
+                key={group.title}
+                aria-labelledby={`help-${group.title}`}
+                className="flex flex-col gap-2"
+              >
+                <h2
+                  id={`help-${group.title}`}
+                  className="text-base font-medium"
+                >
+                  {group.title}
+                </h2>
+                <div className="divide-y rounded-xl border">
+                  {group.items.map((item) => (
+                    <details key={item.question} className="group px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                        {item.question}
+                      </summary>
+                      <p className="pt-2 text-sm text-muted-foreground">
+                        {item.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
+        </div>
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>{t("contact.title")}</h2>
+              </CardTitle>
+              <CardDescription>{t("contact.text")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+                <dt className="text-muted-foreground">{t("contact.email")}</dt>
+                <dd>
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="underline underline-offset-4"
+                  >
+                    {supportEmail}
+                  </a>
+                </dd>
+                <dt className="text-muted-foreground">
+                  {t("contact.response")}
+                </dt>
+                <dd>{t("contact.responseValue")}</dd>
+                <dt className="text-muted-foreground">{t("contact.hours")}</dt>
+                <dd>{t("contact.hoursValue")}</dd>
+              </dl>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>{t("shortcuts.title")}</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="flex flex-col gap-3 text-sm">
+                {shortcuts.map((shortcut) => (
+                  <div
+                    key={shortcut.text}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <dt>{shortcut.text}</dt>
+                    <dd>
+                      <KbdGroup>
+                        {shortcut.keys.map((key) => (
+                          <Kbd key={key}>{key}</Kbd>
+                        ))}
+                      </KbdGroup>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </PageBody>
+  )
+}

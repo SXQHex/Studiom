@@ -24,7 +24,10 @@ import { Route as AuthResetRouteImport } from './routes/auth/reset'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
+import { Route as ManagementHelpRouteImport } from './routes/management/help'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
+import { Route as MeHelpRouteImport } from './routes/me/help'
+import { Route as PlatformHelpRouteImport } from './routes/platform/help'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
 import { Route as PlatformOverviewOverviewRouteImport } from './routes/platform/overview/overview'
 import { Route as PlatformSubscriptionsPlansRouteImport } from './routes/platform/subscriptions/plans'
@@ -115,10 +118,25 @@ const AuthVerifyRoute = AuthVerifyRouteImport.update({
   path: '/auth/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagementHelpRoute = ManagementHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => ManagementRoute,
+} as any)
 const MeModuleRoute = MeModuleRouteImport.update({
   id: '/$module',
   path: '/$module',
   getParentRoute: () => MeRoute,
+} as any)
+const MeHelpRoute = MeHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => MeRoute,
+} as any)
+const PlatformHelpRoute = PlatformHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => PlatformRoute,
 } as any)
 const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
   id: '/$module/$page',
@@ -216,7 +234,10 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
@@ -248,7 +269,10 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
@@ -281,7 +305,10 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
@@ -315,7 +342,10 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
@@ -347,7 +377,10 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
@@ -379,7 +412,10 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
@@ -521,12 +557,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/management/help': {
+      id: '/management/help'
+      path: '/help'
+      fullPath: '/management/help'
+      preLoaderRoute: typeof ManagementHelpRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/me/$module': {
       id: '/me/$module'
       path: '/$module'
       fullPath: '/me/$module'
       preLoaderRoute: typeof MeModuleRouteImport
       parentRoute: typeof MeRoute
+    }
+    '/me/help': {
+      id: '/me/help'
+      path: '/help'
+      fullPath: '/me/help'
+      preLoaderRoute: typeof MeHelpRouteImport
+      parentRoute: typeof MeRoute
+    }
+    '/platform/help': {
+      id: '/platform/help'
+      path: '/help'
+      fullPath: '/platform/help'
+      preLoaderRoute: typeof PlatformHelpRouteImport
+      parentRoute: typeof PlatformRoute
     }
     '/platform/$module/$page': {
       id: '/platform/$module/$page'
@@ -630,10 +687,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface ManagementRouteChildren {
+  ManagementHelpRoute: typeof ManagementHelpRoute
   ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
 }
 
 const ManagementRouteChildren: ManagementRouteChildren = {
+  ManagementHelpRoute: ManagementHelpRoute,
   ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
 }
 
@@ -643,15 +702,18 @@ const ManagementRouteWithChildren = ManagementRoute._addFileChildren(
 
 interface MeRouteChildren {
   MeModuleRoute: typeof MeModuleRoute
+  MeHelpRoute: typeof MeHelpRoute
 }
 
 const MeRouteChildren: MeRouteChildren = {
   MeModuleRoute: MeModuleRoute,
+  MeHelpRoute: MeHelpRoute,
 }
 
 const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
 
 interface PlatformRouteChildren {
+  PlatformHelpRoute: typeof PlatformHelpRoute
   PlatformModulePageRoute: typeof PlatformModulePageRoute
   PlatformOverviewOverviewRoute: typeof PlatformOverviewOverviewRoute
   PlatformSubscriptionsPlansRoute: typeof PlatformSubscriptionsPlansRoute
@@ -668,6 +730,7 @@ interface PlatformRouteChildren {
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformHelpRoute: PlatformHelpRoute,
   PlatformModulePageRoute: PlatformModulePageRoute,
   PlatformOverviewOverviewRoute: PlatformOverviewOverviewRoute,
   PlatformSubscriptionsPlansRoute: PlatformSubscriptionsPlansRoute,

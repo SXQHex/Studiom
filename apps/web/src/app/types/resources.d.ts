@@ -21,6 +21,66 @@ export default interface Resources {
       "title": "Sayfa bulunamadı"
     }
   },
+  "help": {
+    "contact": {
+      "email": "E-posta",
+      "hours": "Saatler",
+      "hoursValue": "Pzt–Cum 09.00–18.00",
+      "response": "Yanıt süresi",
+      "responseValue": "İş günlerinde 1 gün içinde",
+      "text": "Yazarken ne yapmaya çalıştığını ve gördüğün ekranı anlat.",
+      "title": "Destek"
+    },
+    "description": "Sık sorulan sorular, kısayollar ve destek bilgisi.",
+    "faq": {
+      "access": {
+        "a": "Sayfalar rolüne göre açılır. Erişim gerekiyorsa organizasyonunun sahibine ya da yöneticisine yaz.",
+        "q": "Bir sayfaya erişimim yok diyor, ne yapmalıyım?"
+      },
+      "centers": {
+        "a": "Yönetim'de sol üstteki seçiciden bir merkezi ya da tüm merkezleri seç. Listeler ve sayfalar seçtiğin merkeze göre gelir.",
+        "q": "Bir merkezden ötekine nasıl geçerim?"
+      },
+      "contact": {
+        "a": "Bu sayfadaki Destek kartındaki adrese yaz. Ekran görüntüsü ve ne yapmaya çalıştığın yanıtı hızlandırır.",
+        "q": "Destek ekibine nasıl ulaşırım?"
+      },
+      "search": {
+        "a": "Ctrl K ile ya da üst çubuktaki arama kutusuyla sayfaları adına göre bulur, seçince gidersin.",
+        "q": "Aradığım sayfayı nasıl bulurum?"
+      },
+      "shells": {
+        "a": "Üst çubuktaki seçiciden Ben, Yönetim ya da Platform'a geçersin. Yalnız bağın olan alanlar görünür.",
+        "q": "Ben, Yönetim ve Platform arasında nasıl geçerim?"
+      },
+      "supportMode": {
+        "a": "Yalnız gerekçeyle açılan, 30 dakikalık salt okunur bir destek oturumuyla. Oturum sürerken ekranın üstünde bir şerit görünür ve her giriş kayda geçer. Değişiklik için Platform sahibinin ikinci bir gerekçeyle yazmayı açması gerekir. Ben alanına destek girişi yoktur.",
+        "q": "Platform ekibi organizasyonuma girebilir mi?"
+      },
+      "theme": {
+        "a": "Üst çubuktaki tema düğmesinden Sistem, Açık ya da Koyu seç. Seçim bu cihazda geçerlidir.",
+        "q": "Koyu temaya nasıl geçerim?"
+      },
+      "user": {
+        "a": "Sol alttaki kişi düğmesi giriş sayfasını açar. Oradan başka bir hesapla girersin.",
+        "q": "Başka bir hesapla nasıl girerim?"
+      }
+    },
+    "groups": {
+      "account": "Hesap ve alanlar",
+      "pages": "Sayfalar ve arama",
+      "support": "Destek"
+    },
+    "noMatch": "Aramana uygun soru yok. Destek ekibine yazabilirsin.",
+    "search": "Sorularda ara",
+    "shortcuts": {
+      "close": "Açık paneli ya da diyaloğu kapat",
+      "open": "Listede satırı aç",
+      "search": "Sayfa ara ve git",
+      "title": "Kısayollar"
+    },
+    "title": "Yardım"
+  },
   "nav": {
     "center": {
       "centers": {
@@ -723,6 +783,7 @@ export default interface Resources {
     "close": "Kapat",
     "forbiddenText": "Erişim gerekiyorsa yöneticine yaz.",
     "forbiddenTitle": "Bu sayfaya erişimin yok",
+    "help": "Yardım",
     "highContrast": "Yüksek kontrast",
     "location": "Konum",
     "manageCenters": "Merkezleri yönet",

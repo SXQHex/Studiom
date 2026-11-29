@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router"
-import { UserRoundIcon } from "lucide-react"
+import { CircleHelpIcon, UserRoundIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -103,8 +103,11 @@ export function AppShell({
         }))
 
   const moduleName = current ? label(`${current.group}.${current.id}`) : null
-  const pageName =
-    current && currentPage
+  // The help page belongs to no module; every shell opens it from its foot.
+  const onHelp = pathname === `/${shell}/help`
+  const pageName = onHelp
+    ? t("help")
+    : current && currentPage
       ? label(
           current.pages.length < 2
             ? `${current.group}.${current.id}`
@@ -215,6 +218,14 @@ export function AppShell({
           </SidebarContent>
           <SidebarFooter className="items-center">
             <SidebarMenuButton
+              href={`/${shell}/help`}
+              aria-label={t("help")}
+              isActive={onHelp}
+              className="size-8 justify-center p-2!"
+            >
+              <CircleHelpIcon aria-hidden />
+            </SidebarMenuButton>
+            <SidebarMenuButton
               href="/auth/login"
               aria-label={t("switchUser")}
               className="size-8 justify-center p-2!"
@@ -305,6 +316,16 @@ export function AppShell({
             >
               <UserRoundIcon aria-hidden />
               {t("user")}
+            </LinkButton>
+            <LinkButton
+              href={`/${shell}/help`}
+              variant="ghost"
+              aria-label={t("help")}
+              {...(onHelp ? { "aria-current": "page" as const } : {})}
+              className="h-auto shrink-0 flex-col gap-1 border-e py-1.5 text-xs"
+            >
+              <CircleHelpIcon aria-hidden />
+              {t("help")}
             </LinkButton>
             <nav
               aria-label={t("modules")}

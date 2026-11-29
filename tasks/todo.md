@@ -415,7 +415,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T48: Yardım sayfası
 
-- [ ] Her kabuğun alt bağlantısından açılan ortak yardım sayfası.
+- [x] Her kabuğun alt bağlantısından açılan ortak yardım sayfası.
 
 **Bağımlılık:** T12 · **Boyut:** S
 
