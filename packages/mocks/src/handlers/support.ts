@@ -132,6 +132,14 @@ export function targetOrganizations(db: MockDb, body: unknown): Set<string> {
     debtId: (id) => db.debts.findFirst((q) => q.where({ id }))?.organizationId,
     paymentId: (id) =>
       db.payments.findFirst((q) => q.where({ id }))?.organizationId,
+    messageId: (id) => {
+      const message = db.inboxMessages.findFirst((q) => q.where({ id }))
+      return message ? orgOf.centerId?.(message.centerId) : undefined
+    },
+    requestId: (id) => {
+      const request = db.privateRequests.findFirst((q) => q.where({ id }))
+      return request ? orgOf.centerId?.(request.centerId) : undefined
+    },
   }
   const walk = (value: unknown) => {
     if (Array.isArray(value)) {

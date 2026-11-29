@@ -50,6 +50,9 @@ export const ruleReason = z.enum([
   "already_member",
   "plan_limit",
   "not_invited",
+  // Front desk
+  "request_closed",
+  "not_waitlisted",
   // Platform
   "slug_taken",
   "not_trialing",

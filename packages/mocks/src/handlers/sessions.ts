@@ -1,6 +1,7 @@
 import type { Center } from "@workspace/contracts/organization"
 import {
   sessionsCancel,
+  sessionsCreate,
   sessionsGet,
   sessionsUpdate,
   type Booking,
@@ -14,6 +15,8 @@ import {
   isActive,
   returnCredit,
 } from "../rules/booking"
+import { localTimeToUtc, addMinutes } from "../seed/clock"
+import { parseDate } from "@internationalized/date"
 import {
   applyChanges,
   clashProblem,
@@ -46,9 +49,18 @@ export function sessionHandlers(
     const pkg = db.packages.findFirst((q) =>
       q.where({ id: booking.packageId ?? "" })
     )
+    const taker =
+      booking.attendanceTakenBy === null
+        ? undefined
+        : db.people.findFirst((q) =>
+            q.where({ id: booking.attendanceTakenBy ?? "" })
+          )
     return {
       booking,
       name: person ? `${person.firstName} ${person.lastName}` : "",
+      attendanceTakenByName: taker
+        ? `${taker.firstName} ${taker.lastName}`
+        : null,
       creditsLeft:
         !pkg || pkg.creditsTotal === null
           ? null
@@ -237,6 +249,71 @@ export function sessionHandlers(
         if (refusal) return refuse(refusal)
         await saveSessions(next)
         return { items: next }
+      })
+    ),
+
+    handle(sessionsCreate, (draft) =>
+      write(async () => {
+        const center = lookups.centerOf(draft.centerId)
+        if (!center) return problem("not_found")
+        const discipline = db.disciplines.findFirst((q) =>
+          q.where({ id: draft.disciplineId })
+        )
+        if (
+          !discipline ||
+          discipline.organizationId !== center.organizationId
+        ) {
+          return problem("invalid", "Unknown discipline")
+        }
+        const seriesId = draft.weeks > 1 ? ids("ser") : null
+        const first = parseDate(draft.date)
+        const created: Session[] = Array.from(
+          { length: draft.weeks },
+          (_, week) => {
+            const startsAt = localTimeToUtc(
+              first.add({ weeks: week }),
+              draft.startTime,
+              center.timeZone
+            )
+            return {
+              id: ids("ses"),
+              centerId: center.id,
+              roomId: draft.roomId,
+              disciplineId: draft.disciplineId,
+              instructorId: draft.instructorId,
+              assistantIds: draft.assistantIds,
+              startsAt,
+              endsAt: addMinutes(startsAt, draft.durationMinutes),
+              capacity: draft.capacity,
+              level: draft.level,
+              options: draft.options,
+              seriesId,
+              sales: "open",
+              status: "scheduled",
+              cancelReason: null,
+            }
+          }
+        )
+        if (created.some((s) => Date.parse(s.startsAt) <= now().getTime())) {
+          return refuse("in_past")
+        }
+        const quota = draft.options.roleCapacity
+        if (
+          quota !== null &&
+          (quota.leader > draft.capacity || quota.follower > draft.capacity)
+        ) {
+          return refuse("invalid_role_capacity")
+        }
+        const room = db.rooms.findFirst((q) => q.where({ id: draft.roomId }))
+        for (const next of created) {
+          const issue =
+            roomProblem(next, next, room, 0) ??
+            teacherProblem(next, center.id) ??
+            clashProblem(next, db.sessions.findMany())
+          if (issue) return refuse(issue)
+        }
+        await Promise.all(created.map((s) => db.sessions.create(s)))
+        return { items: created }
       })
     ),
 

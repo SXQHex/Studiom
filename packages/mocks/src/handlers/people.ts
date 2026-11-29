@@ -18,6 +18,40 @@ import {
   type WriteQueue,
 } from "./respond"
 
+/**
+ * The documents every organization publishes, with this person's acceptance. An
+ * account accepts them when it joins; an invited person has not yet. The
+ * organization's own document list replaces this when its page is drawn (T32).
+ */
+function documentsOf(person: Person, bindings: readonly Binding[]) {
+  const joined = bindings
+    .filter((b) => b.status === "active")
+    .map((b) => b.createdAt)
+    .toSorted()[0]
+  const accepted = person.accountStatus === "active" ? (joined ?? null) : null
+  return [
+    {
+      id: "doc_membership",
+      title: "Üyelik sözleşmesi",
+      version: 2,
+      acceptedAt: accepted,
+    },
+    {
+      id: "doc_privacy",
+      title: "KVKK aydınlatma metni",
+      version: 1,
+      acceptedAt: accepted,
+    },
+    {
+      id: "doc_health",
+      title: "Sağlık beyanı",
+      version: 1,
+      // Read before the first session; a member without sessions may not have it yet.
+      acceptedAt: accepted && person.phone !== null ? accepted : null,
+    },
+  ]
+}
+
 export function peopleHandlers(
   context: MockContext,
   lookups: Lookups,
@@ -72,6 +106,7 @@ export function peopleHandlers(
           payments: db.payments.findMany((q) => q.where(own)),
           debts: db.debts.findMany((q) => q.where(own)),
         },
+        documents: documentsOf(person, bindings),
       }
     }),
 

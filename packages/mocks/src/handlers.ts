@@ -32,6 +32,7 @@ import { z } from "zod"
 import { authHandlers } from "./handlers/auth"
 import { bookingHandlers } from "./handlers/bookings"
 import { financeHandlers } from "./handlers/finance"
+import { deskHandlers } from "./handlers/desk"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
 import { listTenants, platformHandlers } from "./handlers/platform"
@@ -64,7 +65,7 @@ import { orgAdministrationHandlers } from "./handlers/org-administration"
 import { orgDefinitionHandlers } from "./handlers/org-definitions"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
-import { isActive } from "./rules/booking"
+import { countPlaces, isActive } from "./rules/booking"
 import { organizationUsage } from "./usage"
 
 /** The shell needs these to draw itself, so scenarios never touch them. */
@@ -325,6 +326,19 @@ export function createHandlers(context: MockContext): RequestHandler[] {
             s.instructorId === personId ||
             s.assistantIds.includes(personId ?? "")
         )
+        .map((s) => {
+          const bookings = lookups.bookingsOfSession(s.id)
+          const counts = countPlaces(bookings)
+          const started = Date.parse(s.startsAt) <= context.now().getTime()
+          return Object.assign({}, s, {
+            booked: counts.booked,
+            waitlisted: counts.waitlisted,
+            unmarked:
+              started && s.status === "scheduled"
+                ? bookings.filter((b) => b.status === "booked").length
+                : 0,
+          })
+        })
     }),
     list(bookingsList, ({ sessionId, personId }) =>
       db.bookings.findMany((q) =>
@@ -342,6 +356,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...sessionHandlers(context, lookups, write, ids),
     ...bookingHandlers(context, lookups, write, ids),
     ...peopleHandlers(context, lookups, write, ids),
+    ...deskHandlers(context, lookups, write, list),
     ...financeHandlers(context, lookups, write, ids),
     ...platformHandlers(context, lookups, write, ids),
     ...subscriptionHandlers(context, write, ids),

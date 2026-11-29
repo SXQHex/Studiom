@@ -72,6 +72,15 @@ export const booking = z.object({
 })
 export type Booking = z.infer<typeof booking>
 
+/** A session in a list, with the counts a card shows next to its capacity. */
+export const sessionListItem = session.extend({
+  booked: z.number().int().nonnegative(),
+  waitlisted: z.number().int().nonnegative(),
+  /** Places of a started session whose attendance is not marked yet. */
+  unmarked: z.number().int().nonnegative(),
+})
+export type SessionListItem = z.infer<typeof sessionListItem>
+
 export const sessionsList = defineOperation("sessions_list_v1", {
   request: z.object({
     centerId: id.optional(),
@@ -80,7 +89,7 @@ export const sessionsList = defineOperation("sessions_list_v1", {
     from: utcDateTime,
     to: utcDateTime,
   }),
-  response: listResponse(session),
+  response: listResponse(sessionListItem),
 })
 
 export const bookingsList = defineOperation("bookings_list_v1", {
@@ -132,6 +141,8 @@ export const rosterEntry = z.object({
   name: z.string(),
   /** Credits left on the paying package; null when unlimited or without package. */
   creditsLeft: z.number().int().nonnegative().nullable(),
+  /** Who marked the attendance, shown as "X aldı" (ADR-003). */
+  attendanceTakenByName: z.string().nullable(),
 })
 export type RosterEntry = z.infer<typeof rosterEntry>
 
@@ -163,6 +174,32 @@ export type SessionDetail = z.infer<typeof sessionDetail>
 export const sessionsGet = defineOperation("sessions_get_v1", {
   request: z.object({ sessionId: id }),
   response: sessionDetail,
+})
+
+/**
+ * A new session, or a weekly series of `weeks` sessions sharing one series id.
+ * The discipline suggests the options; the form may change them (ADR-004).
+ */
+export const sessionDraft = z.object({
+  centerId: id,
+  disciplineId: id,
+  roomId: id,
+  instructorId: id,
+  assistantIds: z.array(id).default([]),
+  date: calendarDate,
+  startTime: localTime,
+  durationMinutes: z.number().int().min(15).max(480),
+  capacity: z.number().int().positive(),
+  level: sessionLevel,
+  options: session.shape.options,
+  /** 1 is a single session; more repeats it on the same weekday. */
+  weeks: z.number().int().min(1).max(26),
+})
+export type SessionDraft = z.infer<typeof sessionDraft>
+
+export const sessionsCreate = defineOperation("sessions_create_v1", {
+  request: sessionDraft,
+  response: z.object({ items: z.array(session) }),
 })
 
 /** Returns every session that changed. */

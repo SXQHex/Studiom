@@ -40,6 +40,11 @@ import type {
   TenantNote,
 } from "@workspace/contracts/platform"
 import type { Money } from "@workspace/contracts/primitives"
+import type {
+  InboxMessage,
+  PrivateRequest,
+  WaitlistOffer,
+} from "@workspace/contracts/desk"
 
 import {
   crossMembers,
@@ -68,6 +73,7 @@ import {
   seedOrganizationAdmin,
   type OrganizationAdminDataset,
 } from "./organization-admin"
+import { seedDesk } from "./desk"
 
 /** Every record of the mock world. The store loads it; tests check it. */
 export interface Dataset extends OrganizationAdminDataset {
@@ -99,6 +105,9 @@ export interface Dataset extends OrganizationAdminDataset {
   platformSettings: PlatformSettings[]
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
+  privateRequests: PrivateRequest[]
+  inboxMessages: InboxMessage[]
+  waitlistOffers: WaitlistOffer[]
 }
 
 export interface GenerateOptions {
@@ -163,6 +172,9 @@ export function generateDataset({
     supportTickets: [],
     supportSessions: [],
     ...emptyOrganizationAdmin(),
+    privateRequests: [],
+    inboxMessages: [],
+    waitlistOffers: [],
   }
 
   const counters = new Map<string, number>()
@@ -475,6 +487,8 @@ export function generateDataset({
     })
   }
 
+  // Last of all, so the draws above stay as they were.
+  Object.assign(data, seedDesk({ faker, now, ...data }))
   Object.assign(
     data,
     seedOrganizationAdmin({
@@ -983,11 +997,14 @@ export function generateDataset({
         const template = templatesById.get(pkg.templateId)
         let status: BookingStatus = "booked"
         if (session.status === "cancelled") status = "cancelled"
-        else if (isPast)
-          status = faker.datatype.boolean({ probability: 0.9 })
-            ? "attended"
-            : "no_show"
-        else if (faker.datatype.boolean({ probability: 0.04 }))
+        else if (isPast) {
+          // Drawn either way, so the draws after it stay the same.
+          const came = faker.datatype.boolean({ probability: 0.9 })
+          // A session that ended in the last three hours waits for its attendance.
+          const waiting =
+            Date.parse(session.endsAt) > now.getTime() - 3 * 60 * 60_000
+          status = waiting ? "booked" : came ? "attended" : "no_show"
+        } else if (faker.datatype.boolean({ probability: 0.04 }))
           status = "cancelled"
         const makeupMax =
           template?.makeup.allowed === true ? template.makeup.max : 0
