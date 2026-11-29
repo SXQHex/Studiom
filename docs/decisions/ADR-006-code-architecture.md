@@ -10,7 +10,7 @@ Kabul edildi
 
 ## Bağlam
 
-Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon gözetimindeki salt okunur kopyaları buna örnek. Seans listesi de hem `management` kabuğunda, hem Ben'de, hem de açık sayfada kullanılıyor. Modüller bağımsız kalmalı. Ama testleri ve çevirileri modül başına bölmek bakımı zorlaştırıyor.
+Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon gözetimindeki salt okunur kopyaları buna örnek. Seans listesi de hem Yönetim'de, hem Ben'de, hem de açık sayfada kullanılıyor. Modüller bağımsız kalmalı. Ama testleri ve çevirileri modül başına bölmek bakımı zorlaştırıyor.
 
 ## Karar
 
@@ -26,7 +26,7 @@ Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon 
   - Mock veri `packages/mocks` içinde kalır.
   - Dosya adları modül adlarını yansıtır.
 - Kodda tanımlayıcılar ve yollar **İngilizcedir**, örneğin `shells/management/center`, `merkez` değil. Markdown belgeleri Türkçedir.
-- **Kabukların koddaki adları** `platform`, `management` ve `me`dir.
+- **Kabuklar** Platform, Yönetim ve Ben'dir; koddaki adları `platform`, `management` ve `me`.
 - **Bir kayıt türünü anlatan modülün adı çoğuldur** (`organizations`, `centers`, `subscriptions`), tek kaydın sayfası tekildir.
 - **Sınırları CI'da dependency-cruiser zorlar:**
   - domain ↛ shells

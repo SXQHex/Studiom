@@ -130,7 +130,7 @@ Bu dosya sadece etkin işleri taşır. Biten fazlar tek satıra iner (bkz. [`doc
 
 ---
 
-## Faz 2: Günlük çekirdek (`management` › Merkez + Ben)
+## Faz 2: Günlük çekirdek (Yönetim › Merkez + Ben)
 
 **T15–T17 ve T24 için veri (2026-11-28, [ADR-024](../docs/decisions/ADR-024-mock-scope.md)).** Sorgular, örnek veri ve ekranların sonuç ya da red gösterdiği mock işlemler hazırdır. Yetki, kayıt ve para hesabı backend'e bırakılmıştır. Görünümler açıktır. Seans oluşturma işlemi T19'da, bekleme listesinden yer teklifi T21'de.
 
@@ -257,7 +257,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 
 ---
 
-## Faz 3: Yönetim (`management` › Organizasyon, ekip, açık sayfa, adaylar)
+## Faz 3: Yönetim (Yönetim › Organizasyon, ekip, açık sayfa, adaylar)
 
 ### T30: Org › Tanımlar › Disiplinler, Çalışma takvimi, Şablonlar ve hatırlatmalar
 
@@ -397,7 +397,7 @@ Mock'ta satış, yenileme, tahsilat, dondurma ve istisna listesi vardır ([ADR-0
 ### T46: Destek kipi
 
 - [ ] Platform › Destek › Talepler ve Destek oturumları kaydı.
-- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur `management` kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
+- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Yönetim kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
 - [ ] Yazma yetkisine yükseltme (Sahip). Giriş kiracının denetim kaydında görünür.
 
 **Bağımlılık:** T43, T35 · **Boyut:** M

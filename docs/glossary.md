@@ -31,6 +31,6 @@ Belgelerde ve arayüz metinlerinde kullanılan terimler. Koddaki tanımlayıcıl
 | Öğrenci  | Üye                       |
 | Stüdyo   | Organizasyon ya da merkez |
 
-Kabukların koddaki adları `platform`, `management` ve `me`dir. Kiracı `management` kabuğunda kendi organizasyonunun adını görür. Bir kayıt türünü anlatan modülün adı çoğul, tek kaydın sayfası tekildir.
+Kabuklar Platform, Yönetim ve Ben'dir; koddaki adları `platform`, `management` ve `me`. Kiracı Yönetim kabuğunda kendi organizasyonunun adını görür. Bir kayıt türünü anlatan modülün adı çoğul, tek kaydın sayfası tekildir.
 
 `activeStudents` gibi koddaki adlar İngilizce tanımlayıcıdır; arayüzde "üye" yazılır.
