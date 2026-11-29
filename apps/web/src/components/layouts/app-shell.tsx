@@ -30,6 +30,7 @@ import { Notifications } from "./notifications"
 import { PageSearch } from "./page-search"
 import { ShellSwitcher } from "./shell-switcher"
 import { SiteHeader } from "./site-header"
+import { SupportBanner } from "./support-banner"
 import { TeamSwitcher, type TeamMenuProps } from "./team-switcher"
 import { ThemeMenu } from "./theme-menu"
 
@@ -254,6 +255,11 @@ export function AppShell({
       <div
         className={`flex min-w-0 flex-1 flex-col [--header-height:calc(--spacing(14))] ${phoneBars ? "pb-20 md:pb-0" : ""}`}
       >
+        {shell === "management" ? (
+          <SupportBanner
+            enabled={data.context.bindings.some((b) => b.scope === "platform")}
+          />
+        ) : null}
         <SiteHeader
           shell={shell}
           area={placeName}

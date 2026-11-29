@@ -189,6 +189,68 @@
     },
     "trialEnds": "Deneme bitişi"
   },
+  "support": {
+    "access": {
+      "read": "Salt okunur",
+      "write": "Yazma açık"
+    },
+    "all": "Tümü",
+    "banner": {
+      "exit": "Destekten çık",
+      "label": "Destek kipi",
+      "left": "Kalan süre",
+      "read": "Salt okunur",
+      "title": "Destek kipi: {{name}}",
+      "write": "Yazma açık"
+    },
+    "cancel": "Vazgeç",
+    "columns": {
+      "access": "Erişim",
+      "duration": "Süre",
+      "opened": "Açılış",
+      "openedBy": "Açan",
+      "operator": "Platform ekibi",
+      "organization": "Organizasyon",
+      "reason": "Gerekçe",
+      "started": "Başlangıç",
+      "status": "Durum",
+      "subject": "Konu"
+    },
+    "elevate": {
+      "open": "Yazma yetkisi aç",
+      "reason": "Yazma gerekçesi",
+      "submit": "Yazmayı aç",
+      "text": "{{name}} için bu oturumun sonuna kadar değişiklik yapılabilir. İkinci gerekçe organizasyonun denetim kaydına yazılır.",
+      "title": "Yazma yetkisi açılsın mı?"
+    },
+    "emptySessions": "Henüz destek oturumu yok.",
+    "emptyTickets": "Bu durumda talep yok.",
+    "failed": "İşlem yapılamadı. Yeniden dene.",
+    "filter": "Duruma göre süz",
+    "minutes_one": "{{count}} dk",
+    "minutes_other": "{{count}} dk",
+    "openOrganization": "Organizasyonu aç",
+    "reason": "Gerekçe",
+    "running": "Sürüyor",
+    "sessionsText": "Platform ekibinin her destek girişi: kim, hangi organizasyona, neden ve ne kadar süre. Bir oturum en fazla {{minutes}} dakika sürer.",
+    "start": {
+      "active": "Açık bir destek oturumun var. Önce ondan çık.",
+      "forTicket": "Talep: {{subject}}",
+      "hasBinding": "Bu organizasyonda kendi bağın var. Organizasyonu kendi hesabınla aç.",
+      "open": "Destek olarak aç",
+      "reasonHint": "Zorunlu. Destek oturumları kaydına ve organizasyonun denetim kaydına yazılır.",
+      "submit": "Salt okunur aç",
+      "text": "{{name}} organizasyonunun Yönetim kabuğu {{minutes}} dakika salt okunur açılır. Giriş, gerekçesiyle birlikte organizasyonun denetim kaydına yazılır.",
+      "title": "Destek olarak açılsın mı?"
+    },
+    "status": {
+      "answered": "Yanıtlandı",
+      "closed": "Kapandı",
+      "open": "Açık"
+    },
+    "ticketsText": "Organizasyonların platform ekibine yazdıkları. Talebi açıp organizasyonun Yönetim kabuğuna destek olarak girebilirsin.",
+    "writeBecause": "Yazma: {{reason}}"
+  },
   "tenant": {
     "account": "Hesap",
     "addNote": "Notu ekle",

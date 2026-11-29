@@ -30,6 +30,7 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { StartSupport } from "@/components/layouts/start-support"
 import { usePlatformRole } from "@/features/bindings/api/platform-role"
 import { useGrantGrace } from "@/features/subscriptions/api/queries"
 
@@ -74,6 +75,10 @@ export function TenantActions({
         <GrantGrace tenant={tenant} subscription={subscription} />
       ) : null}
       {invited ? <ResendInvite tenant={tenant} /> : null}
+      <StartSupport
+        organizationId={organization.id}
+        organizationName={organization.name}
+      />
     </div>
   )
 }

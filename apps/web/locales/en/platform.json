@@ -189,6 +189,68 @@
     },
     "trialEnds": "Trial ends"
   },
+  "support": {
+    "access": {
+      "read": "Read only",
+      "write": "Writing on"
+    },
+    "all": "All",
+    "banner": {
+      "exit": "Leave support",
+      "label": "Support mode",
+      "left": "Time left",
+      "read": "Read only",
+      "title": "Support mode: {{name}}",
+      "write": "Writing on"
+    },
+    "cancel": "Cancel",
+    "columns": {
+      "access": "Access",
+      "duration": "Duration",
+      "opened": "Opened",
+      "openedBy": "Opened by",
+      "operator": "Platform team",
+      "organization": "Organization",
+      "reason": "Reason",
+      "started": "Started",
+      "status": "Status",
+      "subject": "Subject"
+    },
+    "elevate": {
+      "open": "Open writing",
+      "reason": "Reason for writing",
+      "submit": "Open writing",
+      "text": "Changes to {{name}} are allowed until this session ends. The second reason goes to the organization's audit log.",
+      "title": "Open writing?"
+    },
+    "emptySessions": "No support sessions yet.",
+    "emptyTickets": "No tickets in this status.",
+    "failed": "That did not work. Try again.",
+    "filter": "Filter by status",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "openOrganization": "Open organization",
+    "reason": "Reason",
+    "running": "Running",
+    "sessionsText": "Every time the platform team went in as support: who, into which organization, why and for how long. A session lasts at most {{minutes}} minutes.",
+    "start": {
+      "active": "You already have a running support session. Leave it first.",
+      "forTicket": "Ticket: {{subject}}",
+      "hasBinding": "You have your own binding in this organization. Open it with your own account.",
+      "open": "Open as support",
+      "reasonHint": "Required. Written to the support log and the organization's audit log.",
+      "submit": "Open read only",
+      "text": "The Yönetim shell of {{name}} opens read only for {{minutes}} minutes. The entry and its reason go to the organization's audit log.",
+      "title": "Open as support?"
+    },
+    "status": {
+      "answered": "Answered",
+      "closed": "Closed",
+      "open": "Open"
+    },
+    "ticketsText": "What organizations wrote to the platform team. Open a ticket to go into the organization's Yönetim shell as support.",
+    "writeBecause": "Writing: {{reason}}"
+  },
   "tenant": {
     "account": "Account",
     "addNote": "Add note",

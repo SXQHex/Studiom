@@ -379,7 +379,7 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 - [x] Genel bakış göstergeleri: aktif, denemede, askıda, aylık plan geliri; biten denemeler ve limite yaklaşanlar.
 - [x] Organizasyon listesi ve detayı: merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
 - [x] "Organizasyon oluştur ve sahibini davet et" akışı.
-- [x] Çizimdeki Platform konsoluna göre: kurulum kuyruğu, gerekçeli askıya alma ve kaldırma (Sahip), ek süre verme, daveti yeniden gönderme.
+- [x] Çizimdeki Platform konsoluna göre: kurulum kuyruğu, gerekçeli askıya alma ve kaldırma (platform ekibi, ADR-003), ek süre verme, daveti yeniden gönderme.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
@@ -397,9 +397,10 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T46: Destek kipi
 
-- [ ] Platform › Destek › Talepler ve Destek oturumları kaydı.
-- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Yönetim kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
-- [ ] Yazma yetkisine yükseltme (Sahip). Giriş kiracının denetim kaydında görünür.
+- [x] Platform › Destek › Talepler ve Destek oturumları kaydı.
+- [x] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Yönetim kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
+- [x] Yazma yetkisine yükseltme (Sahip).
+- [ ] Giriş kiracının denetim kaydında görünür (T35 denetim kaydı gelince bağlanacak).
 
 **Bağımlılık:** T43, T35 · **Boyut:** M
 

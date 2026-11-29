@@ -29,6 +29,8 @@ import { Route as PlatformModulePageRouteImport } from './routes/platform/$modul
 import { Route as PlatformOverviewOverviewRouteImport } from './routes/platform/overview/overview'
 import { Route as PlatformSubscriptionsPlansRouteImport } from './routes/platform/subscriptions/plans'
 import { Route as PlatformSubscriptionsSubscriptionsRouteImport } from './routes/platform/subscriptions/subscriptions'
+import { Route as PlatformSupportSupportSessionsRouteImport } from './routes/platform/support/supportSessions'
+import { Route as PlatformSupportTicketsRouteImport } from './routes/platform/support/tickets'
 import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platform/tenants/organizations'
 import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
 import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
@@ -138,6 +140,17 @@ const PlatformSubscriptionsSubscriptionsRoute =
     path: '/subscriptions/subscriptions',
     getParentRoute: () => PlatformRoute,
   } as any)
+const PlatformSupportSupportSessionsRoute =
+  PlatformSupportSupportSessionsRouteImport.update({
+    id: '/support/supportSessions',
+    path: '/support/supportSessions',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSupportTicketsRoute = PlatformSupportTicketsRouteImport.update({
+  id: '/support/tickets',
+  path: '/support/tickets',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformTenantsOrganizationsRoute =
   PlatformTenantsOrganizationsRouteImport.update({
     id: '/tenants/organizations',
@@ -189,6 +202,8 @@ export interface FileRoutesByFullPath {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -216,6 +231,8 @@ export interface FileRoutesByTo {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -244,6 +261,8 @@ export interface FileRoutesById {
   '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
   '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
   '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
   '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
   '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
   '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
@@ -273,6 +292,8 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -300,6 +321,8 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -327,6 +350,8 @@ export interface FileRouteTypes {
     | '/platform/overview/overview'
     | '/platform/subscriptions/plans'
     | '/platform/subscriptions/subscriptions'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
     | '/platform/tenants/organizations'
     | '/platform/tenants/suspended'
     | '/platform/tenants/trials'
@@ -494,6 +519,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformSubscriptionsSubscriptionsRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/support/supportSessions': {
+      id: '/platform/support/supportSessions'
+      path: '/support/supportSessions'
+      fullPath: '/platform/support/supportSessions'
+      preLoaderRoute: typeof PlatformSupportSupportSessionsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/support/tickets': {
+      id: '/platform/support/tickets'
+      path: '/support/tickets'
+      fullPath: '/platform/support/tickets'
+      preLoaderRoute: typeof PlatformSupportTicketsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/tenants/organizations': {
       id: '/platform/tenants/organizations'
       path: '/tenants/organizations'
@@ -559,6 +598,8 @@ interface PlatformRouteChildren {
   PlatformOverviewOverviewRoute: typeof PlatformOverviewOverviewRoute
   PlatformSubscriptionsPlansRoute: typeof PlatformSubscriptionsPlansRoute
   PlatformSubscriptionsSubscriptionsRoute: typeof PlatformSubscriptionsSubscriptionsRoute
+  PlatformSupportSupportSessionsRoute: typeof PlatformSupportSupportSessionsRoute
+  PlatformSupportTicketsRoute: typeof PlatformSupportTicketsRoute
   PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
   PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
   PlatformTenantsTrialsRoute: typeof PlatformTenantsTrialsRoute
@@ -571,6 +612,8 @@ const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformSubscriptionsPlansRoute: PlatformSubscriptionsPlansRoute,
   PlatformSubscriptionsSubscriptionsRoute:
     PlatformSubscriptionsSubscriptionsRoute,
+  PlatformSupportSupportSessionsRoute: PlatformSupportSupportSessionsRoute,
+  PlatformSupportTicketsRoute: PlatformSupportTicketsRoute,
   PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
   PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,
   PlatformTenantsTrialsRoute: PlatformTenantsTrialsRoute,
