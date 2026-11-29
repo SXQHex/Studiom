@@ -21,6 +21,66 @@ export default interface Resources {
       "title": "Sayfa bulunamadı"
     }
   },
+  "help": {
+    "contact": {
+      "email": "E-posta",
+      "hours": "Saatler",
+      "hoursValue": "Pzt–Cum 09.00–18.00",
+      "response": "Yanıt süresi",
+      "responseValue": "İş günlerinde 1 gün içinde",
+      "text": "Yazarken ne yapmaya çalıştığını ve gördüğün ekranı anlat.",
+      "title": "Destek"
+    },
+    "description": "Sık sorulan sorular, kısayollar ve destek bilgisi.",
+    "faq": {
+      "access": {
+        "a": "Sayfalar rolüne göre açılır. Erişim gerekiyorsa organizasyonunun sahibine ya da yöneticisine yaz.",
+        "q": "Bir sayfaya erişimim yok diyor, ne yapmalıyım?"
+      },
+      "centers": {
+        "a": "Yönetim'de sol üstteki seçiciden bir merkezi ya da tüm merkezleri seç. Listeler ve sayfalar seçtiğin merkeze göre gelir.",
+        "q": "Bir merkezden ötekine nasıl geçerim?"
+      },
+      "contact": {
+        "a": "Bu sayfadaki Destek kartındaki adrese yaz. Ekran görüntüsü ve ne yapmaya çalıştığın yanıtı hızlandırır.",
+        "q": "Destek ekibine nasıl ulaşırım?"
+      },
+      "search": {
+        "a": "Ctrl K ile ya da üst çubuktaki arama kutusuyla sayfaları adına göre bulur, seçince gidersin.",
+        "q": "Aradığım sayfayı nasıl bulurum?"
+      },
+      "shells": {
+        "a": "Üst çubuktaki seçiciden Ben, Yönetim ya da Platform'a geçersin. Yalnız bağın olan alanlar görünür.",
+        "q": "Ben, Yönetim ve Platform arasında nasıl geçerim?"
+      },
+      "supportMode": {
+        "a": "Yalnız gerekçeyle açılan, 30 dakikalık salt okunur bir destek oturumuyla. Oturum sürerken ekranın üstünde bir şerit görünür ve her giriş kayda geçer. Değişiklik için Platform sahibinin ikinci bir gerekçeyle yazmayı açması gerekir. Ben alanına destek girişi yoktur.",
+        "q": "Platform ekibi organizasyonuma girebilir mi?"
+      },
+      "theme": {
+        "a": "Üst çubuktaki tema düğmesinden Sistem, Açık ya da Koyu seç. Seçim bu cihazda geçerlidir.",
+        "q": "Koyu temaya nasıl geçerim?"
+      },
+      "user": {
+        "a": "Sol alttaki kişi düğmesi giriş sayfasını açar. Oradan başka bir hesapla girersin.",
+        "q": "Başka bir hesapla nasıl girerim?"
+      }
+    },
+    "groups": {
+      "account": "Hesap ve alanlar",
+      "pages": "Sayfalar ve arama",
+      "support": "Destek"
+    },
+    "noMatch": "Aramana uygun soru yok. Destek ekibine yazabilirsin.",
+    "search": "Sorularda ara",
+    "shortcuts": {
+      "close": "Açık paneli ya da diyaloğu kapat",
+      "open": "Listede satırı aç",
+      "search": "Sayfa ara ve git",
+      "title": "Kısayollar"
+    },
+    "title": "Yardım"
+  },
   "nav": {
     "center": {
       "centers": {
@@ -180,6 +240,409 @@ export default interface Resources {
       }
     }
   },
+  "platform": {
+    "actions": {
+      "failed": "İşlem yapılamadı. Yeniden dene.",
+      "grace": "Ek süre ver",
+      "graceDays": "Gün",
+      "graceGiven": "Ek süre",
+      "graceSpent": "Toplam ek süre {{max}} günü doldu. Daha fazlası için ödeme gerekir.",
+      "graceText": "{{name}} için verilen ek süre {{used}} / {{max}} gün. Ek süre boyunca organizasyon çalışır, yenileme ödemesi beklenir.",
+      "graceUsed": "{{used}} / {{max}} gün",
+      "inviteSent": "Davet yeniden gönderildi: {{email}}",
+      "reason": "Gerekçe",
+      "reasonShown": "Zorunlu. Organizasyona gösterilir.",
+      "resendInvite": "Daveti yeniden gönder",
+      "resume": "Askıyı kaldır",
+      "resumeText": "{{name}} yeniden işlem alabilir. Önceki durumuna döner: {{status}}.",
+      "resumeTitle": "Askı kaldırılsın mı?",
+      "suspend": "Askıya al",
+      "suspendText": "{{name}} yeni rezervasyon, satış ve davet alamaz; üyeler ve yöneticiler veriyi görüntüler. Veri silinmez. Askı kaldırılana kadar dönem işlemeye devam eder.",
+      "suspendTitle": "Organizasyon askıya alınsın mı?",
+      "suspendedBy": "{{date}} tarihinde {{name}} askıya aldı",
+      "suspendedText": "Veri silinmez, organizasyon yeni işlem kabul etmez."
+    },
+    "announcements": {
+      "audienceHint": "Hiçbiri seçilmezse tüm organizasyonlara gider.",
+      "body": "Metin",
+      "columns": {
+        "audience": "Kime",
+        "date": "Tarih",
+        "status": "Durum",
+        "title": "Başlık"
+      },
+      "deleteDraft": "Taslağı sil",
+      "description": "Organizasyonlara giden duyurular: hepsine ya da seçilen planlara. Taslak değişebilir; yayınlanan duyuru gönderildiği gibi kalır.",
+      "draftText": "Yayınlanana kadar yalnız platform ekibi görür.",
+      "editTitle": "Taslağı düzenle",
+      "empty": "Henüz duyuru yok.",
+      "everyone": "Tüm organizasyonlar",
+      "failed": "İşlem yapılamadı. Yeniden dene.",
+      "new": "Yeni duyuru",
+      "publish": "Yayınla",
+      "saveDraft": "Taslağı kaydet",
+      "sentBy": "Gönderen",
+      "sentText": "Yayınlanan duyuru değiştirilemez ve geri alınamaz. Düzeltme için yeni bir duyuru yayınla.",
+      "status": {
+        "draft": "Taslak",
+        "published": "Yayınlandı"
+      }
+    },
+    "audit": {
+      "actions": {
+        "announcement_publish": "Duyuru yayınlandı",
+        "grace_grant": "Ek süre verildi",
+        "organization_create": "Organizasyon açıldı",
+        "organization_resume": "Askı kaldırıldı",
+        "organization_suspend": "Organizasyon askıya alındı",
+        "owner_invite_resend": "Sahip daveti yeniden gönderildi",
+        "plan_change": "Plan değiştirildi",
+        "plan_publish": "Plan sürümü yayınlandı",
+        "support_elevate": "Destekte yazma açıldı",
+        "support_start": "Destek olarak açıldı",
+        "team_invite": "Ekibe kişi eklendi",
+        "team_remove": "Ekipten kişi çıkarıldı",
+        "team_role_change": "Ekipte rol değişti",
+        "trial_extend": "Deneme süresi uzatıldı"
+      },
+      "all": "Tüm işlemler",
+      "columns": {
+        "action": "İşlem",
+        "actor": "Yapan",
+        "at": "Zaman",
+        "detail": "Ayrıntı",
+        "organization": "Organizasyon"
+      },
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "description": "Platform ekibinin yaptığı her işlem: kim, ne zaman, hangi organizasyonda ve neden. Kayıt silinmez ve değiştirilmez.",
+      "empty": "Bu işlemde kayıt yok.",
+      "filter": "İşlem",
+      "wholePlatform": "Tüm platform"
+    },
+    "create": {
+      "cancel": "Vazgeç",
+      "description": "Organizasyon boş açılır. Sahibi daveti kabul edince merkezlerini ve salonlarını kurar.",
+      "email": "E-posta",
+      "emailHint": "Davet bu adrese gider. Hesabı varsa yeni bağ eklenir.",
+      "failed": "Organizasyon oluşturulamadı. Tekrar dene.",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "name": "Organizasyon adı",
+      "open": "Organizasyon oluştur",
+      "owner": "Sahip",
+      "plan": "Plan",
+      "slug": "Adres",
+      "slugHint": "Açık sayfa: /s/{{slug}}",
+      "slugRule": "Küçük harf, rakam ve tire",
+      "slugTaken": "Bu adres kullanılıyor. Başka bir adres yaz.",
+      "start": "Başlangıç",
+      "startActive": "Hemen aktif",
+      "startTrial": "14 günlük deneme",
+      "submit": "Oluştur ve davet et",
+      "title": "Organizasyon oluştur"
+    },
+    "features": {
+      "advancedCrm": "Gelişmiş CRM: deneme teklifi, indirim, kampanya, segment",
+      "advancedReports": "Gelişmiş raporlar",
+      "automation": "Otomasyon",
+      "consolidatedReports": "Merkez bazında ve organizasyon genelinde birleşik raporlar",
+      "emailNotifications": "E-posta bildirimleri",
+      "events": "Atölye ve etkinlik yönetimi",
+      "freeze": "Dondurma ve paket değişikliği",
+      "payroll": "Eğitmen anlaşması ve hakediş",
+      "reminders": "Otomatik hatırlatmalar",
+      "settlement": "Merkezler arası paket kullanımı ve hesaplaşma",
+      "staffPermissions": "Personel yetkileri",
+      "waitlist": "Bekleme listesi ve süreli yer teklifi"
+    },
+    "limits": {
+      "activeStudents": "Aktif üye",
+      "centers": "Merkez",
+      "disciplines": "Disiplin",
+      "instructors": "Eğitmen",
+      "rooms": "Salon"
+    },
+    "overview": {
+      "active": "Aktif organizasyon",
+      "activeHint_one": "Toplam {{count}} organizasyon",
+      "activeHint_other": "Toplam {{count}} organizasyon",
+      "allTrials": "Bütün denemeler",
+      "description": "Organizasyonlar, denemeler ve plan kullanımı bir bakışta.",
+      "endingTrials": "Biten denemeler",
+      "endingTrialsText": "Bitişi en yakın olan önce. Kurulumu bekleyenler aranır.",
+      "nearLimits": "Limite yaklaşanlar",
+      "nearLimitsText": "Plan limitinin %80'ini ya da fazlasını kullanan organizasyonlar.",
+      "noNearLimits": "Limite yaklaşan organizasyon yok",
+      "noSuspended": "Askıda organizasyon yok",
+      "noTrials": "Denemede organizasyon yok",
+      "revenue": "Aylık plan geliri",
+      "revenueHint": "Aktif organizasyonların aylık liste fiyatıyla",
+      "setupPending": "Kurulum bekliyor",
+      "suspended": "Askıda",
+      "trials": "Denemede",
+      "trialsHint": "En yakını {{when}} bitiyor"
+    },
+    "plans": {
+      "appliesTo": "Yeni aboneliklere ve yenilemelere v{{version}} uygulanır.",
+      "back": "Geri",
+      "changes": "Değişiklikler",
+      "columns": {
+        "monthly": "Aylık",
+        "organizations": "Organizasyon",
+        "plan": "Plan",
+        "published": "Son yayın",
+        "version": "Sürüm",
+        "yearly": "Yıllık"
+      },
+      "current": "Geçerli sürüm v{{version}}",
+      "description": "Limitler, fiyatlar ve özellikler. Her değişiklik yeni bir sürümdür; yeni aboneliklere ve yenilemelere uygulanır.",
+      "edit": "Planı düzenle",
+      "editText": "Kaydedince v{{version}} hazırlanır. Yayınlamadan önce etkisini görürsün.",
+      "editTitle": "{{name}} planını düzenle",
+      "failed": "Sürüm yayınlanamadı. Yeniden dene.",
+      "featureAdded": "Eklendi: {{feature}}",
+      "featureRemoved": "Kaldırıldı: {{feature}}",
+      "features": "Özellikler",
+      "history": "Sürüm geçmişi",
+      "impact": "Etki",
+      "invalid": "Fiyatlar ve limitler tam sayı olmalı.",
+      "limits": "Limitler",
+      "limitsText": "Ticari kota yoksa işaretle. 0 ya da çok büyük bir sayı kullanma.",
+      "noChange": "Henüz bir değişiklik yok.",
+      "noFeatures": "Temel özellikler. Ek özellik yok.",
+      "note": "Sürüm notu",
+      "noteHint": "İsteğe bağlı. Sürüm geçmişine yazılır.",
+      "notePlaceholder": "Örn. Aralık fiyat güncellemesi",
+      "overAtRenewal": "{{name}} yenilemede yeni limiti aşar: {{limit}} {{used}}, yeni limit {{max}}",
+      "ownerOnly": "Planları platform sahibi düzenler.",
+      "prepare": "Sürümü hazırla",
+      "priceIn": "{{cycle}} fiyat (TL)",
+      "prices": "Fiyatlar",
+      "publish": "v{{version}} yayınla",
+      "publishText": "Değişiklikleri ve kime ulaşacağını kontrol et.",
+      "publishTitle": "{{name}} v{{version}} yayınlansın mı?",
+      "read": "Etkiyi okudum",
+      "readText": "Süren abonelikler v{{version}} ile devam eder.",
+      "runningText": "Süren dönemleri v{{version}} ile devam eder, yenilemede v{{next}} uygulanır.",
+      "running_one": "{{count}} organizasyon bu planda",
+      "running_other": "{{count}} organizasyon bu planda",
+      "stale": "Bu plan bu arada başka biri tarafından güncellendi. Paneli kapatıp yeniden aç.",
+      "unlimitedFor": "{{limit}}: ticari kota yok"
+    },
+    "queue": {
+      "createFor": "{{name}} için organizasyon oluştur",
+      "empty": "Bekleyen kurulum kaydı yok.",
+      "ownerOnly": "Kayıt olup organizasyon isteyen kişiler. Organizasyonu platform sahibi oluşturur.",
+      "requested": "{{date}} tarihinde istedi",
+      "text": "Kayıt olup organizasyon isteyen kişiler. Kaydı seçip organizasyonu oluştur.",
+      "title": "Kurulum kuyruğu"
+    },
+    "status": {
+      "active": "Aktif",
+      "suspended": "Askıda",
+      "trial": "Deneme"
+    },
+    "subscriptions": {
+      "all": "Tümü",
+      "changeFailed": "Değişiklik kaydedilemedi. Tekrar dene.",
+      "changePlan": "Planı değiştir",
+      "changePlanText": "{{name}} için yeni plan ve ödeme dönemi.",
+      "changeWhen": "Plan hemen değişir. Yeni tutar sonraki dönemden alınır.",
+      "columns": {
+        "cycle": "Ödeme dönemi",
+        "organization": "Organizasyon",
+        "periodEnds": "Dönem sonu",
+        "plan": "Plan",
+        "price": "Tutar",
+        "status": "Durum"
+      },
+      "cycle": {
+        "monthly": "Aylık",
+        "yearly": "Yıllık"
+      },
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "description": "Her organizasyonun planı, ödeme dönemi ve dönem sonu.",
+      "empty": "Abonelik bulunamadı",
+      "extendBy": "Uzatma",
+      "extendTrial": "Denemeyi uzat",
+      "extendTrialText": "{{name}} denemesi {{date}} tarihinde bitiyor.",
+      "filter": "Duruma göre",
+      "impact": "Değişikliğin etkisi",
+      "newPlan": "Yeni plan",
+      "newTrialEnd": "Yeni bitiş: {{date}}",
+      "openOrganization": "Organizasyonu aç",
+      "overLimit": "{{limit}} {{used}}, yeni limit {{max}}. Fazlası salt okunur kalır.",
+      "ownerOnly": "Plan değişikliğini platform sahibi yapar.",
+      "pastDueText": "Ödeme alınamadı. Organizasyon askıda.",
+      "per": {
+        "monthly": "/ay",
+        "yearly": "/yıl"
+      },
+      "periodEnds": "Dönem sonu",
+      "started": "Başlangıç",
+      "status": {
+        "active": "Aktif",
+        "past_due": "Ödeme gecikti",
+        "trialing": "Deneme"
+      },
+      "trialEnds": "Deneme bitişi"
+    },
+    "support": {
+      "access": {
+        "read": "Salt okunur",
+        "write": "Yazma açık"
+      },
+      "all": "Tümü",
+      "banner": {
+        "exit": "Destekten çık",
+        "label": "Destek kipi",
+        "left": "Kalan süre",
+        "read": "Salt okunur",
+        "title": "Destek kipi: {{name}}",
+        "write": "Yazma açık"
+      },
+      "cancel": "Vazgeç",
+      "columns": {
+        "access": "Erişim",
+        "duration": "Süre",
+        "opened": "Açılış",
+        "openedBy": "Açan",
+        "operator": "Platform ekibi",
+        "organization": "Organizasyon",
+        "reason": "Gerekçe",
+        "started": "Başlangıç",
+        "status": "Durum",
+        "subject": "Konu"
+      },
+      "elevate": {
+        "open": "Yazma yetkisi aç",
+        "reason": "Yazma gerekçesi",
+        "submit": "Yazmayı aç",
+        "text": "{{name}} için bu oturumun sonuna kadar değişiklik yapılabilir. İkinci gerekçe organizasyonun denetim kaydına yazılır.",
+        "title": "Yazma yetkisi açılsın mı?"
+      },
+      "emptySessions": "Henüz destek oturumu yok.",
+      "emptyTickets": "Bu durumda talep yok.",
+      "failed": "İşlem yapılamadı. Yeniden dene.",
+      "filter": "Duruma göre süz",
+      "minutes_one": "{{count}} dk",
+      "minutes_other": "{{count}} dk",
+      "openOrganization": "Organizasyonu aç",
+      "reason": "Gerekçe",
+      "running": "Sürüyor",
+      "sessionsText": "Platform ekibinin her destek girişi: kim, hangi organizasyona, neden ve ne kadar süre. Bir oturum en fazla {{minutes}} dakika sürer.",
+      "start": {
+        "active": "Açık bir destek oturumun var. Önce ondan çık.",
+        "forTicket": "Talep: {{subject}}",
+        "hasBinding": "Bu organizasyonda kendi bağın var. Organizasyonu kendi hesabınla aç.",
+        "open": "Destek olarak aç",
+        "reasonHint": "Zorunlu. Destek oturumları kaydına ve organizasyonun denetim kaydına yazılır.",
+        "submit": "Salt okunur aç",
+        "text": "{{name}} organizasyonunun Yönetim kabuğu {{minutes}} dakika salt okunur açılır. Giriş, gerekçesiyle birlikte organizasyonun denetim kaydına yazılır.",
+        "title": "Destek olarak açılsın mı?"
+      },
+      "status": {
+        "answered": "Yanıtlandı",
+        "closed": "Kapandı",
+        "open": "Açık"
+      },
+      "ticketsText": "Organizasyonların platform ekibine yazdıkları. Talebi açıp organizasyonun Yönetim kabuğuna destek olarak girebilirsin.",
+      "writeBecause": "Yazma: {{reason}}"
+    },
+    "team": {
+      "alreadyMember": "Bu kişi zaten platform ekibinde.",
+      "cancel": "Vazgeç",
+      "columns": {
+        "email": "E-posta",
+        "name": "Ad",
+        "role": "Rol",
+        "since": "Katılış",
+        "status": "Durum"
+      },
+      "description": "Platform konsolunun kişileri. Ekibi yalnız Platform sahibi değiştirir; en az bir sahip her zaman kalır.",
+      "email": "E-posta",
+      "empty": "Ekipte kimse yok.",
+      "failed": "İşlem yapılamadı. Yeniden dene.",
+      "firstName": "Ad",
+      "invite": "Kişi davet et",
+      "inviteSubmit": "Davet et",
+      "inviteText": "Bu e-postanın hesabı varsa ekibe bağlanır; yoksa kişi davet bağlantısıyla hesap açar.",
+      "inviteTitle": "Platform ekibine kişi ekle",
+      "lastName": "Soyad",
+      "lastOwner": "Ekipte en az bir sahip kalmalı. Önce başka birini sahip yap.",
+      "managerText": "Organizasyonları görür, askıya alır, ek süre verir, destek kipini salt okunur açar, talepleri ve duyuruları yönetir.",
+      "ownerOnly": "Rolü ve ekibi yalnız Platform sahibi değiştirir.",
+      "ownerText": "Her şeyi yapar. Planlar, iadeler, ekip ve ayarlar yalnız ondadır.",
+      "remove": "Ekipten çıkar",
+      "removeText": "{{name}} platform konsoluna erişemez. Kişinin hesabı ve başka bağları kalır.",
+      "removeTitle": "Ekipten çıkarılsın mı?",
+      "role": {
+        "platform_manager": "Platform yöneticisi",
+        "platform_owner": "Platform sahibi"
+      },
+      "roleLabel": "Rol",
+      "saveRole": "Rolü kaydet",
+      "status": {
+        "active": "Etkin",
+        "invited": "Davet bekliyor"
+      }
+    },
+    "tenant": {
+      "account": "Hesap",
+      "addNote": "Notu ekle",
+      "backToList": "Organizasyonlar",
+      "centerActive": "Aktif",
+      "centerArchived": "Arşivde",
+      "centers": "Merkezler",
+      "centersText_one": "{{count}} aktif merkez",
+      "centersText_other": "{{count}} aktif merkez",
+      "columns": {
+        "center": "Merkez",
+        "members": "Aktif üye",
+        "rooms": "Salon",
+        "status": "Durum",
+        "timeZone": "Saat dilimi"
+      },
+      "invited": "Davet bekliyor",
+      "newNote": "Yeni not",
+      "newNoteHint": "Görüşmeyi, sözü ya da sıradaki adımı yaz.",
+      "noCenters": "Merkez yok",
+      "noNotes": "Henüz not yok.",
+      "notFound": "Organizasyon bulunamadı",
+      "noteFailed": "Not eklenemedi. Tekrar dene.",
+      "notes": "Notlar",
+      "notesText": "Yalnız platform ekibi görür.",
+      "owner": "Sahip",
+      "planAndUsage": "Plan ve kullanım",
+      "planPrice": "{{plan}}, aylık {{price}}",
+      "setup": "Kurulum",
+      "summary": "{{slug}} · Açılış {{opened}}"
+    },
+    "tenants": {
+      "columns": {
+        "centers": "Merkez",
+        "members": "Aktif üye",
+        "opened": "Açılış",
+        "organization": "Organizasyon",
+        "owner": "Sahip",
+        "plan": "Plan",
+        "setup": "Kurulum",
+        "status": "Durum",
+        "trialEnds": "Deneme bitişi"
+      },
+      "empty": "Organizasyon bulunamadı",
+      "emptyText": "Aramayı değiştir ya da temizle.",
+      "organizationsText": "Platformdaki bütün organizasyonlar, planları ve kullanımları.",
+      "search": "Ad, adres ya da sahip ara",
+      "setupDone": "Kurulum tamam",
+      "setupPending": "Bekliyor",
+      "suspendedText": "Askıya alınmış organizasyonlar.",
+      "trialsText": "Deneme süresindeki organizasyonlar, bitişi en yakın olan önce."
+    },
+    "unlimited": "Sınırsız"
+  },
   "public-auth": {
     "back": "Girişe dön",
     "code": {
@@ -324,6 +787,7 @@ export default interface Resources {
     "close": "Kapat",
     "forbiddenText": "Erişim gerekiyorsa yöneticine yaz.",
     "forbiddenTitle": "Bu sayfaya erişimin yok",
+    "help": "Yardım",
     "highContrast": "Yüksek kontrast",
     "location": "Konum",
     "manageCenters": "Merkezleri yönet",

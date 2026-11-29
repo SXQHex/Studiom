@@ -27,6 +27,17 @@ import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
+import type {
+  Announcement,
+  PlanRelease,
+  PlatformAuditEntry,
+  SupportSession,
+  SupportTicket,
+  SetupRequest,
+  Subscription,
+  Suspension,
+  TenantNote,
+} from "@workspace/contracts/platform"
 import type { Money } from "@workspace/contracts/primitives"
 
 import {
@@ -37,6 +48,14 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  announcementSeeds,
+  planReleaseSeeds,
+  supportSessionSeeds,
+  supportTicketSeeds,
+  setupRequestSeeds,
+  subscriptionSeeds,
+  suspensionSeeds,
+  tenantNotes,
   type CenterSeed,
   type OrganizationSeed,
   type PersonKey,
@@ -64,6 +83,15 @@ export interface Dataset {
   exceptions: ExceptionEvent[]
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
+  tenantNotes: TenantNote[]
+  subscriptions: Subscription[]
+  suspensions: Suspension[]
+  setupRequests: SetupRequest[]
+  planReleases: PlanRelease[]
+  platformAudit: PlatformAuditEntry[]
+  announcements: Announcement[]
+  supportTickets: SupportTicket[]
+  supportSessions: SupportSession[]
 }
 
 export interface GenerateOptions {
@@ -109,6 +137,15 @@ export function generateDataset({
     bookings: [],
     exceptions: [],
     centerPrices: [],
+    tenantNotes: [],
+    subscriptions: [],
+    suspensions: [],
+    setupRequests: [],
+    planReleases: [],
+    platformAudit: [],
+    announcements: [],
+    supportTickets: [],
+    supportSessions: [],
   }
 
   const counters = new Map<string, number>()
@@ -235,6 +272,190 @@ export function generateDataset({
       createdAt: daysAgo(1),
     })
     binding.status = "invited"
+  }
+
+  for (const org of data.organizations) {
+    const plan = data.plans.find(
+      (p) => p.id === org.planId && p.version === org.planVersion
+    )
+    if (!plan) throw new Error(`Unknown plan ${org.planId}`)
+    const billing = subscriptionSeeds.find((s) => s.organizationId === org.id)
+    const cycle = billing?.cycle ?? "monthly"
+    data.subscriptions.push({
+      organizationId: org.id,
+      planId: org.planId,
+      planVersion: org.planVersion,
+      cycle,
+      status: billing?.status ?? "trialing",
+      price: cycle === "yearly" ? plan.priceYearly : plan.priceMonthly,
+      startedAt: org.createdAt,
+      periodEndsAt:
+        org.trialEndsAt ??
+        new Date(
+          now.getTime() + (billing?.periodEndsInDays ?? 0) * dayMs
+        ).toISOString(),
+      graceDays: 0,
+    })
+  }
+
+  for (const note of tenantNotes) {
+    const author = namedPeople[note.author]
+    data.tenantNotes.push({
+      id: nextId("note"),
+      organizationId: note.organizationId,
+      authorName: `${author.firstName} ${author.lastName}`,
+      body: note.body,
+      createdAt: daysAgo(note.daysAgo),
+    })
+  }
+
+  const organizationName = (organizationId: string) =>
+    data.organizations.find((o) => o.id === organizationId)?.name ??
+    organizationId
+  const hoursAgo = (hours: number) =>
+    new Date(now.getTime() - hours * 3_600_000).toISOString()
+
+  for (const ticket of supportTicketSeeds) {
+    const by = namedPeople[ticket.openedBy]
+    data.supportTickets.push({
+      id: nextId("tkt"),
+      organizationId: ticket.organizationId,
+      organizationName: organizationName(ticket.organizationId),
+      subject: ticket.subject,
+      body: ticket.body,
+      status: ticket.status,
+      openedByName: `${by.firstName} ${by.lastName}`,
+      openedAt: hoursAgo(ticket.hoursAgo),
+    })
+  }
+
+  for (const visit of supportSessionSeeds) {
+    const by = namedPeople[visit.operator]
+    const startedAt = hoursAgo(visit.hoursAgo)
+    const at = (minutes: number) =>
+      new Date(Date.parse(startedAt) + minutes * 60_000).toISOString()
+    data.supportSessions.push({
+      id: nextId("sup"),
+      organizationId: visit.organizationId,
+      organizationName: organizationName(visit.organizationId),
+      operatorId: by.id,
+      operatorName: `${by.firstName} ${by.lastName}`,
+      reason: visit.reason,
+      access: visit.writeReason === null ? "read" : "write",
+      writeReason: visit.writeReason,
+      ticketId: null,
+      startedAt,
+      expiresAt: at(30),
+      endedAt: at(visit.minutes),
+    })
+  }
+
+  for (const release of planReleaseSeeds) {
+    const by = namedPeople[release.by]
+    data.planReleases.push({
+      planId: release.planId,
+      version: release.version,
+      publishedAt: daysAgo(release.daysAgo),
+      byName: `${by.firstName} ${by.lastName}`,
+      note: release.note,
+    })
+  }
+
+  for (const held of suspensionSeeds) {
+    const by = namedPeople[held.by]
+    data.suspensions.push({
+      organizationId: held.organizationId,
+      reason: held.reason,
+      byName: `${by.firstName} ${by.lastName}`,
+      at: daysAgo(held.daysAgo),
+      previousStatus: held.previousStatus,
+    })
+  }
+
+  for (const notice of announcementSeeds) {
+    const by = namedPeople[notice.by]
+    const at = daysAgo(notice.daysAgo)
+    data.announcements.push({
+      id: nextId("ann"),
+      title: notice.title,
+      body: notice.body,
+      planIds: notice.planIds,
+      status: notice.published ? "published" : "draft",
+      authorName: `${by.firstName} ${by.lastName}`,
+      updatedAt: at,
+      publishedAt: notice.published ? at : null,
+    })
+  }
+
+  // The platform audit log starts with what the seeds above already did.
+  const audit = (entry: Omit<PlatformAuditEntry, "id" | "days">) => {
+    data.platformAudit.push({ id: nextId("pau"), days: null, ...entry })
+  }
+  for (const release of planReleaseSeeds) {
+    const by = namedPeople[release.by]
+    audit({
+      at: daysAgo(release.daysAgo),
+      actorName: `${by.firstName} ${by.lastName}`,
+      action: "plan_publish",
+      organizationId: null,
+      organizationName: null,
+      detail: `${
+        data.plans.find((p) => p.id === release.planId)?.name ?? release.planId
+      } v${release.version}: ${release.note}`,
+    })
+  }
+  for (const visit of data.supportSessions) {
+    audit({
+      at: visit.startedAt,
+      actorName: visit.operatorName,
+      action: "support_start",
+      organizationId: visit.organizationId,
+      organizationName: visit.organizationName,
+      detail: visit.reason,
+    })
+    if (visit.writeReason !== null) {
+      audit({
+        at: visit.startedAt,
+        actorName: visit.operatorName,
+        action: "support_elevate",
+        organizationId: visit.organizationId,
+        organizationName: visit.organizationName,
+        detail: visit.writeReason,
+      })
+    }
+  }
+  for (const notice of data.announcements) {
+    if (notice.publishedAt === null) continue
+    audit({
+      at: notice.publishedAt,
+      actorName: notice.authorName,
+      action: "announcement_publish",
+      organizationId: null,
+      organizationName: null,
+      detail: notice.title,
+    })
+  }
+  for (const held of data.suspensions) {
+    audit({
+      at: held.at,
+      actorName: held.byName,
+      action: "organization_suspend",
+      organizationId: held.organizationId,
+      organizationName: organizationName(held.organizationId),
+      detail: held.reason,
+    })
+  }
+
+  for (const asked of setupRequestSeeds) {
+    data.setupRequests.push({
+      id: nextId("setup"),
+      organizationName: asked.organizationName,
+      city: asked.city,
+      firstName: asked.firstName,
+      lastName: asked.lastName,
+      email: asked.email,
+      requestedAt: daysAgo(asked.daysAgo),
+    })
   }
 
   return data

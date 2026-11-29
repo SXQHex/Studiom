@@ -376,41 +376,46 @@ Mock kapsamı [ADR-024](../docs/decisions/ADR-024-mock-scope.md)'tedir. İade, p
 
 ### T43: Platform › Genel bakış ve Kiracılar
 
-- [ ] Genel bakış göstergeleri.
-- [ ] Organizasyon listesi ve detayı: merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
-- [ ] "Organizasyon oluştur ve sahibini davet et" akışı.
+- [x] Genel bakış göstergeleri: aktif, denemede, askıda, aylık plan geliri; biten denemeler ve limite yaklaşanlar.
+- [x] Organizasyon listesi ve detayı: merkezler, plan, kullanım, notlar. Denemeler. Askıdakiler.
+- [x] "Organizasyon oluştur ve sahibini davet et" akışı.
+- [x] Çizimdeki Platform konsoluna göre: kurulum kuyruğu, gerekçeli askıya alma ve kaldırma (platform ekibi, ADR-003), ek süre verme, daveti yeniden gönderme.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
 ### T44: Platform › Abonelik › Planlar ve fiyatlar
 
-- [ ] Limit, fiyat ve özellik anahtarlarını düzenleme (sadece Sahip). Etki önizlemeli sürümleme.
+- [x] Limit, fiyat ve özellik anahtarlarını düzenleme (sadece Sahip). Etki önizlemeli sürümleme.
 
 **Bağımlılık:** T11 · **Boyut:** M
 
 ### T45: Platform › Abonelik › Abonelikler
 
-- [ ] Liste ve detay. Plan değişikliği (sadece Sahip). Deneme süresini uzatma.
+- [x] Liste ve detay. Plan değişikliği (sadece Sahip). Deneme süresini uzatma.
 
 **Bağımlılık:** T44 · **Boyut:** S
 
 ### T46: Destek kipi
 
-- [ ] Platform › Destek › Talepler ve Destek oturumları kaydı.
-- [ ] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Yönetim kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
-- [ ] Yazma yetkisine yükseltme (Sahip). Giriş kiracının denetim kaydında görünür.
+- [x] Platform › Destek › Talepler ve Destek oturumları kaydı.
+- [x] Gerekçeyle "destek olarak aç" → üst şeritli salt okunur Yönetim kabuğu. Şeritte ad, geri sayım ve çıkış bulunur.
+- [x] Yazma yetkisine yükseltme (Sahip).
+- [ ] Giriş kiracının denetim kaydında görünür (T35 denetim kaydı gelince bağlanacak).
 
 **Bağımlılık:** T43, T35 · **Boyut:** M
 
 ### T47: Platform › Destek › Duyurular; Sistem › Platform ekibi, Denetim, Ayarlar
 
-- [ ] Duyurular. Platform ekibi (sadece Sahip). Platform denetim kaydı. Ayarlar.
+- [x] Duyurular.
+- [x] Platform ekibi (sadece Sahip).
+- [x] Platform denetim kaydı.
+- [ ] Ayarlar.
 
 **Bağımlılık:** T43 · **Boyut:** M
 
 ### T48: Yardım sayfası
 
-- [ ] Her kabuğun alt bağlantısından açılan ortak yardım sayfası.
+- [x] Her kabuğun alt bağlantısından açılan ortak yardım sayfası.
 
 **Bağımlılık:** T12 · **Boyut:** S
 

@@ -1,7 +1,12 @@
 import type { Binding } from "@workspace/contracts/person"
 import { describe, expect, test } from "vitest"
 
-import { shellBindings, shellModules, shellPageAccess } from "./navigation"
+import {
+  addressOfPath,
+  shellBindings,
+  shellModules,
+  shellPageAccess,
+} from "./navigation"
 
 const base = {
   personId: "per_1",
@@ -114,4 +119,21 @@ describe("page access", () => {
       )
     ).toBe("outOfPlan")
   })
+})
+
+test("a path names its menu entry, detail pages included", () => {
+  expect(
+    addressOfPath("platform", "/platform/tenants/organizations/org_pro")
+  ).toEqual({ group: "platform", module: "tenants", page: "organizations" })
+  expect(
+    addressOfPath("management", "/management/center/people/members")
+  ).toEqual({ group: "center", module: "people", page: "members" })
+  expect(addressOfPath("me", "/me/wallet")).toEqual({
+    group: "me",
+    module: "wallet",
+    page: "wallet",
+  })
+  expect(addressOfPath("platform", "/management/center/today/today")).toEqual(
+    {}
+  )
 })

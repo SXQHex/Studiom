@@ -870,6 +870,254 @@ export const platformTeam: {
   { person: "selin", role: "platform_manager" },
 ]
 
+/**
+ * How each tenant pays. The period end is counted from now; a trial's period is its
+ * trial, so it is not listed here.
+ */
+export const subscriptionSeeds: {
+  organizationId: string
+  cycle: "monthly" | "yearly"
+  status: "active" | "past_due"
+  periodEndsInDays: number
+}[] = [
+  // Late by a few days: the platform can give grace while the transfer is awaited.
+  {
+    organizationId: "org_starter",
+    cycle: "monthly",
+    status: "past_due",
+    periodEndsInDays: -3,
+  },
+  {
+    organizationId: "org_pro",
+    cycle: "yearly",
+    status: "active",
+    periodEndsInDays: 108,
+  },
+  {
+    organizationId: "org_business",
+    cycle: "yearly",
+    status: "active",
+    periodEndsInDays: 190,
+  },
+  {
+    organizationId: "org_suspended",
+    cycle: "monthly",
+    status: "past_due",
+    periodEndsInDays: -58,
+  },
+]
+
+/** Questions tenants sent to the platform team. */
+export const supportTicketSeeds: {
+  organizationId: string
+  openedBy: PersonKey
+  hoursAgo: number
+  status: "open" | "answered" | "closed"
+  subject: string
+  body: string
+}[] = [
+  {
+    organizationId: "org_starter",
+    openedBy: "ayse",
+    hoursAgo: 3,
+    status: "open",
+    subject: "Yeni üye ekleyemiyoruz",
+    body: "Üye davet ederken limit uyarısı çıkıyor. 97 aktif üyemiz var, 100 olduğunu sanıyorduk.",
+  },
+  {
+    organizationId: "org_trial",
+    openedBy: "cem",
+    hoursAgo: 20,
+    status: "open",
+    subject: "Salon tanımı kaydedilmiyor",
+    body: "Reformer salonunu eklerken kaydet düğmesine basınca bir şey olmuyor.",
+  },
+  {
+    organizationId: "org_pro",
+    openedBy: "mert",
+    hoursAgo: 52,
+    status: "answered",
+    subject: "Reformer yer seçimi üyelere görünmüyor",
+    body: "Kadıköy merkezinde üyeler seans sayfasında yer seçemiyor.",
+  },
+  {
+    organizationId: "org_suspended",
+    openedBy: "sena",
+    hoursAgo: 120,
+    status: "closed",
+    subject: "Askı neden başladı?",
+    body: "Hesabımız askıya alınmış. Ödemeyi yaptık, ne kadar sürede açılır?",
+  },
+]
+
+/** Earlier support sessions; none is running when the mock world starts. */
+export const supportSessionSeeds: {
+  organizationId: string
+  operator: PersonKey
+  hoursAgo: number
+  minutes: number
+  reason: string
+  writeReason: string | null
+}[] = [
+  {
+    organizationId: "org_pro",
+    operator: "selin",
+    hoursAgo: 50,
+    minutes: 18,
+    reason: "Reformer yer seçimi talebi: merkez ayarına bakılacak",
+    writeReason: null,
+  },
+  {
+    organizationId: "org_trial",
+    operator: "selin",
+    hoursAgo: 96,
+    minutes: 30,
+    reason: "Kurulum görüşmesi sırasında disiplin tanımı gösterildi",
+    writeReason: "Sahibin isteğiyle ilk disiplin birlikte tanımlandı",
+  },
+]
+
+/** One sent notice and one draft, so the Announcements page has both states. */
+export const announcementSeeds: {
+  title: string
+  body: string
+  planIds: ("starter" | "pro" | "business")[]
+  by: PersonKey
+  daysAgo: number
+  published: boolean
+}[] = [
+  {
+    title: "Planlı bakım: 3 Aralık 02.00–03.00",
+    body: "Bu saatlerde uygulamaya kısa süre erişilemeyebilir. Rezervasyonlar ve ödemeler etkilenmez.",
+    planIds: [],
+    by: "selin",
+    daysAgo: 2,
+    published: true,
+  },
+  {
+    title: "Merkezler arası rapor geliyor",
+    body: "Birden çok merkezi olan organizasyonlar için toplu rapor ekranı Aralık sonunda açılacak.",
+    planIds: ["business"],
+    by: "deniz",
+    daysAgo: 1,
+    published: false,
+  },
+]
+
+/** The first release of every plan; later versions are published on the Plans page. */
+export const planReleaseSeeds: {
+  planId: "starter" | "pro" | "business"
+  version: number
+  by: PersonKey
+  daysAgo: number
+  note: string
+}[] = [
+  {
+    planId: "starter",
+    version: 1,
+    by: "deniz",
+    daysAgo: 420,
+    note: "İlk yayın",
+  },
+  { planId: "pro", version: 1, by: "deniz", daysAgo: 420, note: "İlk yayın" },
+  {
+    planId: "business",
+    version: 1,
+    by: "deniz",
+    daysAgo: 420,
+    note: "İlk yayın",
+  },
+]
+
+/** Why the suspended tenant was suspended, and by which platform owner. */
+export const suspensionSeeds: {
+  organizationId: string
+  by: PersonKey
+  daysAgo: number
+  reason: string
+  previousStatus: "active" | "trial"
+}[] = [
+  {
+    organizationId: "org_suspended",
+    by: "deniz",
+    daysAgo: 28,
+    reason: "Abonelik ödemesi iki dönemdir alınamadı",
+    previousStatus: "active",
+  },
+]
+
+/** People who signed up and wait for the platform to open their organization (ADR-022). */
+export const setupRequestSeeds: {
+  organizationName: string
+  city: string
+  firstName: string
+  lastName: string
+  email: string
+  daysAgo: number
+}[] = [
+  {
+    organizationName: "Kaya Dans Atölyesi",
+    city: "Kadıköy",
+    firstName: "Deniz",
+    lastName: "Kaya",
+    email: "deniz.kaya@example.com",
+    daysAgo: 1,
+  },
+  {
+    organizationName: "Pera Latin Dans",
+    city: "Beyoğlu",
+    firstName: "Gizem",
+    lastName: "Aras",
+    email: "gizem.aras@example.com",
+    daysAgo: 3,
+  },
+]
+
+/** Platform team notes on tenants, newest first per tenant. */
+export const tenantNotes: {
+  organizationId: string
+  author: PersonKey
+  daysAgo: number
+  body: string
+}[] = [
+  {
+    organizationId: "org_starter",
+    author: "selin",
+    daysAgo: 12,
+    body: "Aktif üye limiti doluyor. Pro planı anlatıldı, ay sonunda karar verecek.",
+  },
+  {
+    organizationId: "org_starter",
+    author: "deniz",
+    daysAgo: 400,
+    body: "Kurulum görüşmesi yapıldı. Tek salon ve tek eğitmenle başlıyor.",
+  },
+  {
+    organizationId: "org_pro",
+    author: "selin",
+    daysAgo: 20,
+    body: "Reformer yer seçimi için ekip eğitimi istendi. Görüntülü görüşme planlandı.",
+  },
+  {
+    organizationId: "org_business",
+    author: "deniz",
+    daysAgo: 45,
+    body: "Berlin merkezi euro ile satış yapıyor. Fatura organizasyona tek kalem kesiliyor.",
+  },
+  {
+    organizationId: "org_trial",
+    author: "selin",
+    daysAgo: 2,
+    body: "Kurulum yarım kaldı: disiplin ve salon tanımlanmadı. Sahibi arandı, hafta içinde dönecek.",
+  },
+  {
+    organizationId: "org_suspended",
+    author: "deniz",
+    daysAgo: 30,
+    body: "İki aydır ödeme alınamadı, sahibine e-posta gönderildi. Ödeme gelince askı kalkar.",
+  },
+]
+
 /** Members who belong to more than one organization (the Ben shell groups by organization). */
 export const crossMembers: { person: PersonKey; centerIds: string[] }[] = [
   { person: "ece", centerIds: ["ctr_pro_kadikoy", "ctr_biz_besiktas"] },
