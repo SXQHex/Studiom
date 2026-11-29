@@ -24,7 +24,18 @@ export function isPhone(page: Page) {
   return (page.viewportSize()?.width ?? 0) < 768
 }
 
-/** The visible menu: the sidebar on a desktop, the bars on a phone. */
+/** In Yönetim a phone keeps the sidebar in a drawer: opens it when it is closed. */
+export async function showMenu(page: Page) {
+  if (!isPhone(page)) return
+  const modules = page.getByRole("navigation", { name: "Modüller" })
+  if (await modules.isVisible()) return
+  await page
+    .getByRole("button", { name: "Menüyü daralt veya genişlet" })
+    .click()
+  await expect(modules).toBeVisible()
+}
+
+/** The visible menu: the sidebar on a desktop, the bars or the drawer on a phone. */
 export function menu(page: Page, name: "Modüller" | "Sayfalar") {
   return page.getByRole("navigation", { name })
 }
