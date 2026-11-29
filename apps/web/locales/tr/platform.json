@@ -31,6 +31,9 @@
       "plan_publish": "Plan sürümü yayınlandı",
       "support_elevate": "Destekte yazma açıldı",
       "support_start": "Destek olarak açıldı",
+      "team_invite": "Ekibe kişi eklendi",
+      "team_remove": "Ekipten kişi çıkarıldı",
+      "team_role_change": "Ekipte rol değişti",
       "trial_extend": "Deneme süresi uzatıldı"
     },
     "all": "Tüm işlemler",
@@ -278,6 +281,44 @@
     },
     "ticketsText": "Organizasyonların platform ekibine yazdıkları. Talebi açıp organizasyonun Yönetim kabuğuna destek olarak girebilirsin.",
     "writeBecause": "Yazma: {{reason}}"
+  },
+  "team": {
+    "alreadyMember": "Bu kişi zaten platform ekibinde.",
+    "cancel": "Vazgeç",
+    "columns": {
+      "email": "E-posta",
+      "name": "Ad",
+      "role": "Rol",
+      "since": "Katılış",
+      "status": "Durum"
+    },
+    "description": "Platform konsolunun kişileri. Ekibi yalnız Platform sahibi değiştirir; en az bir sahip her zaman kalır.",
+    "email": "E-posta",
+    "empty": "Ekipte kimse yok.",
+    "failed": "İşlem yapılamadı. Yeniden dene.",
+    "firstName": "Ad",
+    "invite": "Kişi davet et",
+    "inviteSubmit": "Davet et",
+    "inviteText": "Bu e-postanın hesabı varsa ekibe bağlanır; yoksa kişi davet bağlantısıyla hesap açar.",
+    "inviteTitle": "Platform ekibine kişi ekle",
+    "lastName": "Soyad",
+    "lastOwner": "Ekipte en az bir sahip kalmalı. Önce başka birini sahip yap.",
+    "managerText": "Organizasyonları görür, askıya alır, ek süre verir, destek kipini salt okunur açar, talepleri ve duyuruları yönetir.",
+    "ownerOnly": "Rolü ve ekibi yalnız Platform sahibi değiştirir.",
+    "ownerText": "Her şeyi yapar. Planlar, iadeler, ekip ve ayarlar yalnız ondadır.",
+    "remove": "Ekipten çıkar",
+    "removeText": "{{name}} platform konsoluna erişemez. Kişinin hesabı ve başka bağları kalır.",
+    "removeTitle": "Ekipten çıkarılsın mı?",
+    "role": {
+      "platform_manager": "Platform yöneticisi",
+      "platform_owner": "Platform sahibi"
+    },
+    "roleLabel": "Rol",
+    "saveRole": "Rolü kaydet",
+    "status": {
+      "active": "Etkin",
+      "invited": "Davet bekliyor"
+    }
   },
   "tenant": {
     "account": "Hesap",

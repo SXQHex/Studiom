@@ -31,6 +31,9 @@
       "plan_publish": "Plan version published",
       "support_elevate": "Writing opened in support",
       "support_start": "Opened as support",
+      "team_invite": "Person added to team",
+      "team_remove": "Person removed from team",
+      "team_role_change": "Team role changed",
       "trial_extend": "Trial extended"
     },
     "all": "All actions",
@@ -278,6 +281,44 @@
     },
     "ticketsText": "What organizations wrote to the platform team. Open a ticket to go into the organization's Yönetim shell as support.",
     "writeBecause": "Writing: {{reason}}"
+  },
+  "team": {
+    "alreadyMember": "This person is already on the platform team.",
+    "cancel": "Cancel",
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "since": "Joined",
+      "status": "Status"
+    },
+    "description": "The people of the platform console. Only the platform owner changes the team; at least one owner always stays.",
+    "email": "Email",
+    "empty": "No one is on the team.",
+    "failed": "That did not work. Try again.",
+    "firstName": "First name",
+    "invite": "Invite a person",
+    "inviteSubmit": "Invite",
+    "inviteText": "If this email has an account, it joins the team; otherwise the person opens one from the invitation link.",
+    "inviteTitle": "Add a person to the platform team",
+    "lastName": "Last name",
+    "lastOwner": "The team needs at least one owner. Make someone else an owner first.",
+    "managerText": "Sees organizations, suspends them, grants grace, opens support read only, handles tickets and announcements.",
+    "ownerOnly": "Only the platform owner changes roles and the team.",
+    "ownerText": "Does everything. Plans, refunds, the team and the settings are the owner's alone.",
+    "remove": "Remove from team",
+    "removeText": "{{name}} can no longer open the platform console. Their account and other bindings stay.",
+    "removeTitle": "Remove from the team?",
+    "role": {
+      "platform_manager": "Platform manager",
+      "platform_owner": "Platform owner"
+    },
+    "roleLabel": "Role",
+    "saveRole": "Save role",
+    "status": {
+      "active": "Active",
+      "invited": "Invitation pending"
+    }
   },
   "tenant": {
     "account": "Account",
