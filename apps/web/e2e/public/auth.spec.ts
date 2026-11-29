@@ -53,6 +53,14 @@ test("a new account is verified and has no access yet", async ({ page }) => {
   await fill(page, "E-posta", "lale@example.com")
   await fill(page, "Parola", "Dans-Gecesi-1")
   await fill(page, "Parola tekrar", "Dans-Gunleri-1")
+  // The terms are required: nothing is sent without them.
+  await press(page, "Hesap oluştur")
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByRole("checkbox")).toHaveJSProperty(
+    "validity.valueMissing",
+    true
+  )
+  await acceptTerms(page)
   await press(page, "Hesap oluştur")
   await expect(page.getByLabel("Parola tekrar")).toHaveJSProperty(
     "validationMessage",
@@ -144,25 +152,138 @@ test("five wrong codes end the sign-in", async ({ page }) => {
   await expect(heading(page, "Çok fazla hatalı kod")).toBeVisible()
 })
 
-test("an invitation opens the account in the organization", async ({
+async function acceptTerms(page: Page) {
+  await page.locator('[data-slot="checkbox"]').click()
+  await expect(page.getByRole("checkbox")).toBeChecked()
+}
+
+const link = (page: Page, name: string) =>
+  page.getByRole("link", { name, exact: true })
+
+test("a signed-out visitor is asked to sign in or sign up, nothing more", async ({
   page,
 }) => {
   await page.goto("/auth/invite?token=ornek-davet")
   await expect(heading(page, "Daveti kabul et")).toBeVisible()
-  await expect(page.getByLabel("E-posta")).toHaveAttribute("readonly", "")
-  await fill(page, "Parola", "Davetli-Uye-1")
-  // The terms are required: nothing is sent without them.
+  // The link tells nothing about the invitation or about any account.
+  await expect(page.getByRole("textbox")).toHaveCount(0)
+  await expect(link(page, "Giriş yap")).toBeVisible()
+  await expect(link(page, "Hesap oluştur")).toBeVisible()
+})
+
+test("an account that exists signs in, returns to the invitation and accepts", async ({
+  page,
+}) => {
+  await page.goto("/auth/invite?token=hesapli-davet")
+  await link(page, "Giriş yap").click()
+  await expect(
+    page.getByText("Daveti kabul etmek için hesabına giriş yap.")
+  ).toBeVisible()
+  await fill(page, "E-posta", "ece.sahin@example.com")
+  await fill(page, "Parola", "herhangi")
+  await press(page, "Giriş yap")
+
+  await expect(page).toHaveURL(/\/auth\/invite\?token=hesapli-davet$/)
+  await expect(page.getByLabel("E-posta")).toHaveValue("ece.sahin@example.com")
+  await expect(page.getByLabel("Ad soyad")).toHaveValue("Ece Şahin")
   await press(page, "Daveti kabul et")
-  await expect(heading(page, "Daveti kabul et")).toBeVisible()
-  await page.getByText("Kullanım şartlarını kabul ediyorum").click()
-  await expect(page.getByRole("checkbox")).toBeChecked()
-  await press(page, "Daveti kabul et")
+  await expect(heading(page, "Davet kabul edildi")).toBeVisible()
+  await expect(
+    page.getByText("Nefes Yoga organizasyonuna erişimin hesabına bağlandı.")
+  ).toBeVisible()
+  await press(page, "Hesabıma git")
   await expect(page).toHaveURL(/\/me\/home$/)
 })
 
-test("an expired invitation asks the organization", async ({ page }) => {
-  await page.goto("/auth/invite?token=suresi-dolmus-davet")
+test("an address without an account signs up, verifies and accepts", async ({
+  page,
+}) => {
+  await page.goto("/auth/invite?token=ornek-davet")
+  await link(page, "Hesap oluştur").click()
+  await expect(page).toHaveURL(/\/auth\/signup\?invite=ornek-davet$/)
+  await expect(
+    page.getByText("Daveti kabul etmek için hesap oluştur.")
+  ).toBeVisible()
+  await fill(page, "Ad soyad", "Yaren Acar")
+  await fill(page, "E-posta", "yaren.acar@example.com")
+  await fill(page, "Parola", "Dans-Gecesi-1")
+  await fill(page, "Parola tekrar", "Dans-Gecesi-1")
+  await acceptTerms(page)
+  await press(page, "Hesap oluştur")
+  await page.getByRole("link", { name: "Bağlantıyı aç (örnek veri)" }).click()
+  await press(page, "E-postayı doğrula")
+
+  // Verified in the same tab: back to the invitation.
+  await expect(page).toHaveURL(/\/auth\/invite\?token=ornek-davet$/)
+  await expect(page.getByLabel("E-posta")).toHaveValue("yaren.acar@example.com")
+  await press(page, "Daveti kabul et")
+  await expect(heading(page, "Davet kabul edildi")).toBeVisible()
+  await press(page, "Hesabıma git")
+  await expect(page).toHaveURL(/\/me\/home$/)
+})
+
+test("another account that is signed in is refused and can switch", async ({
+  page,
+}) => {
+  await page.goto("/auth/login")
+  await page.getByRole("button", { name: /Pro sahibi/ }).click()
+  await expect(page).toHaveURL(/\/management/)
+  await page.waitForLoadState("networkidle")
+
+  await page.goto("/auth/invite?token=hesapli-davet")
+  await expect(page.getByLabel("E-posta")).toHaveValue(
+    "mert.yilmaz@example.com"
+  )
+  await press(page, "Daveti kabul et")
+  await expect(page.getByRole("alert")).toContainText("Davet kullanılamıyor")
+  await link(page, "Bağlantı hakkında yardım").click()
   await expect(page).toHaveURL(/\/auth\/invite-expired$/)
+
+  await page.goBack()
+  await press(page, "Başka hesapla giriş yap")
+  await expect(page).toHaveURL(/\/auth\/login\?invite=hesapli-davet$/)
+  // Let the sign-out navigation settle before the next one starts.
+  await expect(heading(page, "Hesabına giriş yap")).toBeVisible()
+  await page.waitForLoadState("networkidle")
+  // Signed out: the shells ask to sign in again.
+  await page.goto("/management/center/program/calendar")
+  await expect(page).toHaveURL(/\/auth\/login$/)
+})
+
+test("signing in as another account from the invitation is refused on accept", async ({
+  page,
+}) => {
+  await page.goto("/auth/invite?token=hesapli-davet")
+  await link(page, "Giriş yap").click()
+  await fill(page, "E-posta", "mert.yilmaz@example.com")
+  await fill(page, "Parola", "herhangi")
+  await press(page, "Giriş yap")
+  await expect(page).toHaveURL(/\/auth\/invite\?token=hesapli-davet$/)
+  await expect(page.getByLabel("E-posta")).toHaveValue(
+    "mert.yilmaz@example.com"
+  )
+  await press(page, "Daveti kabul et")
+  await expect(page.getByRole("alert")).toContainText("Davet kullanılamıyor")
+})
+
+test("an expired invitation looks the same until it is accepted", async ({
+  page,
+}) => {
+  await page.goto("/auth/invite?token=suresi-dolmus-davet")
+  await expect(heading(page, "Daveti kabul et")).toBeVisible()
+  await expect(link(page, "Giriş yap")).toBeVisible()
+
+  await page.goto("/auth/login")
+  await page.getByRole("button", { name: /Ece/ }).click()
+  await expect(page).toHaveURL(/\/me\//)
+  await page.waitForLoadState("networkidle")
+  await page.goto("/auth/invite?token=suresi-dolmus-davet")
+  await press(page, "Daveti kabul et")
+  await expect(page.getByRole("alert")).toContainText("Davet kullanılamıyor")
+})
+
+test("the help page of an old link asks the organization", async ({ page }) => {
+  await page.goto("/auth/invite-expired")
   await press(page, "Organizasyona haber ver")
   await expect(page.getByRole("status")).toHaveText(
     "Organizasyona haber verildi."
@@ -178,8 +299,27 @@ test("Google opens an account on sign-up only", async ({ page }) => {
     "Bu Google hesabıyla kayıtlı bir hesap yok. Önce hesap oluştur."
   )
   await page.getByRole("link", { name: "Hesap oluştur" }).click()
+  // Google opens the account at once, so the terms come first.
+  await press(page, "Google ile kayıt ol")
+  await expect(heading(page, "Hesabını oluştur")).toBeVisible()
+  await expect(page.getByRole("checkbox")).toHaveJSProperty(
+    "validity.valueMissing",
+    true
+  )
+  await acceptTerms(page)
   await press(page, "Google ile kayıt ol")
   await expect(page).toHaveURL(/\/auth\/no-access$/)
+})
+
+test("the link to the terms leads nowhere yet", async ({ page }) => {
+  await page.goto("/auth/signup")
+  const terms = page.getByRole("link", { name: "Kullanım şartlarını" })
+  await expect(terms).toHaveAttribute("href", "/terms")
+  await expect(terms).toHaveAttribute("target", "_blank")
+  await page.goto("/terms")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Sayfa bulunamadı"
+  )
 })
 
 const sampleUsers = [

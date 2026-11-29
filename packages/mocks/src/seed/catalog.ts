@@ -1124,6 +1124,26 @@ export const crossMembers: { person: PersonKey; centerIds: string[] }[] = [
   { person: "emre", centerIds: ["ctr_pro_kadikoy"] },
 ]
 
+/**
+ * Invitations to people who already have an account: accepting one signs in and adds a
+ * binding, no new account (ADR-001). Does not count as an active member until then.
+ */
+export const invitedAccounts: { person: PersonKey; centerId: string }[] = [
+  { person: "ece", centerId: "ctr_starter_moda" },
+]
+
+/**
+ * An invitation to an address without an account: the person opens one by signing up
+ * with it, which takes up this record (one person is one account, ADR-001).
+ */
+export const invitee: NamedPerson & { centerId: string } = {
+  id: "per_invitee",
+  firstName: "Yaren",
+  lastName: "Acar",
+  locale: "tr",
+  centerId: "ctr_pro_kadikoy",
+}
+
 /** The "Örnek kullanıcılar" quick sign-in list (ADR-007); also the Playwright fixture. */
 export const sampleUsers: { person: PersonKey; label: string }[] = [
   {

@@ -2,14 +2,13 @@ import {
   forgotPassword,
   googleSignIn,
   invitationAccept,
-  invitationGet,
-  invitationRole,
   mfaChallenge,
   mfaVerify,
   notifyOrganization,
   resendVerification,
   resetPassword,
   signIn,
+  signOut,
   signUp,
   verifyEmail,
 } from "@workspace/contracts/auth"
@@ -62,16 +61,35 @@ export function authHandlers(
     return session()
   }
 
-  const createAccount = (
+  const createAccount = async (
     values: Pick<SignUp, "firstName" | "lastName" | "email" | "locale">
-  ) =>
-    db.people.create({
+  ) => {
+    // One person is one account (ADR-001): an invited address takes up its record.
+    const invited = db.people.findFirst((q) =>
+      q.where({
+        email: (value) => value.toLowerCase() === values.email.toLowerCase(),
+        accountStatus: "invited",
+      })
+    )
+    if (invited) {
+      await db.people.update((q) => q.where({ id: invited.id }), {
+        data(draft) {
+          draft.firstName = values.firstName
+          draft.lastName = values.lastName
+          draft.locale = values.locale
+          draft.accountStatus = "active"
+        },
+      })
+      return { ...invited, ...values, accountStatus: "active" as const }
+    }
+    return db.people.create({
       ...values,
       id: ids("per"),
       phone: null,
       accountStatus: "active",
       createdAt: now().toISOString(),
     })
+  }
 
   const askToVerify = (input: SignUp) => {
     const token = ids("verify")
@@ -88,28 +106,25 @@ export function authHandlers(
     return id
   }
 
-  /** The sample invitation belongs to one invited member of the Pro organization. */
-  const invited = db.bindings.findFirst((q) =>
-    q.where({
-      organizationId: sampleAuth.invitation.organizationId,
-      status: "invited",
+  /**
+   * The sample invitations (see `sampleAuth`). Each belongs to one invited binding; the
+   * expired one has none and never opens.
+   */
+  const invitations = new Map(
+    [
+      sampleAuth.invitation,
+      {
+        token: sampleAuth.invitation.accountToken,
+        personId: sampleAuth.invitation.accountPersonId,
+        organizationId: sampleAuth.invitation.accountOrganizationId,
+      },
+    ].flatMap(({ token, organizationId, personId }) => {
+      const binding = db.bindings.findFirst((q) =>
+        q.where({ organizationId, personId, status: "invited" })
+      )
+      return binding ? [[token, binding.id] as const] : []
     })
   )
-
-  const organizationName = () =>
-    db.organizations.findFirst((q) =>
-      q.where({ id: sampleAuth.invitation.organizationId })
-    )?.name ?? ""
-
-  const openInvitation = (token: string) => {
-    if (token !== sampleAuth.invitation.token || !invited) return null
-    // Read again: accepting changes both records.
-    const binding = db.bindings.findFirst((q) =>
-      q.where({ id: invited.id, status: "invited" })
-    )
-    const person = db.people.findFirst((q) => q.where({ id: invited.personId }))
-    return binding && person ? { binding, person } : null
-  }
 
   return [
     handle(signIn, ({ email, password }) => {
@@ -215,45 +230,38 @@ export function authHandlers(
       return session()
     }),
 
-    handle(invitationGet, ({ token }) => {
-      if (token === sampleAuth.invitation.expiredToken) {
-        return {
-          status: "expired" as const,
-          organizationName: organizationName(),
-        }
-      }
-      const invitation = openInvitation(token)
-      if (!invitation) return problem("not_found")
-      const { binding, person } = invitation
-      return {
-        status: "open" as const,
-        organizationName: organizationName(),
-        role: invitationRole.parse(
-          binding.scope === "member" ? "member" : binding.role
-        ),
-        email: person.email,
-        firstName: person.firstName,
-        lastName: person.lastName,
-      }
-    }),
-    handle(invitationAccept, async (input) => {
-      const invitation = openInvitation(input.token)
-      if (!invitation) return problem("not_found")
-      const { binding, person } = invitation
-      await db.people.update((q) => q.where({ id: person.id }), {
-        data(draft) {
-          draft.firstName = input.firstName
-          draft.lastName = input.lastName
-          draft.accountStatus = "active"
-        },
-      })
+    handle(invitationAccept, async ({ token }) => {
+      const personId = auth.get()
+      if (personId === null) return problem("forbidden")
+      const bindingId = invitations.get(token)
+      // The same answer for every invitation this account cannot use (ADR-028).
+      const binding =
+        bindingId === undefined
+          ? undefined
+          : db.bindings.findFirst((q) =>
+              q.where({ id: bindingId, personId, status: "invited" })
+            )
+      if (!binding || binding.scope === "platform") return problem("not_found")
       await db.bindings.update((q) => q.where({ id: binding.id }), {
         data(draft) {
           draft.status = "active"
         },
       })
-      passwords.set(person.id, input.password)
-      return enter(person.id)
+      const next = currentSession()
+      if (!next) return problem("internal")
+      return {
+        session: next,
+        organizationName:
+          db.organizations.findFirst((q) =>
+            q.where({ id: binding.organizationId })
+          )?.name ?? "",
+        bindingId: binding.id,
+      }
+    }),
+
+    handle(signOut, () => {
+      auth.set(null)
+      return {}
     }),
 
     handle(notifyOrganization, () => ({})),

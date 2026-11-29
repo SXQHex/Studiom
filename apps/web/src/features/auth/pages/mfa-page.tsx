@@ -9,8 +9,8 @@ const route = getRouteApi("/auth/mfa")
 /** The second step of a password sign-in. */
 export function MfaPage() {
   const { t } = useTranslation("public-auth")
-  const { challenge } = route.useSearch()
-  const signedIn = useSignedIn()
+  const { challenge, invite } = route.useSearch()
+  const signedIn = useSignedIn(invite)
 
   return (
     <SecondFactor

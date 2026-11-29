@@ -63,7 +63,7 @@ export function SecondFactor({
   const verify = useMutation({
     mutationFn: (input: { challenge: string; code: string }) =>
       callOperation(mfaVerify, input),
-    onSuccess: onVerified,
+    onSuccess: (session) => onVerified(session),
   })
 
   const refusal = codeOf(verify.error)

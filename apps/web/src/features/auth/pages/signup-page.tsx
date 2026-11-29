@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { resendVerification } from "@workspace/contracts/auth"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -12,8 +13,11 @@ import {
   type SentLink,
 } from "@/features/auth/components/signup-form"
 
+const route = getRouteApi("/auth/signup")
+
 export function SignupPage() {
   const { t } = useTranslation("public-auth")
+  const { invite = "" } = route.useSearch()
   const [sent, setSent] = useState<SentLink | null>(null)
   const resend = useMutation({
     mutationFn: (email: string) => callOperation(resendVerification, { email }),
@@ -25,7 +29,7 @@ export function SignupPage() {
   return (
     <AuthLayout>
       {sent === null ? (
-        <SignupForm onSent={setSent} />
+        <SignupForm invite={invite} onSent={setSent} />
       ) : (
         <SentStep
           hint={t("sent.text", { email: sent.email })}

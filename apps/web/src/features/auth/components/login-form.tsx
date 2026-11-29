@@ -24,12 +24,16 @@ import { useGoogle } from "./use-google"
 import { useSignedIn } from "./use-signed-in"
 
 export function LoginForm({
+  invite = "",
   className,
   ...props
-}: React.ComponentProps<"form">) {
+}: React.ComponentProps<"form"> & {
+  /** The invitation to go back to after sign-in. */
+  invite?: string
+}) {
   const { t } = useTranslation("public-auth")
   const navigate = useNavigate()
-  const signedIn = useSignedIn()
+  const signedIn = useSignedIn(invite)
   const login = useMutation({
     mutationFn: (input: { email: string; password: string }) =>
       callOperation(signIn, input),
@@ -38,10 +42,10 @@ export function LoginForm({
         ? signedIn(result.session)
         : navigate({
             to: "/auth/mfa",
-            search: { challenge: result.challenge },
+            search: { challenge: result.challenge, invite },
           }),
   })
-  const google = useGoogle("sign_in")
+  const google = useGoogle("sign_in", invite)
 
   return (
     <form
@@ -60,7 +64,7 @@ export function LoginForm({
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">{t("login.title")}</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            {t("login.hint")}
+            {invite === "" ? t("login.hint") : t("login.inviteHint")}
           </p>
         </div>
         <Field>

@@ -12,6 +12,7 @@ import { callOperation } from "@/lib/api/client"
 import { AuthLayout } from "@/features/auth/components/auth-layout"
 import { AuthMessage } from "@/features/auth/components/auth-message"
 import { BackToLogin } from "@/features/auth/components/back-to-login"
+import { takeInvite } from "@/features/auth/components/pending-invite"
 import { useSignedIn } from "@/features/auth/components/use-signed-in"
 
 const route = getRouteApi("/auth/verify")
@@ -26,7 +27,8 @@ export function VerifyPage() {
   const signedIn = useSignedIn()
   const verify = useMutation({
     mutationFn: () => callOperation(verifyEmail, { token }),
-    onSuccess: signedIn,
+    // Back to the invitation this account was opened for, when it was started in this tab.
+    onSuccess: (session) => signedIn(session, takeInvite()),
   })
 
   return (

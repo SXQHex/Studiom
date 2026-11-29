@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi. Kendi kendine kayıt maddesi [ADR-022](ADR-022-self-sign-up.md) ile geçersiz.
+Kabul edildi. Kendi kendine kayıt maddesi [ADR-022](ADR-022-self-sign-up.md), davetle hesap oluşturma kısmı [ADR-028](ADR-028-invitation-acceptance.md) ile geçersiz.
 
 ## Tarih
 

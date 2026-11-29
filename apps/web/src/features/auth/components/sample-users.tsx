@@ -12,13 +12,13 @@ import { sampleUsersQuery } from "@/features/bindings/api/queries"
 import { useSignedIn } from "./use-signed-in"
 
 /** Mock mode: sign in as one of the sample people (ADR-007). */
-export function SampleUsers() {
+export function SampleUsers({ invite = "" }: { invite?: string }) {
   const { t } = useTranslation(["public-auth", "common"])
-  const signedIn = useSignedIn()
+  const signedIn = useSignedIn(invite)
   const users = useQuery(sampleUsersQuery)
   const signIn = useMutation({
     mutationFn: (personId: string) => callOperation(signInAs, { personId }),
-    onSuccess: signedIn,
+    onSuccess: (session) => signedIn(session),
   })
 
   return (

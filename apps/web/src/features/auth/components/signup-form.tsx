@@ -2,11 +2,13 @@ import { useMutation } from "@tanstack/react-query"
 import { passwordRules, signUp } from "@workspace/contracts/auth"
 import { locale } from "@workspace/contracts/primitives"
 import { cn } from "cn"
+import { useRef } from "react"
 import { Link } from "react-aria-components"
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import type { z } from "zod"
 
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Field,
   FieldDescription,
@@ -23,6 +25,7 @@ import { textOf } from "./form-data"
 import { splitFullName } from "./full-name"
 import { GoogleButton } from "./google-button"
 import { clearConfirmationError, passwordsMatch } from "./password-confirmation"
+import { rememberInvite } from "./pending-invite"
 import { useGoogle } from "./use-google"
 
 /** What the person has to do next: open the link sent to this address. */
@@ -33,20 +36,27 @@ export interface SentLink {
 }
 
 export function SignupForm({
+  invite = "",
   className,
   onSent,
   ...props
-}: React.ComponentProps<"form"> & { onSent: (sent: SentLink) => void }) {
+}: React.ComponentProps<"form"> & {
+  /** The invitation to return to once the account is open. */
+  invite?: string
+  onSent: (sent: SentLink) => void
+}) {
   const { t, i18n } = useTranslation("public-auth")
   const register = useMutation({
     mutationFn: (input: z.input<typeof signUp.request>) =>
       callOperation(signUp, input),
     onSuccess: ({ previewToken }, { email }) => {
+      if (invite !== "") rememberInvite(invite)
       onSent({ email, previewToken })
     },
   })
 
-  const google = useGoogle("sign_up")
+  const google = useGoogle("sign_up", invite)
+  const terms = useRef<HTMLInputElement>(null)
 
   return (
     <form
@@ -74,7 +84,7 @@ export function SignupForm({
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">{t("signup.title")}</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            {t("signup.hint")}
+            {invite === "" ? t("signup.hint") : t("signup.inviteHint")}
           </p>
         </div>
         <Field>
@@ -134,6 +144,29 @@ export function SignupForm({
           />
           <FieldDescription>{t("fields.confirmPasswordHint")}</FieldDescription>
         </Field>
+        {/* Asked here for both ways in: the password form and Google (ADR-028). */}
+        <Field orientation="horizontal">
+          <Checkbox id="terms" name="terms" isRequired inputRef={terms} />
+          <FieldLabel htmlFor="terms">
+            {/* One span: the label lays its children out in a row. */}
+            <span>
+              <Trans
+                t={t}
+                i18nKey="signup.terms"
+                components={{
+                  // The terms page does not exist yet: the link answers 404 until it does.
+                  terms: (
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="underline underline-offset-4"
+                    />
+                  ),
+                }}
+              />
+            </span>
+          </FieldLabel>
+        </Field>
         {register.isError ? (
           <FieldError>{t("signup.failed")}</FieldError>
         ) : null}
@@ -147,6 +180,8 @@ export function SignupForm({
           <GoogleButton
             isDisabled={google.isPending}
             onPress={() => {
+              // Google opens the account at once, so the terms are checked first.
+              if (terms.current?.reportValidity() === false) return
               google.mutate()
             }}
           >
@@ -157,7 +192,15 @@ export function SignupForm({
           ) : null}
           <FieldDescription className="px-6 text-center">
             {t("signup.haveAccount")}{" "}
-            <Link href="/auth/login">{t("signup.signIn")}</Link>
+            <Link
+              href={
+                invite === ""
+                  ? "/auth/login"
+                  : `/auth/login?invite=${encodeURIComponent(invite)}`
+              }
+            >
+              {t("signup.signIn")}
+            </Link>
           </FieldDescription>
         </Field>
       </FieldGroup>

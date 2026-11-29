@@ -112,41 +112,27 @@ export const mfaVerify = defineOperation("auth_mfa_verify_v1", {
   response: currentSession,
 })
 
-/** The role an invitation gives. */
-export const invitationRole = z.enum([
-  "owner",
-  "org_manager",
-  "center_manager",
-  "staff",
-  "instructor",
-  "assistant",
-  "member",
-])
-export type InvitationRole = z.infer<typeof invitationRole>
-
-/** An invitation is the only way into an organization (ADR-004). */
-export const invitationGet = defineOperation("auth_invitation_get_v1", {
+/**
+ * The signed-in account accepts an invitation (ADR-028). The invitation is not shown
+ * before: an address that has no account, a wrong account and an old link all look the
+ * same until this is pressed. `not_found` for every invitation that cannot be used by
+ * this account (unknown, expired, used, or sent to another address); `forbidden` when
+ * nobody is signed in.
+ */
+export const invitationAccept = defineOperation("auth_invitation_accept_v1", {
   request: z.object({ token: z.string().min(1) }),
-  response: z.discriminatedUnion("status", [
-    z.object({
-      status: z.literal("open"),
-      organizationName: z.string(),
-      role: invitationRole,
-      email: z.email(),
-      ...personName,
-    }),
-    z.object({ status: z.literal("expired"), organizationName: z.string() }),
-  ]),
+  response: z.object({
+    session: currentSession,
+    organizationName: z.string(),
+    /** The binding the invitation opened, to open its shell next. */
+    bindingId: z.string(),
+  }),
 })
 
-export const invitationAccept = defineOperation("auth_invitation_accept_v1", {
-  request: z.object({
-    token: z.string().min(1),
-    ...personName,
-    password: newPassword,
-    acceptTerms: z.literal(true),
-  }),
-  response: currentSession,
+/** Ends the session of the signed-in person. */
+export const signOut = defineOperation("auth_sign_out_v1", {
+  request: noInput,
+  response: nothing,
 })
 
 /** Asks the organization for a new invitation or for access. */

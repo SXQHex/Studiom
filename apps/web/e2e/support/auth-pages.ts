@@ -48,6 +48,18 @@ export const authPages: {
     },
   },
   {
+    name: "invite-signed-in",
+    heading: "Daveti kabul et",
+    open: async (page) => {
+      await page.goto("/auth/login")
+      await page.getByRole("button", { name: /Ece/ }).click()
+      await page.waitForURL(/\/me\//)
+      // The shell is still loading: a goto now would be interrupted by it.
+      await page.waitForLoadState("networkidle")
+      await page.goto("/auth/invite?token=hesapli-davet")
+    },
+  },
+  {
     name: "invite-expired",
     heading: "Davetin süresi dolmuş",
     open: async (page) => {
