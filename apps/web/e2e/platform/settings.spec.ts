@@ -31,10 +31,10 @@ test("the platform owner changes the defaults; new trials, the audit log and the
   await page
     .getByRole("button", { name: "Organizasyon oluştur", exact: true })
     .click()
-  await expect(
-    page.getByRole("dialog").getByText("21 günlük deneme")
-  ).toBeVisible()
-  await page.keyboard.press("Escape")
+  const create = page.getByRole("dialog")
+  await expect(create.getByText("21 günlük deneme")).toBeVisible()
+  await create.getByRole("button", { name: "Vazgeç" }).click()
+  await expect(create).toBeHidden()
 
   await page.getByRole("link", { name: "Yardım" }).first().click()
   await expect(
