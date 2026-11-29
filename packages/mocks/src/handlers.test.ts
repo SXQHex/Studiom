@@ -458,7 +458,14 @@ test("support opens a tenant read only; only the platform owner opens writing", 
   })
   expect(await again.json()).toMatchObject({ reason: "support_active" })
 
-  const blocked = await call(peopleInvite, {})
+  const invite = (centerId: string) =>
+    call(peopleInvite, {
+      centerId,
+      firstName: "Ece",
+      lastName: "Kara",
+      email: "ece.kara@example.com",
+    })
+  const blocked = await invite("ctr_starter_moda")
   expect(await blocked.json()).toMatchObject({ reason: "support_read_only" })
   const notOwner = await call(supportSessionElevate, {
     sessionId: started.session.id,
@@ -488,6 +495,16 @@ test("support opens a tenant read only; only the platform owner opens writing", 
       })
     ).json()
   )
+  // A read session holds only that tenant: Deniz's own organization stays writable.
+  const ownWrite = await call(peopleInvite, {
+    centerId: "ctr_biz_besiktas",
+    firstName: "Ece",
+    lastName: "Kara",
+    email: "ece.kara@example.com",
+  })
+  expect(await ownWrite.json()).not.toMatchObject({
+    reason: "support_read_only",
+  })
   const writing = supportSessionElevate.response.parse(
     await (
       await call(supportSessionElevate, {
@@ -497,7 +514,7 @@ test("support opens a tenant read only; only the platform owner opens writing", 
     ).json()
   )
   expect(writing).toMatchObject({ access: "write" })
-  const open = await call(peopleInvite, {})
+  const open = await invite("ctr_starter_moda")
   expect(await open.json()).not.toMatchObject({ reason: "support_read_only" })
   await call(supportSessionEnd, { sessionId: visit.session.id })
 

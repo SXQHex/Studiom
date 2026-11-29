@@ -90,6 +90,58 @@ export function writesTenant(name: string) {
   return !platformWrites.has(name)
 }
 
+/**
+ * The organizations a request's body points at, by the ids it carries. A write
+ * reaches the supported tenant only through one of them; the person's own
+ * organizations and their Ben stay writable during a support session.
+ */
+export function targetOrganizations(db: MockDb, body: unknown): Set<string> {
+  const found = new Set<string>()
+  const orgOf: Record<string, (id: string) => string | undefined> = {
+    organizationId: (id) => id,
+    centerId: (id) =>
+      db.centers.findFirst((q) => q.where({ id }))?.organizationId,
+    roomId: (id) => {
+      const room = db.rooms.findFirst((q) => q.where({ id }))
+      return room ? orgOf.centerId?.(room.centerId) : undefined
+    },
+    sessionId: (id) => {
+      const session = db.sessions.findFirst((q) => q.where({ id }))
+      return session ? orgOf.centerId?.(session.centerId) : undefined
+    },
+    bookingId: (id) => {
+      const booking = db.bookings.findFirst((q) => q.where({ id }))
+      return booking ? orgOf.sessionId?.(booking.sessionId) : undefined
+    },
+    packageId: (id) =>
+      db.packages.findFirst((q) => q.where({ id }))?.organizationId,
+    templateId: (id) =>
+      db.packageTemplates.findFirst((q) => q.where({ id }))?.organizationId,
+    leadId: (id) => db.leads.findFirst((q) => q.where({ id }))?.organizationId,
+    debtId: (id) => db.debts.findFirst((q) => q.where({ id }))?.organizationId,
+    paymentId: (id) =>
+      db.payments.findFirst((q) => q.where({ id }))?.organizationId,
+  }
+  const walk = (value: unknown) => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item)
+      return
+    }
+    if (typeof value !== "object" || value === null) return
+    for (const [key, inner] of Object.entries(value)) {
+      const resolve = orgOf[key]
+      if (resolve && typeof inner === "string") {
+        const organizationId = resolve(inner)
+        if (organizationId !== undefined) found.add(organizationId)
+      } else {
+        walk(inner)
+      }
+    }
+  }
+  walk(body)
+  return found
+}
+
 export function supportHandlers(
   context: MockContext,
   write: WriteQueue,

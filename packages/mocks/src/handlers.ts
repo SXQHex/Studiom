@@ -36,6 +36,7 @@ import { peopleHandlers } from "./handlers/people"
 import { listTenants, platformHandlers } from "./handlers/platform"
 import {
   runningSupportOf,
+  targetOrganizations,
   supportBindingOf,
   supportHandlers,
   writesTenant,
@@ -140,13 +141,21 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       }
     }),
 
-    // A read-only support session refuses every change to the tenant (ADR-001).
-    http.all(`*${apiBasePath}/*`, ({ request }) => {
+    // A read-only support session refuses every change to that tenant (ADR-001);
+    // the person's own organizations and Ben stay as they are.
+    http.all(`*${apiBasePath}/*`, async ({ request }) => {
       const name = new URL(request.url).pathname.split("/").at(-1) ?? ""
       const personId = auth.get()
       if (personId === null || !writesTenant(name)) return undefined
       const support = runningSupportOf(db, personId, context.now())
-      return support?.access === "read"
+      if (support?.access !== "read") return undefined
+      let body: unknown = null
+      try {
+        body = await request.clone().json()
+      } catch {
+        return undefined
+      }
+      return targetOrganizations(db, body).has(support.organizationId)
         ? refuse("support_read_only")
         : undefined
     }),
