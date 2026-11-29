@@ -39,7 +39,9 @@ export function usePublishPlan() {
   return useMutation({
     mutationFn: (input: z.input<typeof planVersionPublish.request>) =>
       callOperation(planVersionPublish, input),
-    onSuccess: () =>
+    // A stale_version refusal means someone published first: reload too, so
+    // reopening the plan starts from the latest version.
+    onSettled: () =>
       Promise.all(
         ["plans", "planReleases"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] })

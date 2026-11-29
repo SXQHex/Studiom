@@ -28,30 +28,37 @@ export function PlansPage() {
   return (
     <PageBody>
       <PageHeader title={title} description={t("plans.description")} />
-      <Card className="py-0">
-        <CardContent className="px-0">
-          <QueryState query={plans}>
-            {() => (
-              <PlanTable
-                plans={latest}
-                releases={releases.data?.items ?? []}
-                tenants={tenants.data?.items ?? []}
-                label={title}
-                onOpen={setOpenId}
-              />
+      {/* The impact preview counts organizations, so nothing opens until they load. */}
+      <QueryState query={plans}>
+        {() => (
+          <QueryState query={tenants}>
+            {({ items }) => (
+              <>
+                <Card className="py-0">
+                  <CardContent className="px-0">
+                    <PlanTable
+                      plans={latest}
+                      releases={releases.data?.items ?? []}
+                      tenants={items}
+                      label={title}
+                      onOpen={setOpenId}
+                    />
+                  </CardContent>
+                </Card>
+                <PlanSheet
+                  plan={latest.find((p) => p.id === openId)}
+                  versions={versions}
+                  releases={releases.data?.items ?? []}
+                  tenants={items}
+                  onClose={() => {
+                    setOpenId(null)
+                  }}
+                />
+              </>
             )}
           </QueryState>
-        </CardContent>
-      </Card>
-      <PlanSheet
-        plan={latest.find((p) => p.id === openId)}
-        versions={versions}
-        releases={releases.data?.items ?? []}
-        tenants={tenants.data?.items ?? []}
-        onClose={() => {
-          setOpenId(null)
-        }}
-      />
+        )}
+      </QueryState>
     </PageBody>
   )
 }
