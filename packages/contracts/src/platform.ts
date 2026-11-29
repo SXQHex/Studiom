@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse } from "./operation"
 import { center, organization } from "./organization"
-import { limit, limitKey } from "./plan"
+import { limit, limitKey, planId } from "./plan"
 import { id, money, utcDateTime } from "./primitives"
 
 /**
@@ -15,7 +15,13 @@ export const tenant = z.object({
   priceMonthly: money,
   limits: z.record(limitKey, limit),
   usage: z.record(limitKey, z.number().int().nonnegative()),
-  owner: z.object({ id, name: z.string().min(1), email: z.email() }),
+  owner: z.object({
+    id,
+    name: z.string().min(1),
+    email: z.email(),
+    /** "invited" until the owner accepts the invitation of a new organization. */
+    status: z.enum(["active", "invited"]),
+  }),
   activeCenters: z.number().int().nonnegative(),
 })
 export type Tenant = z.infer<typeof tenant>
@@ -58,4 +64,23 @@ export type TenantDetail = z.infer<typeof tenantGet.response>
 export const tenantNoteAdd = defineOperation("tenant_note_add_v1", {
   request: z.object({ organizationId: id, body: tenantNote.shape.body }),
   response: tenantNote,
+})
+
+/**
+ * Opens an organization and invites its owner (ADR-022: the platform opens
+ * organizations). The owner sets up centers after accepting.
+ */
+export const organizationCreate = defineOperation("organization_create_v1", {
+  request: z.object({
+    name: z.string().trim().min(1),
+    slug: organization.shape.slug,
+    planId,
+    start: z.enum(["trial", "active"]),
+    owner: z.object({
+      firstName: z.string().trim().min(1),
+      lastName: z.string().trim().min(1),
+      email: z.email(),
+    }),
+  }),
+  response: tenant,
 })

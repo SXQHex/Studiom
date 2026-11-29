@@ -1,4 +1,6 @@
+import type { Binding, Person } from "@workspace/contracts/person"
 import {
+  organizationCreate,
   tenantGet,
   tenantNoteAdd,
   type Tenant,
@@ -10,10 +12,15 @@ import type { Lookups } from "./lookups"
 import {
   handle,
   problem,
+  refuse,
   type Ids,
   type MockContext,
   type WriteQueue,
 } from "./respond"
+
+/** Length of a new organization's trial; a platform setting later (T47). */
+const trialDays = 14
+const dayMs = 86_400_000
 
 /** Reads of the Platform shell. Who may read them is the backend's to check (ADR-024). */
 function createTenantOf(context: MockContext, lookups: Lookups) {
@@ -34,6 +41,13 @@ function createTenantOf(context: MockContext, lookups: Lookups) {
         id: owner.id,
         name: `${owner.firstName} ${owner.lastName}`,
         email: owner.email,
+        status: db.bindings
+          .findMany((q) =>
+            q.where({ personId: owner.id, organizationId: organization.id })
+          )
+          .some((b) => b.scope === "organization" && b.status === "active")
+          ? "active"
+          : "invited",
       },
       activeCenters: db.centers.findMany((q) =>
         q.where({ organizationId: organization.id, status: "active" })
@@ -108,6 +122,64 @@ export function platformHandlers(
       )
       return { tenant, centers, notes }
     }),
+
+    handle(organizationCreate, ({ name, slug, planId, start, owner }) =>
+      write(async () => {
+        if (db.organizations.findFirst((q) => q.where({ slug }))) {
+          return refuse("slug_taken")
+        }
+        // New organizations take the plan's latest version (ADR-010).
+        const plan = db.plans
+          .findMany((q) => q.where({ id: planId }), {
+            orderBy: { version: "desc" },
+          })
+          .at(0)
+        if (!plan) return problem("not_found")
+        const createdAt = now().toISOString()
+        const address = owner.email.toLowerCase()
+        // One person is one account (ADR-001): a known e-mail gets a new binding.
+        const existing = db.people.findFirst((q) =>
+          q.where({ email: (value) => value.toLowerCase() === address })
+        )
+        const person: Person = existing ?? {
+          id: ids("per"),
+          firstName: owner.firstName,
+          lastName: owner.lastName,
+          email: address,
+          phone: null,
+          locale: "tr",
+          accountStatus: "invited",
+          createdAt,
+        }
+        if (!existing) await db.people.create(person)
+        const organization = await db.organizations.create({
+          id: ids("org"),
+          slug,
+          name,
+          planId,
+          planVersion: plan.version,
+          status: start,
+          trialEndsAt:
+            start === "trial"
+              ? new Date(now().getTime() + trialDays * dayMs).toISOString()
+              : null,
+          ownerPersonId: person.id,
+          setupCompleted: false,
+          createdAt,
+        })
+        const binding: Binding = {
+          id: ids("bnd"),
+          personId: person.id,
+          status: "invited",
+          createdAt,
+          scope: "organization",
+          organizationId: organization.id,
+          role: "owner",
+        }
+        await db.bindings.create(binding)
+        return tenantOf(organization) ?? problem("internal")
+      })
+    ),
 
     handle(tenantNoteAdd, ({ organizationId, body }) =>
       write(async () => {

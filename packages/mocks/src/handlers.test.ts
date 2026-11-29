@@ -5,6 +5,7 @@ import {
   signInAs,
 } from "@workspace/contracts/person"
 import {
+  organizationCreate,
   tenantGet,
   tenantNoteAdd,
   tenantsList,
@@ -172,4 +173,26 @@ test("a tenant opens with its centers and notes; a note is added by the signed-i
   expect((await call(tenantGet, { organizationId: "org_none" })).status).toBe(
     404
   )
+})
+
+test("the platform opens an organization and invites its owner", async () => {
+  const input = {
+    name: "Kuzey Barre",
+    slug: "kuzey-barre",
+    planId: "pro",
+    start: "trial",
+    owner: { firstName: "Derya", lastName: "Uçar", email: "derya@example.com" },
+  }
+  const tenant = organizationCreate.response.parse(
+    await (await call(organizationCreate, input)).json()
+  )
+  expect(tenant).toMatchObject({
+    organization: { status: "trial", setupCompleted: false },
+    owner: { name: "Derya Uçar", status: "invited" },
+    activeCenters: 0,
+  })
+  expect(tenant.organization.trialEndsAt).not.toBeNull()
+  const again = await call(organizationCreate, input)
+  expect(again.status).toBe(409)
+  expect(await again.json()).toMatchObject({ reason: "slug_taken" })
 })
