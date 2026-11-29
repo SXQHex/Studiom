@@ -18,7 +18,6 @@ test("the switcher lists the shell names and leads to another shell", async ({
     "Platform",
     "Yönetim",
     "Ben",
-    "Kullanıcı değiştir",
   ])
   await page.getByRole("menuitem", { name: "Yönetim" }).click()
   await expect(page).toHaveURL(/\/studio\//)
@@ -31,21 +30,27 @@ test("the switcher lists the shell names and leads to another shell", async ({
   ).toBeInViewport({ ratio: 1 })
 })
 
-test("one place to go shows no switcher; a phone can switch user", async ({
-  page,
-}) => {
+test("one place to go shows no switcher", async ({ page }) => {
   await signIn(page, "Platform yöneticisi", "platform")
-  const trigger = header(page).getByRole("button", {
-    name: "Platform",
-    exact: true,
-  })
-  if (!isPhone(page)) {
-    await expect(trigger).toBeHidden()
-    return
-  }
-  await trigger.click()
-  await expect(page.getByRole("menuitem")).toHaveCount(1)
-  await page.getByRole("menuitem", { name: "Kullanıcı değiştir" }).click()
+  await expect(
+    header(page).getByRole("button", { name: "Platform", exact: true })
+  ).toHaveCount(0)
+})
+
+test("switching user sits in the bottom start corner", async ({ page }) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  // The rail's foot on a desktop, the start of the bottom bar on a phone.
+  const link = page
+    .getByRole("link", { name: "Kullanıcı değiştir" })
+    .filter({ visible: true })
+  await expect(link).toHaveCount(1)
+  const box = await link.boundingBox()
+  const size = page.viewportSize()
+  expect(box?.x).toBeLessThan(32)
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(
+    (size?.height ?? 0) - 32
+  )
+  await link.click()
   await expect(page).toHaveURL(/\/auth\/login$/)
 })
 

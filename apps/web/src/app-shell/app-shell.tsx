@@ -3,6 +3,7 @@ import { UserRoundIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
+import { LinkButton } from "@workspace/ui/components/button"
 import {
   Sidebar,
   SidebarContent,
@@ -270,27 +271,39 @@ export function AppShell({
           </nav>
         ) : null}
         <SidebarInset>{children}</SidebarInset>
-        <nav
-          aria-label={t("modules")}
-          className="fixed inset-x-0 bottom-0 z-20 flex gap-1 overflow-x-auto border-t bg-background p-2 md:hidden"
-        >
-          {rail.map((item) => (
-            <div
-              key={item.key}
-              ref={item.isActive ? showCurrent : null}
-              className="flex min-w-16 flex-1 shrink-0"
-            >
-              <ButtonPageLink
-                address={item.address}
-                isActive={item.isActive}
-                className="h-auto w-full flex-col gap-1 py-1.5 text-xs"
+        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t bg-background p-2 md:hidden">
+          {/* The bottom start corner of the page, as the rail's foot on a desktop. */}
+          <LinkButton
+            href="/auth/login"
+            variant="ghost"
+            aria-label={t("switchUser")}
+            className="h-auto shrink-0 flex-col gap-1 border-e py-1.5 text-xs"
+          >
+            <UserRoundIcon aria-hidden />
+            {t("user")}
+          </LinkButton>
+          <nav
+            aria-label={t("modules")}
+            className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
+          >
+            {rail.map((item) => (
+              <div
+                key={item.key}
+                ref={item.isActive ? showCurrent : null}
+                className="flex min-w-16 flex-1 shrink-0"
               >
-                <item.Icon aria-hidden />
-                {item.name}
-              </ButtonPageLink>
-            </div>
-          ))}
-        </nav>
+                <ButtonPageLink
+                  address={item.address}
+                  isActive={item.isActive}
+                  className="h-auto w-full flex-col gap-1 py-1.5 text-xs"
+                >
+                  <item.Icon aria-hidden />
+                  {item.name}
+                </ButtonPageLink>
+              </div>
+            ))}
+          </nav>
+        </div>
       </div>
       <PageSearch
         modules={modules}

@@ -1,21 +1,19 @@
 import { useNavigate } from "@tanstack/react-router"
-import { CheckIcon, ChevronsUpDownIcon, UserRoundIcon } from "lucide-react"
+import { CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 
 import type { Shell } from "./navigation"
 
 /**
- * A menu of the shell names only (Platform, Yönetim, Ben), with "switch user" at its
- * end. With one place to go there is no switcher (ADR-001); a phone, which has no
- * icon rail, then keeps the menu for "switch user" alone.
+ * A menu of the shell names only (Platform, Yönetim, Ben). With one place to go
+ * there is no switcher (ADR-001).
  */
 export function ShellSwitcher({
   current,
@@ -26,14 +24,14 @@ export function ShellSwitcher({
 }) {
   const { t } = useTranslation("shell")
   const navigate = useNavigate()
-  const several = shells.length > 1
+  if (shells.length < 2) return null
 
   return (
     <DropdownMenuTrigger>
       <Button
         variant="outline"
         size="sm"
-        className={`shrink-0 in-data-[shell=platform]:border-current/25 in-data-[shell=platform]:bg-transparent in-data-[shell=platform]:text-inherit dark:in-data-[shell=platform]:border-current/25 dark:in-data-[shell=platform]:bg-transparent ${several ? "" : "md:hidden"}`}
+        className="shrink-0 in-data-[shell=platform]:border-current/25 in-data-[shell=platform]:bg-transparent in-data-[shell=platform]:text-inherit dark:in-data-[shell=platform]:border-current/25 dark:in-data-[shell=platform]:bg-transparent"
       >
         {t(current)}
         <ChevronsUpDownIcon aria-hidden data-icon="inline-end" />
@@ -51,14 +49,6 @@ export function ShellSwitcher({
             ) : null}
           </DropdownMenuItem>
         ))}
-        {several ? <DropdownMenuSeparator /> : null}
-        <DropdownMenuItem
-          textValue={t("switchUser")}
-          onAction={() => void navigate({ to: "/auth/login" })}
-        >
-          <UserRoundIcon aria-hidden />
-          {t("switchUser")}
-        </DropdownMenuItem>
       </DropdownMenu>
     </DropdownMenuTrigger>
   )

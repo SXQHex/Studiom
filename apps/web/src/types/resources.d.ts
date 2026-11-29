@@ -347,6 +347,7 @@ export default interface Resources {
     "themeSystem": "Sistem",
     "toggleSidebar": "Menüyü daralt veya genişlet",
     "unboundText": "Bir organizasyondan davet geldiğinde seansların burada görünür.",
-    "unboundTitle": "Henüz bir organizasyona bağlı değilsin"
+    "unboundTitle": "Henüz bir organizasyona bağlı değilsin",
+    "user": "Kullanıcı"
   }
 }

@@ -31,5 +31,6 @@
   "themeSystem": "System",
   "toggleSidebar": "Collapse or expand the menu",
   "unboundText": "Your sessions appear here once an organization invites you.",
-  "unboundTitle": "You have not joined an organization yet"
+  "unboundTitle": "You have not joined an organization yet",
+  "user": "User"
 }
