@@ -11,10 +11,17 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Separator } from "@workspace/ui/components/separator"
+import {
+  Sheet,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@workspace/ui/components/sheet"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { PanelLeftIcon } from "lucide-react"
 
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { SidebarContext, useSidebar } from "@workspace/ui/lib/sidebar-context"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
@@ -22,6 +29,11 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+
+const drawerWidths: React.CSSProperties & Record<`--${string}`, string> = {
+  "--sidebar-width": "19rem",
+  "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+}
 
 type SidebarButtonProps =
   | (LinkProps & { href: string })
@@ -40,6 +52,9 @@ function SidebarProvider({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
+  const isMobile = useIsMobile()
+  const [openMobile, setOpenMobile] = React.useState(false)
+
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
@@ -61,8 +76,9 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    setOpen((current) => !current)
-  }, [setOpen])
+    if (isMobile) setOpenMobile((current) => !current)
+    else setOpen((current) => !current)
+  }, [isMobile, setOpen])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -85,8 +101,17 @@ function SidebarProvider({
   const state = open ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo(
-    () => ({ state, open, setOpen, toggleSidebar }) as const,
-    [state, open, setOpen, toggleSidebar]
+    () =>
+      ({
+        state,
+        open,
+        setOpen,
+        toggleSidebar,
+        isMobile,
+        openMobile,
+        setOpenMobile,
+      }) as const,
+    [state, open, setOpen, toggleSidebar, isMobile, openMobile]
   )
 
   const widths: React.CSSProperties & Record<`--${string}`, string> = {
@@ -117,13 +142,16 @@ function Sidebar({
   collapsible = "offcanvas",
   className,
   children,
+  drawerLabels,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "start" | "end"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
+  /** Translated name and description of the drawer on a narrow screen. */
+  drawerLabels?: { title: string; description: string }
 }) {
-  const { state } = useSidebar()
+  const { state, isMobile, openMobile, setOpenMobile } = useSidebar()
 
   if (collapsible === "none") {
     return (
@@ -137,6 +165,40 @@ function Sidebar({
       >
         {children}
       </div>
+    )
+  }
+
+  if (isMobile && drawerLabels) {
+    return (
+      <Sheet
+        isOpen={openMobile}
+        onOpenChange={setOpenMobile}
+        isDismissable
+        side={side}
+        showCloseButton={false}
+        closeLabel={drawerLabels.title}
+        className="bg-sidebar p-0 text-sidebar-foreground data-[side=end]:w-76 data-[side=end]:max-w-[85vw] data-[side=start]:w-76 data-[side=start]:max-w-[85vw]"
+      >
+        <SheetHeader className="sr-only">
+          <SheetTitle>{drawerLabels.title}</SheetTitle>
+          <SheetDescription>{drawerLabels.description}</SheetDescription>
+        </SheetHeader>
+        {/* The portal leaves the provider, so the widths are set here again. */}
+        <div
+          data-slot="sidebar"
+          data-mobile="true"
+          className={cn("group flex size-full", className)}
+          style={drawerWidths}
+        >
+          <div
+            data-sidebar="sidebar"
+            data-slot="sidebar-inner"
+            className="flex size-full flex-col bg-sidebar"
+          >
+            {children}
+          </div>
+        </div>
+      </Sheet>
     )
   }
 

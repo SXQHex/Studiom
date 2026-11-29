@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { isPhone, menu, signIn } from "../support/sign-in"
+import { isPhone, menu, showMenu, signIn } from "../support/sign-in"
 
 const pro = "Pro sahibi (Ritim)"
 const starter = "Starter sahibi (Nefes Yoga)"
@@ -8,6 +8,7 @@ const staff = "Personel, resepsiyon (Ritim)"
 
 test("modules and their pages lead to one address each", async ({ page }) => {
   await signIn(page, pro, "studio")
+  await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
   await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
   await menu(page, "Sayfalar")
@@ -16,9 +17,11 @@ test("modules and their pages lead to one address each", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Bekleme listeleri" })
   ).toBeVisible()
+  await showMenu(page)
   await expect(
     menu(page, "Sayfalar").getByRole("link", { name: "Bekleme listeleri" })
   ).toHaveAttribute("aria-current", "page")
+  if (isPhone(page)) await page.keyboard.press("Escape")
   // One click is one history entry.
   await page.goBack()
   await expect(page).toHaveURL(/\/studio\/center\/program\/calendar$/)
@@ -26,6 +29,7 @@ test("modules and their pages lead to one address each", async ({ page }) => {
 
 test("a plan hides what it does not include", async ({ page }) => {
   await signIn(page, starter, "studio")
+  await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
   await expect(
     menu(page, "Sayfalar").getByRole("link", { name: "Takvim" })
@@ -49,6 +53,7 @@ test("a plan hides what it does not include", async ({ page }) => {
 
 test("staff open only the modules their manager chose", async ({ page }) => {
   await signIn(page, staff, "studio")
+  await showMenu(page)
   await expect(
     menu(page, "Modüller").getByRole("link", { name: "Satış" })
   ).toBeVisible()
@@ -97,15 +102,36 @@ test("icon only modules show their name on hover", async ({ page }) => {
   await expect(page.getByRole("tooltip")).toHaveText("Satış")
 })
 
+test("a phone keeps the Yönetim menu in a drawer, with no bars", async ({
+  page,
+}) => {
+  test.skip(!isPhone(page), "Desktops show the sidebar")
+  await signIn(page, pro, "studio")
+  await expect(page.getByRole("navigation", { name: "Modüller" })).toBeHidden()
+  await showMenu(page)
+  // A module with several pages keeps the drawer open for the page choice.
+  await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
+  await menu(page, "Sayfalar")
+    .getByRole("link", { name: "Etkinlikler" })
+    .click()
+  await expect(page).toHaveURL(/\/program\/events$/)
+  await expect(page.getByRole("dialog")).toBeHidden()
+  // A module with one page closes it at once.
+  await showMenu(page)
+  await menu(page, "Modüller").getByRole("link", { name: "Bugün" }).click()
+  await expect(page).toHaveURL(/\/today\//)
+  await expect(page.getByRole("dialog")).toBeHidden()
+})
+
 test("the phone bar keeps the current module in sight", async ({ page }) => {
   test.skip(!isPhone(page), "Desktops show every module")
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
-  await page.goto("/studio/organization/organization/ownership")
+  await signIn(page, "Platform yöneticisi", "platform")
+  await page.goto("/platform/system/settings")
   await expect(
-    menu(page, "Modüller").getByRole("link", { name: "Organizasyon" })
+    menu(page, "Modüller").getByRole("link", { name: "Sistem" })
   ).toBeInViewport({ ratio: 0.9 })
   await expect(
-    menu(page, "Sayfalar").getByRole("link", { name: "Sahiplik ve kapatma" })
+    menu(page, "Sayfalar").getByRole("link", { name: "Ayarlar" })
   ).toBeInViewport({ ratio: 0.9 })
 })
 

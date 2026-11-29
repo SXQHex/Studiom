@@ -30,7 +30,7 @@ import { Notifications } from "./notifications"
 import { PageSearch } from "./page-search"
 import { ShellSwitcher } from "./shell-switcher"
 import { SiteHeader } from "./site-header"
-import { TeamButton, TeamSwitcher, type TeamMenuProps } from "./team-switcher"
+import { TeamSwitcher, type TeamMenuProps } from "./team-switcher"
 import { ThemeMenu } from "./theme-menu"
 
 /**
@@ -87,6 +87,7 @@ export function AppShell({
       name: label(key),
       Icon: moduleIcon(key),
       isActive: m === current,
+      isSinglePage: m.pages.length < 2,
       address: { group: m.group, module: m.id, page: m.pages[0] ?? m.id },
     }
   })
@@ -160,6 +161,10 @@ export function AppShell({
       current={{ name: studio, logo: initials(studio), detail }}
     />
   )
+  // Yönetim has one navigation at every width, its sidebar (ADR-026); the other
+  // shells have bars on a phone (ADR-002).
+  const phoneBars = shell !== "studio"
+
   // A tenant sees its organization's own name in the head and the breadcrumb.
   const placeName = shell === "studio" ? subtitle : shellName
 
@@ -168,6 +173,14 @@ export function AppShell({
       <Sidebar
         collapsible="icon"
         className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
+        {...(phoneBars
+          ? {}
+          : {
+              drawerLabels: {
+                title: t("menu"),
+                description: t("menuHint"),
+              },
+            })}
       >
         <Sidebar
           collapsible="none"
@@ -186,6 +199,7 @@ export function AppShell({
                         address={item.address}
                         isActive={item.isActive}
                         tooltip={item.name}
+                        closesDrawer={item.isSinglePage}
                         className="size-8 justify-center p-2!"
                       >
                         <item.Icon aria-hidden />
@@ -224,6 +238,7 @@ export function AppShell({
                       <SidebarPageLink
                         address={item.address}
                         isActive={item.isActive}
+                        closesDrawer
                       >
                         <span>{item.name}</span>
                       </SidebarPageLink>
@@ -235,12 +250,13 @@ export function AppShell({
           </SidebarContent>
         </Sidebar>
       </Sidebar>
-      <div className="flex min-w-0 flex-1 flex-col pb-20 [--header-height:calc(--spacing(14))] md:pb-0">
+      <div
+        className={`flex min-w-0 flex-1 flex-col [--header-height:calc(--spacing(14))] ${phoneBars ? "pb-20 md:pb-0" : ""}`}
+      >
         <SiteHeader
           shell={shell}
           area={placeName}
           page={pageName}
-          afterPage={<TeamButton {...centerMenu} detail={detail} />}
           onSearch={() => {
             setSearching(true)
           }}
@@ -252,7 +268,7 @@ export function AppShell({
             </>
           }
         />
-        {pages.length > 0 ? (
+        {phoneBars && pages.length > 0 ? (
           <nav
             aria-label={t("pages")}
             className="flex gap-1 overflow-x-auto border-b p-2 md:hidden"
@@ -271,39 +287,41 @@ export function AppShell({
           </nav>
         ) : null}
         <SidebarInset>{children}</SidebarInset>
-        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t bg-background p-2 md:hidden">
-          {/* The bottom start corner of the page, as the rail's foot on a desktop. */}
-          <LinkButton
-            href="/auth/login"
-            variant="ghost"
-            aria-label={t("switchUser")}
-            className="h-auto shrink-0 flex-col gap-1 border-e py-1.5 text-xs"
-          >
-            <UserRoundIcon aria-hidden />
-            {t("user")}
-          </LinkButton>
-          <nav
-            aria-label={t("modules")}
-            className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
-          >
-            {rail.map((item) => (
-              <div
-                key={item.key}
-                ref={item.isActive ? showCurrent : null}
-                className="flex min-w-16 flex-1 shrink-0"
-              >
-                <ButtonPageLink
-                  address={item.address}
-                  isActive={item.isActive}
-                  className="h-auto w-full flex-col gap-1 py-1.5 text-xs"
+        {phoneBars ? (
+          <div className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t bg-background p-2 md:hidden">
+            {/* The bottom start corner of the page, as the rail's foot on a desktop. */}
+            <LinkButton
+              href="/auth/login"
+              variant="ghost"
+              aria-label={t("switchUser")}
+              className="h-auto shrink-0 flex-col gap-1 border-e py-1.5 text-xs"
+            >
+              <UserRoundIcon aria-hidden />
+              {t("user")}
+            </LinkButton>
+            <nav
+              aria-label={t("modules")}
+              className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
+            >
+              {rail.map((item) => (
+                <div
+                  key={item.key}
+                  ref={item.isActive ? showCurrent : null}
+                  className="flex min-w-16 flex-1 shrink-0"
                 >
-                  <item.Icon aria-hidden />
-                  {item.name}
-                </ButtonPageLink>
-              </div>
-            ))}
-          </nav>
-        </div>
+                  <ButtonPageLink
+                    address={item.address}
+                    isActive={item.isActive}
+                    className="h-auto w-full flex-col gap-1 py-1.5 text-xs"
+                  >
+                    <item.Icon aria-hidden />
+                    {item.name}
+                  </ButtonPageLink>
+                </div>
+              ))}
+            </nav>
+          </div>
+        ) : null}
       </div>
       <PageSearch
         modules={modules}

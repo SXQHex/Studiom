@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { isPhone, menu, signIn } from "../support/sign-in"
+import { isPhone, menu, showMenu, signIn } from "../support/sign-in"
 
 const header = (page: Page) => page.getByRole("banner")
 
@@ -37,9 +37,8 @@ test("one place to go shows no switcher", async ({ page }) => {
   ).toHaveCount(0)
 })
 
-test("switching user sits in the bottom start corner", async ({ page }) => {
-  await signIn(page, "Platform yöneticisi", "platform")
-  // The rail's foot on a desktop, the start of the bottom bar on a phone.
+const cornered = async (page: Page) => {
+  // The rail's foot on a desktop and in the phone drawer, else the bar's start.
   const link = page
     .getByRole("link", { name: "Kullanıcı değiştir" })
     .filter({ visible: true })
@@ -52,13 +51,22 @@ test("switching user sits in the bottom start corner", async ({ page }) => {
   )
   await link.click()
   await expect(page).toHaveURL(/\/auth\/login$/)
+}
+
+test("switching user sits in the bottom start corner", async ({ page }) => {
+  await signIn(page, "Platform yöneticisi", "platform")
+  await cornered(page)
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await showMenu(page)
+  await cornered(page)
 })
 
 test("the center menu lists the centers and leads to their page", async ({
   page,
 }) => {
   await signIn(page, "Pro sahibi (Ritim)", "studio")
-  // The head of the panel on a desktop, beside the page name on a phone.
+  // At the head of the panel, which a phone opens as a drawer.
+  await showMenu(page)
   await visibleButton(page, /Ritim Kadıköy/).click()
   await expect(
     page.getByRole("menuitem", { name: "Ritim Kadıköy" })
@@ -83,6 +91,7 @@ test("the search window goes to a page", async ({ page }) => {
 test("Control+K opens and closes the search window", async ({ page }) => {
   await signIn(page, "Pro sahibi (Ritim)", "studio")
   // The shortcut also works while a menu entry has the focus.
+  await showMenu(page)
   const entry = menu(page, "Modüller").getByRole("link", { name: "Program" })
   await entry.click()
   await expect(page).toHaveURL(/\/program\//)

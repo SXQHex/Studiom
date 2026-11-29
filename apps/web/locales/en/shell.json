@@ -8,6 +8,8 @@
   "location": "Location",
   "manageCenters": "Manage centers",
   "me": "Me",
+  "menu": "Menu",
+  "menuHint": "Modules and their pages.",
   "modules": "Modules",
   "noNotifications": "No new notifications",
   "noShellText": "Sign in as another user.",

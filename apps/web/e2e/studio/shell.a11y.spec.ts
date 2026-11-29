@@ -53,3 +53,17 @@ test("the search window and the center menu have no violations", async ({
   )
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("the phone drawer has no violations", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 851 })
+  await signIn(page, "Pro sahibi (Ritim)", "studio")
+  await page
+    .getByRole("button", { name: "Menüyü daralt veya genişlet" })
+    .click()
+  await expect(page.getByRole("dialog", { name: "Menü" })).toBeVisible()
+  await expect(page.locator('[data-slot="sheet-content"]')).toHaveCSS(
+    "opacity",
+    "1"
+  )
+  expect(await axeViolations(page)).toEqual([])
+})

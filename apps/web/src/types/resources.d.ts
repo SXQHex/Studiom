@@ -324,6 +324,8 @@ export default interface Resources {
     "location": "Konum",
     "manageCenters": "Merkezleri yönet",
     "me": "Ben",
+    "menu": "Menü",
+    "menuHint": "Modüller ve sayfaları.",
     "modules": "Modüller",
     "noNotifications": "Yeni bildirim yok",
     "noShellText": "Başka bir kullanıcıyla giriş yap.",
