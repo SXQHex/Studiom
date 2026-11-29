@@ -870,6 +870,51 @@ export const platformTeam: {
   { person: "selin", role: "platform_manager" },
 ]
 
+/** Platform team notes on tenants, newest first per tenant. */
+export const tenantNotes: {
+  organizationId: string
+  author: PersonKey
+  daysAgo: number
+  body: string
+}[] = [
+  {
+    organizationId: "org_starter",
+    author: "selin",
+    daysAgo: 12,
+    body: "Aktif üye limiti doluyor. Pro planı anlatıldı, ay sonunda karar verecek.",
+  },
+  {
+    organizationId: "org_starter",
+    author: "deniz",
+    daysAgo: 400,
+    body: "Kurulum görüşmesi yapıldı. Tek salon ve tek eğitmenle başlıyor.",
+  },
+  {
+    organizationId: "org_pro",
+    author: "selin",
+    daysAgo: 20,
+    body: "Reformer yer seçimi için ekip eğitimi istendi. Görüntülü görüşme planlandı.",
+  },
+  {
+    organizationId: "org_business",
+    author: "deniz",
+    daysAgo: 45,
+    body: "Berlin merkezi euro ile satış yapıyor. Fatura organizasyona tek kalem kesiliyor.",
+  },
+  {
+    organizationId: "org_trial",
+    author: "selin",
+    daysAgo: 2,
+    body: "Kurulum yarım kaldı: disiplin ve salon tanımlanmadı. Sahibi arandı, hafta içinde dönecek.",
+  },
+  {
+    organizationId: "org_suspended",
+    author: "deniz",
+    daysAgo: 30,
+    body: "İki aydır ödeme alınamadı, sahibine e-posta gönderildi. Ödeme gelince askı kalkar.",
+  },
+]
+
 /** Members who belong to more than one organization (the Ben shell groups by organization). */
 export const crossMembers: { person: PersonKey; centerIds: string[] }[] = [
   { person: "ece", centerIds: ["ctr_pro_kadikoy", "ctr_biz_besiktas"] },

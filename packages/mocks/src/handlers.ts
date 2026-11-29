@@ -26,7 +26,7 @@ import { bookingHandlers } from "./handlers/bookings"
 import { financeHandlers } from "./handlers/finance"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
-import { listTenants } from "./handlers/platform"
+import { listTenants, platformHandlers } from "./handlers/platform"
 import {
   createIds,
   createWriteQueue,
@@ -259,5 +259,6 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...bookingHandlers(context, lookups, write, ids),
     ...peopleHandlers(context, lookups, write, ids),
     ...financeHandlers(context, lookups, write, ids),
+    ...platformHandlers(context, lookups, write, ids),
   ]
 }

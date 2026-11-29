@@ -27,6 +27,7 @@ import type { StoredPrice } from "@workspace/contracts/finance"
 import type { ExceptionEvent } from "@workspace/contracts/exception"
 import type { Binding, Lead, Person } from "@workspace/contracts/person"
 import type { Plan } from "@workspace/contracts/plan"
+import type { TenantNote } from "@workspace/contracts/platform"
 import type { Money } from "@workspace/contracts/primitives"
 
 import {
@@ -35,6 +36,7 @@ import {
   people as namedPeople,
   plans,
   platformTeam,
+  tenantNotes,
   type CenterSeed,
   type OrganizationSeed,
   type PersonKey,
@@ -62,6 +64,7 @@ export interface Dataset {
   exceptions: ExceptionEvent[]
   /** Prices a center set itself; none means the suggested price. */
   centerPrices: StoredPrice[]
+  tenantNotes: TenantNote[]
 }
 
 export interface GenerateOptions {
@@ -107,6 +110,7 @@ export function generateDataset({
     bookings: [],
     exceptions: [],
     centerPrices: [],
+    tenantNotes: [],
   }
 
   const counters = new Map<string, number>()
@@ -220,6 +224,17 @@ export function generateDataset({
 
   seedBookings()
   settlePackages()
+
+  for (const note of tenantNotes) {
+    const author = namedPeople[note.author]
+    data.tenantNotes.push({
+      id: nextId("note"),
+      organizationId: note.organizationId,
+      authorName: `${author.firstName} ${author.lastName}`,
+      body: note.body,
+      createdAt: daysAgo(note.daysAgo),
+    })
+  }
 
   return data
 

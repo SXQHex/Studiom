@@ -1,9 +1,9 @@
 import { z } from "zod"
 
 import { defineOperation, listResponse } from "./operation"
-import { organization } from "./organization"
+import { center, organization } from "./organization"
 import { limit, limitKey } from "./plan"
-import { id, money } from "./primitives"
+import { id, money, utcDateTime } from "./primitives"
 
 /**
  * One organization as the Platform shell lists it: the tenant record with its plan,
@@ -26,4 +26,36 @@ export const tenantsList = defineOperation("tenants_list_v1", {
     query: z.string().optional(),
   }),
   response: listResponse(tenant),
+})
+
+/** A platform team note on an organization, for the next person who calls it. */
+export const tenantNote = z.object({
+  id,
+  organizationId: id,
+  authorName: z.string().min(1),
+  body: z.string().trim().min(1).max(1000),
+  createdAt: utcDateTime,
+})
+export type TenantNote = z.infer<typeof tenantNote>
+
+/** One center of a tenant with the counts the platform reads. */
+export const tenantCenter = center.extend({
+  rooms: z.number().int().nonnegative(),
+  activeMembers: z.number().int().nonnegative(),
+})
+export type TenantCenter = z.infer<typeof tenantCenter>
+
+export const tenantGet = defineOperation("tenant_get_v1", {
+  request: z.object({ organizationId: id }),
+  response: z.object({
+    tenant,
+    centers: z.array(tenantCenter),
+    notes: z.array(tenantNote),
+  }),
+})
+export type TenantDetail = z.infer<typeof tenantGet.response>
+
+export const tenantNoteAdd = defineOperation("tenant_note_add_v1", {
+  request: z.object({ organizationId: id, body: tenantNote.shape.body }),
+  response: tenantNote,
 })

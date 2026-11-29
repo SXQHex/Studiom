@@ -4,7 +4,11 @@ import {
   sessionCurrent,
   signInAs,
 } from "@workspace/contracts/person"
-import { tenantsList } from "@workspace/contracts/platform"
+import {
+  tenantGet,
+  tenantNoteAdd,
+  tenantsList,
+} from "@workspace/contracts/platform"
 import { sessionsList } from "@workspace/contracts/schedule"
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest"
 
@@ -139,4 +143,33 @@ test("tenants carry plan, owner and usage; status and search narrow them", async
     await (await call(tenantsList, { query: "ritim" })).json()
   )
   expect(found.items.map((t) => t.organization.id)).toEqual(["org_pro"])
+})
+
+test("a tenant opens with its centers and notes; a note is added by the signed-in person", async () => {
+  const detail = tenantGet.response.parse(
+    await (await call(tenantGet, { organizationId: "org_business" })).json()
+  )
+  expect(detail.centers).toHaveLength(3)
+  expect(detail.centers.reduce((sum, c) => sum + c.activeMembers, 0)).toBe(
+    detail.tenant.usage.activeStudents
+  )
+  expect(detail.notes[0]?.authorName).toBe("Deniz Aydın")
+
+  signIn("per_selin")
+  const added = tenantNoteAdd.response.parse(
+    await (
+      await call(tenantNoteAdd, {
+        organizationId: "org_business",
+        body: "Yeni merkez için sözleşme gönderildi.",
+      })
+    ).json()
+  )
+  expect(added.authorName).toBe("Selin Koç")
+  const again = tenantGet.response.parse(
+    await (await call(tenantGet, { organizationId: "org_business" })).json()
+  )
+  expect(again.notes[0]?.id).toBe(added.id)
+  expect((await call(tenantGet, { organizationId: "org_none" })).status).toBe(
+    404
+  )
 })
