@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
-import { capabilitiesGet } from "@workspace/contracts/plan"
+import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
 
 import { callOperation } from "@/lib/api/client"
 
@@ -10,3 +10,9 @@ export function capabilitiesQuery(organizationId: string) {
     queryFn: () => callOperation(capabilitiesGet, { organizationId }),
   })
 }
+
+/** Every plan version the platform offers. */
+export const plansQuery = queryOptions({
+  queryKey: ["plans"],
+  queryFn: () => callOperation(plansList, {}),
+})

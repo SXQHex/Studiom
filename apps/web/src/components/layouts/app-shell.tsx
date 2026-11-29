@@ -1,5 +1,5 @@
-import { useNavigate, useParams, useRouter } from "@tanstack/react-router"
-import { UserRoundIcon } from "lucide-react"
+import { useLocation, useNavigate, useRouter } from "@tanstack/react-router"
+import { CircleHelpIcon, UserRoundIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -24,12 +24,13 @@ import { centerGroups, initials } from "./center-groups"
 import type { ShellData } from "./load-shell"
 import { moduleIcon } from "./module-icons"
 import { useNavLabel } from "./nav-label"
-import { ButtonPageLink, SidebarPageLink } from "./nav-link"
-import type { NavModule, Shell } from "./navigation"
+import { ButtonPageLink, SidebarHelpLink, SidebarPageLink } from "./nav-link"
+import { addressOfPath, type NavModule, type Shell } from "./navigation"
 import { Notifications } from "./notifications"
 import { PageSearch } from "./page-search"
 import { ShellSwitcher } from "./shell-switcher"
 import { SiteHeader } from "./site-header"
+import { SupportBanner } from "./support-banner"
 import { TeamSwitcher, type TeamMenuProps } from "./team-switcher"
 import { ThemeMenu } from "./theme-menu"
 
@@ -72,12 +73,12 @@ export function AppShell({
   const navigate = useNavigate()
   const { subtitle, centerName, workspaces, activeBindingId, shells } = data
   const [searching, setSearching] = useState(false)
-  const params = useParams({ strict: false })
-  const group = params.group ?? (shell === "management" ? undefined : shell)
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const address = addressOfPath(shell, pathname)
   const current = modules.find(
-    (m) => m.group === group && m.id === params.module
+    (m) => m.group === address.group && m.id === address.module
   )
-  const currentPage = params.page ?? params.module
+  const currentPage = address.page
 
   const shellName = t(shell)
   const rail = modules.map((m) => {
@@ -102,8 +103,11 @@ export function AppShell({
         }))
 
   const moduleName = current ? label(`${current.group}.${current.id}`) : null
-  const pageName =
-    current && currentPage
+  // The help page belongs to no module; every shell opens it from its foot.
+  const onHelp = pathname === `/${shell}/help`
+  const pageName = onHelp
+    ? t("help")
+    : current && currentPage
       ? label(
           current.pages.length < 2
             ? `${current.group}.${current.id}`
@@ -213,6 +217,14 @@ export function AppShell({
             </nav>
           </SidebarContent>
           <SidebarFooter className="items-center">
+            <SidebarHelpLink
+              shell={shell}
+              aria-label={t("help")}
+              isActive={onHelp}
+              className="size-8 justify-center p-2!"
+            >
+              <CircleHelpIcon aria-hidden />
+            </SidebarHelpLink>
             <SidebarMenuButton
               href="/auth/login"
               aria-label={t("switchUser")}
@@ -254,6 +266,11 @@ export function AppShell({
       <div
         className={`flex min-w-0 flex-1 flex-col [--header-height:calc(--spacing(14))] ${phoneBars ? "pb-20 md:pb-0" : ""}`}
       >
+        {shell === "management" ? (
+          <SupportBanner
+            enabled={data.context.bindings.some((b) => b.scope === "platform")}
+          />
+        ) : null}
         <SiteHeader
           shell={shell}
           area={placeName}
@@ -299,6 +316,16 @@ export function AppShell({
             >
               <UserRoundIcon aria-hidden />
               {t("user")}
+            </LinkButton>
+            <LinkButton
+              href={`/${shell}/help`}
+              variant="ghost"
+              aria-label={t("help")}
+              {...(onHelp ? { "aria-current": "page" as const } : {})}
+              className="h-auto shrink-0 flex-col gap-1 border-e py-1.5 text-xs"
+            >
+              <CircleHelpIcon aria-hidden />
+              {t("help")}
             </LinkButton>
             <nav
               aria-label={t("modules")}

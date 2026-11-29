@@ -1,4 +1,4 @@
-import { Outlet, useParams } from "@tanstack/react-router"
+import { Outlet, useLocation } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { LinkButton } from "@workspace/ui/components/button"
@@ -24,7 +24,10 @@ export function ShellLayout({
   data: ShellData
 }) {
   const { t } = useTranslation("shell")
-  const params = useParams({ strict: false })
+  // Only the shell's own address; a drawn page has a static route without params.
+  const atShellRoot = useLocation({
+    select: (location) => location.pathname.replace(/\/$/, "") === `/${shell}`,
+  })
   const { selection, context } = data
 
   if (!selection) {
@@ -45,7 +48,7 @@ export function ShellLayout({
   const modules = shellModules(selection, context)
   const first = modules[0]
   // The shell's own address opens its first page.
-  if (params.module === undefined && first) {
+  if (atShellRoot && first) {
     return (
       <RedirectToPage
         address={{

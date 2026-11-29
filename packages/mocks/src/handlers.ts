@@ -15,6 +15,15 @@ import {
   type Binding,
 } from "@workspace/contracts/person"
 import { capabilitiesGet, plansList } from "@workspace/contracts/plan"
+import {
+  planReleasesList,
+  setupRequestsList,
+  platformAuditList,
+  supportSessionsList,
+  supportTicketsList,
+  subscriptionsList,
+  tenantsList,
+} from "@workspace/contracts/platform"
 import { bookingsList, sessionsList } from "@workspace/contracts/schedule"
 import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
@@ -25,15 +34,30 @@ import { bookingHandlers } from "./handlers/bookings"
 import { financeHandlers } from "./handlers/finance"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
+import { listTenants, platformHandlers } from "./handlers/platform"
+import {
+  runningSupportOf,
+  targetOrganizations,
+  supportBindingOf,
+  supportHandlers,
+  writesTenant,
+} from "./handlers/support"
 import {
   createIds,
   createWriteQueue,
   handle,
   problem,
+  refuse,
   respond,
   type MockContext,
 } from "./handlers/respond"
 import { sessionHandlers } from "./handlers/sessions"
+import {
+  subscriptionHandlers,
+  subscriptionRowOf,
+} from "./handlers/subscriptions"
+import { teamHandlers } from "./handlers/team"
+import { announcementHandlers } from "./handlers/announcements"
 import { slowDelayMs } from "./scenario"
 import { people as namedPeople, sampleUsers } from "./seed/catalog"
 import { isActive } from "./rules/booking"
@@ -85,11 +109,16 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     if (personId === null) return null
     const person = db.people.findFirst((q) => q.where({ id: personId }))
     if (!person) return null
+    const support = runningSupportOf(db, personId, context.now())
+    const bindings = db.bindings.findMany((q) =>
+      q.where({ personId, status: "active" })
+    )
     return {
       person,
-      bindings: db.bindings.findMany((q) =>
-        q.where({ personId, status: "active" })
-      ),
+      // A running support session opens the tenant's Yönetim shell (ADR-001).
+      bindings: support
+        ? [...bindings, supportBindingOf(support, personId)]
+        : bindings,
       platformVerified: auth.platformVerified(),
     }
   }
@@ -113,6 +142,25 @@ export function createHandlers(context: MockContext): RequestHandler[] {
         default:
           return undefined
       }
+    }),
+
+    // A read-only support session refuses every change to that tenant (ADR-001);
+    // the person's own organizations and Ben stay as they are.
+    http.all(`*${apiBasePath}/*`, async ({ request }) => {
+      const name = new URL(request.url).pathname.split("/").at(-1) ?? ""
+      const personId = auth.get()
+      if (personId === null || !writesTenant(name)) return undefined
+      const support = runningSupportOf(db, personId, context.now())
+      if (support?.access !== "read") return undefined
+      let body: unknown = null
+      try {
+        body = await request.clone().json()
+      } catch {
+        return undefined
+      }
+      return targetOrganizations(db, body).has(support.organizationId)
+        ? refuse("support_read_only")
+        : undefined
     }),
 
     handle(systemHealth, () => ({ status: "ok" as const })),
@@ -156,6 +204,41 @@ export function createHandlers(context: MockContext): RequestHandler[] {
 
     list(organizationsList, () =>
       db.organizations.findMany(undefined, { orderBy: { name: "asc" } })
+    ),
+    list(tenantsList, (input) => listTenants(context, lookups, input)),
+    list(planReleasesList, () =>
+      db.planReleases.findMany(undefined, {
+        orderBy: { publishedAt: "desc" },
+      })
+    ),
+    list(supportTicketsList, ({ status }) =>
+      db.supportTickets.findMany(
+        (q) => q.where(status === undefined ? {} : { status }),
+        { orderBy: { openedAt: "desc" } }
+      )
+    ),
+    list(platformAuditList, ({ action }) =>
+      db.platformAudit.findMany(
+        (q) => q.where(action === undefined ? {} : { action }),
+        { orderBy: { at: "desc" } }
+      )
+    ),
+    list(supportSessionsList, () =>
+      db.supportSessions.findMany(undefined, {
+        orderBy: { startedAt: "desc" },
+      })
+    ),
+    list(setupRequestsList, () =>
+      db.setupRequests.findMany(undefined, {
+        orderBy: { requestedAt: "asc" },
+      })
+    ),
+    list(subscriptionsList, ({ status }) =>
+      db.subscriptions
+        .findMany((q) => q.where(status === undefined ? {} : { status }), {
+          orderBy: { periodEndsAt: "asc" },
+        })
+        .flatMap((s) => subscriptionRowOf(db, s) ?? [])
     ),
     list(centersList, ({ organizationId }) =>
       db.centers.findMany((q) => q.where({ organizationId }))
@@ -256,5 +339,10 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...bookingHandlers(context, lookups, write, ids),
     ...peopleHandlers(context, lookups, write, ids),
     ...financeHandlers(context, lookups, write, ids),
+    ...platformHandlers(context, lookups, write, ids),
+    ...subscriptionHandlers(context, write, ids),
+    ...supportHandlers(context, write, ids),
+    ...teamHandlers(context, write, ids),
+    ...announcementHandlers(context, write, ids),
   ]
 }

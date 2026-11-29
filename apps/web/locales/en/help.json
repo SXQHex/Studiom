@@ -1,0 +1,60 @@
+{
+  "contact": {
+    "email": "Email",
+    "hours": "Hours",
+    "hoursValue": "Mon–Fri 09:00–18:00",
+    "response": "Response time",
+    "responseValue": "Within 1 business day",
+    "text": "Say what you were trying to do and which screen you saw.",
+    "title": "Support"
+  },
+  "description": "Frequent questions, shortcuts and how to reach support.",
+  "faq": {
+    "access": {
+      "a": "Pages open by your role. If you need access, write to your organization's owner or manager.",
+      "q": "A page says I have no access. What now?"
+    },
+    "centers": {
+      "a": "In Management, pick a center or all centers in the selector at the top left. Lists and pages follow the center you pick.",
+      "q": "How do I switch between centers?"
+    },
+    "contact": {
+      "a": "Write to the address on the Support card on this page. A screenshot and what you were trying to do speed up the answer.",
+      "q": "How do I reach the support team?"
+    },
+    "search": {
+      "a": "Ctrl K or the search box in the top bar finds pages by name; choose one to go there.",
+      "q": "How do I find a page?"
+    },
+    "shells": {
+      "a": "Use the selector in the top bar to move between Me, Management and Platform. Only the areas you are bound to show.",
+      "q": "How do I move between Me, Management and Platform?"
+    },
+    "supportMode": {
+      "a": "Only through a 30-minute, read-only support session opened with a reason. While it runs, a banner shows at the top and every visit is logged. Changes need the platform owner to open writing with a second reason. Support never enters Me.",
+      "q": "Can the platform team enter my organization?"
+    },
+    "theme": {
+      "a": "Pick System, Light or Dark from the theme button in the top bar. The choice holds on this device.",
+      "q": "How do I switch to the dark theme?"
+    },
+    "user": {
+      "a": "The person button at the bottom left opens the sign-in page, where you sign in with another account.",
+      "q": "How do I sign in with another account?"
+    }
+  },
+  "groups": {
+    "account": "Account and areas",
+    "pages": "Pages and search",
+    "support": "Support"
+  },
+  "noMatch": "No question matches. You can write to the support team.",
+  "search": "Search the questions",
+  "shortcuts": {
+    "close": "Close the open panel or dialog",
+    "open": "Open the row in a list",
+    "search": "Find a page and go",
+    "title": "Shortcuts"
+  },
+  "title": "Help"
+}

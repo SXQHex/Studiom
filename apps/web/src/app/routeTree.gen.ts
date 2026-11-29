@@ -24,9 +24,24 @@ import { Route as AuthResetRouteImport } from './routes/auth/reset'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as AuthStepUpRouteImport } from './routes/auth/step-up'
 import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
+import { Route as ManagementHelpRouteImport } from './routes/management/help'
 import { Route as MeModuleRouteImport } from './routes/me/$module'
+import { Route as MeHelpRouteImport } from './routes/me/help'
+import { Route as PlatformHelpRouteImport } from './routes/platform/help'
 import { Route as PlatformModulePageRouteImport } from './routes/platform/$module.$page'
+import { Route as PlatformOverviewOverviewRouteImport } from './routes/platform/overview/overview'
+import { Route as PlatformSubscriptionsPlansRouteImport } from './routes/platform/subscriptions/plans'
+import { Route as PlatformSubscriptionsSubscriptionsRouteImport } from './routes/platform/subscriptions/subscriptions'
+import { Route as PlatformSupportAnnouncementsRouteImport } from './routes/platform/support/announcements'
+import { Route as PlatformSupportSupportSessionsRouteImport } from './routes/platform/support/supportSessions'
+import { Route as PlatformSupportTicketsRouteImport } from './routes/platform/support/tickets'
+import { Route as PlatformSystemAuditRouteImport } from './routes/platform/system/audit'
+import { Route as PlatformSystemTeamRouteImport } from './routes/platform/system/team'
+import { Route as PlatformTenantsOrganizationsRouteImport } from './routes/platform/tenants/organizations'
+import { Route as PlatformTenantsSuspendedRouteImport } from './routes/platform/tenants/suspended'
+import { Route as PlatformTenantsTrialsRouteImport } from './routes/platform/tenants/trials'
 import { Route as ManagementGroupModulePageRouteImport } from './routes/management/$group.$module.$page'
+import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -103,14 +118,91 @@ const AuthVerifyRoute = AuthVerifyRouteImport.update({
   path: '/auth/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagementHelpRoute = ManagementHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => ManagementRoute,
+} as any)
 const MeModuleRoute = MeModuleRouteImport.update({
   id: '/$module',
   path: '/$module',
   getParentRoute: () => MeRoute,
 } as any)
+const MeHelpRoute = MeHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => MeRoute,
+} as any)
+const PlatformHelpRoute = PlatformHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformModulePageRoute = PlatformModulePageRouteImport.update({
   id: '/$module/$page',
   path: '/$module/$page',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformOverviewOverviewRoute =
+  PlatformOverviewOverviewRouteImport.update({
+    id: '/overview/overview',
+    path: '/overview/overview',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSubscriptionsPlansRoute =
+  PlatformSubscriptionsPlansRouteImport.update({
+    id: '/subscriptions/plans',
+    path: '/subscriptions/plans',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSubscriptionsSubscriptionsRoute =
+  PlatformSubscriptionsSubscriptionsRouteImport.update({
+    id: '/subscriptions/subscriptions',
+    path: '/subscriptions/subscriptions',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSupportAnnouncementsRoute =
+  PlatformSupportAnnouncementsRouteImport.update({
+    id: '/support/announcements',
+    path: '/support/announcements',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSupportSupportSessionsRoute =
+  PlatformSupportSupportSessionsRouteImport.update({
+    id: '/support/supportSessions',
+    path: '/support/supportSessions',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformSupportTicketsRoute = PlatformSupportTicketsRouteImport.update({
+  id: '/support/tickets',
+  path: '/support/tickets',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformSystemAuditRoute = PlatformSystemAuditRouteImport.update({
+  id: '/system/audit',
+  path: '/system/audit',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformSystemTeamRoute = PlatformSystemTeamRouteImport.update({
+  id: '/system/team',
+  path: '/system/team',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformTenantsOrganizationsRoute =
+  PlatformTenantsOrganizationsRouteImport.update({
+    id: '/tenants/organizations',
+    path: '/tenants/organizations',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformTenantsSuspendedRoute =
+  PlatformTenantsSuspendedRouteImport.update({
+    id: '/tenants/suspended',
+    path: '/tenants/suspended',
+    getParentRoute: () => PlatformRoute,
+  } as any)
+const PlatformTenantsTrialsRoute = PlatformTenantsTrialsRouteImport.update({
+  id: '/tenants/trials',
+  path: '/tenants/trials',
   getParentRoute: () => PlatformRoute,
 } as any)
 const ManagementGroupModulePageRoute =
@@ -118,6 +210,12 @@ const ManagementGroupModulePageRoute =
     id: '/$group/$module/$page',
     path: '/$group/$module/$page',
     getParentRoute: () => ManagementRoute,
+  } as any)
+const PlatformTenantsOrganizationsOrganizationIdRoute =
+  PlatformTenantsOrganizationsOrganizationIdRouteImport.update({
+    id: '/tenants/organizations_/$organizationId',
+    path: '/tenants/organizations/$organizationId',
+    getParentRoute: () => PlatformRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -136,9 +234,24 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
+  '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/team': typeof PlatformSystemTeamRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -156,9 +269,24 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
+  '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/team': typeof PlatformSystemTeamRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -177,9 +305,24 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/step-up': typeof AuthStepUpRoute
   '/auth/verify': typeof AuthVerifyRoute
+  '/management/help': typeof ManagementHelpRoute
   '/me/$module': typeof MeModuleRoute
+  '/me/help': typeof MeHelpRoute
+  '/platform/help': typeof PlatformHelpRoute
   '/platform/$module/$page': typeof PlatformModulePageRoute
+  '/platform/overview/overview': typeof PlatformOverviewOverviewRoute
+  '/platform/subscriptions/plans': typeof PlatformSubscriptionsPlansRoute
+  '/platform/subscriptions/subscriptions': typeof PlatformSubscriptionsSubscriptionsRoute
+  '/platform/support/announcements': typeof PlatformSupportAnnouncementsRoute
+  '/platform/support/supportSessions': typeof PlatformSupportSupportSessionsRoute
+  '/platform/support/tickets': typeof PlatformSupportTicketsRoute
+  '/platform/system/audit': typeof PlatformSystemAuditRoute
+  '/platform/system/team': typeof PlatformSystemTeamRoute
+  '/platform/tenants/organizations': typeof PlatformTenantsOrganizationsRoute
+  '/platform/tenants/suspended': typeof PlatformTenantsSuspendedRoute
+  '/platform/tenants/trials': typeof PlatformTenantsTrialsRoute
   '/management/$group/$module/$page': typeof ManagementGroupModulePageRoute
+  '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -199,9 +342,24 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/subscriptions/plans'
+    | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
+    | '/platform/system/audit'
+    | '/platform/system/team'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations/$organizationId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -219,9 +377,24 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/subscriptions/plans'
+    | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
+    | '/platform/system/audit'
+    | '/platform/system/team'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations/$organizationId'
   id:
     | '__root__'
     | '/'
@@ -239,9 +412,24 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/step-up'
     | '/auth/verify'
+    | '/management/help'
     | '/me/$module'
+    | '/me/help'
+    | '/platform/help'
     | '/platform/$module/$page'
+    | '/platform/overview/overview'
+    | '/platform/subscriptions/plans'
+    | '/platform/subscriptions/subscriptions'
+    | '/platform/support/announcements'
+    | '/platform/support/supportSessions'
+    | '/platform/support/tickets'
+    | '/platform/system/audit'
+    | '/platform/system/team'
+    | '/platform/tenants/organizations'
+    | '/platform/tenants/suspended'
+    | '/platform/tenants/trials'
     | '/management/$group/$module/$page'
+    | '/platform/tenants/organizations_/$organizationId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -369,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/management/help': {
+      id: '/management/help'
+      path: '/help'
+      fullPath: '/management/help'
+      preLoaderRoute: typeof ManagementHelpRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/me/$module': {
       id: '/me/$module'
       path: '/$module'
@@ -376,11 +571,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeModuleRouteImport
       parentRoute: typeof MeRoute
     }
+    '/me/help': {
+      id: '/me/help'
+      path: '/help'
+      fullPath: '/me/help'
+      preLoaderRoute: typeof MeHelpRouteImport
+      parentRoute: typeof MeRoute
+    }
+    '/platform/help': {
+      id: '/platform/help'
+      path: '/help'
+      fullPath: '/platform/help'
+      preLoaderRoute: typeof PlatformHelpRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/$module/$page': {
       id: '/platform/$module/$page'
       path: '/$module/$page'
       fullPath: '/platform/$module/$page'
       preLoaderRoute: typeof PlatformModulePageRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/overview/overview': {
+      id: '/platform/overview/overview'
+      path: '/overview/overview'
+      fullPath: '/platform/overview/overview'
+      preLoaderRoute: typeof PlatformOverviewOverviewRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/subscriptions/plans': {
+      id: '/platform/subscriptions/plans'
+      path: '/subscriptions/plans'
+      fullPath: '/platform/subscriptions/plans'
+      preLoaderRoute: typeof PlatformSubscriptionsPlansRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/subscriptions/subscriptions': {
+      id: '/platform/subscriptions/subscriptions'
+      path: '/subscriptions/subscriptions'
+      fullPath: '/platform/subscriptions/subscriptions'
+      preLoaderRoute: typeof PlatformSubscriptionsSubscriptionsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/support/announcements': {
+      id: '/platform/support/announcements'
+      path: '/support/announcements'
+      fullPath: '/platform/support/announcements'
+      preLoaderRoute: typeof PlatformSupportAnnouncementsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/support/supportSessions': {
+      id: '/platform/support/supportSessions'
+      path: '/support/supportSessions'
+      fullPath: '/platform/support/supportSessions'
+      preLoaderRoute: typeof PlatformSupportSupportSessionsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/support/tickets': {
+      id: '/platform/support/tickets'
+      path: '/support/tickets'
+      fullPath: '/platform/support/tickets'
+      preLoaderRoute: typeof PlatformSupportTicketsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/system/audit': {
+      id: '/platform/system/audit'
+      path: '/system/audit'
+      fullPath: '/platform/system/audit'
+      preLoaderRoute: typeof PlatformSystemAuditRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/system/team': {
+      id: '/platform/system/team'
+      path: '/system/team'
+      fullPath: '/platform/system/team'
+      preLoaderRoute: typeof PlatformSystemTeamRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/organizations': {
+      id: '/platform/tenants/organizations'
+      path: '/tenants/organizations'
+      fullPath: '/platform/tenants/organizations'
+      preLoaderRoute: typeof PlatformTenantsOrganizationsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/suspended': {
+      id: '/platform/tenants/suspended'
+      path: '/tenants/suspended'
+      fullPath: '/platform/tenants/suspended'
+      preLoaderRoute: typeof PlatformTenantsSuspendedRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/tenants/trials': {
+      id: '/platform/tenants/trials'
+      path: '/tenants/trials'
+      fullPath: '/platform/tenants/trials'
+      preLoaderRoute: typeof PlatformTenantsTrialsRouteImport
       parentRoute: typeof PlatformRoute
     }
     '/management/$group/$module/$page': {
@@ -390,14 +676,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementGroupModulePageRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/platform/tenants/organizations_/$organizationId': {
+      id: '/platform/tenants/organizations_/$organizationId'
+      path: '/tenants/organizations/$organizationId'
+      fullPath: '/platform/tenants/organizations/$organizationId'
+      preLoaderRoute: typeof PlatformTenantsOrganizationsOrganizationIdRouteImport
+      parentRoute: typeof PlatformRoute
+    }
   }
 }
 
 interface ManagementRouteChildren {
+  ManagementHelpRoute: typeof ManagementHelpRoute
   ManagementGroupModulePageRoute: typeof ManagementGroupModulePageRoute
 }
 
 const ManagementRouteChildren: ManagementRouteChildren = {
+  ManagementHelpRoute: ManagementHelpRoute,
   ManagementGroupModulePageRoute: ManagementGroupModulePageRoute,
 }
 
@@ -407,20 +702,50 @@ const ManagementRouteWithChildren = ManagementRoute._addFileChildren(
 
 interface MeRouteChildren {
   MeModuleRoute: typeof MeModuleRoute
+  MeHelpRoute: typeof MeHelpRoute
 }
 
 const MeRouteChildren: MeRouteChildren = {
   MeModuleRoute: MeModuleRoute,
+  MeHelpRoute: MeHelpRoute,
 }
 
 const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
 
 interface PlatformRouteChildren {
+  PlatformHelpRoute: typeof PlatformHelpRoute
   PlatformModulePageRoute: typeof PlatformModulePageRoute
+  PlatformOverviewOverviewRoute: typeof PlatformOverviewOverviewRoute
+  PlatformSubscriptionsPlansRoute: typeof PlatformSubscriptionsPlansRoute
+  PlatformSubscriptionsSubscriptionsRoute: typeof PlatformSubscriptionsSubscriptionsRoute
+  PlatformSupportAnnouncementsRoute: typeof PlatformSupportAnnouncementsRoute
+  PlatformSupportSupportSessionsRoute: typeof PlatformSupportSupportSessionsRoute
+  PlatformSupportTicketsRoute: typeof PlatformSupportTicketsRoute
+  PlatformSystemAuditRoute: typeof PlatformSystemAuditRoute
+  PlatformSystemTeamRoute: typeof PlatformSystemTeamRoute
+  PlatformTenantsOrganizationsRoute: typeof PlatformTenantsOrganizationsRoute
+  PlatformTenantsSuspendedRoute: typeof PlatformTenantsSuspendedRoute
+  PlatformTenantsTrialsRoute: typeof PlatformTenantsTrialsRoute
+  PlatformTenantsOrganizationsOrganizationIdRoute: typeof PlatformTenantsOrganizationsOrganizationIdRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformHelpRoute: PlatformHelpRoute,
   PlatformModulePageRoute: PlatformModulePageRoute,
+  PlatformOverviewOverviewRoute: PlatformOverviewOverviewRoute,
+  PlatformSubscriptionsPlansRoute: PlatformSubscriptionsPlansRoute,
+  PlatformSubscriptionsSubscriptionsRoute:
+    PlatformSubscriptionsSubscriptionsRoute,
+  PlatformSupportAnnouncementsRoute: PlatformSupportAnnouncementsRoute,
+  PlatformSupportSupportSessionsRoute: PlatformSupportSupportSessionsRoute,
+  PlatformSupportTicketsRoute: PlatformSupportTicketsRoute,
+  PlatformSystemAuditRoute: PlatformSystemAuditRoute,
+  PlatformSystemTeamRoute: PlatformSystemTeamRoute,
+  PlatformTenantsOrganizationsRoute: PlatformTenantsOrganizationsRoute,
+  PlatformTenantsSuspendedRoute: PlatformTenantsSuspendedRoute,
+  PlatformTenantsTrialsRoute: PlatformTenantsTrialsRoute,
+  PlatformTenantsOrganizationsOrganizationIdRoute:
+    PlatformTenantsOrganizationsOrganizationIdRoute,
 }
 
 const PlatformRouteWithChildren = PlatformRoute._addFileChildren(

@@ -25,6 +25,10 @@ export type Person = z.infer<typeof person>
 export const staffModule = z.enum(["program", "people", "sales", "centers"])
 export type StaffModule = z.infer<typeof staffModule>
 
+/** A platform role: the owner manages the team, the plans and the settings (ADR-003). */
+export const platformRole = z.enum(["platform_owner", "platform_manager"])
+export type PlatformRole = z.infer<typeof platformRole>
+
 const bindingBase = {
   id,
   personId: id,
@@ -37,7 +41,7 @@ export const binding = z.discriminatedUnion("scope", [
   z.object({
     ...bindingBase,
     scope: z.literal("platform"),
-    role: z.enum(["platform_owner", "platform_manager"]),
+    role: platformRole,
   }),
   z.object({
     ...bindingBase,
