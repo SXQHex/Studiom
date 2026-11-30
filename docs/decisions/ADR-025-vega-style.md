@@ -1,28 +1,19 @@
-# ADR-025: Bileşen stili Vega ve tasarım kaynağı
+# ADR-025: Bileşen stili
 
 ## Durum
 
-Kabul edildi. [ADR-018](ADR-018-tech-stack.md)'in kurulum komutundaki `rhea` stilinin yerine geçer.
-
-## Tarih
-
-2026-11-29
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Bileşenler `shadcn` `rhea` stiliyle kurulmuştu: 32 px yükseklik, hap biçimli düğmeler, kenarlıksız ve dolgulu giriş alanları. Ekranlar [referans çizimden](../reference/prototype-v2) belirgin biçimde ayrılıyordu. Referans çizim hazır bir stille yazılmamıştır, ama ölçüleri `vega` stiliyle örtüşür: 36 px yükseklik, 8 px köşe, kenarlıklı ve saydam giriş alanı.
+Hedef hazır bir stille yazılmamıştır; ölçüleri shadcn `vega` stiliyle örtüşür: 36 px yükseklik, 8 px köşe, kenarlıklı ve saydam giriş alanı.
 
 ## Karar
 
-- **Genel tasarım stili `vega`'dır** (depo sahibi). `components.json` dosyalarında `aria-vega` yazar; yeni bileşen ve bloklar bu stille eklenir.
-- **Referans çizim tasarım kaynağıdır.** Referans çizimden yalnız gerekli olan ya da iyileştirilmesi gereken şeyler değiştirilir. Referans çizimin HTML ve JavaScript'i taşınmaz; yerine gerçek shadcn blokları indirilip kullanılır (depo sahibi).
-- Yazı tipi, renk değişkenleri ve köşe temel ölçüsü (`--radius`) değişmez; referans çizimden gelirler.
-
-## Geçiş yöntemi
-
-Bileşenler resmî komutla (`shadcn add`) iki stilde ham olarak üretildi. Aradaki fark, depodaki uyarlanmış dosyalara üç yönlü birleştirmeyle uygulandı; böylece mantıksal yönler, kenar çubuğu, alan ve pencere uyarlamaları korundu. `login-02` ve `signup-02` bloklarının dosyaları iki stilde aynıdır.
+- **Bileşen stili `vega`'dır.** `components.json` dosyalarında `aria-vega` yazar; yeni bileşen ve bloklar bu stille eklenir.
+- **Görünüm hedeftir.** Yazı tipi, renk değişkenleri, `--radius`, boşluk, ölçü ve durum renkleri hedefin `tokens.css` ve `app.css` dosyalarındakiyle aynıdır. `vega` varsayılanı hedeften farklıysa hedef uygulanır.
+- Hedefin HTML ve JavaScript'i kopyalanmaz; sayfa shadcn bileşenleriyle yeniden yazılır ([ADR-030](ADR-030-target-fidelity.md)).
 
 ## Sonuçlar
 
-- Bütün görsel tabanlar yenilenir.
-- `rhea`'nın kenarlıksız alanları için yazılan yüksek kontrast kuralı kaldırıldı; `vega` alanları zaten kenarlıklıdır.
+- Stil değişikliği bütün görsel tabanları yeniler.

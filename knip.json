@@ -1,10 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": [
-    "docs/reference/prototype-v2/**",
-    ".agents/**",
-    "apps/web/src/app/types/**"
-  ],
+  "ignore": ["docs/target/html/**", ".agents/**", "apps/web/src/app/types/**"],
   "workspaces": {
     ".": {},
     "apps/web": {

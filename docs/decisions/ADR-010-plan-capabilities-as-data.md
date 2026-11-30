@@ -2,29 +2,19 @@
 
 ## Durum
 
-Kabul edildi
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Starter, Pro ve Business limitlerde ve özelliklerde ayrışıyor. Platform Sahibi bunları düzenleyebilmeli. Her modül plan kontrolünü kendi içine sabit yazarsa davranış tutarsızlaşır.
+Starter, Pro ve Business limit ve özelliklerde ayrışır. Plan kontrolü her modülde sabit yazılırsa davranış tutarsızlaşır.
 
 ## Karar
 
-- API'den (şimdilik MSW'den) okunan tek bir **yetenek kaydı** vardır: `domain/capabilities`. Kodda sadece iki şey sabittir ve ikisi de `packages/contracts` içinde tanımlıdır:
-  - özellik **adları**: `waitlist`, `freeze`, `payroll`, `events`, `advancedCrm`, `automation`, `emailNotifications`, `reminders`, `advancedReports`, `settlement`, `staffPermissions`, …
-  - limit **anahtarları**: `centers`, `rooms`, `disciplines`, `instructors`, `activeStudents`
-- Menüler, düğmeler ve limit diyalogları "bağlar × yetenekler"den türetilir. Plan dışı modüller gizlenir (ADR-002).
-- Platform › Abonelik › Planlar ve fiyatlar sayfasında şunlar düzenlenir:
-  - limitler. "Ticari kota yok" açık bir değerdir, asla 0 ya da sihirli bir büyük sayı değildir.
-  - aylık ve yıllık fiyatlar
-  - özellik anahtarları
-- Değişiklikler **sürümlüdür**. Yeni aboneliklere ve yenilemelere uygulanır, düzenleme ekranında etki önizlemesi gösterilir ("yenilemede N organizasyonu etkiler").
+- Tek bir **yetenek kaydı** vardır (`features/capabilities`). Kodda sabit olan yalnız `packages/contracts` içindeki özellik adları (`waitlist`, `freeze`, `payroll`, `events`, `advancedCrm`, `automation`, `emailNotifications`, `reminders`, `advancedReports`, `settlement`, `staffPermissions`, …) ve limit anahtarlarıdır (`centers`, `rooms`, `disciplines`, `instructors`, `activeStudents`).
+- Menü, düğme ve limit diyalogları "bağlar × yetenekler"den çıkar. Plan dışı modül gizlenir.
+- Plan verisi sürümlüdür; değişiklik yeni aboneliklere ve yenilemelere uygulanır. "Ticari kota yok" açık bir değerdir.
 
-### Varsayılan plan verisi (2026-11-28)
+### Plan verisi
 
 |                |   Starter |             Pro |                     Business |
 | -------------- | --------: | --------------: | ---------------------------: |
@@ -36,20 +26,13 @@ Starter, Pro ve Business limitlerde ve özelliklerde ayrışıyor. Platform Sahi
 | Aylık          |  3.000 TL |       10.000 TL |                    20.000 TL |
 | Yıllık         | 30.000 TL |      100.000 TL |                   200.000 TL |
 
-**Özellikler:**
+- **Pro ve Business:** bekleme listesi ve süreli yer teklifi; dondurma ve paket değişikliği; gelişmiş CRM (deneme teklifi, indirim, kampanya, segment, otomasyon); personel yetkileri, eğitmen anlaşması ve hakediş; etkinlikler; e-posta ve otomatik hatırlatmalar; gelişmiş raporlar.
+- **Starter:** elle aday takibi, temel açık takvim ve başvuru, uygulama içi bildirimler, temel raporlar.
+- **Yalnız Business:** birleşik raporlar, merkezler arası paket kullanımı ve hesaplaşma.
 
-- **Pro ve Business'ta eklenenler:**
-  - bekleme listesi ve süreli yer teklifi
-  - dondurma ve paket değişikliği
-  - gelişmiş CRM: deneme teklifi, indirim, kampanya, segment, otomasyon
-  - personel yetkileri, eğitmen anlaşması ve hakediş
-  - açık etkinlik akışları; atölye ve etkinlik yönetimi
-  - e-posta ve otomatik hatırlatmalar
-  - gelişmiş raporlar
-- **Starter'da olanlar:** elle aday takibi, temel açık takvim ve seans başvurusu, uygulama içi bildirimler, temel raporlar.
-- **Sadece Business'ta olanlar:** merkez bazında ve organizasyon genelinde birleşik raporlar, merkezler arası paket kullanımı ve hesaplaşma.
+Hedef sayfalarındaki plan sınırı metinleri (ör. "A / 250 aktif") bu veriden okunur.
 
 ## Sonuçlar
 
-- Starter mock organizasyonu, limit durumlarını çalıştırmak için 97/100 üyeyle kurulur.
-- Plan değişiklikleri mevcut satışları ya da dönem ortasındaki abonelikleri asla bozmaz.
+- Plan değişikliği mevcut satışları ve dönem ortasındaki abonelikleri bozmaz.
+- Plan düzenleme ekranı Platform kabuğundadır ve S1 kararına bağlıdır.

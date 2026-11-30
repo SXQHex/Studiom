@@ -1,101 +1,63 @@
-# Uygulama planı: Studiom frontend çizimi
+# Plan: Studiom frontend
 
-## Genel bakış
+## Hedef
 
-Studiom, dans, yoga ve pilates için çok kiracılı bir platform. Bu planın amacı, platformun frontend'ini herhangi bir backend işinden önce eksiksiz çizmek. Çizim, tutarlı mock veri üzerinde çalışan statik bir SPA olacak ve şunları kapsayacak:
+`docs/target/html/` altındaki hedef HTML'in frontend'ini Vite, React, TanStack Router ve TanStack Query ile birebir yazmak. Bir sayfa açıldığında, yan panel dışında, hedefteki sayfanın aynısı görünür ([ADR-030](../docs/decisions/ADR-030-target-fidelity.md)). Çizim tutarlı mock veriyle tamamen bitmeden backend işine geçilmez.
 
-- oturum açılmış üç kabuk (Platform, Yönetim, Ben) ve oturumsuz açık yüzey
-- kabul edilen menüler
-- her sayfanın dört durumu
-- uçtan uca tıklanabilir akışlar
-- tr ve en dil desteği
-- koyu, açık ve yüksek kontrast temalar
-- RTL hazırlığı
-- dört Playwright profili
+## Kurallar
 
-`docs/reference/prototype-v2/` altındaki referans çizim görsel ve içerik referansıdır (`docs/reference/prototype-map.md`). Şimdiye kadar çizilen ekranlar değiştirilmez. Bundan sonraki her geliştirmede önce referans çizimdeki karşılığına bakılır ve gerekli ya da daha iyi bir değişiklik olup olmadığı kontrol edilir. Sonra referans çizim, hazır bileşenlerimize ve veri yapımıza uygulanır.
+- Hedef nihaidir; çatışmada hedef kazanır.
+- Tek istisna yan paneldir ([ADR-001](../docs/decisions/ADR-001-shell-and-binding-model.md), [ADR-002](../docs/decisions/ADR-002-navigation-rules.md), [ADR-027](../docs/decisions/ADR-027-management-shell-phone.md)).
+- Sapma yalnız Erkin'in açık kararıyla olur. Karar bekleyenler [`proposals.md`](../docs/target/proposals.md) dosyasındadır.
+- Eksik ve geliştirme önerileri ayrı listede Erkin'e sunulur, uygulanmaz.
+- Hedefte olmayan sayfa çizilmeden önce Erkin'e sorulur.
+- shadcn ve react-aria bileşenleri hedefi üretmenin aracıdır.
+- oxlint, oxfmt, knip ve dependency-cruiser esnetilmez. TypeScript tam strict.
+- Testler `desktop-chromium`, `pixel-7`, `desktop-webkit` ve `iphone-15` profillerinde ayrı ayrı hazırlanır.
 
-## Onaylanan niyet
+## Kapsam
 
-- **Sonuç:** Tüm kabuklar ve kabul edilen menüler mock veri üzerinde uçtan uca çizilmiş ve test edilmiş olur. Referans çizim her ekranın çıkış noktasıdır.
-- **Kullanıcı:**
-  - platform, organizasyon ve merkez rolleri
-  - eğitmen ve asistan
-  - üye
-  - ziyaretçi
+- **İçinde:** hedefteki her sayfa, her sekme, diyalog, yan panel ve durum; kabuklar ve menüler; tr ve en; koyu, açık ve yüksek kontrast temalar; RTL hazırlığı; mock veri ve tıklanabilir akışlar.
+- **Dışında:** backend, gerçek API ve kimlik doğrulama, online ödeme, açık sayfa SEO ve SSR, tr ve en dışındaki diller.
 
-  Tek hesap, çok bağ.
+## "Bitti" tanımı
 
-- **Başarı:** aşağıdaki "bitti" tanımı.
-- **Kısıtlar:**
-  - Backend yok.
-  - Arayüz react-aria üzerinde shadcn.
-  - oxlint, oxfmt, knip ve dependency-cruiser esnetilmez.
-  - TypeScript tam strict, `any` yok.
-  - Kod İngilizce, md belgeleri Türkçe.
-- **Kapsam dışı:**
-  - gerçek API ve kimlik doğrulama
-  - online ödeme
-  - açık sayfa SEO ve SSR
-  - tr ve en dışındaki diller
-  - indirim eşiği onayı
+Bir sayfa şu koşulların hepsi sağlanınca biter:
 
-## Mimari kararlar
+1. Hedefin öğe listesindeki her satır "Var"dır (PR'daki var/yok tablosu).
+2. Metinler hedefle kelimesi kelimesine aynıdır.
+3. Boş, yükleniyor, hata ve gerektiğinde yetkisiz durumları hedefteki gibidir.
+4. Dört profilde ekran görüntüsü hedefle yan yana incelenmiştir.
+5. e2e, visual ve a11y dört profilde ayrı ayrı geçer ([ADR-009](../docs/decisions/ADR-009-testing-and-quality-gates.md)).
+6. Sayfa kapanış kontrolü ve WCAG 2.2 AA ([ADR-013](../docs/decisions/ADR-013-page-closing-check-wcag22.md)).
+7. `pnpm check` kural esnetmeden temizdir.
+8. Erkin PR'ı birleştirmiştir.
 
-Tüm kararlar ADR'lerde tutulur. Dizin [`docs/README.md`](../docs/README.md) içinde.
+Proje, [`page-map.md`](../docs/target/page-map.md) tablosundaki her sayfa bitince ve [`proposals.md`](../docs/target/proposals.md) dosyasında kararsız satır kalmayınca biter.
 
-## "Bitti" tanımı (proje geneli)
+## Fazlar
 
-- Kabul edilen menülerdeki her sayfa var ve dolu, boş, yükleniyor ve hata durumlarıyla çizilmiş. Gerektiği yerde yetkisiz ve plan dışı durumları da var.
-- Ana akışlar uçtan uca tıklanabilir. Mock değişiklikleri oturum boyunca kalır, sayfa yenilenince sıfırlanır.
-- Mock veri ADR-007'ye uyar.
-- i18n tr ve en ile çalışır.
-- Koyu, açık ve yüksek kontrast temalar çalışır. Tüm uygulama klavyeyle kullanılabilir. Uygulama RTL'e hazırdır.
-- e2e takımı elle tetiklenebilen tüm sayfa ve eylem senaryolarını dört profilde kapsar.
-- visual, a11y ve smoke takımları ADR-009'daki gibi geçer.
-- Her sayfa WCAG 2.2 AA'yı karşılar ve `modern-web-guidance` kapanış kontrolünden geçer (ADR-013).
-- oxlint, oxfmt, knip, dependency-cruiser, `tsc` strict, i18next-cli, RTL sınıf denetimi ve boyut bütçesi temizdir.
+Görevler ve kabul ölçütleri [`tasks/todo.md`](todo.md) içindedir.
 
-## Fazlar ve görev dizini
+| Faz                           | Hedef                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| 1. Temel                      | Depo, araçlar, CI, tokenlar, i18n, mock, bağlar, kabuklar. Tamamlandı.                 |
+| 2. Sapma kararları            | `proposals.md` satırları Erkin'e sunulur ve karara bağlanır.                           |
+| 3. Mevcut sayfaların denetimi | Çizilmiş her hedef sayfası var/yok tablosuyla denetlenir ve hedefe getirilir.          |
+| 4. Çizilmemiş sayfalar        | Hedefte olup uygulamada olmayan sayfalar çizilir.                                      |
+| 5. Akışlar ve tam matris      | Uçtan uca akışlar, dört profilde tam e2e, visual ve a11y; elle Safari ve iOS kontrolü. |
 
-Kabul ölçütleri ve doğrulamalarıyla ayrıntılı görevler `tasks/todo.md` içindedir.
+Faz 2 kararları Faz 3 ve 4'ü yönlendirir; karar beklenen bir sayfada hedef uygulanır ve sayfa kararla çelişen kısımda bekletilir.
 
-| Faz                               | Hedef                                                                                                                     | Görevler |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 1. Temel                          | Depo, araçlar ve CI kapıları; ui ve tokenlar; i18n; MSW ve seed; bağlar ve yetenekler; kabuk iskeletleri; giriş ve seçici | T01–T14  |
-| 2. Günlük çekirdek                | Yönetim › Merkez (Bugün, Program, Kişiler, Satış) ve Ben kabuğu                                                           | T15–T29  |
-| 3. Yönetim                        | Yönetim › Organizasyon; ekip ve yetkiler; açık sayfa ve aday akışı; istisnalar ve gözetim                                 | T30–T42  |
-| 4. Platform                       | Kiracılar, planlar ve fiyatlar, destek kipi, platform ekibi                                                               | T43–T48  |
-| 5. Ağır ve az kullanılan modüller | Mutabakat, otomasyon ve segment kurucusu, etkinlikler, platform faturaları ve iadeler; sürüm kontrolleri                  | T49–T55  |
+## Riskler
 
-Her faz bir kontrol noktasıyla biter. Kontrol noktasında tüm kapılar yeşil olmalı, fazın e2e ve visual takımları geçmeli ve sonraki faza başlamadan önce insan incelemesi yapılmalıdır.
-
-## Paralel çalışma
-
-- Faz 1 büyük ölçüde sıralıdır, çünkü T01–T05 diğer tüm işlerin önünü açar.
-- Faz 2–4'te sadece başka bir feature'ın `api` parçasını paylaşan modüller, o feature hazır olduktan sonra paralel yürüyebilir. Örneğin T17'den sonra Satış ve Kişiler.
-- Ortak varlık feature'ları (`features/*`), onları kullanan modüllerden önce bitmelidir.
-
-## Riskler ve önlemler
-
-| Risk                                                                                          | Etki   | Önlem                                                                                                                    |
-| --------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| react-aria + shadcn bileşen boşlukları (örneğin haftalık takvimde sürükleme ve boyutlandırma) | Yüksek | Takvim FullCalendar ile kurulur; sınırları ve erişilebilir yol [ADR-018](../docs/decisions/ADR-018-tech-stack.md)'dedir. |
-| `@msw/data` kullanımı düşük                                                                   | Orta   | T08'de doğrulandı ve kullanılıyor (2026-11-28). Sorun çıkarsa ADR-017'ye göre yeniden değerlendirilir.                   |
-| Üretilen rota ağacı ve i18n tipleriyle oxlint, knip ve dependency-cruiser sürtünmesi          | Orta   | Sadece üretilen dosyalar için istisna tanımlanır. Kurallar asla esnetilmez.                                              |
-| WebKit görsel yanlış alarmları                                                                | Orta   | Tabanlar sadece CI Docker'ında üretilir. Yazı tipleri kendi sunucumuzdan gelir. Animasyonlar kapatılır.                  |
-| Kapsam büyüklüğü (~80 sayfa × 4 durum)                                                        | Yüksek | Kabuklar arası ortak domain görünümleri kullanılır. Durumlar senaryo ile üretilir. Faz kontrol noktaları konur.          |
-| Çalışma anında düzenlenebilen plan verisinin kapı mantığını karmaşıklaştırması                | Orta   | Tek yetenek kaydı kullanılır ve her kapı ondan geçer. Her plan için e2e kapı testleri yazılır.                           |
+| Risk                                                    | Önlem                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Hazır bloğun varsayılanları hedefin yerine geçer        | Var/yok tablosu her PR'da; bloğun metni ve yerleşimi hedefle değiştirilir.      |
+| Takvimde FullCalendar ile hedef davranışı arasında fark | Farklar `proposals.md` S9 satırında; çözüm Erkin'in kararıyla.                  |
+| WebKit görsel yanlış alarmları                          | Tabanlar yalnız CI Docker'ında üretilir; yazı tipleri kendi sunucumuzdan gelir. |
+| Hedefte olmayan sayfaların soru sorulmadan çizilmesi    | `AGENTS.md` kuralı; PR şablonundaki "Hedefte olmayan şeyler" bölümü.            |
 
 ## Açık sorular
 
-- Şu an yok.
-
-## Kapanan sorular
-
-- 2026-11-29: Genel tasarım stili Vega'dır; referans çizim tasarım kaynağıdır ([ADR-025](../docs/decisions/ADR-025-vega-style.md)).
-- 2026-11-28: Önizleme ve yayın Cloudflare'de, adres `studiom.fethiyetango.com` (ADR-011).
-- 2026-11-28: Google ile giriş şimdi çizilecek (ADR-004).
-- 2026-11-28: Yeni parola kuralı, "Google ile kayıt ol"un hesap açması, e-posta doğrulama adımı, bağsız hesabın "Erişimin yok" ekranı ve giriş ekranlarının login/signup sayfalarından türetilmesi ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
-- 2026-11-28: Giriş formları tarayıcı doğrulamasıyla kalır; TanStack Form seans formunda (T19) eklenir ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
-- 2026-11-28: Referans çizim T01'de `docs/reference/prototype-v2/` altına taşınacak.
+[`proposals.md`](../docs/target/proposals.md) dosyasındaki karar bekleyen sapmalar.
