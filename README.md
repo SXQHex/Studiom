@@ -8,9 +8,9 @@
 > Bu depo ve içindeki her şey (kaynak kod, tasarımlar, belgeler, veriler ve varlıklar) mülkiyete tabidir ve gizlidir. Hiçbir lisans verilmemiştir. Hak sahibinin önceden yazılı izni olmadan, herhangi bir amaçla, tamamen ya da kısmen kopyalanamaz, çoğaltılamaz, değiştirilemez, dağıtılamaz, yayımlanamaz, alt lisanslanamaz, satılamaz ve kullanılamaz.
 > **Otomatik erişim yasaktır.** İçeriğin kazınması, taranması, dizine eklenmesi, aynalanması; yapay zekâ veya makine öğrenmesi modellerinin, ajanlarının ya da veri kümelerinin eğitiminde, ince ayarında, değerlendirilmesinde veya istemlerinde kullanılması açıkça yasaktır.
 
-Dans, yoga ve pilates organizasyonları için çok kiracılı yönetim platformunun frontend'i.
+Dans, yoga ve pilates organizasyonları için çok kiracılı yönetim platformunun frontend'i. Hedef `docs/target/html/` altındaki hedeftir; Vite, React, TanStack Router ve TanStack Query ile birebir yazılır.
 
-Belgeler için başlangıç noktası: [`docs/README.md`](docs/README.md).
+Çalışma kuralları: [`AGENTS.md`](AGENTS.md). Belge haritası: [`docs/README.md`](docs/README.md).
 
 ## Yayın
 
@@ -28,4 +28,4 @@ Panel ayarları (Workers & Pages → `studiom` → Settings → Builds):
 | Preview command (diğer dallar) | `pnpm run deploy:preview` |
 | Root directory                 | boş (depo kökü)           |
 
-Node ve pnpm sürümü `.nvmrc` ve `packageManager` alanından okunur. Elle üretim yayını yoktur: yayın sadece `main`'e birleştirmeyle olur ([ADR-016](docs/decisions/ADR-016-merge-and-release-gates.md)). Geri alma Cloudflare panelindeki sürüm geçmişinden yapılır.
+Node ve pnpm sürümü `.nvmrc` ve `packageManager` alanından okunur. Elle üretim yayını yoktur; yayın yalnız `main`'e birleştirmeyle olur ([ADR-016](docs/decisions/ADR-016-merge-and-release-gates.md)). Geri alma Cloudflare panelindeki sürüm geçmişinden yapılır.

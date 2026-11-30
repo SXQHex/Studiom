@@ -1,51 +1,22 @@
-# ADR-006: Kod mimarisi ve sınırlar
+# ADR-006: Paketler ve paket sınırları
 
 ## Durum
 
-`apps/web/src` düzeni [ADR-026](ADR-026-frontend-folder-structure.md) ile geçersiz. `packages/*` kararları geçerlidir.
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. `apps/web` içi [ADR-026](ADR-026-frontend-folder-structure.md)'dadır.
 
 ## Bağlam
 
-Aynı veri birden çok kabukta görünüyor. Merkez sayfaları ile organizasyon gözetimindeki salt okunur kopyaları buna örnek. Seans listesi de hem Yönetim'de, hem Ben'de, hem de açık sayfada kullanılıyor. Modüller bağımsız kalmalı. Ama testleri ve çevirileri modül başına bölmek bakımı zorlaştırıyor.
+Aynı veri birden çok kabukta görünür ve backend geldiğinde sözleşme değişmemelidir.
 
 ## Karar
 
-- **Katmanlar** (Feature-Sliced Design'ın sadeleştirilmiş hâli): `packages/*` → `apps/web/src/domain/<varlık>` → `apps/web/src/shells/<kabuk>/<modül>`.
-  - `packages/contracts`: **sözleşmenin tek kaynağı.** Varlıkların Zod şemaları ve türetilmiş tipleri, API uç noktası tanımları (yol, istek, yanıt), plan özellik adları ve limit anahtarları burada durur. React'e ve uygulamaya bağımlı değildir. Backend geldiğinde API sözleşmesi de buradan beslenir.
-  - `packages/ui`: shadcn + react-aria ilkel bileşenleri, tokenlar, durum bileşenleri (boş, hata, yükleniyor, yetkisiz, bulunamadı).
-  - `packages/mocks`: seed, depo ve MSW işleyicileri. Şemaları ve uç noktaları `packages/contracts`'tan alır, kendisi şema tanımlamaz.
-  - `domain/<varlık>`: people, sessions, bookings, packages, finance… Şemaları `packages/contracts`'tan alır, kendisi şema tanımlamaz. Her varlık şunları içerir: `queryOptions`, `readOnly` gibi kipleri olan ortak görünümler, ortak eylemler (yoklama, iptal) ve sadece arayüze ait form şemaları.
-  - `shells/`: `platform`, `management/{center,organization}`, `me/{home,program,requests,wallet,account}`, `public`. Bir modül sayfaları ve o modüle özgü formları ve akışları taşır.
-- **Modül klasöründe sadece kod bulunur.**
-  - Çeviriler merkezdedir: `apps/web/locales/{tr,en}/<kabuk>-<modül>.json`. Her modül bir i18next ad alanıdır.
-  - E2E testleri merkezdedir: `apps/web/e2e/<kabuk>/<modül>.spec.ts`.
-  - Mock veri `packages/mocks` içinde kalır.
-  - Dosya adları modül adlarını yansıtır.
-- Kodda tanımlayıcılar ve yollar **İngilizcedir**, örneğin `shells/management/center`, `merkez` değil. Markdown belgeleri Türkçedir.
-- **Kabuklar** Platform, Yönetim ve Ben'dir; koddaki adları `platform`, `management` ve `me`.
-- **Bir kayıt türünü anlatan modülün adı çoğuldur** (`organizations`, `centers`, `subscriptions`), tek kaydın sayfası tekildir.
-- **Sınırları CI'da dependency-cruiser zorlar:**
-  - domain ↛ shells
-  - bir kabuk ↛ başka bir kabuk (`management/center` ↔ `management/organization` dahil)
-  - modül ↛ kardeş modül
-  - döngü yok
-  - packages ↛ apps
-  - paketler arası yön: `contracts` hiçbir pakete bağımlı değildir; `mocks` → `contracts`; `ui` → `contracts` yasak (ui iş verisini bilmez)
-
-  Bu denetim oxlint, oxfmt ve knip ile aynı "esnetilmez" sınıftadır.
-
-## Değerlendirilen alternatifler
-
-- **Test ve çevirileri modülün yanında tutmak:** Bakım nedeniyle reddedildi. Çevirmen ve Playwright yapılandırması tek yerde çalışıyor.
-- **Sadece oxlint `no-restricted-imports`:** Katman ve kardeş modül kurallarını genel olarak ifade edemiyor.
-- **Her kabuk için ayrı workspace paketi:** Sadece paket düzeyinde çalışıyor ve ağır.
-- **`me/{user,instructor}` ayrımı:** Reddedildi, Ben kabuğunun sayfaları iki rolü birlikte taşıyor.
+- `packages/contracts`: sözleşmenin tek kaynağı. Zod şemaları ve onlardan çıkan tipler, işlem tanımları, plan özellik adları ve limit anahtarları. React'e ve uygulamaya bağımlı değildir.
+- `packages/ui`: shadcn + react-aria bileşenleri, tokenlar, durum bileşenleri.
+- `packages/mocks`: seed, depo ve MSW işleyicileri; şemaları `contracts`'tan alır.
+- **Sınırları dependency-cruiser zorlar:** packages ↛ apps; `contracts` hiçbir pakete bağlı değil; `mocks` → yalnız `contracts`; `ui` ↛ `contracts` ve `mocks`; döngü yok.
+- Bu denetim oxlint, oxfmt ve knip ile aynı sınıftadır: esnetilmez.
+- Kodda tanımlayıcılar ve yollar İngilizcedir; belgeler Türkçedir.
 
 ## Sonuçlar
 
-- Bir modülü kaldırmak üç yerde aynı adı silmek demektir: kod, locales ve e2e.
-- Domain görünümleri sayesinde tahminen 15-20 ekranlık çift iş önlenir.
+- Backend geldiğinde API sözleşmesi `contracts`'tan beslenir.
