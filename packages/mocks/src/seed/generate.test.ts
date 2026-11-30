@@ -21,6 +21,7 @@ const byId = <T extends { id: string }>(items: readonly T[]) =>
 describe.each(instants)("dataset around %s", (now) => {
   const data: Dataset = generateDataset({ now })
   const nowIso = now.toISOString()
+  const awaitingIso = new Date(now.getTime() - 3 * 60 * 60_000).toISOString()
   const centers = byId(data.centers)
   const sessions = byId(data.sessions)
   const templates = byId(data.packageTemplates)
@@ -145,7 +146,8 @@ describe.each(instants)("dataset around %s", (now) => {
         expect(session.endsAt <= nowIso).toBe(true)
         expect(b.attendanceTakenBy).not.toBeNull()
       }
-      if (b.status === "booked") expect(session.endsAt > nowIso).toBe(true)
+      // A session that ended in the last three hours still waits for its attendance.
+      if (b.status === "booked") expect(session.endsAt > awaitingIso).toBe(true)
     }
   })
 
