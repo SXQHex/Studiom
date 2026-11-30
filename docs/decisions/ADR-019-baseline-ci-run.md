@@ -1,26 +1,21 @@
-# ADR-019: Görsel taban commit'inden sonra tek CI koşusu
+# ADR-019: Taban commit'inden sonra CI koşusu
 
 ## Durum
 
-Kabul edildi. [ADR-014](ADR-014-visual-baseline-approval.md)'ün "İş akışı CI'ı kendisi tetikler" maddesinin yerine geçer.
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Taban görüntülerini iş akışı token'ıyla commit eder. GitHub o commit'in PR koşusunu "onay bekliyor" durumunda bırakır. İş akışının elle tetiklediği ikinci koşu dal kuralındaki `CI Gate` denetimine sayılmadı ([#12](https://github.com/SXQHex/Studiom/pull/12), 2026-11-28). Aynı görüntüler için iki kez onay gerekti.
+Tabanları iş akışı token'ıyla commit eder. GitHub o commit'in PR koşusunu "onay bekliyor" durumunda bırakır; iş akışının kendi tetiklediği koşu `CI Gate`'e sayılmaz.
 
 ## Karar
 
-İş akışı CI tetiklemez. Taban commit'inden sonra depo sahibi PR sayfasında **Approve and run workflows** düğmesine basar. Görsel onayın nasıl verildiği [ADR-020](ADR-020-merge-is-visual-approval.md)'dedir.
+İş akışı CI tetiklemez. Taban commit'inden sonra depo sahibi PR sayfasında **Approve and run workflows** düğmesine basar.
 
-## Değerlendirilen alternatifler
+## Değerlendirilen seçenekler
 
-- **GitHub App ya da kişisel erişim anahtarıyla push:** PR koşusu kendiliğinden başlar ve tıklama kalkar. Depoda gizli anahtar tutmayı gerektirir; istenirse yeni bir ADR ile yapılır.
+- **GitHub App ya da kişisel erişim anahtarıyla push:** depoda gizli anahtar ister; istenirse ayrı karar olur.
 
 ## Sonuçlar
 
-- Görsel değiştiren PR'da tek CI koşusu vardır.
-- İş akışının `actions: write` yetkisi kalktı.
+- Görsel değiştiren PR'da tek CI koşusu vardır. İş akışında `actions: write` yetkisi yoktur.

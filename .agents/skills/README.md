@@ -1,10 +1,15 @@
 # Studiom ajan becerileri
 
-Bu klasör, Studiom'da kullanılan ajan becerilerinin tek kaynağıdır. 37 becerilik kişisel koleksiyondan sadece bu projede kullanılan ve birbirinin muadili olmayan 14 tanesi tutuldu (karar 2026-11-28). Çıkarılan 23 beceri silinmedi, `~/.agents-archive/studiom-skills/` altında duruyor ve gerekirse geri getirilebilir.
+Bu klasör Studiom'da kullanılan ajan becerilerinin tek kaynağıdır: birbirinin muadili olmayan 14 beceri. Çıkarılan beceriler `~/.agents-archive/studiom-skills/` altındadır.
 
 ## Öncelik
 
-Beceriler genel çalışma rehberidir. Kullanıcının açık kararları, ADR'ler (`docs/decisions/`) ve plan (`tasks/plan.md`) her zaman önce gelir. Bir becerinin genel önerisi kalite kapılarını esnetme yetkisi vermez: `any` yok, oxlint, oxfmt, knip ve dependency-cruiser kuralları aynen kalır.
+1. Erkin'in açık kararları.
+2. [ADR-030](../../docs/decisions/ADR-030-target-fidelity.md): hedef birebir uygulanır, tek istisna yan paneldir.
+3. [`AGENTS.md`](../../AGENTS.md), diğer ADR'ler ve [`tasks/plan.md`](../../tasks/plan.md).
+4. Beceriler.
+
+Beceriler genel çalışma rehberidir. Bir becerinin önerisi hedeften sapma, kalite kapısını esnetme ya da hedefte olmayan sayfa ekleme gerekçesi değildir. `frontend-ui-engineering` ve `shadcn` becerilerinin tasarım önerileri hedefin yerine geçmez; yalnız hedefi üretme yöntemi olarak kullanılır.
 
 ## Tutulan beceriler
 
@@ -31,13 +36,14 @@ Araç seçimi [ADR-015](../../docs/decisions/ADR-015-workflow-security-tooling.m
 
 Kod incelemesi, sadeleştirme ve güvenlik incelemesi için Claude'un yerleşik `/code-review`, `/simplify` ve `/security-review` komutları kullanılır. Cloudflare becerileri `cloudflare@cloudflare` eklentisinden gelir.
 
-## Sayfa kapanış kontrolü (mwg + WCAG 2.2 AA)
+## Sayfa kapanış kontrolü
 
-Bir sayfa "bitti" denmeden önce `modern-web-guidance` ile son kontrolden geçer. Bu kontrol aynı zamanda WCAG 2.2 AA denetimidir (ADR-013).
+Bir sayfa bitmeden önce iki kontrolden geçer ([ADR-013](../../docs/decisions/ADR-013-page-closing-check-wcag22.md)):
 
-- **Ne zaman:** Sayfa yazıldıktan sonra, PR açılmadan önce. Sayfa yazılırken önce react-aria ve shadcn kullanılır. mwg bunların yerine geçmez, onları denetler.
-- **Ne kontrol edilir:** Sayfanın kullandığı her platform özelliği için mwg araması yapılır: dialog/popover, form ve doğrulama, tablo, koyu tema, RTL ve mantıksal CSS, tarih ve saat dilimi, Core Web Vitals. Bulgular sayfaya uygulanır ya da gerekçesiyle PR'a yazılır.
-- **Kanıt:** PR açıklamasında sayfa başına "mwg kontrolü" bölümü bulunur: aranan konular, uygulanan bulgular, kalan uyarılar.
+1. **Hedef denetimi:** hedefin öğe listesi çıkarılır ve PR'da var/yok tablosu olarak verilir. Dört profilde hedef ve uygulama ekran görüntüleri yan yana konur. Her satır "Var" olmalıdır.
+2. **mwg ve WCAG 2.2 AA:** sayfanın kullandığı her platform özelliği için `modern-web-guidance` araması yapılır: dialog/popover, form ve doğrulama, tablo, koyu tema, RTL ve mantıksal CSS, tarih ve saat dilimi, Core Web Vitals. Bulgu hedefle çelişmiyorsa uygulanır; çelişiyorsa [`proposals.md`](../../docs/target/proposals.md) dosyasına öneri olarak yazılır.
+
+**Kanıt:** PR açıklamasında var/yok tablosu ve sayfa başına "mwg kontrolü" bölümü bulunur.
 
 ## Kaynak ve lisanslar
 

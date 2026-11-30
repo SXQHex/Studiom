@@ -2,23 +2,19 @@
 
 ## Durum
 
-Kabul edildi. [ADR-002](ADR-002-navigation-rules.md)'nin telefon kuralının (modüller alt çubukta, sayfalar üstte yatay listede) Yönetim kabuğu için yerine geçer.
-
-## Tarih
-
-2026-11-29
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Yan panelin parçasıdır; ADR-030'un istisnasına girer.
 
 ## Bağlam
 
-Yönetim kabuğunda sekiz modül ve kırktan fazla sayfa vardır. Telefondaki alt çubuk ve sayfa satırı bu kabukta işi zorlaştırdı (depo sahibi).
+Yönetim kabuğunda sekiz modül ve kırktan fazla sayfa vardır; telefondaki alt çubuk ve sayfa satırı işi zorlaştırdı (Erkin).
 
 ## Karar
 
 - **Yönetim kabuğunda telefon görünümü, daraltılmış masaüstü görünümüdür.** Alt çubuk, sayfa satırı ve telefona özel düğme yoktur.
-- Kenar çubuğu dar ekranda gizlidir ve üst banttaki düğmeyle açılır; bu, shadcn `sidebar` bileşeninin kendi davranışıdır. Tek ek davranış: açılan menü sayfa seçilince kendiliğinden kapanır (depo sahibi).
-- Platform ve Ben kabukları telefonda ADR-002'deki gibi kalır.
+- Yan panel dar ekranda gizlidir ve üst banttaki düğmeyle açılır (shadcn `sidebar` davranışı). Sayfa seçilince menü kapanır.
+- Merkez seçimi ve "Kullanıcı değiştir" masaüstündeki yerlerindedir: menünün başı ve sol alt köşe.
+- Sayfa gövdesi telefonda hedefin dar ekran görünümüdür (`app.css` kırılım noktaları).
 
 ## Sonuçlar
 
-- Birden çok sayfalı modül seçilince menü açık kalır, sayfa seçilince kapanır. Tek sayfalı modül menüyü hemen kapatır.
-- Merkez seçimi ve "Kullanıcı değiştir" masaüstündeki yerlerindedir: menünün başında ve sol alt köşesinde.
+- Platform ve Ben kabukları telefonda [ADR-002](ADR-002-navigation-rules.md)'deki gibidir.
