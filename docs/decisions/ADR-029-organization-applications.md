@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. Referansta başvurular `merkezler` sayfasının "Başvurular" sekmesidir; ayrı menü sayfası olması [proposals](../reference/proposals.md) S3 satırındadır.
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Hedefte başvurular `merkezler` sayfasının "Başvurular" sekmesidir; ayrı menü sayfası olması [proposals](../target/proposals.md) S3 satırındadır.
 
 ## Bağlam
 
@@ -10,7 +10,7 @@ Açık sayfadan gelen başvuru önce organizasyona düşer, çünkü ziyaretçi 
 
 ## Karar
 
-- Ekran referanstaki `merkezler` › "Başvurular" sekmesidir: içeriği, sütunları ve eylemleri oradan alınır.
+- Ekran hedefteki `merkezler` › "Başvurular" sekmesidir: içeriği, sütunları ve eylemleri oradan alınır.
 - Sahip ve organizasyon yöneticisi görür; plan kapısı yoktur.
 - **Durumlar:** yeni, yönlendirildi, kapatıldı. Ziyaretçi seans seçtiyse başvuru o seansın merkezine otomatik yönlendirilmiş gelir.
 - **Yönlendirme** etkin bir merkeze yapılır. **Kapatma** gerekçe ister.

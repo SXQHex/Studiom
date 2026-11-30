@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. Onay [ADR-020](ADR-020-merge-is-visual-approval.md)'dedir.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Onay [ADR-020](ADR-020-merge-is-visual-approval.md)'dedir.
 
 ## Bağlam
 

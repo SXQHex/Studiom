@@ -5,9 +5,9 @@ Bu dosya depodaki belgelerin tek girişidir. Her bilgi tek bir yerde durur; diğ
 ## Önce okunacaklar
 
 1. [`AGENTS.md`](../AGENTS.md): çalışma kuralları.
-2. [ADR-030](decisions/ADR-030-reference-fidelity.md): referans birebir uygulanır.
-3. [`reference/page-map.md`](reference/page-map.md): her referans sayfasının adresi.
-4. [`reference/proposals.md`](reference/proposals.md): karar bekleyen sapmalar ve öneriler.
+2. [ADR-030](decisions/ADR-030-target-fidelity.md): hedef birebir uygulanır.
+3. [`target/page-map.md`](target/page-map.md): her hedef sayfasının adresi.
+4. [`target/proposals.md`](target/proposals.md): karar bekleyen sapmalar ve öneriler.
 
 ## Hangi bilgi nerede
 
@@ -19,9 +19,9 @@ Bu dosya depodaki belgelerin tek girişidir. Her bilgi tek bir yerde durur; diğ
 | Görevler ve kabul ölçütleri             | [`tasks/todo.md`](../tasks/todo.md)                                       |
 | Kararlar                                | [`docs/decisions/`](decisions/) (ADR)                                     |
 | Terimler                                | [`glossary.md`](glossary.md)                                              |
-| Referansın kendisi                      | `docs/reference/html/` (salt okunur)                                      |
-| Referans sayfası → adres                | [`reference/page-map.md`](reference/page-map.md)                          |
-| Sapmalar ve öneriler                    | [`reference/proposals.md`](reference/proposals.md)                        |
+| Hedefin kendisi                         | `docs/target/html/` (salt okunur)                                         |
+| Hedef sayfası → adres                   | [`target/page-map.md`](target/page-map.md)                                |
+| Sapmalar ve öneriler                    | [`target/proposals.md`](target/proposals.md)                              |
 | PR açıklaması                           | [`.github/pull_request_template.md`](../.github/pull_request_template.md) |
 | Ajan becerileri, sayfa kapanış kontrolü | [`.agents/skills/README.md`](../.agents/skills/README.md)                 |
 
@@ -58,7 +58,7 @@ Bu dosya depodaki belgelerin tek girişidir. Her bilgi tek bir yerde durur; diğ
 | [027](decisions/ADR-027-management-shell-phone.md)         | Yönetim kabuğunun telefon görünümü       |
 | [028](decisions/ADR-028-invitation-acceptance.md)          | Davet kabulü                             |
 | [029](decisions/ADR-029-organization-applications.md)      | Organizasyon başvuruları                 |
-| [030](decisions/ADR-030-reference-fidelity.md)             | Referans birebir uygulanır               |
+| [030](decisions/ADR-030-target-fidelity.md)                | Hedef birebir uygulanır                  |
 
 ## Belge kuralları
 
@@ -68,4 +68,4 @@ Bu dosya depodaki belgelerin tek girişidir. Her bilgi tek bir yerde durur; diğ
 4. **ADR güncel kararı yazar.** Karar değişince ADR yeniden yazılır, değişiklik tarihi ve Erkin'in kararı "Durum" bölümüne eklenir. Eski metin git geçmişinde kalır.
 5. **`tasks/todo.md` yalnız açık işleri taşır.** Biten görev tek satıra iner: görev, tarih, PR.
 6. **Dil:** Belgeler Türkçedir. Kod, tanımlayıcılar ve yollar İngilizcedir.
-7. **Referans terimi:** `docs/reference/html/` için yalnız "referans" yazılır; başka ad kullanılmaz.
+7. **Hedef terimi:** `docs/target/html/` için yalnız "hedef" yazılır; başka ad kullanılmaz.

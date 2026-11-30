@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. Yan panelin parçasıdır; ADR-030'un istisnasına girer.
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Yan panelin parçasıdır; ADR-030'un istisnasına girer.
 
 ## Bağlam
 
@@ -13,7 +13,7 @@ Yönetim kabuğunda sekiz modül ve kırktan fazla sayfa vardır; telefondaki al
 - **Yönetim kabuğunda telefon görünümü, daraltılmış masaüstü görünümüdür.** Alt çubuk, sayfa satırı ve telefona özel düğme yoktur.
 - Yan panel dar ekranda gizlidir ve üst banttaki düğmeyle açılır (shadcn `sidebar` davranışı). Sayfa seçilince menü kapanır.
 - Merkez seçimi ve "Kullanıcı değiştir" masaüstündeki yerlerindedir: menünün başı ve sol alt köşe.
-- Sayfa gövdesi telefonda referansın dar ekran görünümüdür (`app.css` kırılım noktaları).
+- Sayfa gövdesi telefonda hedefin dar ekran görünümüdür (`app.css` kırılım noktaları).
 
 ## Sonuçlar
 

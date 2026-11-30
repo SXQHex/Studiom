@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
@@ -54,7 +54,7 @@ Ağ katmanı MSW, depo `@msw/data`, veri üretimi tohumlu Faker'dır ([ADR-007](
 
 ## Bilinen sınırlar
 
-- **Takvim:** referanstaki takvim davranışı hedeftir. FullCalendar sürükleme, boyutlandırma, sürükleyerek oluşturma, `Europe/Berlin` dilimi ve Türkçe yerel ayarı karşılar. Referanstaki Shift+ok ile taşıma FullCalendar'da yoktur ([açık talep](https://github.com/fullcalendar/fullcalendar/issues/2535)); çözüm [proposals](../reference/proposals.md) S9 satırında Erkin'in kararını bekler.
+- **Takvim:** hedefteki takvim davranışı hedeftir. FullCalendar sürükleme, boyutlandırma, sürükleyerek oluşturma, `Europe/Berlin` dilimi ve Türkçe yerel ayarı karşılar. Hedefteki Shift+ok ile taşıma FullCalendar'da yoktur ([açık talep](https://github.com/fullcalendar/fullcalendar/issues/2535)); çözüm [proposals](../target/proposals.md) S9 satırında Erkin'in kararını bekler.
 - FullCalendar'ın shadcn kaydı React Aria tabanıyla uyumsuz çıktı; kendi teması tokenlara bağlanır (`apps/web/src/app/calendar.css`).
 - Ek durum kütüphanesi (Redux, Zustand) yoktur; sunucu durumu Query'de, adres durumu Router'dadır.
 

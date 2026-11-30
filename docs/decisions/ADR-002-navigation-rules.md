@@ -2,16 +2,16 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. ADR-030'un tek istisnasıdır: bu ADR yalnız yan paneli ve menüyü belirler, sayfa gövdesini belirlemez.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. ADR-030'un tek istisnasıdır: bu ADR yalnız yan paneli ve menüyü belirler, sayfa gövdesini belirlemez.
 
 ## Bağlam
 
-Referansın yan paneli tek bir yönetici menüsüdür. Erkin yan paneli kabuk, modül ve sayfa düzenine göre kurmaya karar verdi. Sayfanın kendisi referanstır.
+Hedefin yan paneli tek bir yönetici menüsüdür. Erkin yan paneli kabuk, modül ve sayfa düzenine göre kurmaya karar verdi. Sayfanın kendisi hedeftir.
 
 ## Karar
 
 1. **Modül = yetki birimi.** Modülü gören bütün sayfalarını görür. İçerideki kısıtlar eylem (düğme) düzeyindedir.
-2. **Menü öğesi bir adrestir.** Menü bir referans sayfasını açar. Referans sayfası sekmeleriyle birlikte tek adrestir. Bir referans sayfasını birden çok menü öğesine bölmek ya da birkaç sayfayı tek öğede birleştirmek sapmadır ([proposals](../reference/proposals.md) S3, S4, S5).
+2. **Menü öğesi bir adrestir.** Menü bir hedef sayfasını açar. Hedef sayfası sekmeleriyle birlikte tek adrestir. Bir hedef sayfasını birden çok menü öğesine bölmek ya da birkaç sayfayı tek öğede birleştirmek sapmadır ([proposals](../target/proposals.md) S3, S4, S5).
 3. **Alt menü tek seviyedir.**
 4. **Organizasyon sayfalarında merkez bir süzgeçtir** (`?center=`). Önbellek anahtarı `org + sayfa + merkez`.
 5. **Plan dışı modüller gizlenir**, kilitli gösterilmez.
@@ -19,7 +19,7 @@ Referansın yan paneli tek bir yönetici menüsüdür. Erkin yan paneli kabuk, m
 
 ### Menüler
 
-Erkin'in kabul ettiği menüler aşağıdadır. Her öğenin açtığı referans sayfası [page-map](../reference/page-map.md)'tedir.
+Erkin'in kabul ettiği menüler aşağıdadır. Her öğenin açtığı hedef sayfası [page-map](../target/page-map.md)'tedir.
 
 - **Yönetim › Merkez grubu:**
   - Bugün
@@ -34,9 +34,9 @@ Erkin'in kabul ettiği menüler aşağıdadır. Her öğenin açtığı referans
 - **Ben:** Ana sayfa, Program (Benimkiler / Verdiklerim / Tümü), Talepler (yalnız eğitmen), Cüzdan, Hesabım
 - **Platform:** Genel bakış; Kiracılar (Organizasyonlar, Denemeler, Askıdakiler); Abonelik (Planlar ve fiyatlar, Abonelikler, Faturalar ve iadeler); Destek (Talepler, Destek oturumları kaydı, Duyurular); Sistem (Platform ekibi, Platform denetim kaydı, Ayarlar)
 
-Bir menü öğesinin açtığı sayfa referansta yoksa ya da bir referans sayfasının yalnız bir kısmını gösteriyorsa bu fark [proposals](../reference/proposals.md) S1–S5 satırlarındadır. Karar gelene kadar menü değişmez; öğenin açtığı sayfa gövdesi referanstır.
+Bir menü öğesinin açtığı sayfa hedefte yoksa ya da bir hedef sayfasının yalnız bir kısmını gösteriyorsa bu fark [proposals](../target/proposals.md) S1–S5 satırlarındadır. Karar gelene kadar menü değişmez; öğenin açtığı sayfa gövdesi hedeftir.
 
 ## Sonuçlar
 
-- Menü ile [page-map](../reference/page-map.md) aynı adresleri taşır.
-- Menünün bir öğesi referansta yoksa öğe S2 satırına yazılır.
+- Menü ile [page-map](../target/page-map.md) aynı adresleri taşır.
+- Menünün bir öğesi hedefte yoksa öğe S2 satırına yazılır.

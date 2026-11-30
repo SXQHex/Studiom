@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignore": [
-    "docs/reference/html/**",
+    "docs/target/html/**",
     ".agents/**",
     "apps/web/src/app/types/**"
   ],

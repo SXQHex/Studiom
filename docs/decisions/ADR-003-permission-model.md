@@ -2,11 +2,11 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Roller platform, organizasyon ve merkez kapsamlarındadır. Üye organizasyonun müşterisidir. Organizasyon, toplamlarda kaybolabilecek kayırmaları görebilmelidir. Yetkiler arayüzde düğme ve menü görünürlüğünü belirler; referanstaki düğme ve öğeler yetkisi olan kullanıcıya birebir görünür.
+Roller platform, organizasyon ve merkez kapsamlarındadır. Üye organizasyonun müşterisidir. Organizasyon, toplamlarda kaybolabilecek kayırmaları görebilmelidir. Yetkiler arayüzde düğme ve menü görünürlüğünü belirler; hedefteki düğme ve öğeler yetkisi olan kullanıcıya birebir görünür.
 
 ## Karar
 
@@ -33,7 +33,7 @@ Roller platform, organizasyon ve merkez kapsamlarındadır. Üye organizasyonun 
 - **Asistan:** yalnız atandığı seansları görür; katılımcıları görür, yoklama alır, not yazar. Seansı iptal edemez, taşıyamaz, kapasite değiştiremez. Hakediş yalnız ücret tanımlıysa görünür.
 - Yoklama alanı kaydeder ("X aldı").
 
-Referanstaki `ayarlar` sayfasının "İzinler" sekmesi bu modelin arayüzüdür; sekmenin içeriği referanstadır, kapsam farkı [proposals](../reference/proposals.md) S3 satırındadır.
+Hedefteki `ayarlar` sayfasının "İzinler" sekmesi bu modelin arayüzüdür; sekmenin içeriği hedeftedir, kapsam farkı [proposals](../target/proposals.md) S3 satırındadır.
 
 ## Sonuçlar
 

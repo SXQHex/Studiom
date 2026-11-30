@@ -1,13 +1,13 @@
 # Görevler
 
-Bu dosya yalnız açık işleri taşır ([`docs/README.md`](../docs/README.md), kural 5). Her çizim görevi [`AGENTS.md`](../AGENTS.md) bölüm 3'teki adımlarla yapılır ve [ADR-030](../docs/decisions/ADR-030-reference-fidelity.md)'a uyar.
+Bu dosya yalnız açık işleri taşır ([`docs/README.md`](../docs/README.md), kural 5). Her çizim görevi [`AGENTS.md`](../AGENTS.md) bölüm 3'teki adımlarla yapılır ve [ADR-030](../docs/decisions/ADR-030-target-fidelity.md)'a uyar.
 
 **Her görevin doğrulaması:**
 
 - `pnpm check`: oxlint + oxfmt --check + knip + dependency-cruiser + `tsc --noEmit` + i18next-cli; kural esnetilmez.
 - `pnpm test` ve `pnpm build`.
 - e2e dört profilde ayrı ayrı: `--project=desktop-chromium`, `--project=pixel-7`, `--project=desktop-webkit`, `--project=iphone-15`.
-- PR açıklamasında var/yok tablosu ve dört profilde referans–uygulama ekran görüntüleri.
+- PR açıklamasında var/yok tablosu ve dört profilde hedef–uygulama ekran görüntüleri.
 
 ## Faz 1: Temel
 
@@ -17,7 +17,7 @@ Tamamlandı (2026-11-29): monorepo, strict TypeScript, lint ve format kapıları
 
 ### R01: `proposals.md` satırlarını Erkin'e sun
 
-- [ ] S1–S12 her biri için Erkin'e referans, mevcut durum ve sonucu gösteren tek bir soru sorulur.
+- [ ] S1–S12 her biri için Erkin'e hedef, mevcut durum ve sonucu gösteren tek bir soru sorulur.
 - [ ] Karar tarihiyle `proposals.md` ve ilgili ADR'ye yazılır.
 - [ ] Reddedilen sapmanın kodu Faz 3 görevine eklenir.
 
@@ -28,9 +28,9 @@ Tamamlandı (2026-11-29): monorepo, strict TypeScript, lint ve format kapıları
 
 ## Faz 3: Mevcut sayfaların denetimi
 
-Her görev: referans öğe listesi çıkarılır, mevcut sayfa satır satır karşılaştırılır, "Yok" satırları referansa göre düzeltilir. Karar bekleyen satır `proposals.md`'ye bağlanır.
+Her görev: hedef öğe listesi çıkarılır, mevcut sayfa satır satır karşılaştırılır, "Yok" satırları hedefe göre düzeltilir. Karar bekleyen satır `proposals.md`'ye bağlanır.
 
-| Görev | Referans                                                                                                               | Adres                                            |
+| Görev | Hedef                                                                                                                  | Adres                                            |
 | ----- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | R10   | `genel-bakis`                                                                                                          | `/management/center/today/today`                 |
 | R11   | `program`                                                                                                              | `/management/center/program/calendar`            |
@@ -55,7 +55,7 @@ Her görev: referans öğe listesi çıkarılır, mevcut sayfa satır satır kar
 
 Her görev: öğe listesi, sayfa, dört profil e2e ve visual. Adresler `page-map.md`'dedir; adresi olmayanın adresi görev başında ADR-026 adlandırmasıyla verilir.
 
-| Görev | Referans                                                                         |
+| Görev | Hedef                                                                            |
 | ----- | -------------------------------------------------------------------------------- |
 | R30   | `etkinlikler`, `etkinlik`                                                        |
 | R31   | `uye-hesaplar` (S4 kararından sonra)                                             |

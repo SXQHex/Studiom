@@ -2,11 +2,11 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. Referanstaki `a-davet` ve `a-davet-bitti` ekranlarından farklıdır; fark [proposals](../reference/proposals.md) S7 satırında Erkin'in kararını bekler. Karar gelene kadar bu ADR kodun bugünkü davranışını anlatır.
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Hedefteki `a-davet` ve `a-davet-bitti` ekranlarından farklıdır; fark [proposals](../target/proposals.md) S7 satırında Erkin'in kararını bekler. Karar gelene kadar bu ADR kodun bugünkü davranışını anlatır.
 
 ## Bağlam
 
-Davet bağlantısını açan ekran, adresin hesabı olup olmadığını, davetin kime gittiğini ya da süresini bağlantıyı bulan herkese açabilir. Referans ise stüdyo adını, rolü ve adresi gösterir ve parolayla kabul eder.
+Davet bağlantısını açan ekran, adresin hesabı olup olmadığını, davetin kime gittiğini ya da süresini bağlantıyı bulan herkese açabilir. Hedef ise stüdyo adını, rolü ve adresi gösterir ve parolayla kabul eder.
 
 ## Karar
 
@@ -20,4 +20,4 @@ Davet bağlantısını açan ekran, adresin hesabı olup olmadığını, davetin
 
 ## Sonuçlar
 
-- S7 kararı referans yönünde çıkarsa ekran ve `auth_invitation_accept_v1` işlemi referanstaki forma göre yeniden yazılır.
+- S7 kararı hedef yönünde çıkarsa ekran ve `auth_invitation_accept_v1` işlemi hedefteki forma göre yeniden yazılır.

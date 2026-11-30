@@ -5,11 +5,11 @@ Bu klasör Studiom'da kullanılan ajan becerilerinin tek kaynağıdır: birbirin
 ## Öncelik
 
 1. Erkin'in açık kararları.
-2. [ADR-030](../../docs/decisions/ADR-030-reference-fidelity.md): referans birebir uygulanır, tek istisna yan paneldir.
+2. [ADR-030](../../docs/decisions/ADR-030-target-fidelity.md): hedef birebir uygulanır, tek istisna yan paneldir.
 3. [`AGENTS.md`](../../AGENTS.md), diğer ADR'ler ve [`tasks/plan.md`](../../tasks/plan.md).
 4. Beceriler.
 
-Beceriler genel çalışma rehberidir. Bir becerinin önerisi referanstan sapma, kalite kapısını esnetme ya da referansta olmayan sayfa ekleme gerekçesi değildir. `frontend-ui-engineering` ve `shadcn` becerilerinin tasarım önerileri referansın yerine geçmez; yalnız referansı üretme yöntemi olarak kullanılır.
+Beceriler genel çalışma rehberidir. Bir becerinin önerisi hedeften sapma, kalite kapısını esnetme ya da hedefte olmayan sayfa ekleme gerekçesi değildir. `frontend-ui-engineering` ve `shadcn` becerilerinin tasarım önerileri hedefin yerine geçmez; yalnız hedefi üretme yöntemi olarak kullanılır.
 
 ## Tutulan beceriler
 
@@ -40,8 +40,8 @@ Kod incelemesi, sadeleştirme ve güvenlik incelemesi için Claude'un yerleşik 
 
 Bir sayfa bitmeden önce iki kontrolden geçer ([ADR-013](../../docs/decisions/ADR-013-page-closing-check-wcag22.md)):
 
-1. **Referans denetimi:** referansın öğe listesi çıkarılır ve PR'da var/yok tablosu olarak verilir. Dört profilde referans ve uygulama ekran görüntüleri yan yana konur. Her satır "Var" olmalıdır.
-2. **mwg ve WCAG 2.2 AA:** sayfanın kullandığı her platform özelliği için `modern-web-guidance` araması yapılır: dialog/popover, form ve doğrulama, tablo, koyu tema, RTL ve mantıksal CSS, tarih ve saat dilimi, Core Web Vitals. Bulgu referansla çelişmiyorsa uygulanır; çelişiyorsa [`proposals.md`](../../docs/reference/proposals.md) dosyasına öneri olarak yazılır.
+1. **Hedef denetimi:** hedefin öğe listesi çıkarılır ve PR'da var/yok tablosu olarak verilir. Dört profilde hedef ve uygulama ekran görüntüleri yan yana konur. Her satır "Var" olmalıdır.
+2. **mwg ve WCAG 2.2 AA:** sayfanın kullandığı her platform özelliği için `modern-web-guidance` araması yapılır: dialog/popover, form ve doğrulama, tablo, koyu tema, RTL ve mantıksal CSS, tarih ve saat dilimi, Core Web Vitals. Bulgu hedefle çelişmiyorsa uygulanır; çelişiyorsa [`proposals.md`](../../docs/target/proposals.md) dosyasına öneri olarak yazılır.
 
 **Kanıt:** PR açıklamasında var/yok tablosu ve sayfa başına "mwg kontrolü" bölümü bulunur.
 

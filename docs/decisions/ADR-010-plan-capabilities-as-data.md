@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
@@ -30,7 +30,7 @@ Starter, Pro ve Business limit ve özelliklerde ayrışır. Plan kontrolü her m
 - **Starter:** elle aday takibi, temel açık takvim ve başvuru, uygulama içi bildirimler, temel raporlar.
 - **Yalnız Business:** birleşik raporlar, merkezler arası paket kullanımı ve hesaplaşma.
 
-Referans sayfalarındaki plan sınırı metinleri (ör. "A / 250 aktif") bu veriden okunur.
+Hedef sayfalarındaki plan sınırı metinleri (ör. "A / 250 aktif") bu veriden okunur.
 
 ## Sonuçlar
 

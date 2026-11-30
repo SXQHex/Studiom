@@ -2,11 +2,11 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28; dört profil kuralı 2026-11-30). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28; dört profil kuralı 2026-11-30). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Testler dört profilde ayrı ayrı hazırlanır: Desktop Chromium, Pixel 7, Desktop WebKit, iPhone 15. Her sayfanın referansla aynı olduğu dört profilde gösterilmelidir.
+Testler dört profilde ayrı ayrı hazırlanır: Desktop Chromium, Pixel 7, Desktop WebKit, iPhone 15. Her sayfanın hedefle aynı olduğu dört profilde gösterilmelidir.
 
 ## Karar
 

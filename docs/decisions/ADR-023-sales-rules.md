@@ -2,11 +2,11 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. [ADR-003](ADR-003-permission-model.md) ve [ADR-004](ADR-004-domain-model-decisions.md)'ü tamamlar.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. [ADR-003](ADR-003-permission-model.md) ve [ADR-004](ADR-004-domain-model-decisions.md)'ü tamamlar.
 
 ## Bağlam
 
-Para işlemlerinde modül yetkisi fazla geniştir. Satış, fiyat, borç, dondurma ve iade kuralları Erkin tarafından belirlendi. Ekranlar sonucu referanstaki metin ve durumlarla gösterir.
+Para işlemlerinde modül yetkisi fazla geniştir. Satış, fiyat, borç, dondurma ve iade kuralları Erkin tarafından belirlendi. Ekranlar sonucu hedefteki metin ve durumlarla gösterir.
 
 ## Karar
 

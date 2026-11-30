@@ -1,14 +1,14 @@
-# Referans sayfa haritası
+# Hedef sayfa haritası
 
-Referans `docs/reference/html/` altındaki dört dosyadır: `index.html`, `app.js`, `app.css`, `tokens.css`. Her sayfa `index.html` içinde bir `data-view` bölümüdür; davranışı ve durumları `app.js` içindedir. Kural [ADR-030](../decisions/ADR-030-reference-fidelity.md): sayfa gövdesi referansla birebir aynıdır, yalnız yan panel farklıdır.
+Hedef `docs/target/html/` altındaki dört dosyadır: `index.html`, `app.js`, `app.css`, `tokens.css`. Her sayfa `index.html` içinde bir `data-view` bölümüdür; davranışı ve durumları `app.js` içindedir. Kural [ADR-030](../decisions/ADR-030-target-fidelity.md): sayfa gövdesi hedefle birebir aynıdır, yalnız yan panel farklıdır.
 
-Bu tablo her referans sayfasını bir kez listeler ve uygulamadaki adresini verir. Referans sayfasının sekmeleri o adresin sekmeleridir. Bir referans sayfasının birden çok adrese bölünmesi ya da birkaç sayfanın bir adreste birleşmesi sapmadır; Erkin'in kararını bekleyenler [`proposals.md`](proposals.md) dosyasındadır.
+Bu tablo her hedef sayfasını bir kez listeler ve uygulamadaki adresini verir. Hedef sayfasının sekmeleri o adresin sekmeleridir. Bir hedef sayfasının birden çok adrese bölünmesi ya da birkaç sayfanın bir adreste birleşmesi sapmadır; Erkin'in kararını bekleyenler [`proposals.md`](proposals.md) dosyasındadır.
 
-**Durum sütunu:** "Var" = adres ve sayfa kodu var, referansa karşı var/yok denetimi yapılacak. "Yok" = çizilmedi. "Karar" = `proposals.md` satırı bekleniyor.
+**Durum sütunu:** "Var" = adres ve sayfa kodu var, hedefe karşı var/yok denetimi yapılacak. "Yok" = çizilmedi. "Karar" = `proposals.md` satırı bekleniyor.
 
 ## Yönetim kabuğu
 
-| `data-view`     | Referans başlığı     | Referans sekmeleri                                                                                | Adres                                                                                       | Durum      |
+| `data-view`     | Hedef başlığı        | Hedef sekmeleri                                                                                   | Adres                                                                                       | Durum      |
 | --------------- | -------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------- |
 | `genel-bakis`   | Bugünün programı     | –                                                                                                 | `/management/center/today/today`                                                            | Var        |
 | `program`       | Ders programı        | –                                                                                                 | `/management/center/program/calendar`                                                       | Var        |
@@ -37,7 +37,7 @@ Bu tablo her referans sayfasını bir kez listeler ve uygulamadaki adresini veri
 
 ## Ben kabuğu
 
-| `data-view`   | Referans başlığı | Referans sekmeleri        | Adres                   | Durum      |
+| `data-view`   | Hedef başlığı    | Hedef sekmeleri           | Adres                   | Durum      |
 | ------------- | ---------------- | ------------------------- | ----------------------- | ---------- |
 | `egt-bugun`   | Bugün (eğitmen)  | –                         | `/me/home`              | Karar (S5) |
 | `egt-program` | Programım        | –                         | `/me/program`           | Karar (S5) |
@@ -52,7 +52,7 @@ Bu tablo her referans sayfasını bir kez listeler ve uygulamadaki adresini veri
 
 ## Giriş ve açık yüzey
 
-| `data-view`     | Referans başlığı                 | Adres                           | Durum      |
+| `data-view`     | Hedef başlığı                    | Adres                           | Durum      |
 | --------------- | -------------------------------- | ------------------------------- | ---------- |
 | `a-giris`       | Hesabına giriş yap               | `/auth/login`                   | Karar (S6) |
 | `a-kayit`       | Stüdyonu oluştur                 | `/auth/signup`                  | Karar (S6) |
@@ -76,19 +76,19 @@ Bu tablo her referans sayfasını bir kez listeler ve uygulamadaki adresini veri
 | `data-view`                  | Ne                                                                        | Uygulamada                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `durum`, `durumlar`          | Boş, hata, yavaş, yetkisiz, bulunamadı ekranlarının tek sayfada gösterimi | Her sayfanın kendi durumları; metin ve görünüm bu bölümden alınır (`?scenario=`) |
-| `taslak`                     | Referansın içeriksiz "Sayfa" bölümü                                       | Uygulamada karşılığı yok                                                         |
-| `#role-sw`, önizleme notları | Referansın rol değiştiricisi ve önizleme hesapları notu                   | Gerçek oturum ve bağlar ([ADR-030](../decisions/ADR-030-reference-fidelity.md))  |
+| `taslak`                     | Hedefin içeriksiz "Sayfa" bölümü                                          | Uygulamada karşılığı yok                                                         |
+| `#role-sw`, önizleme notları | Hedefin rol değiştiricisi ve önizleme hesapları notu                      | Gerçek oturum ve bağlar ([ADR-030](../decisions/ADR-030-target-fidelity.md))     |
 
-## Referansta olmayan sayfalar
+## Hedefte olmayan sayfalar
 
-Aşağıdaki sayfalar uygulamada var ama referansta karşılıkları yoktur. Hepsi [`proposals.md`](proposals.md) S1 ve S2 satırlarında Erkin'in kararını bekler.
+Aşağıdaki sayfalar uygulamada var ama hedefte karşılıkları yoktur. Hepsi [`proposals.md`](proposals.md) S1 ve S2 satırlarında Erkin'in kararını bekler.
 
 - **Platform kabuğu:** `/platform/*` sayfalarının tamamı (genel bakış, kiracılar, abonelik, destek, sistem).
-- **Organizasyon grubu:** genel bakış, güvenlik, abonelik ve faturalar, sahiplik ve kapatma; tanımlarda çalışma takvimi, şablonlar ve hatırlatmalar; gözetim sayfalarının tamamı. Başvurular, Disiplinler, Politikalar ve Yöneticiler referansta `merkezler` sayfasının sekmeleridir (S3).
+- **Organizasyon grubu:** genel bakış, güvenlik, abonelik ve faturalar, sahiplik ve kapatma; tanımlarda çalışma takvimi, şablonlar ve hatırlatmalar; gözetim sayfalarının tamamı. Başvurular, Disiplinler, Politikalar ve Yöneticiler hedefte `merkezler` sayfasının sekmeleridir (S3).
 - **Merkez grubu:** bekleme listeleri sayfası.
 
 ## Ortak varlıklar
 
 - **Tokenlar:** `tokens.css` → `packages/ui/src/styles/globals.css`. Adlar, OKLCH değerleri, açık, koyu ve yüksek kontrast temalar ve `--now` aynıdır.
-- **Metinler:** Arayüz metinleri `apps/web/locales/tr/*` dosyalarına referanstan kelimesi kelimesine alınır.
-- **Mock içerik:** Kişi, organizasyon ve seans adları referanstaki adlardan `packages/mocks` seed'ine alınır.
+- **Metinler:** Arayüz metinleri `apps/web/locales/tr/*` dosyalarına hedeften kelimesi kelimesine alınır.
+- **Mock içerik:** Kişi, organizasyon ve seans adları hedefteki adlardan `packages/mocks` seed'ine alınır.

@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. `apps/web` içi [ADR-026](ADR-026-frontend-folder-structure.md)'dadır.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. `apps/web` içi [ADR-026](ADR-026-frontend-folder-structure.md)'dadır.
 
 ## Bağlam
 

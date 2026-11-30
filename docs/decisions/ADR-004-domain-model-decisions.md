@@ -2,11 +2,11 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, aletli yer seçimi, lider/takipçi dengeli dönemlik kurlar. Paketler merkezler arasında tutarlı olmalıdır. Bu ADR verinin anlamını belirler; ekranlar referanstır.
+Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, aletli yer seçimi, lider/takipçi dengeli dönemlik kurlar. Paketler merkezler arasında tutarlı olmalıdır. Bu ADR verinin anlamını belirler; ekranlar hedeftir.
 
 ## Karar
 
@@ -35,7 +35,7 @@ Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, ale
 
 ### Kurulum
 
-Kurulumu bitmemiş sahip "Stüdyonu tanıt" adımlarını görür. Referansta bu adımlar giriş yüzeyinde üç adımlı bir sayfadır (`a-kurulum`); yeri [proposals](../reference/proposals.md) S12 satırındadır.
+Kurulumu bitmemiş sahip "Stüdyonu tanıt" adımlarını görür. Hedefte bu adımlar giriş yüzeyinde üç adımlı bir sayfadır (`a-kurulum`); yeri [proposals](../target/proposals.md) S12 satırındadır.
 
 ## Sonuçlar
 

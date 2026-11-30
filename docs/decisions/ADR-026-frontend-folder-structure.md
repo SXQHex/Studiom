@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
@@ -18,7 +18,7 @@ Bir modülün kodu tek klasörde okunmalıdır. Monorepo düzeni [ADR-006](ADR-0
 - `apps/web/locales/{tr,en}` ve `apps/web/e2e` `src` dışındadır.
 - **Feature'lar arası yalnız dışa açılan parçalar** (`api`, `pages`) kullanılır; `components` feature'ın içinde kalır; `pages` yalnız router'dan girilir; feature'lar `app`'i bilmez; `lib` uygulama koduna bağlanmaz. Bunu dependency-cruiser zorlar.
 - **Adlandırma:** modül adları çoğul, tek kaydın sayfası tekil; tanımlayıcı ve yollar İngilizce; terimler [sözlükte](../glossary.md).
-- Referans sayfası kodda bir `pages/` dosyasıdır; dosya adı sayfanın İngilizce adıdır, `data-view` adı [page-map](../reference/page-map.md)'te durur.
+- Hedef sayfası kodda bir `pages/` dosyasıdır; dosya adı sayfanın İngilizce adıdır, `data-view` adı [page-map](../target/page-map.md)'te durur.
 
 ## Değerlendirilen seçenekler
 

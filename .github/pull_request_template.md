@@ -1,33 +1,33 @@
 ## Ne değişti
 
-<!-- Bir iki cümle. Hangi referans sayfası ya da hangi belge. -->
+<!-- Bir iki cümle. Hangi hedef sayfası ya da hangi belge. -->
 
-## Referans öğe listesi
+## Hedef öğe listesi
 
-Referans: `docs/reference/html/index.html` → `data-view="…"`, `app.js` satırları: …
+Hedef: `docs/target/html/index.html` → `data-view="…"`, `app.js` satırları: …
 
-| #   | Referanstaki öğe | Uygulamada | Not |
-| --- | ---------------- | ---------- | --- |
-| 1   |                  | Var / Yok  |     |
+| #   | Hedefteki öğe | Uygulamada | Not |
+| --- | ------------- | ---------- | --- |
+| 1   |               | Var / Yok  |     |
 
-Her satır "Var" olmalıdır. "Yok" satırı ya bu PR'da düzeltilir ya da Erkin'in kararıyla `docs/reference/proposals.md` satırına bağlanır.
+Her satır "Var" olmalıdır. "Yok" satırı ya bu PR'da düzeltilir ya da Erkin'in kararıyla `docs/target/proposals.md` satırına bağlanır.
 
-## Referansta olmayan şeyler
+## Hedefte olmayan şeyler
 
-<!-- Bu PR referansta olmayan bir sayfa, öğe ya da metin ekliyorsa: Erkin'in kararının bağlantısı. Yoksa "Yok". -->
+<!-- Bu PR hedefte olmayan bir sayfa, öğe ya da metin ekliyorsa: Erkin'in kararının bağlantısı. Yoksa "Yok". -->
 
 ## Öneriler
 
-<!-- Eksik ya da geliştirme önerisi varsa uygulanmaz, `docs/reference/proposals.md` dosyasına eklenir ve burada listelenir. -->
+<!-- Eksik ya da geliştirme önerisi varsa uygulanmaz, `docs/target/proposals.md` dosyasına eklenir ve burada listelenir. -->
 
 ## Ekran görüntüleri
 
-| Profil           | Referans | Uygulama |
-| ---------------- | -------- | -------- |
-| desktop-chromium |          |          |
-| pixel-7          |          |          |
-| desktop-webkit   |          |          |
-| iphone-15        |          |          |
+| Profil           | Hedef | Uygulama |
+| ---------------- | ----- | -------- |
+| desktop-chromium |       |          |
+| pixel-7          |       |          |
+| desktop-webkit   |       |          |
+| iphone-15        |       |          |
 
 ## Testler
 
