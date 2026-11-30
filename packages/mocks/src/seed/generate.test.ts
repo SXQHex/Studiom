@@ -145,7 +145,12 @@ describe.each(instants)("dataset around %s", (now) => {
         expect(session.endsAt <= nowIso).toBe(true)
         expect(b.attendanceTakenBy).not.toBeNull()
       }
-      if (b.status === "booked") expect(session.endsAt > nowIso).toBe(true)
+      // A session that ended in the last three hours still waits for its
+      // attendance, so its bookings stay booked (see generate.ts).
+      if (b.status === "booked") {
+        const awaitingFrom = new Date(now.getTime() - 3 * 60 * 60_000)
+        expect(session.endsAt > awaitingFrom.toISOString()).toBe(true)
+      }
     }
   })
 
