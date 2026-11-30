@@ -46,7 +46,7 @@
   "ignorePatterns": [
     "**/dist/**",
     "**/coverage/**",
-    "docs/reference/prototype-v2/**",
+    "docs/reference/html/**",
     ".agents/**",
     "apps/web/src/app/routeTree.gen.ts",
     "apps/web/public/mockServiceWorker.js",

@@ -1,44 +1,23 @@
-# ADR-007: Mock katmanı ve örnek veri
+# ADR-007: Mock katmanı
 
 ## Durum
 
-Kabul edildi
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-Çizim, tutarlı mock veri ve tıklanabilir akışlarla bitmeli. Backend geldiğinde ekranlar ve sorgular değişmemeli, CI testleri gerçek backend üzerinde de geçmeye devam etmeli.
+Çizim tutarlı mock veri ve tıklanabilir akışlarla biter. Backend geldiğinde ekranlar ve sorgular değişmemelidir. Referanstaki kişi, organizasyon, seans adları ve sayılar mock verinin kaynağıdır.
 
 ## Karar
 
-- **MSW** tarayıcıda ve Playwright'ta çalışır. Uygulama gerçek `fetch` çağrıları yapar, işleyiciler bunları yanıtlar. İleride tek değişiklik MSW'yi kapatmak olur.
-- **Tipli bellek içi depo** `packages/mocks` içinde durur.
-  - Seed'li `@faker-js/faker` ile üretilir ve `packages/contracts` içindeki Zod şemalarıyla doğrulanır (ADR-006). MSW işleyicileri de uç noktaları aynı paketten alır, böylece uygulama ile mock aynı sözleşmeyi kullanır.
-  - Değişiklikler oturum boyunca kalır, sayfa yenilenince seed'e dönülür.
-  - Depo `@msw/data` ile kurulur (`@mswjs/data` kullanımdan kalktı, [ADR-018](ADR-018-tech-stack.md)).
-- **Seed "şimdi"ye göre üretilir**, sabit bir tarihe bağlanmaz. Örnekler: "bugün 18:30 salsa", "3 gün sonra biten paket".
-- **Senaryo parametresi:** `?scenario=empty|error|slow|forbidden`. Her sayfanın durumları özel kurgu gerekmeden açılır. Kabuğun kendini çizmek için okuduğu oturum, örnek kullanıcılar ve yetenek uç noktaları senaryodan etkilenmez.
-- **Hızlı kişi girişi:**
-  - Mock kipinde giriş sayfası "Örnek kullanıcılar" listesini gösterir: platform sahibi, Pro sahibi, bir merkez yöneticisi, eğitmen, üye…
-  - Aynı liste Playwright fixture'ı olarak kullanılır.
-  - Ayrı bir geliştirici paneli yoktur.
-- **Veri kümesi:**
-  - 1 platform
-  - **Starter** (yoga): 1 merkez, **97/100** üye
-  - **Pro** (dans + reformer): 1 merkez, 3 salon, **150/250** üye
-  - **Business** (dans, yoga, pilates): 3 merkez, biri `Europe/Berlin`; **300/1.250** üye
-  - Bunlara ek olarak eğitmenler, personel ve adaylar.
-  - Dört bağlı bir kişi vardır: platform sahibi, org. sahibi, merkez yöneticisi, eğitmen.
-
-## Değerlendirilen alternatifler
-
-- **`queryFn` içinde async mock fonksiyonları:** Reddedildi. Backend'e geçiş her sorguya dokunmayı gerektirirdi.
-- **Sabit tarihli seed ve her yerde dondurulmuş saat:** Reddedildi. Testler gerçek backend'de kırılırdı.
-- **Kişi, senaryo ve zaman için geliştirici paneli:** Reddedildi. Hızlı kişi girişi ve URL senaryosu aynı işi daha düşük maliyetle görüyor.
+- **MSW** tarayıcıda ve Playwright'ta çalışır. Uygulama gerçek `fetch` yapar.
+- **Tipli bellek içi depo** `packages/mocks` içindedir: `@msw/data`, tohumlu Faker, `contracts` şemalarıyla doğrulama. Değişiklikler oturum boyunca kalır, yenilemede seed'e dönülür.
+- **Seed "şimdi"ye göre üretilir.** Ekranlarda görünen adlar, metinler ve sayılar referanstakilerle aynıdır.
+- **Senaryo parametresi:** `?scenario=empty|error|slow|forbidden`. Durum ekranlarının görünümü ve metni referanstaki `durum` ve `durumlar` bölümlerindendir. Kabuğun kendini çizmek için okuduğu oturum ve yetenek uçları senaryodan etkilenmez.
+- **Veri kümesi:** 1 platform; Starter (yoga) 1 merkez 97/100 üye; Pro (dans + reformer) 1 merkez 3 salon 150/250 üye; Business (dans, yoga, pilates) 3 merkez, biri `Europe/Berlin`, 300/1.250 üye; eğitmenler, personel, adaylar; dört bağlı bir kişi.
+- **Hızlı giriş listesi:** mock kipinde giriş sayfasında kullanıcı listesi ve aynı listeden Playwright fixture'ı vardır. Liste referansta yoktur; [proposals](../reference/proposals.md) S10 satırında Erkin'in kararını bekler.
 
 ## Sonuçlar
 
-- Görsel testler saati sadece mock'a özel görsel takımda dondurur (ADR-009).
+- Görsel testler saati yalnız visual takımında dondurur ([ADR-009](ADR-009-testing-and-quality-gates.md)).
+- Kapsam sınırı [ADR-024](ADR-024-mock-scope.md)'tedir.

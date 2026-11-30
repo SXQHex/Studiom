@@ -2,30 +2,21 @@
 
 ## Durum
 
-Kabul edildi. ADR-009'u tamamlar.
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı.
 
 ## Bağlam
 
-ADR-009 her sayfayı axe ile tarar ama hedef erişilebilirlik seviyesini adıyla koymaz. Otomatik tarama WCAG ölçütlerinin ancak bir kısmını yakalar. Web platformu da hızla değişiyor ve eğitim verisindeki kalıplar eskiyebiliyor.
+Otomatik tarama WCAG ölçütlerinin bir kısmını yakalar. Sayfa referansla aynı olmalı ve erişilebilir kalmalıdır.
 
 ## Karar
 
-- **Hedef seviye: WCAG 2.2 AA.** axe taraması `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` etiketleriyle çalışır ve ihlal sıfır olmalıdır.
-- **Sayfa kapanış kontrolü:** Bir sayfa "bitti" sayılmadan önce `modern-web-guidance` (mwg) becerisiyle son kontrolden geçer. Bu kontrol, otomatik taramanın yakalayamadığı WCAG 2.2 AA ölçütlerini de kapsar:
-  - odak görünürlüğü ve odağın gizlenmemesi
-  - en az 24×24 px hedef boyutu
-  - sürükleme hareketlerine alternatif (özellikle takvimde)
-  - tutarlı yardım
-  - gereksiz yeniden giriş istenmemesi
-  - erişilebilir kimlik doğrulama
-- **Yöntem ve kanıt:** [`.agents/skills/README.md`](../../.agents/skills/README.md), "Sayfa kapanış kontrolü" bölümü. PR açıklamasında sayfa başına bir "mwg kontrolü" bölümü bulunur.
-- mwg, react-aria ve shadcn'in yerine geçmez. Onların bıraktığı boşlukları ve yanlış kullanımı denetler.
+- **Hedef: WCAG 2.2 AA.** axe `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` etiketleriyle sıfır ihlal.
+- **Kapanış kontrolü** sayfa bitmeden önce yapılır ve iki parçadır:
+  1. **Referans denetimi:** var/yok tablosundaki her satır "Var"; dört profilde ekran görüntüsü referansla yan yana ([ADR-030](ADR-030-reference-fidelity.md)).
+  2. **`modern-web-guidance` (mwg) kontrolü:** odak görünürlüğü ve gizlenmemesi, 24×24 px hedef, sürüklemeye alternatif, tutarlı yardım, gereksiz yeniden giriş istememe, erişilebilir kimlik doğrulama.
+- Referans ile WCAG çatışırsa (ör. kontrast, hedef boyutu) referans değiştirilmez; çatışma [proposals](../reference/proposals.md) dosyasına öneri olarak yazılır ve Erkin karar verir.
+- Yöntem [`.agents/skills/README.md`](../../.agents/skills/README.md) "Sayfa kapanış kontrolü" bölümündedir. PR açıklamasında sayfa başına "mwg kontrolü" bölümü bulunur.
 
 ## Sonuçlar
 
-- `tasks/plan.md` içindeki "bitti" tanımına "WCAG 2.2 AA ve mwg kapanış kontrolü" maddesi eklenir.
-- Takvimdeki sürükle-bırak için klavye ve tek dokunuşla alternatif zaten planda (T19). Bu ADR onu zorunlu kılar.
+- [`tasks/plan.md`](../../tasks/plan.md) "bitti" tanımı bu kontrolü içerir.

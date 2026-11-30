@@ -1,58 +1,31 @@
-# ADR-001: Oturum açılmış üç kabuk ve bağ modeli
+# ADR-001: Kabuklar ve bağ modeli
 
 ## Durum
 
-Kabul edildi
-
-## Tarih
-
-2026-11-28
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-reference-fidelity.md) ile birlikte yeniden yazıldı. Yan panel ve kabuk düzeni ADR-030'un tek istisnasıdır.
 
 ## Bağlam
 
-Referans çizimde platform, organizasyon ve merkez işleri tek bir yönetici kabuğunda toplanıyor. Eğitmen, üye, herkese açık sayfa ve giriş için ayrıca kabuklar var. Birden çok rolü olan kişiler karışık menüler görüyor ve öğrenme eğrisi yüksek kalıyor. Örneğin aynı kişi hem platform sahibi, hem organizasyon sahibi, hem merkez yöneticisi, hem de eğitmen olabiliyor. Birden çok organizasyona üye olan kullanıcılar ve birden çok merkezde seans veren eğitmenler de tek bir kişisel görünüme ihtiyaç duyuyor.
+Aynı kişi platform sahibi, organizasyon sahibi, merkez yöneticisi ve eğitmen olabilir. Birden çok organizasyona üye olan ve birden çok merkezde seans veren kişiler tek bir hesapla çalışmalıdır. Kabuk ve gezinme düzeni Erkin'in kararıdır; sayfa gövdeleri referanstır.
 
 ## Karar
 
-- **Bir kişi = bir hesap.** Her rol bir **bağ**dır: kapsam + rol. Kapsamlar şunlardır: platform, organizasyon, merkez, eğitmen/asistan, üye.
+- **Bir kişi = bir hesap.** Her rol bir **bağ**dır: kapsam + rol. Kapsamlar: platform, organizasyon, merkez, eğitmen/asistan, üye.
 - **Oturum açılmış üç kabuk vardır:**
-  - **Platform** (`shells/platform`): Platform Sahibi ve Platform Yöneticisi. Girişte yeniden MFA istenir. Görsel olarak diğer kabuklardan ayrışır.
-  - **Yönetim** (`shells/management`): tek bir kiracının kabuğu. Arayüzde organizasyonun adıyla görünür. İki grup içerir:
-    - **Merkez grubu:** merkez bağı ister.
-    - **Organizasyon grubu:** sahip ya da org. yöneticisi bağı ister.
+  - **Platform** (`platform`): Platform Sahibi ve Platform Yöneticisi. Girişte yeniden ikinci doğrulama istenir. Sayfaları referansta yoktur; kapsamı [proposals](../reference/proposals.md) S1 satırında Erkin'in kararını bekler.
+  - **Yönetim** (`management`): tek kiracının kabuğu, organizasyonun adıyla görünür. **Merkez grubu** merkez bağı, **Organizasyon grubu** sahip ya da org. yöneticisi bağı ister. Kişi yalnız bağlarının açtığı grupları görür. Merkez seçici yalnız Merkez grubunu etkiler.
+  - **Ben** (`me`): bütün organizasyonları kapsayan kişisel kabuk. Referansın üye ve eğitmen sayfaları buradadır.
+- **Oturumsuz yüzey** kabuk değildir: açık sayfa, başvuru formu, giriş, davet ve parola ekranları.
+- **Çalışma alanı seçici** Platform · Yönetim · Ben sırasıyla listeler. Son kullanılan bağ hatırlanır. Tek bağı olan kişi seçiciyi görmez. Referanstaki "Hangi stüdyoyla devam edeceksin?" ve "Merkez seç" ekranları [proposals](../reference/proposals.md) S8 satırındadır.
+- Bir modül içinde yetkiler birleşmez; her modül kendi bağına bakar. İlke "tek kiracı = tek kabuk"tur.
+- **Destek kipi:** Platform ekibi gerekçe yazarak bir kiracının Yönetim kabuğunu 30 dakika salt okunur açar. Yazma yetkisi ikinci gerekçe ister ve yalnız Platform Sahibi verir. Oturum kiracının denetim kaydına yazılır. Ben kabuğuna destek girişi yoktur. O kiracıda bağı olan kişi destek kipini kullanmaz.
 
-    Kişi sadece bağlarının açtığı grupları görür. Merkez seçici sadece Merkez grubunu etkiler.
+## Değerlendirilen seçenekler
 
-  - **Ben** (`shells/me`): kullanıcı odaklı, tüm organizasyonları kapsayan kişisel kabuk. Katıldığım ve verdiğim (eğitmen/asistan) seanslar, haklarım, hakedişim ve hesabım burada durur.
-- **Oturumsuz yüzey** bir kabuk değildir. Herkese açık organizasyon sayfası, başvuru formu, giriş, davet ve parola ekranlarından oluşur.
-- **Çalışma alanı seçici** şu sırayla listeler: Platform · Organizasyonlar (merkezleriyle) · Ben.
-  - Son kullanılan bağ hatırlanır.
-  - Tek bağı olan kişi seçiciyi görmez.
-  - Girişten sonra "hangi organizasyon" ekranı yoktur.
-- Bir modül içinde yetkiler asla birleşmez, her modül kendi bağına bakar. İlke "tek bağ = tek kabuk" değil, "tek kiracı = tek kabuk"tur.
-- **Destek kipi:**
-  - Platform ekibi, gerekçe yazarak bir kiracının Yönetim kabuğunu 30 dakika salt okunur açabilir.
-  - Yazma yetkisi için ikinci bir gerekçe gerekir ve bu yetkiyi sadece Sahip verebilir.
-  - Oturum kiracının denetim kaydına yazılır.
-  - Ben kabuğuna destek girişi yapılamaz.
-  - O kiracıda zaten bağı olan kişi destek kipini kullanmaz.
-
-## Değerlendirilen alternatifler
-
-### Ayrı Organizasyon, Merkez ve Eğitmen kabukları
-
-Reddedildi. Tek merkezli sahiplerin (Starter ve Pro müşterilerinin çoğu) paket tanımlamak ve fiyatlamak için kabuk değiştirmesi gerekiyordu. İki merkezde seans veren eğitmen seçicide birkaç satır görüyordu.
-
-### Ayrı platform kimlikleri
-
-Reddedildi. Platform sahibi aynı zamanda bir kiracı kullanıcısı. Tek kişiye iki hesap, yeniden MFA'ya göre bir güvenlik kazancı sağlamadan sürtünme ekliyor.
-
-### Üye kabuğunda organizasyon seçici bandı
-
-Reddedildi. Bir mod değişimi "yanlış organizasyondayım" hatalarına yol açıyor. Bunun yerine organizasyon bir etiket ve filtre olarak gösteriliyor.
+- **Ayrı Organizasyon, Merkez ve Eğitmen kabukları:** Tek merkezli sahip paket tanımlamak için kabuk değiştirmek zorunda kalıyordu. Reddedildi.
+- **Ayrı platform kimlikleri:** Tek kişiye iki hesap, yeniden doğrulamaya göre güvenlik kazancı sağlamıyor. Reddedildi.
 
 ## Sonuçlar
 
-- Öğrenilecek kabuk sayısı azalır. Menüler bağlar ve plan yeteneklerinden (ADR-010) türetilir.
-- Aynı veri birden çok kabukta göründüğü için ortak görünümler kabukların altında yaşamalıdır (ADR-006).
+- Ortak varlık görünümleri feature'larda durur ([ADR-026](ADR-026-frontend-folder-structure.md)).
 - Denetim kaydı her işlemi "kişi + bağ" olarak yazar.
