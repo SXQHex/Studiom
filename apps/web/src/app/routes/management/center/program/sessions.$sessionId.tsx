@@ -19,6 +19,7 @@ export const Route = createFileRoute(
             center={center}
             backHref="/management/center/program/calendar"
             canManage={isManager || binding.modules.includes("program")}
+            canCorrect={isManager}
           />
         )}
       </CenterRoute>

@@ -1,8 +1,8 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { Center } from "@workspace/contracts/organization"
 import type { SessionDetail, WaitlistLine } from "@workspace/contracts/schedule"
 import { UserPlusIcon } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -28,6 +28,7 @@ import { useRefusalText } from "@/lib/refusal"
 import { useTicker } from "@/lib/use-now"
 
 import { clockOf } from "../api/program-format"
+import { sessionQuery } from "../api/queries"
 import { CardFoot, Status, Toolbar, Who } from "./session-desk-parts"
 import {
   dayClock,
@@ -211,6 +212,7 @@ export function SessionWaitlistPanel({
                       </Badge>
                       <small className="mt-0.5 block text-muted-foreground tabular-nums">
                         <Countdown
+                          sessionId={detail.session.id}
                           expiresAt={line.offer.expiresAt}
                           until={until(line)}
                         />
@@ -417,11 +419,30 @@ export function SessionWaitlistPanel({
   )
 }
 
-/** "Kalan 12:04 · son yanıt 14:30", ticking each second. */
-function Countdown({ expiresAt, until }: { expiresAt: string; until: string }) {
+/**
+ * "Kalan 12:04 · son yanıt 14:30", ticking each second. At zero the session is read again:
+ * the offer has ended as "Süresi doldu" and the place has gone to the next one.
+ */
+function Countdown({
+  sessionId,
+  expiresAt,
+  until,
+}: {
+  sessionId: string
+  expiresAt: string
+  until: string
+}) {
   const { t } = useTranslation("center")
+  const client = useQueryClient()
   const now = useTicker(1000)
   const left = Math.max(0, Math.floor((Date.parse(expiresAt) - now) / 1000))
+  const lapsed = left === 0
+  useEffect(() => {
+    if (lapsed)
+      void client.invalidateQueries({
+        queryKey: sessionQuery(sessionId).queryKey,
+      })
+  }, [client, lapsed, sessionId])
   const mmss = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`
   return (
     <>

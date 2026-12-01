@@ -553,7 +553,13 @@ describe("attendance", () => {
       marks: [{ bookingId: booking.id, status: "no_show" as const }],
       reason: "Üye gelmemişti",
     }
-    // Only the center corrects a closed attendance (ADR-021).
+    // Only a manager corrects a closed attendance (ADR-021): not the teacher, not staff.
+    expect((await post(attendanceCorrect, correction)).status).toBe(403)
+    const staff = mock.db.bindings.findFirst((q) =>
+      q.where({ scope: "center", centerId: session.centerId, role: "staff" })
+    )
+    if (!staff) throw new Error("no staff in the center")
+    mock.signIn(staff.personId)
     expect((await post(attendanceCorrect, correction)).status).toBe(403)
     mock.signIn("per_mert")
     const corrected = await ok(attendanceCorrect, correction)

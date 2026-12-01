@@ -70,3 +70,13 @@ export function roleLoad(detail: SessionDetail) {
     held: held ?? null,
   }
 }
+
+/** The first station no one holds, R1 … R<capacity>, on a session with seat selection. */
+export function freeSeatOf(detail: SessionDetail): string | null {
+  if (!detail.session.options.seatSelection) return null
+  const taken = new Set(detail.counts.takenSeats)
+  for (let n = 1; n <= detail.session.capacity; n++) {
+    if (!taken.has(`R${String(n)}`)) return `R${String(n)}`
+  }
+  return null
+}

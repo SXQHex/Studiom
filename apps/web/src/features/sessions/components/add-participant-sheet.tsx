@@ -27,7 +27,12 @@ import {
   ProgramSheetHead,
 } from "./program-sheet"
 import { useCandidateBlock } from "./use-candidate-block"
-import { placedOf, roleLoad, useDeskText } from "./session-desk-text"
+import {
+  freeSeatOf,
+  placedOf,
+  roleLoad,
+  useDeskText,
+} from "./session-desk-text"
 
 /**
  * "Katılımcı ekle" (target `#ap-sheet`): the center books a member. Past the capacity or
@@ -97,6 +102,7 @@ export function AddParticipantSheet({
     }
   }
   const isOver = overs.length > 0
+  const seat = freeSeatOf(detail)
   const ready = picked !== undefined && (!isOver || (over && why.trim() !== ""))
 
   const save = () => {
@@ -107,6 +113,8 @@ export function AddParticipantSheet({
         sessionId: session.id,
         personId: picked.personId,
         ...(picked.role === null ? {} : { role: picked.role }),
+        // The desk gives the first free station; the member picks their own when booking.
+        ...(seat === null ? {} : { seat }),
         ...(isOver ? { overCapacity: { reason: why.trim() } } : {}),
       },
       {

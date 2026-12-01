@@ -156,20 +156,13 @@ export function bookingHandlers(
           .find(
             (b) => b.personId === input.personId && b.status === "waitlisted"
           )
-        if (waiting && !input.waitlist && staff) {
-          await saveBooking({ ...waiting, status: "cancelled" })
-          db.waitlistOffers.delete((q) => q.where({ bookingId: waiting.id }))
-          await db.waitlistOutcomes.create({
-            bookingId: waiting.id,
-            outcome: "accepted",
-            joinedAt: waiting.createdAt,
-            resolvedAt: now().toISOString(),
-          })
-        }
+        const replacing =
+          waiting && !input.waitlist && staff ? waiting : undefined
         let eligibility = eligibilityFor(context, lookups, {
           ...input,
           session,
           center,
+          replacing: replacing?.id,
         })
         // A closed session takes a booking only with a written reason.
         if (
@@ -181,6 +174,7 @@ export function bookingHandlers(
             session,
             center,
             overrideClosed: true,
+            replacing: replacing?.id,
           })
         }
         // A manager books past the capacity with a written reason (ADR-021).
@@ -241,6 +235,17 @@ export function bookingHandlers(
           input.waitlist ? "R1" : input.seat
         )
         if (missing) return refuse(missing)
+        // Only a booking that passed every check takes over the waiting place.
+        if (replacing) {
+          await saveBooking({ ...replacing, status: "cancelled" })
+          db.waitlistOffers.delete((q) => q.where({ bookingId: replacing.id }))
+          await db.waitlistOutcomes.create({
+            bookingId: replacing.id,
+            outcome: "accepted",
+            joinedAt: replacing.createdAt,
+            resolvedAt: now().toISOString(),
+          })
+        }
         const [created] = await createBookings([
           {
             sessionId: session.id,

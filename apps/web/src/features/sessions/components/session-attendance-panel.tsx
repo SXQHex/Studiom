@@ -36,11 +36,14 @@ export function SessionAttendancePanel({
   detail,
   center,
   canManage,
+  canCorrect,
   onDone,
 }: {
   detail: SessionDetail
   center: Center
   canManage: boolean
+  /** Only a center manager corrects a closed attendance (ADR-021). */
+  canCorrect: boolean
   onDone: (notice: string) => void
 }) {
   const { t, i18n } = useTranslation("center")
@@ -198,7 +201,7 @@ export function SessionAttendancePanel({
         <Status>{hint}</Status>
         {canManage ? (
           <span className="flex gap-2">
-            {closed && !fixing ? (
+            {closed && !fixing && canCorrect ? (
               <Button
                 variant="outline"
                 onPress={() => {

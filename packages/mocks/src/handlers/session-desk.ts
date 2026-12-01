@@ -310,6 +310,41 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     })
   }
 
+  /**
+   * An offer that ran out unanswered ends the person's turn: the outcome is "expired" and
+   * the place goes to the next one, as the target's countdown does (`wlTick`).
+   */
+  const settleOffers = async (session: Session, center: Center) => {
+    const nowIso = now().toISOString()
+    const lapsed = lookups
+      .bookingsOfSession(session.id)
+      .filter((b) => b.status === "waitlisted")
+      .flatMap((b) => {
+        const offer = db.waitlistOffers.findFirst((q) =>
+          q.where({ bookingId: b.id })
+        )
+        return offer && offer.expiresAt <= nowIso ? [{ booking: b, offer }] : []
+      })
+    if (lapsed.length === 0) return
+    await Promise.all(
+      lapsed.map(async ({ booking, offer }) => {
+        db.waitlistOffers.delete((q) => q.where({ bookingId: booking.id }))
+        await db.bookings.update((q) => q.where({ id: booking.id }), {
+          data(draft) {
+            draft.status = "cancelled"
+          },
+        })
+        await db.waitlistOutcomes.create({
+          bookingId: booking.id,
+          outcome: "expired",
+          joinedAt: booking.createdAt,
+          resolvedAt: offer.expiresAt,
+        })
+      })
+    )
+    await offerNext(session, center)
+  }
+
   /** The session's attendance: opened by hand, or by itself when the session starts. */
   const attendanceOf = (session: Session): SessionAttendance => {
     const record = db.attendances.findFirst((q) =>
@@ -345,6 +380,7 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     waitlistOf,
     candidatesOf,
     offerNext,
+    settleOffers,
     runningOffer,
     attendanceOf,
     saveAttendance,
@@ -378,9 +414,19 @@ export function sessionDeskHandlers(
     const teaches =
       session.instructorId === actorId || session.assistantIds.includes(actorId)
     if (!desk && !teaches) return problem("forbidden")
+    // The organization's managers and the center manager; staff mark but do not correct.
+    const manager = bindings.some(
+      (b) =>
+        (b.scope === "organization" &&
+          b.organizationId === center.organizationId) ||
+        (b.scope === "center" &&
+          b.centerId === center.id &&
+          b.role === "center_manager")
+    )
     return {
       session,
       center,
+      manager,
       by: desk ? ("center" as const) : ("teacher" as const),
     }
   }
@@ -426,9 +472,9 @@ export function sessionDeskHandlers(
       write(async () => {
         const found = actorOn(sessionId)
         if (found instanceof Response) return found
-        const { session, by } = found
-        // After the close only the center corrects, with a reason (ADR-021).
-        if (by !== "center") return problem("forbidden")
+        const { session, manager } = found
+        // After the close only a manager corrects, with a reason (ADR-021).
+        if (!manager) return problem("forbidden")
         const attendance = people.attendanceOf(session)
         if (attendance.closedAt === null) return refuse("attendance_not_closed")
         const actorId = auth.get()

@@ -179,62 +179,68 @@ export function sessionHandlers(
   }
 
   return [
-    handle(sessionsGet, ({ sessionId }) => {
-      const session = lookups.sessionById(sessionId)
-      if (!session) return problem("not_found")
-      const center = lookups.centerOf(session.centerId)
-      if (!center) return problem("internal", "Center missing")
-      const actorId = auth.get()
-      const bookings = lookups.bookingsOfSession(sessionId)
-      const isMember =
-        actorId !== null &&
-        lookups
-          .bindingsOfPerson(actorId)
-          .some(
-            (b) =>
-              b.scope === "member" && b.organizationId === center.organizationId
-          )
-      return {
-        session,
-        counts: countPlaces(bookings),
-        capacityWarning: capacityWarningOf(session, bookings),
-        roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
-        cancelled: bookings
-          .filter(
-            (b) => b.status === "cancelled" || b.status === "late_cancelled"
-          )
-          // Cancelled waiting places are the waiting list's outcomes, not participants.
-          .filter(
-            (b) =>
-              db.waitlistOutcomes.findFirst((q) =>
-                q.where({ bookingId: b.id })
-              ) === undefined
-          )
-          // Someone booked again shows once, with the booking they hold now.
-          .filter(
-            (b) =>
-              !bookings.some(
-                (other) => other.personId === b.personId && isActive(other)
-              )
-          )
-          .map((b) => rosterEntry(b)),
-        attendance: people.attendanceOf(session),
-        waitlist: people.waitlistOf(session, center),
-        viewer:
-          actorId !== null && isMember
-            ? {
-                booking:
-                  bookings.find((b) => b.personId === actorId && isActive(b)) ??
-                  null,
-                eligibility: eligibilityFor(context, lookups, {
-                  session,
-                  center,
-                  personId: actorId,
-                }),
-              }
-            : null,
-      }
-    }),
+    handle(sessionsGet, ({ sessionId }) =>
+      write(async () => {
+        const session = lookups.sessionById(sessionId)
+        if (!session) return problem("not_found")
+        const center = lookups.centerOf(session.centerId)
+        if (!center) return problem("internal", "Center missing")
+        // Offers that ran out while no one looked are settled before the session is read.
+        await people.settleOffers(session, center)
+        const actorId = auth.get()
+        const bookings = lookups.bookingsOfSession(sessionId)
+        const isMember =
+          actorId !== null &&
+          lookups
+            .bindingsOfPerson(actorId)
+            .some(
+              (b) =>
+                b.scope === "member" &&
+                b.organizationId === center.organizationId
+            )
+        return {
+          session,
+          counts: countPlaces(bookings),
+          capacityWarning: capacityWarningOf(session, bookings),
+          roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
+          cancelled: bookings
+            .filter(
+              (b) => b.status === "cancelled" || b.status === "late_cancelled"
+            )
+            // Cancelled waiting places are the waiting list's outcomes, not participants.
+            .filter(
+              (b) =>
+                db.waitlistOutcomes.findFirst((q) =>
+                  q.where({ bookingId: b.id })
+                ) === undefined
+            )
+            // Someone booked again shows once, with the booking they hold now.
+            .filter(
+              (b) =>
+                !bookings.some(
+                  (other) => other.personId === b.personId && isActive(other)
+                )
+            )
+            .map((b) => rosterEntry(b)),
+          attendance: people.attendanceOf(session),
+          waitlist: people.waitlistOf(session, center),
+          viewer:
+            actorId !== null && isMember
+              ? {
+                  booking:
+                    bookings.find(
+                      (b) => b.personId === actorId && isActive(b)
+                    ) ?? null,
+                  eligibility: eligibilityFor(context, lookups, {
+                    session,
+                    center,
+                    personId: actorId,
+                  }),
+                }
+              : null,
+        }
+      })
+    ),
 
     handle(sessionsUpdate, ({ sessionId, scope, changes }) =>
       write(async () => {

@@ -124,6 +124,25 @@ describe("Seans detayı (target `seans`)", () => {
     )
   })
 
+  test("a refused desk booking leaves the waiting place as it was", async () => {
+    const sessionId = detailSession().id
+    const before = await ok(sessionsGet, { sessionId })
+    const kerem = before.waitlist?.lines.find((l) => l.name === "Kerem Zorlu")
+    if (!kerem) throw new Error("no Kerem")
+    // The Erkek places are full; without an over-capacity reason the booking is refused.
+    const refused = await fetch(`${origin}${bookingsCreate.path}`, {
+      method: "POST",
+      body: JSON.stringify({
+        sessionId,
+        personId: kerem.personId,
+        role: "leader",
+      }),
+    })
+    expect(refused.status).toBe(409)
+    const after = await ok(sessionsGet, { sessionId })
+    expect(after.waitlist?.lines).toEqual(before.waitlist?.lines)
+  })
+
   test("a booking past the category's places needs a reason and shows", async () => {
     const sessionId = detailSession().id
     const tolga = "per_t_tolga_yildiz"
@@ -154,5 +173,16 @@ describe("Seans detayı (target `seans`)", () => {
     expect(offered?.name).toBe("Kerem Zorlu")
     // Held for the policy's 30 minutes, but no longer than the session's start.
     expect(offered?.offer?.expiresAt).toBe("2026-11-04T11:30:00.000Z")
+  })
+
+  test("an offer that runs out unanswered ends as expired", async () => {
+    const sessionId = detailSession().id
+    mock.setNow(new Date("2026-11-04T11:30:30.000Z"))
+    const detail = await ok(sessionsGet, { sessionId })
+    const lines = detail.waitlist?.lines ?? []
+    expect(lines.some((l) => l.status === "offered")).toBe(false)
+    const kerem = lines.find((l) => l.name === "Kerem Zorlu")
+    expect(kerem?.status).toBe("expired")
+    expect(kerem?.resolvedAt).toBe("2026-11-04T11:30:00.000Z")
   })
 })

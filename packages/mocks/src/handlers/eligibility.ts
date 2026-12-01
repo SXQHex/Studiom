@@ -16,6 +16,8 @@ interface BookingRequest {
   course?: boolean | undefined
   scope?: "all" | "following" | undefined
   overrideClosed?: boolean | undefined
+  /** A waiting place the desk is about to take over; it does not count as a booking. */
+  replacing?: string | undefined
 }
 
 /** The sessions one booking covers: this one, or the rest of its series. */
@@ -52,6 +54,7 @@ export function eligibilityFor(
     course = false,
     scope = "all",
     overrideClosed = false,
+    replacing,
   }: BookingRequest
 ) {
   const { db } = context
@@ -62,7 +65,9 @@ export function eligibilityFor(
       : [session]
     ).map((target) => ({
       session: target,
-      bookings: lookups.bookingsOfSession(target.id),
+      bookings: lookups
+        .bookingsOfSession(target.id)
+        .filter((b) => b.id !== replacing),
     })),
     timeZone: center.timeZone,
     now: context.now(),

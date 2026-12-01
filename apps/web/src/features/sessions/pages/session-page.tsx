@@ -54,12 +54,15 @@ export function SessionPage({
   center,
   backHref,
   canManage,
+  canCorrect,
 }: {
   sessionId: string
   center: Center
   backHref: string
   /** Editing, cancelling and booking: a center manager or staff with the Program module. */
   canManage: boolean
+  /** Correcting a closed attendance: a center manager only (ADR-021). */
+  canCorrect: boolean
 }) {
   const { t } = useTranslation(["center", "common"])
   const query = useQuery(sessionQuery(sessionId))
@@ -93,7 +96,12 @@ export function SessionPage({
       </Link>
       <QueryState query={query}>
         {(detail) => (
-          <SessionDesk detail={detail} center={center} canManage={canManage} />
+          <SessionDesk
+            detail={detail}
+            center={center}
+            canManage={canManage}
+            canCorrect={canCorrect}
+          />
         )}
       </QueryState>
     </PageBody>
@@ -104,10 +112,12 @@ function SessionDesk({
   detail,
   center,
   canManage,
+  canCorrect,
 }: {
   detail: SessionDetail
   center: Center
   canManage: boolean
+  canCorrect: boolean
 }) {
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
@@ -333,6 +343,7 @@ function SessionDesk({
                 detail={detail}
                 center={center}
                 canManage={canManage}
+                canCorrect={canCorrect}
                 onDone={setNotice}
               />
             </TabsContent>
