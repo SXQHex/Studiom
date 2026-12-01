@@ -15,7 +15,7 @@ Tamamlandı (2026-11-29): monorepo, strict TypeScript, lint ve format kapıları
 
 ## Faz 2: Sapma kararları
 
-R01: `proposals.md` S1–S13 karara bağlandı ve belgelere işlendi, 2026-12-01, PR (bu PR).
+R01: `proposals.md` S1–S13 karara bağlandı ve belgelere işlendi, 2026-12-01, PR #51.
 
 ### R02: CI'ı dört profile hizala
 
