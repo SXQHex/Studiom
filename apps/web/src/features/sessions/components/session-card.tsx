@@ -110,6 +110,9 @@ export function SessionCard({
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
   const phase = sessionPhase(session, now)
+  // A session that ended is faded, as the target's `.slot.done`; its text keeps
+  // its contrast and only the shapes fade.
+  const ended = phase === "ended"
   const share = Math.min(
     100,
     Math.round((session.booked / session.capacity) * 100)
@@ -120,12 +123,16 @@ export function SessionCard({
       data-next={next || undefined}
       className={cn(
         "grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-4 border-t px-5 py-4 first:border-t-0 min-[56.3125rem]:grid-cols-[4rem_minmax(0,1fr)_auto]",
-        phase === "ended" && "opacity-60",
         next && "bg-accent"
       )}
     >
       <div className="tabular-nums">
-        <b className="block text-base/[1.2] font-semibold">
+        <b
+          className={cn(
+            "block text-base/[1.2] font-semibold",
+            ended && "text-muted-foreground"
+          )}
+        >
           {formatSessionTime(session.startsAt, timeZone, locale)}
         </b>
         <span className="text-xs/normal text-muted-foreground">
@@ -134,7 +141,11 @@ export function SessionCard({
       </div>
       <div>
         <h3
-          className={cn("font-medium", phase === "cancelled" && "line-through")}
+          className={cn(
+            "font-medium",
+            ended && "text-muted-foreground",
+            phase === "cancelled" && "line-through"
+          )}
         >
           {names.title(session)}
         </h3>
@@ -157,7 +168,10 @@ export function SessionCard({
           </span>
           <div
             aria-hidden
-            className="h-1 w-full overflow-hidden rounded-full bg-muted"
+            className={cn(
+              "h-1 w-full overflow-hidden rounded-full bg-muted",
+              ended && "opacity-60"
+            )}
           >
             <i
               className="block h-full rounded-full bg-primary"
@@ -169,7 +183,7 @@ export function SessionCard({
           session={session}
           now={now}
           next={next}
-          className="min-w-25"
+          className={cn("min-w-25", ended && "bg-secondary/60")}
         />
       </div>
     </li>
