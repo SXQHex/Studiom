@@ -175,7 +175,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     handle(sessionCurrent, () => currentSession()),
     handle(sampleUsersList, () => ({
       items: sampleUsers.map(({ person, label }) => {
-        const named = namedPeople[person]
+        const named = typeof person === "string" ? namedPeople[person] : person
         return {
           personId: named.id,
           label,

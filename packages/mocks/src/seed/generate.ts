@@ -65,7 +65,7 @@ import {
   tenantNotes,
   type CenterSeed,
   type OrganizationSeed,
-  type PersonKey,
+  type PersonRef,
   type TemplateSeed,
 } from "./catalog"
 import { addMinutes, localTimeToUtc, localToday } from "./clock"
@@ -76,6 +76,7 @@ import {
 } from "./organization-admin"
 import { seedDesk } from "./desk"
 import { seedOversight } from "./oversight"
+import { studioPeople, type StudioMember } from "./target/studio"
 
 /** Every record of the mock world. The store loads it; tests check it. */
 export interface Dataset extends OrganizationAdminDataset {
@@ -135,6 +136,11 @@ export function generateDataset({
   faker.seed(seed)
   const fakerDe = new Faker({ locale: [de, base] })
   fakerDe.seed(seed)
+  // The target studio draws from its own stream, so the other tenants stay as they were.
+  const fakerStudio = new Faker({ locale: [tr, base] })
+  fakerStudio.seed(seed)
+  const rngFor = (organizationId: string) =>
+    organizationId === "org_business" ? fakerStudio : faker
 
   const nowIso = now.toISOString()
   const daysAgo = (days: number) =>
@@ -199,15 +205,24 @@ export function generateDataset({
   }
 
   const addPerson = (
-    values: Pick<Person, "id" | "firstName" | "lastName" | "locale">,
+    values: Pick<Person, "id" | "firstName" | "lastName" | "locale"> & {
+      email?: string
+      phone?: string
+    },
     accountStatus: Person["accountStatus"],
     createdAt: string,
     source: Faker
   ): Person => {
+    // The target's own address and number, where it gives them.
+    const email = values.email || emailFor(values.firstName, values.lastName)
+    emails.add(email)
     const person: Person = {
-      ...values,
-      email: emailFor(values.firstName, values.lastName),
-      phone: source.phone.number(),
+      id: values.id,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      locale: values.locale,
+      email,
+      phone: values.phone || source.phone.number(),
       accountStatus,
       createdAt,
     }
@@ -229,6 +244,11 @@ export function generateDataset({
   for (const value of Object.values(namedPeople)) {
     addPerson(value, "active", daysAgo(600), faker)
   }
+  // The target studio's people; members without an account are added with their center.
+  for (const value of studioPeople()) {
+    if (isNamedMember(value.id)) continue
+    addPerson(value, "active", daysAgo(540), fakerStudio)
+  }
 
   for (const member of platformTeam) {
     addBinding({
@@ -238,6 +258,14 @@ export function generateDataset({
       createdAt: daysAgo(700),
     })
   }
+
+  const namedMembers = new Map(
+    organizationSeeds.flatMap((o) =>
+      o.centers.flatMap((c) =>
+        (c.namedMembers ?? []).map((m) => [m.person.id, m] as const)
+      )
+    )
+  )
 
   for (const org of organizationSeeds) {
     seedOrganization(org)
@@ -261,14 +289,22 @@ export function generateDataset({
   const centersById = new Map(data.centers.map((c) => [c.id, c]))
 
   // One package per active membership, sold at the home center.
+  const namedPackages = new Map<string, StudioMember>()
   for (const binding of data.bindings) {
     if (binding.scope !== "member" || binding.status !== "active") continue
     const center = centersById.get(binding.homeCenterId)
     if (!center) throw new Error(`Unknown center ${binding.homeCenterId}`)
+    const named = namedMembers.get(binding.personId)
+    if (named) {
+      const template = templatesById.get(named.templateId)
+      if (!template) throw new Error(`Unknown template ${named.templateId}`)
+      namedPackages.set(sellNamedPackage(named, center, template).id, named)
+      continue
+    }
     const options = data.packageTemplates.filter(
       (t) => t.kind !== "trial" && t.centerIds.includes(center.id)
     )
-    const template = faker.helpers.arrayElement(options)
+    const template = rngFor(center.organizationId).helpers.arrayElement(options)
     sellPackage(binding.personId, center, template)
   }
 
@@ -280,9 +316,11 @@ export function generateDataset({
       (p) => p.organizationId === org.id && p.creditsTotal !== null
     )
     const freezable = candidates.filter(
-      (p) => (templatesById.get(p.templateId)?.freezeDays ?? 0) >= 7
+      (p) =>
+        !namedPackages.has(p.id) &&
+        (templatesById.get(p.templateId)?.freezeDays ?? 0) >= 7
     )
-    for (const pkg of faker.helpers.arrayElements(freezable, 2)) {
+    for (const pkg of rngFor(org.id).helpers.arrayElements(freezable, 2)) {
       freezeForAWeek(pkg)
     }
   }
@@ -293,6 +331,15 @@ export function generateDataset({
 
   seedBookings()
   settlePackages()
+  // The target's members keep the rights the target shows (Üyeler › Hak).
+  for (const pkg of data.packages) {
+    const named = namedPackages.get(pkg.id)
+    if (!named) continue
+    if (named.creditsUsed !== null) pkg.creditsUsed = named.creditsUsed
+    const usedUp =
+      pkg.creditsTotal !== null && pkg.creditsUsed >= pkg.creditsTotal
+    pkg.status = named.active ? "active" : usedUp ? "used_up" : "expired"
+  }
 
   // Last, so the generated records above keep their ids.
   for (const invited of invitedAccounts) {
@@ -656,7 +703,24 @@ export function generateDataset({
       }
     }
 
-    const source = center.timeZone === "Europe/Berlin" ? fakerDe : faker
+    for (const member of center.namedMembers ?? []) {
+      const person = addPerson(
+        member.person,
+        "active",
+        daysAgo(org.ageDays),
+        fakerStudio
+      )
+      addBinding({
+        personId: person.id,
+        scope: "member",
+        organizationId: org.id,
+        homeCenterId: center.id,
+        createdAt: person.createdAt,
+      })
+    }
+
+    const source =
+      center.timeZone === "Europe/Berlin" ? fakerDe : rngFor(org.id)
     const crossCount = crossMembers.filter((c) =>
       c.centerIds.includes(center.id)
     ).length
@@ -670,7 +734,7 @@ export function generateDataset({
           locale: source === fakerDe ? "en" : "tr",
         },
         "active",
-        daysAgo(faker.number.int({ min: 10, max: org.ageDays })),
+        daysAgo(rngFor(org.id).number.int({ min: 10, max: org.ageDays })),
         source
       )
       addBinding({
@@ -721,8 +785,9 @@ export function generateDataset({
     for (let i = 0; i < org.leads; i++) {
       const center = org.centers[i % org.centers.length]
       if (!center) continue
-      const source = center.timeZone === "Europe/Berlin" ? fakerDe : faker
-      const created = daysAgo(faker.number.int({ min: 0, max: 20 }))
+      const source =
+        center.timeZone === "Europe/Berlin" ? fakerDe : rngFor(org.id)
+      const created = daysAgo(rngFor(org.id).number.int({ min: 0, max: 20 }))
       const person = addPerson(
         {
           id: nextId(`per_lead_${org.slug}`),
@@ -760,20 +825,21 @@ export function generateDataset({
     center: Center,
     template: PackageTemplate
   ) {
+    const rng = rngFor(center.organizationId)
     const today = localToday(now, center.timeZone)
     // About one in ten packages ends in three days ("3 gün sonra biten paket").
-    const endsSoon = faker.datatype.boolean({ probability: 0.1 })
+    const endsSoon = rng.datatype.boolean({ probability: 0.1 })
     const startOffset = endsSoon
       ? template.validityDays - 3
-      : faker.number.int({
+      : rng.number.int({
           min: 1,
           max: Math.min(25, template.validityDays - 4),
         })
     const startsOn = today.subtract({ days: startOffset })
     const expiresOn = startsOn.add({ days: template.validityDays })
-    const drawn = faker.helpers.weightedArrayElement([
+    const drawn = rng.helpers.weightedArrayElement([
       { weight: 80, value: 0 },
-      { weight: 17, value: faker.number.int({ min: 5, max: 10 }) },
+      { weight: 17, value: rng.number.int({ min: 5, max: 10 }) },
       // Over 15% off the suggested price lands in Exceptions (ADR-004).
       { weight: 3, value: 20 },
     ])
@@ -818,7 +884,7 @@ export function generateDataset({
       recordDiscount(pkg, center)
     }
 
-    const paid = faker.helpers.weightedArrayElement([
+    const paid = rng.helpers.weightedArrayElement([
       { weight: 80, value: 1 },
       { weight: 15, value: 0.5 },
       { weight: 5, value: 0 },
@@ -832,7 +898,7 @@ export function generateDataset({
         personId: buyerId,
         packageId: pkg.id,
         kind: "payment",
-        method: faker.helpers.arrayElement(["cash", "card", "transfer"]),
+        method: rng.helpers.arrayElement(["cash", "card", "transfer"]),
         amount: { amountMinor: paidMinor, currency: price.currency },
         paidAt: soldAt,
         reason: null,
@@ -851,6 +917,70 @@ export function generateDataset({
         status: "open",
       })
     }
+  }
+
+  /** The package a target member holds: its period, price and open debt. */
+  function sellNamedPackage(
+    member: StudioMember,
+    center: Center,
+    template: PackageTemplate
+  ) {
+    const today = localToday(now, center.timeZone)
+    const startsOn = today.add({ days: member.startOffset })
+    const soldAt = localTimeToUtc(startsOn, "11:00", center.timeZone)
+    const price = template.suggestedPrice
+    const pkg: SoldPackage = {
+      id: nextId("pkg"),
+      organizationId: center.organizationId,
+      centerId: center.id,
+      personId: member.person.id,
+      templateId: template.id,
+      templateVersion: template.version,
+      soldAt,
+      startsOn: startsOn.toString(),
+      // The target gives the last day; the package ends the day after it.
+      expiresOn: today.add({ days: member.endOffset + 1 }).toString(),
+      creditsTotal:
+        template.credits.kind === "limited" ? template.credits.count : null,
+      creditsUsed: 0,
+      makeupsUsed: 0,
+      price,
+      freezeDaysUsed: 0,
+      freeze: null,
+      status: "active",
+    }
+    data.packages.push(pkg)
+    const debtMinor = member.debt * 100
+    if (price.amountMinor > debtMinor) {
+      data.payments.push({
+        id: nextId("pay"),
+        organizationId: pkg.organizationId,
+        centerId: pkg.centerId,
+        personId: pkg.personId,
+        packageId: pkg.id,
+        kind: "payment",
+        method: "cash",
+        amount: {
+          amountMinor: price.amountMinor - debtMinor,
+          currency: price.currency,
+        },
+        paidAt: soldAt,
+        reason: null,
+      })
+    }
+    if (debtMinor > 0) {
+      data.debts.push({
+        id: nextId("debt"),
+        organizationId: pkg.organizationId,
+        centerId: pkg.centerId,
+        personId: pkg.personId,
+        packageId: pkg.id,
+        amount: { amountMinor: debtMinor, currency: price.currency },
+        dueOn: startsOn.toString(),
+        status: "open",
+      })
+    }
+    return pkg
   }
 
   /** A seeded discount is on record like any other (ADR-003). */
@@ -903,12 +1033,12 @@ export function generateDataset({
           assistantIds: slot.assistant ? [personId(slot.assistant)] : [],
           startsAt,
           endsAt: addMinutes(startsAt, slot.minutes),
-          capacity: room.reformers ?? room.capacity,
+          capacity: slot.capacity ?? room.reformers ?? room.capacity,
           level: slot.level,
           options: {
             enrollment: discipline.enrollment,
             roleCapacity: discipline.roleBalance
-              ? halves(room.reformers ?? room.capacity)
+              ? halves(slot.capacity ?? room.reformers ?? room.capacity)
               : null,
             seatSelection: discipline.seatSelection,
             levelPrerequisite:
@@ -954,10 +1084,18 @@ export function generateDataset({
     const budget = new Map(
       data.packages.map((pkg) => {
         const total = pkg.creditsTotal ?? Number.POSITIVE_INFINITY
+        // A target member books at most the lessons the target says are spent.
+        const named = namedPackages.get(pkg.id)
+        if (named) return [pkg.id, named.creditsUsed ?? total] as const
         if (pkg.creditsTotal === null) return [pkg.id, total] as const
-        const spends = faker.datatype.boolean({ probability: 0.12 })
+        const spends = rngFor(pkg.organizationId).datatype.boolean({
+          probability: 0.12,
+        })
           ? total
-          : faker.number.int({ min: Math.floor(total / 4), max: total - 2 })
+          : rngFor(pkg.organizationId).number.int({
+              min: Math.floor(total / 4),
+              max: total - 2,
+            })
         return [pkg.id, spends] as const
       })
     )
@@ -971,6 +1109,7 @@ export function generateDataset({
       if (session.sales === "closed") continue
       const center = centersById.get(session.centerId)
       if (!center) continue
+      const rng = rngFor(center.organizationId)
       const isPast = session.endsAt <= nowIso
       const sessionDay = toCalendarDate(
         fromDate(new Date(session.startsAt), center.timeZone)
@@ -986,8 +1125,8 @@ export function generateDataset({
       })
       const daysAhead = (Date.parse(session.startsAt) - now.getTime()) / dayMs
       const fill = isPast
-        ? faker.number.float({ min: 0.55, max: 1 })
-        : faker.number.float({
+        ? rng.number.float({ min: 0.55, max: 1 })
+        : rng.number.float({
             min: Math.max(0.2, 0.9 - daysAhead * 0.05),
             max: 1,
           })
@@ -998,7 +1137,7 @@ export function generateDataset({
       // Packages made for one discipline go first, so mixed ones last for the rest.
       const breadth = (pkg: SoldPackage) =>
         templatesById.get(pkg.templateId)?.disciplineIds.length ?? 0
-      const chosen = faker.helpers
+      const chosen = rng.helpers
         .shuffle(eligible)
         .toSorted((a, b) => breadth(a) - breadth(b))
         .slice(0, target)
@@ -1008,19 +1147,19 @@ export function generateDataset({
         if (session.status === "cancelled") status = "cancelled"
         else if (isPast) {
           // Drawn either way, so the draws after it stay the same.
-          const came = faker.datatype.boolean({ probability: 0.9 })
+          const came = rng.datatype.boolean({ probability: 0.9 })
           // A session that ended in the last three hours waits for its attendance.
           const waiting =
             Date.parse(session.endsAt) > now.getTime() - 3 * 60 * 60_000
           status = waiting ? "booked" : came ? "attended" : "no_show"
-        } else if (faker.datatype.boolean({ probability: 0.04 }))
+        } else if (rng.datatype.boolean({ probability: 0.04 }))
           status = "cancelled"
         const makeupMax =
           template?.makeup.allowed === true ? template.makeup.max : 0
         const isMakeup =
           status !== "cancelled" &&
           (makeups.get(pkg.id) ?? 0) < makeupMax &&
-          faker.datatype.boolean({ probability: 0.03 })
+          rng.datatype.boolean({ probability: 0.03 })
         if (status !== "cancelled")
           used.set(pkg.id, (used.get(pkg.id) ?? 0) + 1)
         if (isMakeup) makeups.set(pkg.id, (makeups.get(pkg.id) ?? 0) + 1)
@@ -1046,7 +1185,7 @@ export function generateDataset({
               : null,
           createdAt: addMinutes(
             session.startsAt,
-            -faker.number.int({ min: 60, max: 7 * 24 * 60 })
+            -rng.number.int({ min: 60, max: 7 * 24 * 60 })
           ),
         })
       })
@@ -1072,7 +1211,7 @@ export function generateDataset({
             attendanceTakenBy: null,
             createdAt: addMinutes(
               session.startsAt,
-              -faker.number.int({ min: 60, max: 3 * 24 * 60 })
+              -rng.number.int({ min: 60, max: 3 * 24 * 60 })
             ),
           })
         }
@@ -1120,8 +1259,15 @@ function toTemplate(org: OrganizationSeed, t: TemplateSeed): PackageTemplate {
   }
 }
 
-function personId(key: PersonKey) {
-  return namedPeople[key].id
+function personId(ref: PersonRef) {
+  return typeof ref === "string" ? namedPeople[ref].id : ref.id
+}
+
+/** Members the target names; their records come with their center. */
+function isNamedMember(id: string) {
+  return organizationSeeds.some((o) =>
+    o.centers.some((c) => c.namedMembers?.some((m) => m.person.id === id))
+  )
 }
 
 function slug(text: string) {

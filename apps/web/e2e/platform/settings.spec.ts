@@ -11,7 +11,7 @@ async function openPage(page: Page, module: string, name: string) {
 test("the platform owner changes the defaults; new trials, the audit log and the help page follow", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/system/settings")
   const trial = page.getByLabel("Deneme süresi (gün)")
   await expect(trial).toHaveValue("14")

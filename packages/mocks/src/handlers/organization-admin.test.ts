@@ -156,7 +156,7 @@ describe("definitions", () => {
   })
 
   test("publishing a document draft makes the next version", async () => {
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const before = (
       await ok(documentsList, { organizationId: "org_business" })
     ).items.find((d) => d.kind === "contract")
@@ -167,7 +167,7 @@ describe("definitions", () => {
     })
     expect(published.versions[0]).toMatchObject({
       version: 3,
-      publishedByName: "Ozan Güneş",
+      publishedByName: "Mehmet Kara",
       acceptances: 0,
     })
     expect(published.draft).toBeNull()
@@ -222,33 +222,33 @@ describe("organization", () => {
       { id: "ctr_pro_kadikoy", status: "archived" },
       "in_use"
     )
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     await forbidden(securitySettingsGet, { organizationId: "org_business" })
     await forbidden(ownershipGet, { organizationId: "org_business" })
   })
 
   test("an org. manager's self-assignment becomes the owner's request", async () => {
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const result = await ok(centerManagerAssign, {
       organizationId: "org_business",
-      centerId: "ctr_biz_berlin",
-      personId: "per_ozan",
+      centerId: "ctr_t_moda",
+      personId: "per_t_mehmet_kara",
       previous: "staff",
-      note: "Berlin'i yerinde ben yöneteyim.",
+      note: "Moda'yı yerinde ben yöneteyim.",
     })
     expect(result.outcome).toBe("requested")
     await forbidden(centerManagerAssign, {
       organizationId: "org_business",
-      centerId: "ctr_biz_berlin",
-      personId: "per_kerem",
+      centerId: "ctr_t_moda",
+      personId: "per_t_zeynep_ari",
       previous: "staff",
     })
 
-    mock.signIn("per_deniz")
+    mock.signIn("per_t_ayse_yilmaz")
     const team = await ok(organizationTeamGet, {
       organizationId: "org_business",
     })
-    const pending = team.requests.find((r) => r.centerId === "ctr_biz_cankaya")
+    const pending = team.requests.find((r) => r.centerId === "ctr_t_besiktas")
     const decided = await ok(assignmentRequestDecide, {
       id: pending?.id ?? "",
       decision: "approved",
@@ -257,23 +257,23 @@ describe("organization", () => {
     const after = await ok(organizationTeamGet, {
       organizationId: "org_business",
     })
-    const cankaya = after.members.filter(
-      (m) => m.role === "center_manager" && m.centerId === "ctr_biz_cankaya"
+    const besiktas = after.members.filter(
+      (m) => m.role === "center_manager" && m.centerId === "ctr_t_besiktas"
     )
-    expect(cankaya.map((m) => m.name)).toEqual(["Ozan Güneş"])
+    expect(besiktas.map((m) => m.name)).toEqual(["Mehmet Kara"])
   })
 
   test("the owner's own appointment is marked as such", async () => {
-    mock.signIn("per_deniz")
+    mock.signIn("per_t_ayse_yilmaz")
     const result = await ok(centerManagerAssign, {
       organizationId: "org_business",
-      centerId: "ctr_biz_berlin",
-      personId: "per_deniz",
+      centerId: "ctr_t_besiktas",
+      personId: "per_t_ayse_yilmaz",
       previous: "staff",
     })
     expect(result).toMatchObject({
       outcome: "assigned",
-      member: { selfAssigned: true, centerId: "ctr_biz_berlin" },
+      member: { selfAssigned: true, centerId: "ctr_t_besiktas" },
     })
   })
 
@@ -314,7 +314,7 @@ describe("organization", () => {
 
 describe("applications", () => {
   test("a new application is routed once; a handled one is not touched again", async () => {
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const list = await ok(applicationsList, {
       organizationId: "org_business",
       status: "new",
@@ -323,12 +323,12 @@ describe("applications", () => {
     if (!first) throw new Error("no application")
     const routed = await ok(applicationRoute, {
       id: first.id,
-      centerId: "ctr_biz_besiktas",
+      centerId: "ctr_t_moda",
     })
     expect(routed).toMatchObject({
       status: "routed",
       routing: "manual",
-      handledByName: "Ozan Güneş",
+      handledByName: "Mehmet Kara",
     })
     await refused(
       applicationClose,

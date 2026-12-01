@@ -43,8 +43,8 @@ test("a manager opens a tenant as support from a ticket, read only, and leaves",
 test("the owner opens writing with a second reason; never in an own tenant", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
-  await page.goto("/platform/tenants/organizations/org_business")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
+  await page.goto("/platform/tenants/organizations/org_pro")
   await page.getByRole("button", { name: "Destek olarak aç" }).click()
   const own = page.getByRole("dialog", { name: "Destek olarak açılsın mı?" })
   await own.getByLabel("Gerekçe").fill("Deneme")

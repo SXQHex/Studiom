@@ -61,7 +61,8 @@ describe("plan capabilities", () => {
     expect(can(business, "settlement")).toBe(true)
     expect(can(business, "consolidatedReports")).toBe(true)
     expect(limit(business, "centers")).toMatchObject({ used: 3, max: 5 })
-    expect(limit(business, "activeStudents")).toMatchObject({ used: 300 })
+    // The target studio: 12 named members at Moda, 84 at Bostancı, 61 at Beşiktaş.
+    expect(limit(business, "activeStudents")).toMatchObject({ used: 157 })
   })
 })
 
@@ -104,7 +105,7 @@ describe("visible modules", () => {
   })
 
   test("Business opens settlement", async () => {
-    const bindings = await bindingsOf("per_deniz")
+    const bindings = await bindingsOf("per_t_ayse_yilmaz")
     const center = bindings.find((b) => b.scope === "center")
     if (!center) throw new Error("missing center binding")
     const modules = visibleModules(center, {
@@ -144,7 +145,7 @@ describe("visible modules", () => {
   })
 
   test("a Business org manager sees oversight and the automation page", async () => {
-    const bindings = await bindingsOf("per_ozan")
+    const bindings = await bindingsOf("per_t_mehmet_kara")
     const org = bindings.find((b) => b.scope === "organization")
     if (!org) throw new Error("missing organization binding")
     const modules = visibleModules(org, {

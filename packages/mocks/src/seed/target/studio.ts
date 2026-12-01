@@ -1,0 +1,395 @@
+import { z } from "zod"
+
+import appData from "./app-data.json" with { type: "json" }
+
+/**
+ * The studio of the target (ADR-030): the organization, its centers and rooms, members and
+ * instructors, read from the target's own data arrays (`app-data.json`, written by
+ * `pnpm target:data`). Names, order and counts are the target's; nothing here is typed by
+ * hand, so a change in the target shows up in the mock after the fixture is written again.
+ */
+
+const fixture = z.object({
+  data: z.record(z.string(), z.object({ value: z.unknown() })),
+})
+const arrays = fixture.parse(appData).data
+
+function read<Schema extends z.ZodType>(key: string, schema: Schema) {
+  const entry = arrays[key]
+  if (!entry) throw new Error(`The target has no data array ${key}`)
+  return schema.parse(entry.value)
+}
+
+const centers = read(
+  "CEN",
+  z.array(
+    z.object({
+      id: z.number(),
+      n: z.string(),
+      loc: z.string(),
+      mgr: z.array(z.string()),
+      on: z.boolean(),
+      mem: z.number(),
+      sal: z.number(),
+    })
+  )
+)
+/** Rooms of the first center, as Stüdyo › Dersler ve salonlar lists them. */
+const firstCenterRooms = read(
+  "ROOMS@5411",
+  z.array(z.object({ n: z.string(), cap: z.number() }))
+)
+/** Rooms of the other centers: the target names only how many there are. */
+const groupRooms = read("ROOMS@5734", z.record(z.string(), z.number()))
+const disciplineNames = read("KD", z.array(z.string()))
+const team = read(
+  "TEAM",
+  z.array(
+    z.object({
+      n: z.string(),
+      m: z.string(),
+      own: z.boolean(),
+      st: z.boolean(),
+    })
+  )
+)
+const organizationManagers = read("OM", z.array(z.string()))
+const instructors = read(
+  "IN",
+  z.array(
+    z.object({
+      n: z.string(),
+      mail: z.string(),
+      on: z.boolean(),
+      d: z.array(z.string()),
+    })
+  )
+)
+const members = read(
+  "stu",
+  z.array(
+    z.object({
+      id: z.number(),
+      n: z.string(),
+      on: z.boolean(),
+      /** `c` = counted lessons, `t` = unlimited for a period. */
+      k: z.enum(["c", "t"]),
+      tot: z.number().optional(),
+      av: z.number().optional(),
+      debt: z.number(),
+      pkg: z.string(),
+      per: z.string(),
+      ended: z.boolean().optional(),
+    })
+  )
+)
+const packages = read(
+  "PKS",
+  z.array(
+    z.object({
+      n: z.string(),
+      t: z.enum(["c", "t"]),
+      ders: z.number(),
+      gun: z.number(),
+      fiyat: z.number(),
+      on: z.boolean(),
+      arc: z.boolean(),
+      frzd: z.number(),
+    })
+  )
+)
+/** Which centers sell which package. */
+const packageCenters = read(
+  "PROD",
+  z.array(z.object({ n: z.string(), use: z.array(z.number()) }))
+)
+const policies = read(
+  "POL@2900",
+  z.array(z.object({ id: z.string(), v: z.string() }))
+)
+const weekly = read(
+  "S@927",
+  z.array(
+    z.object({
+      d: z.number(),
+      s: z.number(),
+      l: z.number(),
+      t: z.string(),
+      r: z.string(),
+      c: z.number(),
+      p: z.number().optional(),
+    })
+  )
+)
+const coaches = read("COACH", z.record(z.string(), z.string()))
+/** Sample values of the message templates; the studio's name is one of them. */
+const sample = read("SAMPLE", z.object({ studyo_adi: z.string() }))
+
+/** The target's "today": Wednesday 4 November 2026; dates are kept as offsets from it. */
+const targetToday = { year: 2026, month: 11, day: 4 }
+
+export interface TargetPerson {
+  id: string
+  firstName: string
+  lastName: string
+  locale: "tr"
+  email: string
+  phone: string
+}
+
+/** "Ayşe Y." in the target stands for the team member Ayşe Yılmaz. */
+function fullName(short: string, names: readonly string[]) {
+  const [first = "", initial = ""] = short.replace(".", "").split(" ")
+  const found = names.find((n) => {
+    const [f = "", l = ""] = n.split(" ")
+    return f === first && l.startsWith(initial)
+  })
+  if (!found) throw new Error(`No one in the target matches ${short}`)
+  return found
+}
+
+function ascii(text: string) {
+  return text
+    .toLocaleLowerCase("tr")
+    .replaceAll("ı", "i")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]/g, "")
+}
+
+const people = new Map<string, TargetPerson>()
+function person(name: string, email: string, phone: string): TargetPerson {
+  const known = people.get(name)
+  if (known) return known
+  const parts = name.split(" ")
+  const lastName = parts.pop() ?? ""
+  const created: TargetPerson = {
+    id: `per_t_${ascii(parts.join(""))}_${ascii(lastName)}`,
+    firstName: parts.join(" "),
+    lastName,
+    locale: "tr",
+    email,
+    phone,
+  }
+  people.set(name, created)
+  return created
+}
+
+const teamNames = team.map((t) => t.n)
+const teamPerson = (name: string) => {
+  const member = team.find((t) => t.n === name)
+  return person(name, member?.m ?? `${ascii(name)}@ornek.test`, "")
+}
+
+const owner = team.find((t) => t.own)
+if (!owner) throw new Error("The target team has no owner")
+
+export const studioOwner = teamPerson(owner.n)
+export const studioManagers = organizationManagers.map((m) =>
+  teamPerson(fullName(m, teamNames))
+)
+
+const studioInstructors = instructors.map((i) => ({
+  person: person(i.n, i.mail, ""),
+  active: i.on,
+}))
+
+const allDisciplines = disciplineNames.map((name) => ({
+  id: `dis_t_${ascii(name)}`,
+  name,
+}))
+
+/** A class type of the program ("Salsa orta") is a discipline and a level. */
+function classType(title: string) {
+  const discipline = allDisciplines
+    .toSorted((a, b) => b.name.length - a.name.length)
+    .find((d) => title.startsWith(d.name))
+  if (!discipline) return null
+  const rest = title.slice(discipline.name.length).trim()
+  const level =
+    rest === "başlangıç"
+      ? "beginner"
+      : rest === "orta"
+        ? "intermediate"
+        : rest === "ileri"
+          ? "advanced"
+          : "all"
+  return { disciplineId: discipline.id, level } as const
+}
+
+const centerIds = centers.map((c, i) => ({
+  id: `ctr_t_${ascii(c.n.split(" ")[0] ?? String(i))}`,
+  target: c.id,
+}))
+const centerId = (targetId: number) => {
+  const found = centerIds.find((c) => c.target === targetId)
+  if (!found) throw new Error(`No center ${String(targetId)} in the target`)
+  return found.id
+}
+
+const cancelHours = Number.parseInt(
+  policies.find((p) => p.id === "iptal")?.v ?? "",
+  10
+)
+
+export const studioTemplates = packages
+  .filter((p) => p.on && !p.arc)
+  .map((p) => ({
+    id: `tpl_t_${ascii(p.n)}`,
+    name: p.n,
+    kind: p.n.startsWith("Deneme") ? ("trial" as const) : ("standard" as const),
+    disciplineIds: allDisciplines.map((d) => d.id),
+    credits: p.t === "t" ? null : p.ders,
+    validityDays: p.gun,
+    freezeDays: p.frzd,
+    cancelHours,
+    centerIds: (
+      packageCenters.find((c) => c.n === p.n)?.use ?? centers.map((c) => c.id)
+    ).map(centerId),
+    price: p.fiyat,
+    currency: "TRY" as const,
+    makeupMax: 0,
+  }))
+
+const templateId = (name: string) => {
+  const found = studioTemplates.find((t) => t.name === name)
+  if (!found) throw new Error(`No package ${name} in the target`)
+  return found.id
+}
+
+const monthNames = [
+  "Oca",
+  "Şub",
+  "Mar",
+  "Nis",
+  "May",
+  "Haz",
+  "Tem",
+  "Ağu",
+  "Eyl",
+  "Eki",
+  "Kas",
+  "Ara",
+]
+
+/** Days from the target's today to "15 Eki" or "1 Kasım", in the nearest year. */
+function offsetOf(text: string) {
+  const [dayText = "", monthText = ""] = text.trim().split(" ")
+  const month = monthNames.findIndex((m) => monthText.startsWith(m)) + 1
+  if (month === 0) throw new Error(`Not a target date: ${text}`)
+  const day = Number.parseInt(dayText, 10)
+  const today = Date.UTC(
+    targetToday.year,
+    targetToday.month - 1,
+    targetToday.day
+  )
+  const candidates = [-1, 0, 1].map((y) =>
+    Math.round(
+      (Date.UTC(targetToday.year + y, month - 1, day) - today) / 86_400_000
+    )
+  )
+  return candidates.reduce((best, next) =>
+    Math.abs(next) < Math.abs(best) ? next : best
+  )
+}
+
+/** "1 Eki - 31 Ara" and "1 - 30 Kasım" as offsets of the first and last day. */
+function periodOf(text: string) {
+  const [from = "", to = ""] = text.split(" - ")
+  const end = offsetOf(to)
+  const month = to.trim().split(" ")[1] ?? ""
+  return {
+    startOffset: from.includes(" ")
+      ? offsetOf(from)
+      : offsetOf(`${from} ${month}`),
+    endOffset: end,
+  }
+}
+
+export interface StudioMember {
+  person: TargetPerson
+  templateId: string
+  startOffset: number
+  endOffset: number
+  /** Lessons spent or set aside; null for an unlimited package. */
+  creditsUsed: number | null
+  debt: number
+  /** Ended, used up or expired: the target lists the member as Pasif. */
+  active: boolean
+}
+
+const studioMembers: StudioMember[] = members.map((m) => {
+  const [first = "", last = ""] = m.n.split(" ")
+  const { startOffset, endOffset } = periodOf(m.per)
+  return {
+    // The target's own address and number rule (Üyeler).
+    person: person(
+      m.n,
+      `${ascii(first)}.${ascii(last)}@ornek.test`,
+      `+90 532 000 00 ${String(m.id).padStart(2, "0")}`
+    ),
+    templateId: templateId(m.pkg),
+    startOffset,
+    endOffset,
+    creditsUsed: m.k === "c" ? (m.tot ?? 0) - (m.av ?? 0) : null,
+    debt: m.debt,
+    active: m.on,
+  }
+})
+
+/** Weekly classes of the first center; private lessons belong to their requests. */
+const schedule = weekly.flatMap((s) => {
+  const type = s.p ? null : classType(s.t)
+  const coach = coaches[s.t]
+  if (!type || !coach) return []
+  return [
+    {
+      weekday: s.d + 1,
+      time: `${String(Math.floor(s.s / 60)).padStart(2, "0")}:${String(s.s % 60).padStart(2, "0")}`,
+      minutes: s.l,
+      room: s.r,
+      capacity: s.c,
+      instructor: person(
+        fullName(
+          coach,
+          instructors.map((i) => i.n)
+        ),
+        "",
+        ""
+      ),
+      ...type,
+    },
+  ]
+})
+
+export const studio = {
+  name: sample.studyo_adi,
+  disciplines: allDisciplines,
+  centers: centers.map((c, index) => {
+    const rooms =
+      index === 0
+        ? firstCenterRooms.map((r) => ({ name: r.n, capacity: r.cap }))
+        : Object.entries(groupRooms)
+            .slice(0, c.sal)
+            .map(([name, capacity]) => ({ name, capacity }))
+    return {
+      id: centerId(c.id),
+      name: c.n,
+      city: c.loc,
+      manager: teamPerson(fullName(c.mgr[0] ?? "", teamNames)),
+      rooms: rooms.map((r) => ({
+        id: `room_t_${ascii(c.n.split(" ")[0] ?? "")}_${ascii(r.name)}`,
+        name: r.name,
+        capacity: r.capacity,
+      })),
+      /** Named members of the target; the other centers only give a count. */
+      members: index === 0 ? studioMembers : [],
+      generatedMembers: index === 0 ? 0 : c.mem,
+      instructors: index === 0 ? studioInstructors : [],
+      schedule: index === 0 ? schedule : [],
+    }
+  }),
+}
+
+/** Everyone the target studio names, in the order they first appear. */
+export const studioPeople = () => [...people.values()]

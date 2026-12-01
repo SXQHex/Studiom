@@ -6,7 +6,7 @@ import { signIn } from "../support/sign-in"
 test("the team, a member and the invitation have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/system/team")
   const table = page.getByRole("grid", { name: "Platform ekibi" })
   await expect(table.getByRole("rowheader")).toHaveCount(2)

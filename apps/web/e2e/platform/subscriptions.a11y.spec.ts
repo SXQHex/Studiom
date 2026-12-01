@@ -6,7 +6,7 @@ import { signIn } from "../support/sign-in"
 test("subscriptions and their side panel have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/subscriptions/subscriptions")
   await expect(page.getByRole("rowheader").first()).toBeVisible()
   expect(await axeViolations(page)).toEqual([])

@@ -34,6 +34,12 @@ import { id } from "@workspace/contracts/primitives"
 import { z } from "zod"
 
 import { people } from "./catalog"
+import {
+  studio,
+  studioManagers,
+  studioOwner,
+  studioPeople,
+} from "./target/studio"
 
 /**
  * Ownership and closing of one organization, kept apart from the tenant record
@@ -214,9 +220,6 @@ interface Context {
   members: (organizationId: string) => number
 }
 
-const nameOf = (key: keyof typeof people) =>
-  `${people[key].firstName} ${people[key].lastName}`
-
 /**
  * Yönetim › Organizasyon records for every tenant. Days are relative to now,
  * like the rest of the seed (ADR-007).
@@ -229,7 +232,9 @@ export function seedOrganizationAdmin(context: Context) {
   const data = emptyOrganizationAdmin()
 
   for (const org of organizations) {
-    const owner = Object.values(people).find((p) => p.id === org.ownerPersonId)
+    const owner = [...Object.values(people), ...studioPeople()].find(
+      (p) => p.id === org.ownerPersonId
+    )
     const ownerName = owner ? `${owner.firstName} ${owner.lastName}` : org.name
     const set = org.setupCompleted
     const members = context.members(org.id)
@@ -435,15 +440,21 @@ export function seedOrganizationAdmin(context: Context) {
     })
   }
 
-  // Ozan (org. manager at Mavi Hareket) asked to run Çankaya; it waits for Deniz.
-  if (organizations.some((o) => o.id === "org_business"))
+  // The studio's org. manager asked to run the last center; it waits for the owner.
+  const asking = studioManagers[0]
+  const lastCenter = studio.centers.at(-1)
+  if (
+    organizations.some((o) => o.id === "org_business") &&
+    asking &&
+    lastCenter
+  )
     data.assignmentRequests.push({
-      id: "asg_business_ozan",
+      id: "asg_business_manager",
       organizationId: "org_business",
-      personId: people.ozan.id,
-      personName: nameOf("ozan"),
-      centerId: "ctr_biz_cankaya",
-      note: "Kerem izne çıkıyor, Ocak sonuna kadar Çankaya'yı ben yürüteyim.",
+      personId: asking.id,
+      personName: `${asking.firstName} ${asking.lastName}`,
+      centerId: lastCenter.id,
+      note: `Ocak sonuna kadar ${lastCenter.name}'yi ben yürüteyim.`,
       status: "pending",
       requestedAt: daysAgo(1),
       decidedAt: null,
@@ -476,10 +487,9 @@ function seedApplications(
       email: "derya.ucar@example.net",
       phone: "+90 532 000 11 22",
       interest: "trial",
-      disciplineId: "dis_biz_reformer",
+      disciplineId: "dis_t_pilates",
       sessionLabel: null,
-      message:
-        "Bel fıtığım var, reformer için uygun bir seviye önerir misiniz?",
+      message: "Bel fıtığım var, pilates için uygun bir seviye önerir misiniz?",
       status: "new",
       centerId: null,
       routing: null,
@@ -492,7 +502,7 @@ function seedApplications(
       name: "Onur Yalçın",
       email: "onur.yalcin@example.net",
       interest: "info",
-      disciplineId: "dis_biz_salsa",
+      disciplineId: "dis_t_salsa",
       sessionLabel: null,
       message: "Eşimle birlikte başlamak istiyoruz, hafta sonu grubu var mı?",
       status: "new",
@@ -507,10 +517,10 @@ function seedApplications(
       name: "Sophie Wagner",
       email: "sophie.wagner@example.net",
       interest: "trial",
-      disciplineId: "dis_biz_vinyasa",
-      sessionLabel: "Vinyasa yoga · Do 19:00",
+      disciplineId: "dis_t_bachata",
+      sessionLabel: "Bachata başlangıç · Pzt 18:30",
       status: "routed",
-      centerId: "ctr_biz_berlin",
+      centerId: "ctr_t_besiktas",
       routing: "auto",
       receivedAt: daysAgo(2),
       handledAt: daysAgo(2),
@@ -522,14 +532,16 @@ function seedApplications(
       name: "Pınar Ateş",
       email: "pinar.ates@example.net",
       interest: "trial",
-      disciplineId: "dis_biz_mat",
+      disciplineId: "dis_t_pilates",
       sessionLabel: null,
       status: "routed",
-      centerId: "ctr_biz_cankaya",
+      centerId: "ctr_t_bostanci",
       routing: "manual",
       receivedAt: daysAgo(4),
       handledAt: daysAgo(3),
-      handledByName: nameOf("ozan"),
+      handledByName: studioManagers[0]
+        ? `${studioManagers[0].firstName} ${studioManagers[0].lastName}`
+        : null,
     },
     {
       ...base,
@@ -547,7 +559,7 @@ function seedApplications(
       closeReason: "spam",
       receivedAt: daysAgo(6),
       handledAt: daysAgo(6),
-      handledByName: nameOf("deniz"),
+      handledByName: `${studioOwner.firstName} ${studioOwner.lastName}`,
     },
     {
       ...base,

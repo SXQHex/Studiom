@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { signIn } from "../support/sign-in"
 
 const owner = "Pro sahibi (Ritim)"
-const manager = "Business org. yöneticisi (Mavi Hareket)"
+const manager = "Business org. yöneticisi (Örnek Dans Stüdyosu)"
 const base = "/management/organization"
 
 const heading = (page: Page, name: string) =>
@@ -59,10 +59,10 @@ test("an org. manager asks the owner instead of inviting", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Merkez yöneticiliği iste" })
   ).toBeVisible()
-  // The seeded request for Çankaya waits for the owner.
+  // The seeded request for Beşiktaş Şube waits for the owner.
   const request = page
     .getByRole("listitem")
-    .filter({ hasText: "Ozan Güneş · Çankaya yöneticiliği" })
+    .filter({ hasText: "Mehmet Kara · Beşiktaş Şube yöneticiliği" })
   await expect(request).toContainText("Bekliyor")
 })
 

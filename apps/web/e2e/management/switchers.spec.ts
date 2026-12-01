@@ -10,7 +10,7 @@ const visibleButton = (page: Page, name: RegExp) =>
 test("the switcher lists the shell names and leads to another shell", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await header(page)
     .getByRole("button", { name: "Platform", exact: true })
     .click()

@@ -651,33 +651,39 @@ describe("recurrence editing", () => {
   })
 
   test("a teacher cannot be in two centers at once", async () => {
-    // Emre teaches in Beşiktaş; give them a Çankaya session at the same time.
-    const later = (centerId: string) =>
-      first(
-        mock.db.sessions.findMany(
-          (q) =>
-            q.where({
-              centerId,
-              disciplineId: "dis_biz_salsa",
-              status: "scheduled",
-              startsAt: (startsAt) => startsAt > "2026-12-02",
-            }),
-          { orderBy: { startsAt: "asc" } }
-        )
+    // Elif teaches at Moda; Bostancı gets a session of its own on another day.
+    const here = first(
+      mock.db.sessions.findMany(
+        (q) =>
+          q.where({
+            centerId: "ctr_t_moda",
+            disciplineId: "dis_t_salsa",
+            status: "scheduled",
+            startsAt: (startsAt) => startsAt > "2026-12-02",
+          }),
+        { orderBy: { startsAt: "asc" } }
       )
-    const here = later("ctr_biz_besiktas")
-    const there = later("ctr_biz_cankaya")
+    )
+    const there = await mock.db.sessions.create({
+      ...here,
+      id: "ses_test_bostanci",
+      centerId: "ctr_t_bostanci",
+      roomId: "room_t_bostanci_salona",
+      seriesId: null,
+      startsAt: new Date(Date.parse(here.startsAt) + 86_400_000).toISOString(),
+      endsAt: new Date(Date.parse(here.endsAt) + 86_400_000).toISOString(),
+    })
     await mock.db.bindings.create({
-      id: "bnd_test_emre",
+      id: "bnd_test_elif",
       personId: here.instructorId,
       status: "active",
       createdAt: now.toISOString(),
       scope: "instructor",
       organizationId: "org_business",
-      centerId: "ctr_biz_cankaya",
+      centerId: "ctr_t_bostanci",
       role: "instructor",
     })
-    mock.signIn("per_kerem")
+    mock.signIn("per_t_mehmet_kara")
     await refused(
       sessionsUpdate,
       {
@@ -685,7 +691,11 @@ describe("recurrence editing", () => {
         scope: "this",
         changes: {
           date: sessionDay(here.startsAt, "Europe/Istanbul"),
-          startTime: "19:45",
+          startTime: new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/Istanbul",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date(here.startsAt)),
           instructorId: here.instructorId,
         },
       },

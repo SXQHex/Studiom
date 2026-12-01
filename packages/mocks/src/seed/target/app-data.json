@@ -1,0 +1,5353 @@
+{
+  "source": "docs/target/html/app.js",
+  "data": {
+    "P": {
+      "line": 3,
+      "value": {
+        "layout": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>",
+        "calendar": "<path d=\"M8 2v4M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>",
+        "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>",
+        "package": "<path d=\"m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>",
+        "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>",
+        "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>",
+        "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>",
+        "building": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01\"/>",
+        "sliders": "<path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/>",
+        "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>",
+        "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>",
+        "right": "<path d=\"m9 18 6-6-6-6\"/>",
+        "updown": "<path d=\"m7 15 5 5 5-5M7 9l5-5 5 5\"/>",
+        "panel": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
+        "plus": "<path d=\"M5 12h14M12 5v14\"/>",
+        "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+        "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>",
+        "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>",
+        "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>",
+        "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>",
+        "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4\"/>",
+        "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>",
+        "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>"
+      }
+    },
+    "groups": {
+      "line": 68,
+      "value": [
+        {
+          "g": "Genel",
+          "items": [
+            ["genel-bakis", "Genel bakış", "layout"],
+            ["program", "Ders programı", "calendar"],
+            ["etkinlikler", "Etkinlikler", "sparkle"],
+            ["uyeler", "Üyeler", "users"],
+            ["adaylar", "Adaylar", "target", 4],
+            ["otomasyon", "Otomasyon", "zap", 1],
+            ["gelen-kutusu", "Gelen kutusu", "inbox", 3],
+            ["talepler", "Talepler", "clock", 3]
+          ]
+        },
+        {
+          "g": "Satış",
+          "items": [
+            ["paketler", "Paketler", "package"],
+            ["finans", "Finans", "card"],
+            ["hakedis", "Hakediş", "wallet"],
+            ["raporlar", "Raporlar", "chart"]
+          ]
+        },
+        {
+          "g": "Stüdyo",
+          "items": [
+            ["studyo", "Stüdyo", "building"],
+            ["merkezler", "Merkezler", "layout"],
+            ["belgeler", "Belgeler", "filetext"],
+            ["denetim", "Denetim", "shield", 3],
+            ["ayarlar", "Ayarlar", "sliders"]
+          ]
+        }
+      ]
+    },
+    "titles": {
+      "line": 73,
+      "value": {
+        "durum": "Durum",
+        "durumlar": "Durum ekranları",
+        "hesap": "Hesabım",
+        "etkinlik": "Etkinlik detayı",
+        "seans": "Seans detayı",
+        "uye": "Üye profili",
+        "uye-birlestir": "Kişileri birleştir",
+        "uye-hesaplar": "Davetler ve hesaplar"
+      }
+    },
+    "ids": { "line": 147, "value": ["f-tz", "f-hb", "f-ol", "f-kn"] },
+    "people": {
+      "line": 186,
+      "value": [
+        ["Cem D.", "CD", "Erkek", "Aylık sınırsız", "active"],
+        ["Selin A.", "SA", "Kadın", "8 derslik paket, 5 hak kaldı", "active"],
+        ["Burak K.", "BK", "Erkek", "12 derslik paket, 9 hak kaldı", "active"],
+        ["Merve T.", "MT", "Kadın", "Aylık sınırsız", "active"],
+        ["Onur Ç.", "OÇ", "Erkek", "8 derslik paket, 2 hak kaldı", "active"],
+        ["Derya S.", "DS", "Kadın", "12 derslik paket, 7 hak kaldı", "active"],
+        ["Ece M.", "EM", "Kadın", "Aylık sınırsız", "active"],
+        ["Nehir G.", "NG", "Kadın", "12 derslik paket, 10 hak kaldı", "active"],
+        ["Tolga Y.", "TY", "Erkek", "8 derslik paket, 6 hak kaldı", "cancelled"]
+      ]
+    },
+    "CAP": { "line": 285, "value": { "Erkek": 3, "Kadın": 9 } },
+    "HOLD": { "line": 285, "value": { "Erkek": 0, "Kadın": 0 } },
+    "CAND": {
+      "line": 286,
+      "value": [
+        {
+          "n": "Tolga Yıldız",
+          "s": "Tolga Y.",
+          "a": "TY",
+          "cat": "Erkek",
+          "hak": "8 derslik paket, 6 hak kaldı",
+          "block": []
+        },
+        {
+          "n": "Kerem Zorlu",
+          "s": "Kerem Z.",
+          "a": "KZ",
+          "cat": "Erkek",
+          "hak": "8 derslik paket, 4 hak kaldı",
+          "block": ["Açık borç ₺450. Tahsilat al ya da negatif limit tanımla."]
+        },
+        {
+          "n": "Aylin Polat",
+          "s": "Aylin P.",
+          "a": "AP",
+          "cat": "Kadın",
+          "hak": "8 derslik paket, hak yok",
+          "block": ["Üye pasif."]
+        },
+        {
+          "n": "Emre Vural",
+          "s": "Emre V.",
+          "a": "EV",
+          "cat": "Erkek",
+          "hak": "Aylık sınırsız, süresi doldu",
+          "block": ["Hak süresi 30 Eki'de doldu."]
+        }
+      ]
+    },
+    "MM": {
+      "line": 314,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "WL": {
+      "line": 348,
+      "value": [
+        {
+          "id": 1,
+          "n": "Kerem Zorlu",
+          "s": "Kerem Z.",
+          "a": "KZ",
+          "cat": "Erkek",
+          "hak": "8 derslik paket, 4 hak kaldı",
+          "bad": "Açık borç ₺450",
+          "at": "3 Kas 12:05",
+          "st": "wait"
+        },
+        {
+          "id": 2,
+          "n": "Baran Yücel",
+          "s": "Baran Y.",
+          "a": "BY",
+          "cat": "Erkek",
+          "hak": "12 derslik paket, 11 hak kaldı",
+          "bad": "",
+          "at": "3 Kas 14:18",
+          "st": "wait"
+        },
+        {
+          "id": 3,
+          "n": "Yiğit Arslan",
+          "s": "Yiğit A.",
+          "a": "YA",
+          "cat": "Erkek",
+          "hak": "Aylık sınırsız",
+          "bad": "",
+          "at": "3 Kas 18:42",
+          "st": "wait"
+        },
+        {
+          "id": 4,
+          "n": "Emre Vural",
+          "s": "Emre V.",
+          "a": "EV",
+          "cat": "Erkek",
+          "hak": "Aylık sınırsız",
+          "bad": "",
+          "at": "2 Kas 20:10",
+          "st": "exp",
+          "rt": 1,
+          "res": "3 Kas 10:31",
+          "note": "Teklif 30 dk içinde yanıtlanmadı"
+        },
+        {
+          "id": 5,
+          "n": "Alp Demir",
+          "s": "Alp D.",
+          "a": "AD",
+          "cat": "Erkek",
+          "hak": "8 derslik paket, 3 hak kaldı",
+          "bad": "",
+          "at": "2 Kas 21:35",
+          "st": "rej",
+          "rt": 2,
+          "res": "3 Kas 10:44",
+          "note": "Üye teklifi reddetti"
+        },
+        {
+          "id": 6,
+          "n": "Cem Demir",
+          "s": "Cem D.",
+          "a": "CD",
+          "cat": "Erkek",
+          "hak": "Aylık sınırsız",
+          "bad": "",
+          "at": "3 Kas 08:15",
+          "st": "acc",
+          "rt": 3,
+          "res": "3 Kas 10:52",
+          "note": "Rezervasyon oluştu"
+        }
+      ]
+    },
+    "WLC": {
+      "line": 357,
+      "value": [
+        {
+          "n": "Tolga Yıldız",
+          "s": "Tolga Y.",
+          "a": "TY",
+          "cat": "Erkek",
+          "hak": "8 derslik paket, 6 hak kaldı",
+          "bad": "",
+          "hard": ""
+        },
+        {
+          "n": "Emre Vural",
+          "s": "Emre V.",
+          "a": "EV",
+          "cat": "Erkek",
+          "hak": "Aylık sınırsız, süresi doldu",
+          "bad": "Hak süresi doldu",
+          "hard": ""
+        },
+        {
+          "n": "Seda Kurt",
+          "s": "Seda K.",
+          "a": "SK",
+          "cat": "Kadın",
+          "hak": "12 derslik paket, 8 hak kaldı",
+          "bad": "",
+          "hard": "Kadın kategorisinde 4 yer var. Doğrudan rezervasyon oluştur."
+        },
+        {
+          "n": "Aylin Polat",
+          "s": "Aylin P.",
+          "a": "AP",
+          "cat": "Kadın",
+          "hak": "8 derslik paket, hak yok",
+          "bad": "",
+          "hard": "Üye pasif."
+        }
+      ]
+    },
+    "WLB": {
+      "line": 387,
+      "value": {
+        "acc": ["ok", "Kabul etti"],
+        "rej": ["bad", "Reddetti"],
+        "exp": ["soft", "Süresi doldu"],
+        "out": ["soft", "Çıkarıldı"]
+      }
+    },
+    "stu": {
+      "line": 501,
+      "value": [
+        {
+          "id": 1,
+          "n": "Cem Demir",
+          "a": "CD",
+          "on": true,
+          "k": "t",
+          "until": "30 Kas",
+          "next": "Çar 14:30",
+          "debt": 0,
+          "pkg": "Aylık sınırsız",
+          "per": "1 - 30 Kasım"
+        },
+        {
+          "id": 2,
+          "n": "Selin Aksoy",
+          "a": "SA",
+          "on": true,
+          "k": "c",
+          "tot": 8,
+          "av": 5,
+          "rs": 1,
+          "cn": 2,
+          "next": "Çar 14:30",
+          "debt": 0,
+          "pkg": "8 derslik paket",
+          "per": "1 Eki - 31 Ara"
+        },
+        {
+          "id": 3,
+          "n": "Burak Kaya",
+          "a": "BK",
+          "on": true,
+          "k": "c",
+          "tot": 12,
+          "av": 9,
+          "rs": 1,
+          "cn": 2,
+          "next": "Çar 14:30",
+          "debt": 0,
+          "pkg": "12 derslik paket",
+          "per": "15 Eki - 15 Oca"
+        },
+        {
+          "id": 4,
+          "n": "Merve Tan",
+          "a": "MT",
+          "on": true,
+          "k": "t",
+          "until": "30 Kas",
+          "next": "Sal 19:00",
+          "debt": 0,
+          "pkg": "Aylık sınırsız",
+          "per": "1 - 30 Kasım"
+        },
+        {
+          "id": 5,
+          "n": "Onur Çelik",
+          "a": "OÇ",
+          "on": true,
+          "k": "c",
+          "tot": 8,
+          "av": 2,
+          "rs": 1,
+          "cn": 5,
+          "next": "Çar 14:30",
+          "debt": 0,
+          "pkg": "8 derslik paket",
+          "per": "20 Eyl - 20 Ara"
+        },
+        {
+          "id": 6,
+          "n": "Derya Sönmez",
+          "a": "DS",
+          "on": true,
+          "k": "c",
+          "tot": 12,
+          "av": 7,
+          "rs": 1,
+          "cn": 4,
+          "next": "Çar 18:30",
+          "debt": 0,
+          "pkg": "12 derslik paket",
+          "per": "5 Eki - 5 Oca"
+        },
+        {
+          "id": 7,
+          "n": "Ece Mutlu",
+          "a": "EM",
+          "on": true,
+          "k": "t",
+          "until": "15 Ara",
+          "next": "Çar 14:30",
+          "debt": 0,
+          "pkg": "Aylık sınırsız",
+          "per": "15 Kas - 15 Ara"
+        },
+        {
+          "id": 8,
+          "n": "Kerem Zorlu",
+          "a": "KZ",
+          "on": true,
+          "k": "c",
+          "tot": 8,
+          "av": 4,
+          "rs": 0,
+          "cn": 4,
+          "next": "",
+          "debt": 450,
+          "pkg": "8 derslik paket",
+          "per": "1 Eki - 31 Ara"
+        },
+        {
+          "id": 9,
+          "n": "Nehir Gür",
+          "a": "NG",
+          "on": true,
+          "k": "c",
+          "tot": 12,
+          "av": 10,
+          "rs": 2,
+          "cn": 0,
+          "next": "Sal 19:00",
+          "debt": 0,
+          "pkg": "12 derslik paket",
+          "per": "30 Eki - 30 Oca"
+        },
+        {
+          "id": 10,
+          "n": "Aylin Polat",
+          "a": "AP",
+          "on": false,
+          "k": "c",
+          "tot": 8,
+          "av": 0,
+          "rs": 0,
+          "cn": 8,
+          "next": "",
+          "debt": 0,
+          "pkg": "8 derslik paket",
+          "per": "1 Haz - 1 Eyl"
+        },
+        {
+          "id": 11,
+          "n": "Emre Vural",
+          "a": "EV",
+          "on": false,
+          "k": "t",
+          "until": "30 Eki",
+          "next": "",
+          "debt": 0,
+          "pkg": "Aylık sınırsız",
+          "per": "1 - 30 Ekim",
+          "ended": true
+        },
+        {
+          "id": 12,
+          "n": "Tolga Yıldız",
+          "a": "TY",
+          "on": true,
+          "k": "c",
+          "tot": 8,
+          "av": 6,
+          "rs": 0,
+          "cn": 2,
+          "next": "",
+          "debt": 0,
+          "pkg": "8 derslik paket",
+          "per": "12 Eki - 12 Oca"
+        }
+      ]
+    },
+    "DAY": {
+      "line": 515,
+      "value": { "Pzt": "9 Kas", "Sal": "10 Kas", "Çar": "4 Kas" }
+    },
+    "RB": {
+      "line": 576,
+      "value": {
+        "up": "<span class=\"badge\">Kesin</span>",
+        "done": "<span class=\"badge soft\">Tamamlandı</span>",
+        "cancelled": "<span class=\"badge soft\">İptal edildi</span>"
+      }
+    },
+    "YB": {
+      "line": 577,
+      "value": {
+        "att": "<span class=\"badge ok\">Geldi</span>",
+        "no": "<span class=\"badge bad\">Gelmedi</span>",
+        "wait": "<span class=\"badge soft\">Bekliyor</span>",
+        "": "<span class=\"muted\">-</span>"
+      }
+    },
+    "m": {
+      "line": 635,
+      "value": {
+        "id": { "$expr": "id" },
+        "n": { "$expr": "nm" },
+        "a": {
+          "$expr": "(f[0][0] + (f[1] ? f[1][0] : '')).toLocaleUpperCase('tr')"
+        },
+        "on": true,
+        "k": "c",
+        "tot": 0,
+        "av": 0,
+        "rs": 0,
+        "cn": 0,
+        "next": "",
+        "debt": 0,
+        "pkg": "Paket yok",
+        "per": "-",
+        "mail": { "$expr": "mail" },
+        "tel": { "$expr": "o.tel || ''" },
+        "verified": false,
+        "joined": "4 Kas 2026",
+        "start": "",
+        "rez": [],
+        "pay": [],
+        "past": [],
+        "price": 0,
+        "nopkg": true
+      }
+    },
+    "PK": {
+      "line": 659,
+      "value": [
+        {
+          "id": "p8",
+          "n": "8 derslik paket",
+          "p": 1200,
+          "c": 8,
+          "days": 90,
+          "d": "3 ay geçerli"
+        },
+        {
+          "id": "p12",
+          "n": "12 derslik paket",
+          "p": 1800,
+          "c": 12,
+          "days": 90,
+          "d": "3 ay geçerli"
+        },
+        {
+          "id": "pt",
+          "n": "Aylık sınırsız",
+          "p": 1500,
+          "c": 0,
+          "days": 30,
+          "d": "30 gün, ders sayısı sınırsız"
+        }
+      ]
+    },
+    "MN@663": {
+      "line": 663,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "DN@925": {
+      "line": 925,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "MN@925": {
+      "line": 925,
+      "value": [
+        "Ocak",
+        "Şubat",
+        "Mart",
+        "Nisan",
+        "Mayıs",
+        "Haziran",
+        "Temmuz",
+        "Ağustos",
+        "Eylül",
+        "Ekim",
+        "Kasım",
+        "Aralık"
+      ]
+    },
+    "ROOMS@926": {
+      "line": 926,
+      "value": { "Salon A": 16, "Salon B": 12, "Stüdyo C": 2 }
+    },
+    "S@927": {
+      "line": 927,
+      "value": [
+        {
+          "id": "a",
+          "d": 0,
+          "s": 870,
+          "l": 60,
+          "t": "Arjantin tango teknik",
+          "r": "Salon A",
+          "h": 7,
+          "c": 12
+        },
+        {
+          "id": "b",
+          "d": 0,
+          "s": 1110,
+          "l": 60,
+          "t": "Bachata başlangıç",
+          "r": "Salon B",
+          "h": 9,
+          "c": 12
+        },
+        {
+          "id": "c",
+          "d": 1,
+          "s": 600,
+          "l": 60,
+          "t": "Pilates mat",
+          "r": "Salon B",
+          "h": 6,
+          "c": 10
+        },
+        {
+          "id": "d",
+          "d": 1,
+          "s": 1140,
+          "l": 60,
+          "t": "Salsa orta",
+          "r": "Salon A",
+          "h": 10,
+          "c": 12,
+          "grp": ["Merve Tan", "Nehir Gür"]
+        },
+        {
+          "id": "e",
+          "d": 2,
+          "s": 750,
+          "l": 45,
+          "t": "Özel ders · Selin Aksoy",
+          "r": "Stüdyo C",
+          "h": 1,
+          "c": 1,
+          "p": 1
+        },
+        {
+          "id": "f",
+          "d": 2,
+          "s": 870,
+          "l": 60,
+          "t": "Arjantin tango teknik",
+          "r": "Salon A",
+          "h": 8,
+          "c": 12
+        },
+        {
+          "id": "g",
+          "d": 2,
+          "s": 1110,
+          "l": 60,
+          "t": "Bachata başlangıç",
+          "r": "Salon B",
+          "h": 9,
+          "c": 12
+        },
+        {
+          "id": "h",
+          "d": 2,
+          "s": 1140,
+          "l": 90,
+          "t": "Salsa başlangıç",
+          "r": "Salon A",
+          "h": 5,
+          "c": 14
+        },
+        {
+          "id": "i",
+          "d": 3,
+          "s": 600,
+          "l": 60,
+          "t": "Pilates mat",
+          "r": "Salon B",
+          "h": 4,
+          "c": 10
+        },
+        {
+          "id": "j",
+          "d": 3,
+          "s": 1080,
+          "l": 60,
+          "t": "Salsa başlangıç",
+          "r": "Salon A",
+          "h": 8,
+          "c": 14,
+          "grp": ["Selin Aksoy", "Burak Kaya"]
+        },
+        {
+          "id": "k",
+          "d": 4,
+          "s": 1080,
+          "l": 60,
+          "t": "Salsa orta",
+          "r": "Salon A",
+          "h": 0,
+          "c": 12,
+          "x": 1
+        },
+        {
+          "id": "l",
+          "d": 4,
+          "s": 1140,
+          "l": 60,
+          "t": "Bachata orta",
+          "r": "Salon B",
+          "h": 12,
+          "c": 12,
+          "grp": ["Derya Sönmez"]
+        },
+        {
+          "id": "m",
+          "d": 5,
+          "s": 660,
+          "l": 120,
+          "t": "Hafta sonu atölyesi",
+          "r": "Salon A",
+          "h": 14,
+          "c": 16
+        },
+        {
+          "id": "n",
+          "d": 5,
+          "s": 900,
+          "l": 45,
+          "t": "Özel ders · Burak Kaya",
+          "r": "Stüdyo C",
+          "h": 1,
+          "c": 1,
+          "p": 1
+        }
+      ]
+    },
+    "e": {
+      "line": 1086,
+      "value": {
+        "clientX": { "$expr": "drag.lx" },
+        "clientY": { "$expr": "drag.lastY" }
+      }
+    },
+    "o@1106": {
+      "line": 1106,
+      "value": {
+        "d": { "$expr": "drag.s.d" },
+        "s": { "$expr": "drag.s.s" },
+        "l": { "$expr": "drag.s.l" }
+      }
+    },
+    "t": {
+      "line": 1126,
+      "value": {
+        "d": { "$expr": "ef.d" },
+        "s": { "$expr": "ef.s" },
+        "l": { "$expr": "ef.l" }
+      }
+    },
+    "TY": {
+      "line": 1147,
+      "value": [
+        {
+          "n": "Salsa başlangıç",
+          "r": "Salon A",
+          "c": "Elif K.",
+          "l": 90,
+          "cap": 14
+        },
+        {
+          "n": "Salsa orta",
+          "r": "Salon A",
+          "c": "Kaan S.",
+          "l": 60,
+          "cap": 12
+        },
+        {
+          "n": "Bachata başlangıç",
+          "r": "Salon B",
+          "c": "Mert A.",
+          "l": 60,
+          "cap": 12
+        },
+        {
+          "n": "Bachata orta",
+          "r": "Salon B",
+          "c": "Kaan S.",
+          "l": 60,
+          "cap": 12
+        },
+        {
+          "n": "Arjantin tango teknik",
+          "r": "Salon A",
+          "c": "Elif K.",
+          "l": 60,
+          "cap": 12
+        },
+        {
+          "n": "Pilates mat",
+          "r": "Salon B",
+          "c": "Ceren B.",
+          "l": 60,
+          "cap": 10
+        },
+        {
+          "n": "Özel ders",
+          "r": "Stüdyo C",
+          "c": "Deniz Y.",
+          "l": 45,
+          "cap": 1
+        }
+      ]
+    },
+    "base": {
+      "line": 1224,
+      "value": {
+        "id": { "$expr": "'n' + (++seq)" },
+        "d": { "$expr": "+d" },
+        "s": { "$expr": "r.st" },
+        "l": { "$expr": "r.len" },
+        "t": { "$expr": "t.n" },
+        "r": { "$expr": "r.room" },
+        "h": 0,
+        "c": { "$expr": "r.cap" },
+        "p": { "$expr": "t.n === 'Özel ders' ? 1 : 0" },
+        "coach": { "$expr": "t.c" }
+      }
+    },
+    "rows@1246": {
+      "line": 1246,
+      "value": [
+        [
+          "Seans",
+          "İptal edildi",
+          "Programda üstü çizili görünür, kaydı silinmez."
+        ],
+        [
+          "Rezervasyonlar",
+          {
+            "$expr": "mv ? '8 kayıt telafiye taşınır' : '8 kayıt iptal edilir'"
+          },
+          {
+            "$expr": "mv ? 'Hak ayrılmış kalır, üye isterse iptal eder.' : 'Ayrılmış haklar iade edilir (süreli haklarda değişiklik yok).'"
+          }
+        ],
+        [
+          "Telafi",
+          {
+            "$expr": "tel && !err ? lab(d) + ', ' + hm(st) + ' - ' + hm(st + 60) : tel ? 'Planlanamıyor' : 'Yok'"
+          },
+          {
+            "$expr": "tel ? (err || 'Aynı ders, ' + g('sc-room').value + ', Elif K.') : 'Üyeler yeni bir seansa kendisi kayıt olur.'"
+          }
+        ],
+        [
+          "Bildirim",
+          {
+            "$expr": "g('sc-notify').checked ? '8 üyeye e-posta' : 'Gönderilmez'"
+          },
+          {
+            "$expr": "g('sc-notify').checked ? 'Neden ve telafi bilgisi yazılır.' : 'Üyeler seansın iptalini kendisi görür.'"
+          }
+        ]
+      ]
+    },
+    "COACH": {
+      "line": 1325,
+      "value": {
+        "Salsa başlangıç": "Elif K.",
+        "Salsa orta": "Kaan S.",
+        "Bachata başlangıç": "Mert A.",
+        "Bachata orta": "Kaan S.",
+        "Arjantin tango teknik": "Elif K.",
+        "Pilates mat": "Ceren B.",
+        "Hafta sonu atölyesi": "Mert A."
+      }
+    },
+    "TLAB": {
+      "line": 1384,
+      "value": {
+        "view": "Seans",
+        "edit": "Seansı düzenle",
+        "cancel": "Seansı iptal et",
+        "coach": "Eğitmeni değiştir",
+        "ro": "Sabit grup"
+      }
+    },
+    "rows@1403": {
+      "line": 1403,
+      "value": [
+        [
+          "Kontenjan",
+          { "$expr": "s.h + ' / ' + cap" },
+          { "$expr": "cap - s.h > 0 ? (cap - s.h) + ' yer boş' : 'Dolu'" }
+        ],
+        ["Eğitmen", { "$expr": "coAt(s, wk)" }, "Dersi veren"],
+        [
+          "Salon",
+          { "$expr": "room" },
+          { "$expr": "'Oda sınırı ' + ROOMS[room]" }
+        ]
+      ]
+    },
+    "rows@1462": {
+      "line": 1462,
+      "value": [
+        [
+          "Eğitmen",
+          { "$expr": "SH(curN) + ' → ' + (nm ? SH(nm) : '-')" },
+          {
+            "$expr": "scope === 'one' ? lab(day) + ' seansı için.' : s.until != null ? 'Bu seanstan itibaren ' + n + ' seans.' : 'Bu seanstan itibaren tüm haftalar. Seri iki parçaya ayrılır.'"
+          }
+        ],
+        [
+          "Uygunluk",
+          { "$expr": "err ? 'Sorun var' : 'Uygun'" },
+          {
+            "$expr": "err ? 'Aşağıdaki uyarıyı gider.' : 'Uygunluk, izin ve çakışma kontrol edildi.'"
+          }
+        ],
+        [
+          "Program",
+          "Değişmez",
+          {
+            "$expr": "'Gün, saat, salon ve ' + s.h + ' rezervasyon aynı kalır.'"
+          }
+        ],
+        [
+          "Bildirim",
+          {
+            "$expr": "g('oc-conotify').checked ? s.h + ' üyeye e-posta' : 'Gönderilmez'"
+          },
+          {
+            "$expr": "g('oc-conotify').checked ? 'Yeni eğitmen adı iletilir.' : 'Üyeler değişikliği kendisi görür.'"
+          }
+        ]
+      ]
+    },
+    "rows@1530": {
+      "line": 1530,
+      "value": [
+        [
+          "Kapsam",
+          { "$expr": "span" },
+          {
+            "$expr": "scope === 'one' ? 'Seri aynı kalır, yalnız bu seans farklı olur.' : 'Seri iki parçaya ayrılır, bu seanstan sonrası yeni değerleri alır.'"
+          }
+        ],
+        [
+          "Yeni zaman",
+          {
+            "$expr": "DN[ch.d] + ' ' + (isNaN(ch.s) ? '-' : hm(ch.s) + ' - ' + hm(ch.s + ch.l)) + ' · ' + ch.r"
+          },
+          {
+            "$expr": "changed ? 'Önceki: ' + DN[e.d] + ' ' + hm(e.s) + ' - ' + hm(e.s + e.l) + ' · ' + room : 'Henüz değişiklik yok.'"
+          }
+        ],
+        [
+          "Üyeler",
+          { "$expr": "s.h + ' rezervasyon'" },
+          {
+            "$expr": "scope === 'one' ? 'Bu seanstaki rezervasyonlar yeni saate taşınır.' : 'Bu ve sonraki seanslardaki rezervasyonlar yeni saate taşınır.'"
+          }
+        ]
+      ]
+    },
+    "cp": {
+      "line": 1617,
+      "value": {
+        "d": { "$expr": "p.d" },
+        "s": { "$expr": "p.s" },
+        "l": { "$expr": "p.l" },
+        "r": { "$expr": "rOf(s, wk)" },
+        "c": { "$expr": "cOf(s, wk)" }
+      }
+    },
+    "PKS": {
+      "line": 1631,
+      "value": [
+        {
+          "id": 1,
+          "n": "8 derslik paket",
+          "t": "c",
+          "ders": 8,
+          "gun": 90,
+          "fiyat": 1200,
+          "kap": ["Grup dersleri"],
+          "on": true,
+          "arc": false,
+          "act": 4,
+          "sold": 3,
+          "q": "none",
+          "qn": 0,
+          "frz": true,
+          "frzd": 30,
+          "nv": 150,
+          "hist": [
+            {
+              "$expr": "V('10 Eki', 'Dondurma izni açıldı', ['Dondurma: kapalı → en fazla 30 gün'])"
+            },
+            { "$expr": "V('1 Eyl', 'İlk yayın')" }
+          ]
+        },
+        {
+          "id": 2,
+          "n": "12 derslik paket",
+          "t": "c",
+          "ders": 12,
+          "gun": 90,
+          "fiyat": 1800,
+          "kap": ["Grup dersleri"],
+          "on": true,
+          "arc": false,
+          "act": 3,
+          "sold": 2,
+          "q": "none",
+          "qn": 0,
+          "frz": true,
+          "frzd": 30,
+          "nv": 150,
+          "hist": [{ "$expr": "V('1 Eyl', 'İlk yayın')" }]
+        },
+        {
+          "id": 3,
+          "n": "Aylık sınırsız",
+          "t": "t",
+          "ders": 0,
+          "gun": 30,
+          "fiyat": 1500,
+          "kap": ["Grup dersleri", "Atölye ve etkinlik"],
+          "on": true,
+          "arc": false,
+          "act": 3,
+          "sold": 3,
+          "q": "none",
+          "qn": 0,
+          "frz": true,
+          "frzd": 14,
+          "nv": 0,
+          "hist": [{ "$expr": "V('1 Eyl', 'İlk yayın')" }]
+        },
+        {
+          "id": 4,
+          "n": "Deneme dersi",
+          "t": "c",
+          "ders": 1,
+          "gun": 14,
+          "fiyat": 200,
+          "kap": ["Grup dersleri"],
+          "on": true,
+          "arc": false,
+          "act": 0,
+          "sold": 2,
+          "q": "none",
+          "qn": 0,
+          "frz": false,
+          "frzd": 0,
+          "nv": 200,
+          "hist": [{ "$expr": "V('1 Eyl', 'İlk yayın')" }]
+        },
+        {
+          "id": 5,
+          "n": "Özel ders, 4 seans",
+          "t": "c",
+          "ders": 4,
+          "gun": 60,
+          "fiyat": 2400,
+          "kap": ["Özel ders"],
+          "on": false,
+          "arc": false,
+          "act": 0,
+          "sold": 0,
+          "q": "week",
+          "qn": 1,
+          "frz": true,
+          "frzd": 30,
+          "nv": 600,
+          "hist": [{ "$expr": "V('1 Eyl', 'İlk yayın')" }]
+        },
+        {
+          "id": 6,
+          "n": "Yaz 10 derslik",
+          "t": "c",
+          "ders": 10,
+          "gun": 75,
+          "fiyat": 1400,
+          "kap": ["Grup dersleri"],
+          "on": false,
+          "arc": true,
+          "act": 0,
+          "sold": 0,
+          "q": "none",
+          "qn": 0,
+          "frz": false,
+          "frzd": 0,
+          "nv": 140,
+          "hist": [{ "$expr": "V('1 Haz', 'İlk yayın')" }]
+        }
+      ]
+    },
+    "SALES": {
+      "line": 1640,
+      "value": [
+        { "p": 1, "u": "Tolga Yıldız", "d": "12 Eki", "a": 1200, "v": 2 },
+        { "p": 1, "u": "Selin Aksoy", "d": "1 Eki", "a": 1200, "v": 1 },
+        { "p": 1, "u": "Kerem Zorlu", "d": "1 Eki", "a": 1200, "v": 1 },
+        { "p": 2, "u": "Nehir Gür", "d": "30 Eki", "a": 1800, "v": 1 },
+        { "p": 2, "u": "Burak Kaya", "d": "15 Eki", "a": 1800, "v": 1 },
+        { "p": 2, "u": "Derya Sönmez", "d": "5 Eki", "a": 1800, "v": 1 },
+        { "p": 3, "u": "Ece Mutlu", "d": "2 Kas", "a": 1500, "v": 1 },
+        { "p": 3, "u": "Cem Demir", "d": "1 Kas", "a": 1500, "v": 1 },
+        { "p": 3, "u": "Merve Tan", "d": "1 Kas", "a": 1500, "v": 1 }
+      ]
+    },
+    "short": {
+      "line": 1648,
+      "value": {
+        "Grup dersleri": "Grup",
+        "Özel ders": "Özel",
+        "Atölye ve etkinlik": "Atölye"
+      }
+    },
+    "QN": {
+      "line": 1649,
+      "value": { "none": "Yok", "week": "Haftalık", "month": "Aylık" }
+    },
+    "COMM": {
+      "line": 1690,
+      "value": [
+        "t",
+        "ders",
+        "gun",
+        "fiyat",
+        "kap",
+        "q",
+        "qn",
+        "frz",
+        "frzd",
+        "nv"
+      ]
+    },
+    "rows@1779": {
+      "line": 1779,
+      "value": [
+        [
+          "Yeni sürüm",
+          { "$expr": "'v' + p.ver + ' → v' + (p.ver + 1)" },
+          {
+            "$expr": "'Bundan sonraki satışlar v' + (p.ver + 1) + ' ile yapılır.'"
+          }
+        ],
+        [
+          "Mevcut haklar",
+          { "$expr": "p.act + ' üye'" },
+          {
+            "$expr": "p.act ? 'Eski sürümle (v' + p.ver + ') sürer, değişmez.' : 'Aktif hak yok, etkilenen üye yok.'"
+          }
+        ]
+      ]
+    },
+    "MON@1840": {
+      "line": 1840,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "M@1844": {
+      "line": 1844,
+      "value": {
+        "cem": "Cem Demir",
+        "selin": "Selin Aksoy",
+        "burak": "Burak Kaya",
+        "merve": "Merve Tan",
+        "derya": "Derya Sönmez",
+        "ece": "Ece Mutlu",
+        "kerem": "Kerem Zorlu",
+        "nehir": "Nehir Gür",
+        "tolga": "Tolga Yıldız",
+        "emre": "Emre Vural"
+      }
+    },
+    "CC": { "line": 1867, "value": { "kerem": 300 } },
+    "REM@1868": {
+      "line": 1868,
+      "value": {
+        "derya": [7, 12, 1],
+        "tolga": [6, 8, 0],
+        "burak": [9, 12, 1],
+        "selin": [5, 8, 1],
+        "kerem": [4, 8, 0],
+        "emre": [0, 30, 0],
+        "nehir": [10, 12, 2],
+        "cem": [27, 30, 0],
+        "merve": [27, 30, 1],
+        "ece": [11, 30, 0]
+      }
+    },
+    "KN": {
+      "line": 1898,
+      "value": {
+        "s": "Satış",
+        "t": "Tahsilat",
+        "r": "Satış iadesi",
+        "c": "Nakit iade",
+        "m": "Mahsup",
+        "d": "Borç düzeltme"
+      }
+    },
+    "IT": {
+      "line": 2108,
+      "value": [
+        {
+          "id": 11,
+          "kind": "Uyarı",
+          "title": "Otomasyon kısmen tamamlandı: Yaklaşan dersi olmayan üyeye mesaj",
+          "time": "08:02",
+          "read": false,
+          "todo": true,
+          "done": false,
+          "body": "Segmentteki 2 üyeden 1'ine e-posta kabul edildi. Kerem Zorlu için e-posta sağlayıcısı geçici olarak yanıt vermedi. İş durdu, başarılı satır tekrar gönderilmez. Son işlerden yeniden deneyebilirsin.",
+          "ctx": [
+            ["Otomasyon", "Yaklaşan dersi olmayan üyeye mesaj"],
+            ["İş durumu", "Kısmen tamamlandı"],
+            ["E-posta kabulü", "1 / 2"],
+            ["Yeniden deneme", "Kullanılabilir"]
+          ],
+          "acts": [["Son işleri aç", "#otomasyon"]]
+        },
+        {
+          "id": 8,
+          "kind": "Talep",
+          "title": "Selin Aksoy özel ders talebi gönderdi",
+          "time": "10:05",
+          "read": false,
+          "todo": true,
+          "done": false,
+          "body": "Selin Aksoy Cum 6 Kasım 16:00 - 17:00 için Deniz Y. ile bire bir ders istiyor. Talep onaylanana kadar kesin rezervasyon değildir.",
+          "ctx": [
+            ["Üye", "Selin Aksoy"],
+            ["İstenen zaman", "Cum 6 Kas, 16:00 - 17:00"],
+            ["Eğitmen", "Deniz Y."],
+            ["Hak", "8 derslik paket, 5 hak kaldı"]
+          ],
+          "acts": [["Talepleri aç", "#talepler"]]
+        },
+        {
+          "id": 1,
+          "kind": "İptal",
+          "title": "Onur Çelik rezervasyonunu iptal etti",
+          "time": "19:12",
+          "read": false,
+          "todo": false,
+          "done": false,
+          "body": "Onur Çelik, Pzt 9 Kasım 14:30 Arjantin tango teknik dersindeki yerini iptal etti. Ders başlamadan 5 gün önce iptal edildiği için hakkı iade edildi. Seansta 1 yer boşaldı.",
+          "ctx": [
+            ["Üye", "Onur Çelik"],
+            ["Seans", "Arjantin tango teknik, Çar 14:30"],
+            ["Kontenjan", "8 / 12"],
+            ["Hak", "İade edildi, 2 hak kullanılabilir"]
+          ],
+          "acts": [["Seansı aç", "#seans"]]
+        },
+        {
+          "id": 2,
+          "kind": "Mesaj",
+          "title": "Merve Tan",
+          "time": "17:48",
+          "read": false,
+          "todo": true,
+          "done": false,
+          "reply": true,
+          "sent": "",
+          "body": "Merhaba, bu hafta Salı 19:00 dersine 15 dakika geç katılacağım. Kapıyı açık bırakabilir misiniz?",
+          "ctx": [
+            ["Üye", "Merve Tan"],
+            ["Hak", "Aylık sınırsız, 30 Kasım'a kadar"],
+            ["Sıradaki ders", "Sal 19:00"]
+          ],
+          "acts": []
+        },
+        {
+          "id": 3,
+          "kind": "Uyarı",
+          "title": "Kerem Zorlu için açık borç",
+          "time": "09:00",
+          "read": false,
+          "todo": true,
+          "done": false,
+          "body": "8 derslik paketin ₺450 tutarındaki kalanı 1 Ekim'den beri tahsil edilmedi. Üyenin 4 hakkı duruyor.",
+          "ctx": [
+            ["Üye", "Kerem Zorlu"],
+            ["Paket", "8 derslik paket"],
+            ["Açık borç", "₺450"],
+            ["Hak", "4 kaldı"]
+          ],
+          "acts": [["Finansa git", "#finans"]]
+        },
+        {
+          "id": 4,
+          "kind": "Uyarı",
+          "title": "Bachata orta dolu",
+          "time": "Dün",
+          "read": false,
+          "todo": true,
+          "done": false,
+          "body": "Cum 6 Kasım 19:00 Bachata orta seansı 12 / 12 doldu. Bekleme listesinde kimse yok. Kontenjanı artırmak ya da ikinci bir seans eklemek isteyebilirsin.",
+          "ctx": [
+            ["Seans", "Bachata orta, Cum 19:00"],
+            ["Salon", "Salon B, oda sınırı 12"],
+            ["Kontenjan", "12 / 12"]
+          ],
+          "acts": [["Programı aç", "#program"]]
+        },
+        {
+          "id": 5,
+          "kind": "Uyarı",
+          "title": "Onur Çelik'in hakkı azaldı",
+          "time": "Dün",
+          "read": true,
+          "todo": true,
+          "done": false,
+          "body": "8 derslik paketten 2 hak kaldı, 1 hak bir rezervasyona ayrılmış durumda. Hak bitince üye yeni rezervasyon yapamaz.",
+          "ctx": [
+            ["Üye", "Onur Çelik"],
+            ["Paket", "8 derslik paket, 20 Aralık'a kadar"],
+            ["Kullanılabilir", "2 hak"]
+          ],
+          "acts": [["Üyelere git", "#uyeler"]]
+        },
+        {
+          "id": 6,
+          "kind": "Bilgi",
+          "title": "Ece Mutlu daveti kabul etti",
+          "time": "2 Kas",
+          "read": true,
+          "todo": false,
+          "done": false,
+          "body": "Ece Mutlu davetini kabul etti ve profilini tamamladı. Üye aktif, aylık sınırsız hakkı 15 Kasım'da başlayacak.",
+          "ctx": [
+            ["Üye", "Ece Mutlu"],
+            ["Durum", "Aktif"],
+            ["Aktif üye", "10 / 250"]
+          ],
+          "acts": [["Üyelere git", "#uyeler"]]
+        },
+        {
+          "id": 7,
+          "kind": "Bilgi",
+          "title": "Cuma Salsa orta seansı iptal edildi",
+          "time": "30 Eki",
+          "read": true,
+          "todo": false,
+          "done": false,
+          "body": "Cum 6 Kasım 18:00 Salsa orta seansı iptal edildi. Rezervasyonu olan üye yoktu, bildirim gönderilmedi.",
+          "ctx": [
+            ["Seans", "Salsa orta, Cum 18:00"],
+            ["Etkilenen üye", "0"]
+          ],
+          "acts": [["Programı aç", "#program"]]
+        },
+        {
+          "id": 9,
+          "kind": "Bilgi",
+          "title": "Yer teklifi kabul edildi: Cem Demir",
+          "time": "3 Kas",
+          "read": true,
+          "todo": false,
+          "done": false,
+          "body": "Tolga Yıldız'ın bıraktığı yer bekleme listesinden verildi. Emre Vural'ın teklifi süresi doldu, Alp Demir reddetti, Cem Demir 3 Kasım 10:52'de kabul etti.",
+          "ctx": [
+            ["Seans", "Arjantin tango teknik, Çar 14:30"],
+            ["Kategori", "Erkek, 3 / 3"],
+            ["Teklif sırası", "Emre V., Alp D., Cem D."]
+          ],
+          "acts": [["Seansı aç", "#seans"]]
+        },
+        {
+          "id": 10,
+          "kind": "Uyarı",
+          "title": "Bekleme listesinde teklif verilemeyen üye",
+          "time": "3 Kas",
+          "read": true,
+          "todo": true,
+          "done": false,
+          "body": "Kerem Zorlu tango seansında sırada ama açık borcu var. Borç kapanana kadar teklif verilmez, yer açılınca sıradaki uygun üyeye geçilir.",
+          "ctx": [
+            ["Üye", "Kerem Zorlu"],
+            ["Sıra", "1. sıra"],
+            ["Açık borç", "₺450"]
+          ],
+          "acts": [
+            ["Finansa git", "#finans"],
+            ["Seansı aç", "#seans"]
+          ]
+        }
+      ]
+    },
+    "SECN": {
+      "line": 2256,
+      "value": {
+        "ay-yayin": "Yayın",
+        "ay-genel": "Genel",
+        "ay-marka": "Genel",
+        "ay-kural": "Rezervasyon",
+        "ay-salon": "Salonlar",
+        "ay-hat": "Bildirimler"
+      }
+    },
+    "ROOMS@2313": {
+      "line": 2313,
+      "value": [
+        {
+          "n": "Salon A",
+          "cap": 16,
+          "use": 16,
+          "on": true,
+          "info": "Grup dersleri"
+        },
+        {
+          "n": "Salon B",
+          "cap": 12,
+          "use": 12,
+          "on": true,
+          "info": "Grup dersleri"
+        },
+        {
+          "n": "Stüdyo C",
+          "cap": 2,
+          "use": 1,
+          "on": true,
+          "info": "Özel ders odası"
+        }
+      ]
+    },
+    "NT": {
+      "line": 2336,
+      "value": [
+        [
+          "Yeni rezervasyon ve iptaller",
+          "Üyeler rezervasyon yaptığında ya da iptal ettiğinde.",
+          true
+        ],
+        ["Dolan seanslar", "Bir seansın kontenjanı dolduğunda.", true],
+        ["Açık borç uyarıları", "Bir üyenin borcu 30 günü geçtiğinde.", true],
+        ["Üye mesajları", "Üyeler stüdyoya mesaj gönderdiğinde.", true],
+        ["Günlük özet", "Her sabah 08:00'de günün programı.", false]
+      ]
+    },
+    "REM@2351": {
+      "line": 2351,
+      "value": {
+        "mail": true,
+        "app": true,
+        "qon": true,
+        "qa": "22:00",
+        "qb": "08:00"
+      }
+    },
+    "RM": {
+      "line": 2353,
+      "value": [
+        [
+          "ders",
+          "Yaklaşan ders",
+          "Rezervasyonu olan üyeye ders öncesinde.",
+          [
+            ["2", "2 saat önce"],
+            ["12", "12 saat önce"],
+            ["24", "24 saat önce"]
+          ],
+          "12"
+        ],
+        [
+          "paket",
+          "Paket bitişi",
+          "Süreli ya da dönemli hak bitmeden önce.",
+          [
+            ["3", "3 gün önce"],
+            ["7", "7 gün önce"],
+            ["14", "14 gün önce"]
+          ],
+          "7"
+        ],
+        [
+          "vade",
+          "Vade ve açık borç",
+          "Ödeme vadesi yaklaşan ya da geçen üyeye.",
+          [
+            ["0", "Vade günü"],
+            ["3", "Vadeden 3 gün önce"],
+            ["-3", "Vadeden 3 gün sonra"]
+          ],
+          "3"
+        ],
+        [
+          "etkinlik",
+          "Etkinlik",
+          "Kayıtlı olunan atölye ve etkinlikten önce.",
+          [
+            ["24", "24 saat önce"],
+            ["72", "3 gün önce"]
+          ],
+          "24"
+        ]
+      ]
+    },
+    "CHN": {
+      "line": 2365,
+      "value": [
+        ["c-mail", "E-posta", "Üyenin kayıtlı adresine.", true, true],
+        [
+          "c-app",
+          "Uygulama içi",
+          "Üye panelindeki bildirim kutusu.",
+          true,
+          true
+        ],
+        ["c-sms", "SMS", "Bu sürümde sunulmuyor.", false, false],
+        ["c-wa", "WhatsApp", "Bağlı hesap yok.", false, false]
+      ]
+    },
+    "PM": {
+      "line": 2409,
+      "value": [
+        "Üyeleri ve profilleri görüntüle",
+        "Üye haklarını düzenle (dondur, düzelt, paket değiştir)",
+        "Rezervasyon ve yoklama",
+        "Program ve etkinlik düzenleme",
+        "Finans: tahsilat ve iade",
+        "Hakediş",
+        "Adaylar ve takip",
+        "Otomasyon ve hatırlatma",
+        "Raporlar",
+        "Stüdyo ayarları",
+        "Ekip ve roller",
+        "Plan ve abonelik"
+      ]
+    },
+    "TEAM": {
+      "line": 2411,
+      "value": [
+        {
+          "id": 1,
+          "n": "Ayşe Yılmaz",
+          "m": "ayse.yilmaz@ornek.test",
+          "own": true,
+          "my": true,
+          "st": false,
+          "type": "Resepsiyon",
+          "inv": false,
+          "perm": [],
+          "work": [
+            "1 otomasyon sorumluluğu (Hak azalınca takip görevi)",
+            "2 açık takip görevi"
+          ]
+        },
+        {
+          "id": 2,
+          "n": "Mehmet Kara",
+          "m": "mehmet.kara@ornek.test",
+          "own": false,
+          "my": true,
+          "st": false,
+          "type": "Resepsiyon",
+          "inv": false,
+          "perm": [],
+          "work": ["2 bekleyen özel ders talebi", "3 açık takip görevi"]
+        },
+        {
+          "id": 3,
+          "n": "Zeynep Arı",
+          "m": "zeynep.ari@ornek.test",
+          "own": false,
+          "my": false,
+          "st": true,
+          "type": "Resepsiyon",
+          "inv": false,
+          "perm": [1, 0, 1, 0, 1, 0, 1, 0, 0, 0],
+          "work": ["1 açık takip görevi"]
+        },
+        {
+          "id": 4,
+          "n": "Can Eren",
+          "m": "can.eren@ornek.test",
+          "own": false,
+          "my": false,
+          "st": true,
+          "type": "Operasyon",
+          "inv": true,
+          "perm": [1, 0, 1, 1, 0, 0, 0, 0, 0, 0],
+          "work": []
+        }
+      ]
+    },
+    "DEPS": {
+      "line": 2464,
+      "value": [
+        [1, 0],
+        [4, 0],
+        [3, 2]
+      ]
+    },
+    "np": {
+      "line": 2537,
+      "value": {
+        "id": { "$expr": "p.id" },
+        "own": { "$expr": "p.own" },
+        "my": { "$expr": "d.my" },
+        "st": { "$expr": "d.st" },
+        "perm": { "$expr": "p.perm" }
+      }
+    },
+    "HIST": {
+      "line": 2577,
+      "value": [
+        {
+          "at": "3 Kas 17:40",
+          "by": "Ayşe Y.",
+          "sec": "Rezervasyon",
+          "lines": ["Ücretsiz iptal süresi: 4 saat önce → 2 saat önce"]
+        },
+        {
+          "at": "28 Eki 11:05",
+          "by": "Ayşe Y.",
+          "sec": "Salonlar",
+          "lines": ["Salon B oda sınırı: 14 → 12"]
+        },
+        {
+          "at": "20 Eki 09:12",
+          "by": "Ayşe Y.",
+          "sec": "Genel",
+          "lines": ["Telefon: +90 212 000 00 01 → +90 212 000 00 00"]
+        },
+        {
+          "at": "15 Eki 16:30",
+          "by": "Mehmet K.",
+          "sec": "Bildirimler",
+          "lines": ["Günlük özet: Açık → Kapalı"]
+        }
+      ]
+    },
+    "HSEC": {
+      "line": 2583,
+      "value": [
+        "Genel",
+        "Rezervasyon",
+        "Politikalar",
+        "Salonlar",
+        "Bildirimler",
+        "Şablonlar",
+        "Yayın",
+        "Ekip",
+        "Plan"
+      ]
+    },
+    "MK": {
+      "line": 2595,
+      "value": [
+        ["Grafit", "oklch(0.27 0 0)", 0.27],
+        ["Mavi", "oklch(0.55 0.2 260)", 0.55],
+        ["Yeşil", "oklch(0.6 0.15 155)", 0.6],
+        ["Kırmızı", "oklch(0.58 0.22 27)", 0.58],
+        ["Turuncu", "oklch(0.78 0.16 60)", 0.78],
+        ["Mor", "oklch(0.52 0.22 300)", 0.52]
+      ]
+    },
+    "YN": {
+      "line": 2634,
+      "value": [
+        ["1", "Evet"],
+        ["0", "Hayır"]
+      ]
+    },
+    "POL@2635": {
+      "line": 2635,
+      "value": [
+        {
+          "id": "uyg",
+          "n": "Uygunluk politikası",
+          "f": [
+            ["bos", "Paketsiz üye derse katılabilir", { "$expr": "YN" }],
+            ["den", "Deneme dersi kişi başı bir kez", { "$expr": "YN" }],
+            [
+              "bor",
+              "Açık borçlu üyenin yeni rezervasyonu",
+              [
+                ["block", "Engellenir"],
+                ["warn", "Uyarıyla izin verilir"],
+                ["allow", "İzin verilir"]
+              ]
+            ]
+          ],
+          "v": { "bos": "0", "den": "1", "bor": "warn" },
+          "ver": 2,
+          "since": "1 Eki",
+          "h": [
+            {
+              "v": 2,
+              "at": "1 Eki",
+              "by": "Ayşe Y.",
+              "ch": "Açık borçlu üye: Engellenir → Uyarıyla izin verilir"
+            },
+            { "v": 1, "at": "12 Eyl", "by": "Ayşe Y.", "ch": "İlk yayın" }
+          ]
+        },
+        {
+          "id": "kat",
+          "n": "Katılım politikası",
+          "f": [
+            [
+              "gec",
+              "Ders başladıktan sonra katılım",
+              [
+                ["0", "Kabul edilmez"],
+                ["10", "10 dakikaya kadar"],
+                ["15", "15 dakikaya kadar"],
+                ["99", "Sınırsız"]
+              ]
+            ],
+            [
+              "gel",
+              "Gelmedi işareti",
+              [
+                ["bitis", "Ders bitince"],
+                ["15", "Başlangıçtan 15 dakika sonra"]
+              ]
+            ]
+          ],
+          "v": { "gec": "10", "gel": "bitis" },
+          "ver": 1,
+          "since": "12 Eyl",
+          "h": [{ "v": 1, "at": "12 Eyl", "by": "Ayşe Y.", "ch": "İlk yayın" }]
+        },
+        {
+          "id": "neg",
+          "n": "Negatif limit politikası",
+          "f": [
+            ["izin", "Negatif hakka izin", { "$expr": "YN" }],
+            [
+              "max",
+              "En fazla eksi hak",
+              [
+                ["1", "1 hak"],
+                ["2", "2 hak"],
+                ["3", "3 hak"]
+              ]
+            ]
+          ],
+          "v": { "izin": "1", "max": "1" },
+          "ver": 3,
+          "since": "20 Eki",
+          "h": [
+            {
+              "v": 3,
+              "at": "20 Eki",
+              "by": "Mehmet K.",
+              "ch": "En fazla eksi hak: 2 hak → 1 hak"
+            },
+            {
+              "v": 2,
+              "at": "2 Eki",
+              "by": "Ayşe Y.",
+              "ch": "Negatif hakka izin: Hayır → Evet"
+            },
+            { "v": 1, "at": "12 Eyl", "by": "Ayşe Y.", "ch": "İlk yayın" }
+          ]
+        },
+        {
+          "id": "tah",
+          "n": "Tahsilat yöntemi politikası",
+          "f": [
+            ["nak", "Nakit kabul edilir", { "$expr": "YN" }],
+            ["hav", "Havale/EFT kabul edilir", { "$expr": "YN" }],
+            ["pos", "POS ile kart kabul edilir", { "$expr": "YN" }],
+            [
+              "vad",
+              "Taksit vadesi",
+              [
+                ["0", "Peşin"],
+                ["7", "7 gün"],
+                ["14", "14 gün"],
+                ["30", "30 gün"]
+              ]
+            ]
+          ],
+          "v": { "nak": "1", "hav": "1", "pos": "0", "vad": "0" },
+          "ver": 1,
+          "since": "12 Eyl",
+          "h": [{ "v": 1, "at": "12 Eyl", "by": "Ayşe Y.", "ch": "İlk yayın" }]
+        }
+      ]
+    },
+    "VARS": {
+      "line": 2675,
+      "value": [
+        "uye_adi",
+        "ders_adi",
+        "tarih",
+        "saat",
+        "kalan_hak",
+        "borc",
+        "bitis_tarihi",
+        "teklif_suresi",
+        "studyo_adi"
+      ]
+    },
+    "SAMPLE": {
+      "line": 2676,
+      "value": {
+        "uye_adi": "Cem Demir",
+        "ders_adi": "Salsa orta",
+        "tarih": "Çar 4 Kas",
+        "saat": "19:00",
+        "kalan_hak": "2",
+        "borc": "₺450",
+        "bitis_tarihi": "30 Kasım",
+        "teklif_suresi": "15 dakika",
+        "studyo_adi": "Örnek Dans Stüdyosu"
+      }
+    },
+    "TPLS": {
+      "line": 2677,
+      "value": [
+        {
+          "n": "Paket bitiş hatırlatması",
+          "kind": "Hatırlatma",
+          "must": false,
+          "on": true,
+          "s": "Paketin {bitis_tarihi} tarihinde bitiyor",
+          "b": "Merhaba {uye_adi}, paketin {bitis_tarihi} tarihinde sona erecek. Yenilemek için {studyo_adi} ekibine yazabilirsin.",
+          "req": []
+        },
+        {
+          "n": "Hak azaldı bildirimi",
+          "kind": "Hatırlatma",
+          "must": false,
+          "on": true,
+          "s": "Kalan hakkın: {kalan_hak}",
+          "b": "Merhaba {uye_adi}, paketinde {kalan_hak} ders hakkın kaldı. Yeni dersler için paketini yenileyebilirsin.",
+          "req": []
+        },
+        {
+          "n": "Ders planı hatırlatması",
+          "kind": "Hatırlatma",
+          "must": false,
+          "on": true,
+          "s": "Bu hafta derse gelmeyi unutma",
+          "b": "Merhaba {uye_adi}, bu hafta için yaklaşan bir rezervasyonun yok. {studyo_adi} programına göz atabilirsin.",
+          "req": []
+        },
+        {
+          "n": "Borç hatırlatması",
+          "kind": "Hatırlatma",
+          "must": false,
+          "on": true,
+          "s": "Açık bakiye hatırlatması",
+          "b": "Merhaba {uye_adi}, {borc} tutarında açık bakiyen görünüyor. Ödeme için {studyo_adi} ekibiyle görüşebilirsin.",
+          "req": ["borc"]
+        },
+        {
+          "n": "Yer teklifi",
+          "kind": "İşlemsel",
+          "must": true,
+          "on": true,
+          "s": "{ders_adi} için yer açıldı",
+          "b": "Merhaba {uye_adi}, {ders_adi} dersinde ({tarih} {saat}) yer açıldı. Teklif {teklif_suresi} geçerli, süre dolunca sıradaki üyeye geçer.",
+          "req": ["teklif_suresi"]
+        },
+        {
+          "n": "Rezervasyon onayı",
+          "kind": "İşlemsel",
+          "must": true,
+          "on": true,
+          "s": "Rezervasyonun onaylandı",
+          "b": "Merhaba {uye_adi}, {ders_adi} dersi için {tarih} {saat} rezervasyonun onaylandı.",
+          "req": ["ders_adi", "tarih"]
+        }
+      ]
+    },
+    "PLS": {
+      "line": 2728,
+      "value": {
+        "baslangic": {
+          "n": "Başlangıç",
+          "p": 490,
+          "mem": 100,
+          "sal": 1,
+          "adm": 1
+        },
+        "studyo": { "n": "Stüdyo", "p": 990, "mem": 250, "sal": 5, "adm": 3 },
+        "isletme": {
+          "n": "İşletme",
+          "p": 1990,
+          "mem": 1250,
+          "sal": 15,
+          "adm": 10
+        }
+      }
+    },
+    "PO@2729": { "line": 2729, "value": ["baslangic", "studyo", "isletme"] },
+    "SUB": {
+      "line": 2729,
+      "value": {
+        "cur": "studyo",
+        "pend": null,
+        "cancel": false,
+        "card": "Visa •••• 4242",
+        "exp": "08/28"
+      }
+    },
+    "USE": { "line": 2729, "value": { "mem": 10, "sal": 3 } },
+    "INV@2730": {
+      "line": 2730,
+      "value": [
+        ["1 Kas", 990],
+        ["1 Eki", 990],
+        ["1 Eyl", 990]
+      ]
+    },
+    "RANK": {
+      "line": 2733,
+      "value": { "baslangic": 0, "studyo": 1, "isletme": 2 }
+    },
+    "FEAT": {
+      "line": 2734,
+      "value": {
+        "events": [1, "Etkinlik ve atölye"],
+        "payroll": [1, "Eğitmen hakedişi"],
+        "automation": [1, "Segment ve otomasyon"],
+        "waitlist": [1, "Bekleme listesi ve yer teklifi"],
+        "freeze": [1, "Dondurma, paket değişimi ve hak sonlandırma"],
+        "perms": [1, "Personel izinleri"],
+        "reminders": [1, "Üye hatırlatmaları"],
+        "crmadv": [1, "Ortak başvuru kutusu ve deneme teklifi"],
+        "settle": [2, "Merkezler arası hesaplaşma"],
+        "multiroom": [1, "Birden fazla salon"],
+        "multicenter": [2, "Birden fazla merkez"],
+        "multiins": [1, "Birden fazla eğitmen"]
+      }
+    },
+    "PAGEF": {
+      "line": 2743,
+      "value": {
+        "etkinlikler": "events",
+        "etkinlik": "events",
+        "hakedis": "payroll",
+        "otomasyon": "automation",
+        "merkezler": "multicenter"
+      }
+    },
+    "HIDE": {
+      "line": 2745,
+      "value": [
+        [".sb-nav .sb-item[data-route=\"etkinlikler\"]", "events"],
+        [".sb-nav .sb-item[data-route=\"hakedis\"]", "payroll"],
+        [".sb-nav .sb-item[data-route=\"otomasyon\"]", "automation"],
+        [".sb-nav .sb-item[data-route=\"merkezler\"]", "multicenter"],
+        ["[data-view=\"seans\"] [data-stab=\"bekleme\"]", "waitlist"],
+        ["#tm-tabs [data-tm=\"perm\"]", "perms"],
+        ["[data-rt=\"egitmen\"]", "payroll"],
+        ["[data-lt=\"apps\"]", "crmadv"],
+        ["#ay-hat", "reminders"],
+        ["#cal-room", "multiroom"],
+        ["#ld-offer-w", "crmadv"],
+        ["#ld-trial-w", "crmadv"],
+        [".row:has(#ay-py-etk)", "events"]
+      ]
+    },
+    "LOCK": {
+      "line": 2746,
+      "value": [
+        ["#rm-add", "multiroom"],
+        ["#sd-add", "multiins"],
+        [
+          "[data-act=\"freeze\"], [data-act=\"unfreeze\"], [data-act=\"change\"], [data-act=\"terminate\"]",
+          "freeze"
+        ]
+      ]
+    },
+    "KS": { "line": 2825, "value": ["Salon A", "Salon B", "Stüdyo C"] },
+    "KD": {
+      "line": 2825,
+      "value": ["Salsa", "Bachata", "Arjantin tango", "Pilates"]
+    },
+    "BILL": {
+      "line": 2866,
+      "value": {
+        "title": "Ritim Dans Stüdyosu Ltd. Şti.",
+        "vd": "Kadıköy",
+        "no": "1234567890",
+        "addr": "Caferağa Mah. Moda Cad. 12/3, Kadıköy / İstanbul",
+        "mail": "muhasebe@ornek.test"
+      }
+    },
+    "CEN": {
+      "line": 2895,
+      "value": [
+        {
+          "id": 1,
+          "n": "Moda Merkez",
+          "loc": "Kadıköy, İstanbul",
+          "tel": "+90 216 000 00 01",
+          "mgr": ["Ayşe Y."],
+          "on": true,
+          "mem": 0,
+          "sal": 3
+        },
+        {
+          "id": 2,
+          "n": "Bostancı Şube",
+          "loc": "Kadıköy, İstanbul",
+          "tel": "+90 216 000 00 02",
+          "mgr": ["Mehmet K."],
+          "on": true,
+          "mem": 84,
+          "sal": 2
+        },
+        {
+          "id": 3,
+          "n": "Beşiktaş Şube",
+          "loc": "Beşiktaş, İstanbul",
+          "tel": "+90 212 000 00 03",
+          "mgr": ["Zeynep A."],
+          "on": true,
+          "mem": 61,
+          "sal": 2
+        }
+      ]
+    },
+    "OM": { "line": 2899, "value": ["Mehmet K."] },
+    "POL@2900": {
+      "line": 2900,
+      "value": [
+        {
+          "id": "iptal",
+          "n": "Rezervasyon iptal süresi",
+          "d": "Seanstan en geç kaç saat önce ücretsiz iptal edilir.",
+          "opts": ["2 saat", "6 saat", "12 saat", "24 saat"],
+          "v": "6 saat",
+          "mode": "adv",
+          "ov": { "2": "12 saat" }
+        },
+        {
+          "id": "gec",
+          "n": "Geç iptalde hak düşer",
+          "d": "İptal süresi geçtikten sonra iptal edilen rezervasyonun hakkı.",
+          "opts": ["Evet", "Hayır"],
+          "v": "Evet",
+          "mode": "adv",
+          "ov": {}
+        },
+        {
+          "id": "borc",
+          "n": "Borçlu üyenin rezervasyonu",
+          "d": "Açık borcu olan üyenin yeni rezervasyon yapabilmesi.",
+          "opts": ["İzinli", "Engelli"],
+          "v": "İzinli",
+          "mode": "adv",
+          "ov": { "3": "Engelli" }
+        },
+        {
+          "id": "den",
+          "n": "Deneme dersi",
+          "d": "Aynı kişinin kaç kez deneme dersi alabileceği.",
+          "opts": ["Kişi başı bir kez", "Sınırsız"],
+          "v": "Kişi başı bir kez",
+          "mode": "req",
+          "ov": {}
+        }
+      ]
+    },
+    "DISC@2906": {
+      "line": 2906,
+      "value": {
+        "Salsa": [1, 2, 3],
+        "Bachata": [1, 2],
+        "Arjantin tango": [1, 3],
+        "Pilates": [2, 3]
+      }
+    },
+    "DLOCK": {
+      "line": 2906,
+      "value": {
+        "Salsa|1": "Moda Merkez'de planlı Salsa seansları var",
+        "Pilates|2": "Bostancı Şube'de aktif Pilates paketi satışı var"
+      }
+    },
+    "f@2942": {
+      "line": 2942,
+      "value": {
+        "n": { "$expr": "$$('mc-n2').value.trim()" },
+        "loc": { "$expr": "$$('mc-loc').value.trim()" },
+        "tel": { "$expr": "$$('mc-tel').value.trim()" },
+        "on": { "$expr": "$$('mc-on').checked" }
+      }
+    },
+    "nc": {
+      "line": 2944,
+      "value": {
+        "id": { "$expr": "cid++" },
+        "n": { "$expr": "f.n" },
+        "loc": { "$expr": "f.loc" },
+        "tel": { "$expr": "f.tel" },
+        "mgr": [{ "$expr": "$$('mc-mgr2').value" }],
+        "on": { "$expr": "f.on" },
+        "mem": 0,
+        "sal": 0
+      }
+    },
+    "PPL": {
+      "line": 3075,
+      "value": [
+        {
+          "no": "AB-10041",
+          "n": "Selin Aksoy",
+          "mail": "selin.aksoy@ornek.test",
+          "tel": "+90 532 000 00 02",
+          "src": "Web formu",
+          "cons": "Kayıt ve katılım şartları v3, 12 Eki",
+          "rec": [
+            { "c": 1, "st": "Üye", "d": "2 Haz 2026" },
+            { "c": 2, "st": "Aday", "d": "20 Eki 2026" }
+          ],
+          "hist": [
+            ["2 Haz 2026", 1, "Üye oldu, katılım şartları v2 kabul edildi"],
+            ["20 Eki 2026", 2, "Aday olarak eklendi (Instagram)"],
+            ["12 Eki 2026", 1, "Katılım şartları v3 yeniden kabul edildi"]
+          ]
+        },
+        {
+          "no": "AB-10042",
+          "n": "Kerem Zorlu",
+          "mail": "kerem.zorlu@ornek.test",
+          "tel": "+90 532 000 00 07",
+          "src": "Tavsiye",
+          "cons": "Kayıt ve katılım şartları v3, 14 Eki",
+          "rec": [{ "c": 1, "st": "Üye", "d": "9 Mar 2026" }],
+          "hist": [["9 Mar 2026", 1, "Üye oldu"]]
+        },
+        {
+          "no": "AB-10043",
+          "n": "Deniz Yalçın",
+          "mail": "deniz.yalcin@ornek.test",
+          "tel": "+90 533 000 00 11",
+          "src": "Web formu",
+          "cons": "Kayıt ve katılım şartları v3, 3 Kas",
+          "rec": [
+            { "c": 2, "st": "Üye", "d": "14 Nis 2026" },
+            { "c": 3, "st": "Üye", "d": "1 Eyl 2026" }
+          ],
+          "hist": [
+            ["14 Nis 2026", 2, "Üye oldu"],
+            [
+              "1 Eyl 2026",
+              3,
+              "İkinci merkezde üye oldu, aynı kişi kaydı kullanıldı"
+            ]
+          ]
+        },
+        {
+          "no": "AB-10044",
+          "n": "Ece Mutlu",
+          "mail": "ece.mutlu@ornek.test",
+          "tel": "+90 532 000 00 15",
+          "src": "Instagram",
+          "cons": "Kayıt ve katılım şartları v3, 20 Eki",
+          "rec": [{ "c": 1, "st": "Üye", "d": "22 Haz 2026" }],
+          "hist": [["22 Haz 2026", 1, "Üye oldu"]]
+        },
+        {
+          "no": "AB-10045",
+          "n": "Burak Kaya",
+          "mail": "burak.kaya@ornek.test",
+          "tel": "+90 534 000 00 21",
+          "src": "Yoldan geçen",
+          "cons": "-",
+          "rec": [{ "c": 3, "st": "Aday", "d": "2 Kas 2026" }],
+          "hist": [["2 Kas 2026", 3, "Aday olarak eklendi"]]
+        },
+        {
+          "no": "AB-10047",
+          "n": "Onur Çelik",
+          "mail": "onur.celik@ornek.test",
+          "tel": "+90 535 000 00 33",
+          "src": "Tavsiye",
+          "cons": "Kayıt ve katılım şartları v3, 5 Kas",
+          "rec": [{ "c": 2, "st": "Üye", "d": "5 Kas 2026" }],
+          "hist": [["5 Kas 2026", 2, "Üye oldu"]]
+        },
+        {
+          "no": "AB-10051",
+          "n": "Selin Aksoy",
+          "mail": "s.aksoy@ornek.test",
+          "tel": "+90 532 000 00 02",
+          "src": "Instagram",
+          "cons": "-",
+          "rec": [
+            { "c": 2, "st": "Aday", "d": "3 Kas 2026" },
+            { "c": 3, "st": "Aday", "d": "3 Kas 2026" }
+          ],
+          "hist": [
+            ["3 Kas 2026", 2, "Aday olarak eklendi"],
+            ["3 Kas 2026", 3, "Aday olarak eklendi"]
+          ]
+        }
+      ]
+    },
+    "MG@3084": {
+      "line": 3084,
+      "value": [
+        {
+          "id": 1,
+          "a": "AB-10041",
+          "b": "AB-10051",
+          "why": "Aynı telefon numarası",
+          "appr": {},
+          "st": "open",
+          "keep": "AB-10041"
+        }
+      ]
+    },
+    "APPS@3085": {
+      "line": 3085,
+      "value": [
+        {
+          "id": 1,
+          "n": "Gamze Işık",
+          "ct": "gamze.isik@ornek.test · +90 536 000 00 41",
+          "int": "Bachata",
+          "src": "Organizasyon formu",
+          "at": "3 Kas 10:12",
+          "cons": "Başvuru onayı v2",
+          "c": 0,
+          "st": "new",
+          "hint": ""
+        },
+        {
+          "id": 2,
+          "n": "Tuna Öz",
+          "ct": "tuna.oz@ornek.test · +90 537 000 00 52",
+          "int": "Pilates",
+          "src": "Organizasyon formu",
+          "at": "3 Kas 16:40",
+          "cons": "Başvuru onayı v2",
+          "c": 0,
+          "st": "new",
+          "hint": ""
+        },
+        {
+          "id": 3,
+          "n": "Selin A.",
+          "ct": "+90 532 000 00 02",
+          "int": "Salsa",
+          "src": "Organizasyon formu",
+          "at": "4 Kas 08:05",
+          "cons": "Başvuru onayı v2",
+          "c": 0,
+          "st": "new",
+          "hint": "Aynı telefon AB-10041 kişisinde var. Öneri, otomatik birleşmez."
+        },
+        {
+          "id": 4,
+          "n": "Haluk Er",
+          "ct": "haluk.er@ornek.test",
+          "int": "Arjantin tango",
+          "src": "Organizasyon formu",
+          "at": "2 Kas 12:30",
+          "cons": "Başvuru onayı v2",
+          "c": 3,
+          "st": "asg",
+          "hint": ""
+        }
+      ]
+    },
+    "seq": { "line": 3190, "value": { "r": 3, "m": 10 } },
+    "rep": { "line": 3190, "value": { "who": "org" } },
+    "AUTH": {
+      "line": 3191,
+      "value": { "1": ["Ayşe Y."], "2": ["Mehmet K."], "3": [] }
+    },
+    "DEL": {
+      "line": 3191,
+      "value": [{ "c": 2, "who": "Zeynep A.", "until": "30 Kas" }]
+    },
+    "PROD": {
+      "line": 3192,
+      "value": [
+        {
+          "n": "12 derslik paket",
+          "use": [1, 2, 3],
+          "val": 150,
+          "sold": "Sınırsız merkez satışı"
+        },
+        { "n": "8 derslik paket", "use": [1], "val": 150 },
+        { "n": "Aylık sınırsız", "use": [1, 2], "val": 125 },
+        { "n": "Deneme dersi", "use": [1, 2, 3], "val": 200 }
+      ]
+    },
+    "MOV": {
+      "line": 3193,
+      "value": [
+        {
+          "id": 1,
+          "d": "1 Kas",
+          "m": "Deniz Yalçın",
+          "no": "AB-10043",
+          "pr": "12 derslik paket",
+          "sold": 2,
+          "used": 3,
+          "ls": "Salsa 19:00",
+          "v": 150,
+          "st": "open",
+          "k": "r-101"
+        },
+        {
+          "id": 2,
+          "d": "2 Kas",
+          "m": "Deniz Yalçın",
+          "no": "AB-10043",
+          "pr": "12 derslik paket",
+          "sold": 3,
+          "used": 2,
+          "ls": "Bachata 18:30",
+          "v": 150,
+          "st": "open",
+          "k": "r-102"
+        },
+        {
+          "id": 3,
+          "d": "2 Kas",
+          "m": "Selin Aksoy",
+          "no": "AB-10041",
+          "pr": "12 derslik paket",
+          "sold": 1,
+          "used": 2,
+          "ls": "Bachata 20:00",
+          "v": 150,
+          "st": "requested",
+          "k": "r-103",
+          "rq": 2
+        },
+        {
+          "id": 4,
+          "d": "3 Kas",
+          "m": "Ece Mutlu",
+          "no": "AB-10044",
+          "pr": "Aylık sınırsız",
+          "sold": 1,
+          "used": 2,
+          "ls": "Salsa 19:00",
+          "v": 125,
+          "st": "open",
+          "k": "r-104"
+        },
+        {
+          "id": 5,
+          "d": "3 Kas",
+          "m": "Kerem Zorlu",
+          "no": "AB-10042",
+          "pr": "Aylık sınırsız",
+          "sold": 1,
+          "used": 2,
+          "ls": "Salsa 19:00",
+          "v": 125,
+          "st": "open",
+          "k": "r-105"
+        },
+        {
+          "id": 6,
+          "d": "28 Eki",
+          "m": "Onur Çelik",
+          "no": "AB-10047",
+          "pr": "12 derslik paket",
+          "sold": 2,
+          "used": 1,
+          "ls": "Tango 18:00",
+          "v": 150,
+          "st": "settled",
+          "k": "r-090",
+          "rq": 1
+        }
+      ]
+    },
+    "REQ@3201": {
+      "line": 3201,
+      "value": [
+        {
+          "id": 1,
+          "cr": 1,
+          "db": 2,
+          "mv": [6],
+          "amt": 150,
+          "st": "accepted",
+          "by": "Ayşe Y.",
+          "at": "29 Eki",
+          "dec": "Mehmet K.",
+          "why": "",
+          "note": "Ekim hesaplaşması"
+        },
+        {
+          "id": 2,
+          "cr": 2,
+          "db": 1,
+          "mv": [3],
+          "amt": 150,
+          "st": "pending",
+          "by": "Mehmet K.",
+          "at": "4 Kas",
+          "dec": "",
+          "why": "",
+          "note": "Kasım ilk hafta"
+        }
+      ]
+    },
+    "ST@3216": {
+      "line": 3216,
+      "value": {
+        "open": ["soft", "Açık"],
+        "requested": ["", "Talepte"],
+        "settled": ["soft", "Kapandı"]
+      }
+    },
+    "FIN": {
+      "line": 3297,
+      "value": {
+        "1": { "ciro": 18450, "tah": 16900, "borc": 1550, "dol": 74 },
+        "2": { "ciro": 22100, "tah": 21300, "borc": 800, "dol": 81 },
+        "3": { "ciro": 15900, "tah": 15900, "borc": 0, "dol": 68 }
+      }
+    },
+    "STEPS": {
+      "line": 3323,
+      "value": [
+        "Üyeler ve kişi kayıtları",
+        "Finans ve ödeme kayıtları",
+        "Takvim ve rezervasyonlar",
+        "Yüklenen dosyalar",
+        "Abonelik ve fatura"
+      ]
+    },
+    "ORGS": {
+      "line": 3402,
+      "value": [
+        {
+          "id": 1,
+          "n": "Ritim Dans Stüdyosu",
+          "plan": "İşletme",
+          "st": "Aktif",
+          "own": "Ayşe Yılmaz",
+          "mem": 154,
+          "end": "1 Ara",
+          "gr": 0
+        },
+        {
+          "id": 2,
+          "n": "Mavi Salsa",
+          "plan": "Stüdyo",
+          "st": "Süre aşımı",
+          "own": "Deniz Tunç",
+          "mem": 82,
+          "end": "30 Eki",
+          "gr": 0
+        },
+        {
+          "id": 3,
+          "n": "Nefes Pilates",
+          "plan": "Başlangıç",
+          "st": "Aktif",
+          "own": "Gül Aydın",
+          "mem": 41,
+          "end": "12 Ara",
+          "gr": 0
+        },
+        {
+          "id": 4,
+          "n": "Kuzey Tango",
+          "plan": "Stüdyo",
+          "st": "Süre aşımı",
+          "own": "Emre Sönmez",
+          "mem": 63,
+          "end": "2 Kas",
+          "gr": 0
+        }
+      ]
+    },
+    "PAY": {
+      "line": 3408,
+      "value": [
+        {
+          "id": 1,
+          "o": 2,
+          "amt": 2400,
+          "ref": "HV-88231",
+          "per": "Kasım 2026",
+          "st": "wait",
+          "note": ""
+        },
+        {
+          "id": 2,
+          "o": 3,
+          "amt": 900,
+          "ref": "HV-88190",
+          "per": "Kasım 2026",
+          "st": "ok",
+          "note": "Banka kaydıyla eşleşti"
+        },
+        {
+          "id": 3,
+          "o": 4,
+          "amt": 2400,
+          "ref": "HV-88305",
+          "per": "Kasım 2026",
+          "st": "wait",
+          "note": ""
+        }
+      ]
+    },
+    "PO@3413": {
+      "line": 3413,
+      "value": [
+        { "n": "Selma Oral", "e": "selma@platform.test" },
+        { "n": "Kaan Demir", "e": "kaan@platform.test" }
+      ]
+    },
+    "INVS": {
+      "line": 3414,
+      "value": [
+        {
+          "id": 1,
+          "o": 1,
+          "no": "RD-2026-0114",
+          "d": "1 Kas 2026",
+          "ext": "pdf",
+          "kb": 84,
+          "st": "pub"
+        },
+        {
+          "id": 2,
+          "o": 1,
+          "no": "RD-2026-0098",
+          "d": "1 Eki 2026",
+          "ext": "pdf",
+          "kb": 82,
+          "st": "pub"
+        },
+        {
+          "id": 3,
+          "o": 1,
+          "no": "RD-2026-0081",
+          "d": "1 Eyl 2026",
+          "ext": "pdf",
+          "kb": 82,
+          "st": "pub"
+        }
+      ]
+    },
+    "SETUPS": {
+      "line": 3415,
+      "value": [
+        {
+          "id": 1,
+          "n": "Kaya Dans Atölyesi",
+          "e": "deniz@ornek.test",
+          "c": "Kadıköy",
+          "st": "open"
+        },
+        {
+          "id": 2,
+          "n": "Pera Latin Dans",
+          "e": "gizem@ornek.test",
+          "c": "Beyoğlu",
+          "st": "open"
+        }
+      ]
+    },
+    "VERIFIED": {
+      "line": 3416,
+      "value": {
+        "selma@platform.test": "Selma Oral",
+        "kaan@platform.test": "Kaan Demir",
+        "burak@platform.test": "Burak Sönmez",
+        "deniz@ornek.test": "Deniz Kaya",
+        "gizem@ornek.test": "Gizem Aras",
+        "ayse@ornek.test": "Ayşe Yılmaz"
+      }
+    },
+    "STB@3431": {
+      "line": 3431,
+      "value": {
+        "Aktif": "soft",
+        "Süre aşımı": "bad",
+        "Ek süre": "",
+        "Davet bekliyor": "",
+        "Askıda": "bad"
+      }
+    },
+    "S@3458": {
+      "line": 3458,
+      "value": {
+        "wait": "Doğrulama bekliyor",
+        "ok": "Doğrulandı",
+        "no": "Reddedildi"
+      }
+    },
+    "S@3466": {
+      "line": 3466,
+      "value": {
+        "wait": ["", "Doğrulama bekliyor"],
+        "ok": ["soft", "Doğrulandı"],
+        "no": ["bad", "Reddedildi"]
+      }
+    },
+    "o@3518": {
+      "line": 3518,
+      "value": {
+        "id": { "$expr": "seq++" },
+        "n": { "$expr": "$$('op-n').value.trim()" },
+        "plan": { "$expr": "$$('op-p').value" },
+        "st": "Davet bekliyor",
+        "own": { "$expr": "$$('op-e').value.trim()" },
+        "mem": 0,
+        "end": "-",
+        "gr": 0
+      }
+    },
+    "MAILOFF": { "line": 3547, "value": { "2": true } },
+    "MON@3548": {
+      "line": 3548,
+      "value": {
+        "oca": 1,
+        "şub": 2,
+        "mar": 3,
+        "nis": 4,
+        "may": 5,
+        "haz": 6,
+        "tem": 7,
+        "ağu": 8,
+        "eyl": 9,
+        "eki": 10,
+        "kas": 11,
+        "ara": 12
+      }
+    },
+    "CONDS": {
+      "line": 3553,
+      "value": {
+        "low": {
+          "t": "Kalan hak",
+          "u": "hak veya daha az",
+          "v": 2,
+          "num": true,
+          "test": {
+            "$expr": "function (s, v) { return s.k === 'c' && s.av <= v; }"
+          }
+        },
+        "ending": {
+          "t": "Paketin bitişine",
+          "u": "gün veya daha az kaldı",
+          "v": 30,
+          "num": true,
+          "test": {
+            "$expr": "function (s, v) { var d = endDays(s); return d >= 0 && d <= v; }"
+          }
+        },
+        "debt": {
+          "t": "Açık borcu var",
+          "test": { "$expr": "function (s) { return s.debt > 0; }" }
+        },
+        "nonext": {
+          "t": "Yaklaşan rezervasyonu yok",
+          "test": { "$expr": "function (s) { return !s.next; }" }
+        },
+        "kind": {
+          "t": "Hak türü",
+          "opts": [
+            ["c", "Ders sayılı"],
+            ["t", "Süreli"]
+          ],
+          "v": "c",
+          "test": { "$expr": "function (s, v) { return s.k === v; }" }
+        }
+      }
+    },
+    "SEG": {
+      "line": 3562,
+      "value": [
+        { "id": 1, "n": "Hakkı azalanlar", "c": [{ "k": "low", "v": 2 }] },
+        {
+          "id": 2,
+          "n": "Paketi 30 gün içinde bitecekler",
+          "c": [{ "k": "ending", "v": 30 }]
+        },
+        { "id": 3, "n": "Açık borcu olanlar", "c": [{ "k": "debt" }] },
+        { "id": 4, "n": "Yaklaşan dersi olmayanlar", "c": [{ "k": "nonext" }] },
+        {
+          "id": 5,
+          "n": "Ders sayılı, hakkı az",
+          "c": [
+            { "k": "kind", "v": "c" },
+            { "k": "low", "v": 6 }
+          ]
+        }
+      ]
+    },
+    "TPL0": {
+      "line": 3569,
+      "value": [
+        "Paket bitiş hatırlatması",
+        "Hak azaldı bildirimi",
+        "Ders planı hatırlatması",
+        "Borç hatırlatması"
+      ]
+    },
+    "TRIG": {
+      "line": 3572,
+      "value": {
+        "enter": "Segmente girdiğinde",
+        "weekly": "Segmentteyken, haftada en çok bir kez"
+      }
+    },
+    "AUTO": {
+      "line": 3573,
+      "value": [
+        {
+          "id": 1,
+          "n": "Paket bitişi hatırlatması",
+          "seg": 2,
+          "trig": "weekly",
+          "act": "mail",
+          "tpl": "Paket bitiş hatırlatması",
+          "on": true,
+          "sent": { "1": 4, "4": 4 }
+        },
+        {
+          "id": 2,
+          "n": "Hak azalınca takip görevi",
+          "seg": 1,
+          "trig": "enter",
+          "act": "task",
+          "own": "Ayşe Y.",
+          "tx": "Paket yenilemesi için ara",
+          "on": true,
+          "sent": { "5": 4 }
+        },
+        {
+          "id": 3,
+          "n": "Borç hatırlatması",
+          "seg": 3,
+          "trig": "weekly",
+          "act": "mail",
+          "tpl": "Borç hatırlatması",
+          "on": false,
+          "sent": {}
+        },
+        {
+          "id": 4,
+          "n": "Yaklaşan dersi olmayan üyeye mesaj",
+          "seg": 4,
+          "trig": "weekly",
+          "act": "mail",
+          "tpl": "Ders planı hatırlatması",
+          "on": true,
+          "sent": { "12": 4 }
+        }
+      ]
+    },
+    "JOBS": {
+      "line": 3579,
+      "value": [
+        {
+          "id": 3,
+          "a": 4,
+          "at": "4 Kas 08:02",
+          "by": "Zamanlanmış",
+          "st": "partial",
+          "m": { "acc": 1, "del": 1, "of": 2 },
+          "retry": true,
+          "hist": [],
+          "lines": [
+            {
+              "n": "Tolga Yıldız",
+              "s": "ok",
+              "t": "E-posta kabul edildi, teslim edildi"
+            },
+            {
+              "n": "Kerem Zorlu",
+              "s": "fail",
+              "t": "E-posta sağlayıcısı geçici olarak yanıt vermedi, yeniden denenebilir"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "a": 1,
+          "at": "4 Kas 08:00",
+          "by": "Zamanlanmış",
+          "st": "done",
+          "m": { "acc": 2, "del": 1, "of": 2 },
+          "retry": false,
+          "hist": [],
+          "lines": [
+            {
+              "n": "Cem Demir",
+              "s": "ok",
+              "t": "E-posta kabul edildi, teslim edildi"
+            },
+            {
+              "n": "Merve Tan",
+              "s": "ok",
+              "t": "E-posta kabul edildi, teslim bekleniyor"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "a": 2,
+          "at": "4 Kas 08:00",
+          "by": "Zamanlanmış",
+          "st": "done",
+          "m": null,
+          "retry": false,
+          "hist": [],
+          "lines": [
+            {
+              "n": "Onur Çelik",
+              "s": "ok",
+              "t": "Takip görevi oluşturuldu, sorumlu Ayşe Y."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "a": 3,
+          "at": "1 Kas 09:15",
+          "by": "Ayşe Y., elle",
+          "st": "failed",
+          "m": { "acc": 0, "del": 0, "of": 1 },
+          "retry": false,
+          "hist": [],
+          "lines": [
+            {
+              "n": "Kerem Zorlu",
+              "s": "fail",
+              "t": "İş başlamadan durdu, şablon arşivlenmişti. Yeniden denenemez, otomasyonu düzeltip elle çalıştır."
+            }
+          ]
+        }
+      ]
+    },
+    "STB@3594": {
+      "line": 3594,
+      "value": {
+        "done": ["ok", "Tamamlandı"],
+        "partial": ["", "Kısmen tamamlandı"],
+        "failed": ["bad", "Başarısız"],
+        "wait": ["soft", "Beklemede"]
+      }
+    },
+    "ICON": {
+      "line": 3703,
+      "value": { "ok": "Başarılı", "fail": "Hata", "skip": "Atlandı" }
+    },
+    "c": { "line": 3764, "value": { "k": { "$expr": "k" } } },
+    "o@3769": {
+      "line": 3769,
+      "value": {
+        "id": {
+          "$expr": "sgCur.id || (Math.max.apply(null, SEG.map(function (s) { return s.id; })) + 1)"
+        },
+        "n": { "$expr": "sgCur.n.trim()" },
+        "c": {
+          "$expr": "sgCur.c.map(function (c) { return CONDS[c.k].num ? { k: c.k, v: +c.v } : c; })"
+        }
+      }
+    },
+    "o@3812": {
+      "line": 3812,
+      "value": {
+        "n": { "$expr": "$$('au-n').value.trim()" },
+        "seg": { "$expr": "+$$('au-s').value" },
+        "trig": { "$expr": "$$('au-t').value" },
+        "act": { "$expr": "act" },
+        "on": { "$expr": "$$('au-on').checked" }
+      }
+    },
+    "DN@3830": {
+      "line": 3830,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "DL@3830": {
+      "line": 3830,
+      "value": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ]
+    },
+    "MN@3830": {
+      "line": 3830,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "ALLOWED": {
+      "line": 3831,
+      "value": [
+        "egt-bugun",
+        "egt-program",
+        "egt-seans",
+        "egt-hakedis",
+        "hesap",
+        "yardim"
+      ]
+    },
+    "BD@3897": {
+      "line": 3897,
+      "value": {
+        "closed": ["badge soft", "Yoklama kapandı"],
+        "live": ["badge solid", "Yoklama açık"],
+        "future": ["badge soft", "Planlandı"],
+        "early": ["badge soft", "Planlandı"],
+        "late": ["badge", "Yoklama bekliyor"],
+        "ready": ["badge", "Yoklama açılabilir"]
+      }
+    },
+    "PAGEP": {
+      "line": 4081,
+      "value": {
+        "uyeler": [0],
+        "uye": [0],
+        "uye-birlestir": [1],
+        "uye-hesaplar": [1],
+        "program": [2, 3],
+        "seans": [2, 3],
+        "etkinlikler": [3],
+        "etkinlik": [3],
+        "paketler": [4],
+        "finans": [4],
+        "hakedis": [5],
+        "adaylar": [6],
+        "otomasyon": [7],
+        "raporlar": [8],
+        "studyo": [9]
+      }
+    },
+    "OWN": { "line": 4081, "value": ["denetim", "ayarlar", "merkezler"] },
+    "DN@4128": {
+      "line": 4128,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "DL@4128": {
+      "line": 4128,
+      "value": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ]
+    },
+    "MN@4128": {
+      "line": 4128,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "BASEQ": { "line": 4158, "value": { "l": 2 } },
+    "REQ@4282": {
+      "line": 4282,
+      "value": [
+        {
+          "id": 1,
+          "lr": 1,
+          "d": "2026-11-06",
+          "s": 960,
+          "l": 60,
+          "c": "Deniz Y.",
+          "st": "wait",
+          "at": "3 Kas 19:40",
+          "note": ""
+        },
+        {
+          "id": 2,
+          "lr": 8,
+          "d": "2026-11-10",
+          "s": 1020,
+          "l": 60,
+          "c": "Deniz Y.",
+          "st": "alt",
+          "at": "2 Kas 11:10",
+          "note": "",
+          "alt": { "d": "2026-11-10", "s": 1050 }
+        },
+        {
+          "id": 3,
+          "lr": 9,
+          "d": "2026-10-21",
+          "s": 750,
+          "l": 45,
+          "c": "Deniz Y.",
+          "st": "ok",
+          "at": "18 Eki 10:05",
+          "note": ""
+        }
+      ]
+    },
+    "RS": {
+      "line": 4287,
+      "value": {
+        "wait": ["badge", "Yanıt bekliyor"],
+        "alt": ["badge solid", "Alternatif önerildi"],
+        "ok": ["badge ok", "Onaylandı"],
+        "no": ["badge soft", "Reddedildi"],
+        "wd": ["badge soft", "Geri çekildi"]
+      }
+    },
+    "prof": { "line": 4297, "value": { "tel": "", "mail": "", "pend": "" } },
+    "NP": {
+      "line": 4297,
+      "value": { "r1": true, "r2": true, "low": true, "ann": false }
+    },
+    "T@4309": {
+      "line": 4309,
+      "value": [
+        ["r1", "Ders hatırlatması, e-posta", "Rezervasyonlu dersten önce."],
+        ["r2", "Ders hatırlatması, uygulama", "Rezervasyonlu dersten önce."],
+        ["low", "Hakkın azalınca uyar", "Kalan ders 2 veya daha az olunca."],
+        ["ann", "Stüdyo duyuruları", "Yeni dönem, etkinlik, tatil."]
+      ]
+    },
+    "ICS": {
+      "line": 4332,
+      "value": { "on": false, "tok": "", "at": "", "n": 0 }
+    },
+    "nr": {
+      "line": 4413,
+      "value": {
+        "id": { "$expr": "rid++" },
+        "d": { "$expr": "d" },
+        "s": { "$expr": "pm($$('mq-t').value)" },
+        "l": { "$expr": "l" },
+        "c": { "$expr": "c.split(' ')[0] + ' ' + c.split(' ')[1][0] + '.'" },
+        "st": "wait",
+        "at": { "$expr": "fd(TODAY) + ' ' + hm(NOW)" },
+        "note": { "$expr": "$$('mq-n').value.trim()" }
+      }
+    },
+    "DN@4499": {
+      "line": 4499,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "DL@4499": {
+      "line": 4499,
+      "value": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ]
+    },
+    "MN@4499": {
+      "line": 4499,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "MON@4604": {
+      "line": 4604,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "PRICE": {
+      "line": 4605,
+      "value": {
+        "8 derslik paket": 1200,
+        "12 derslik paket": 1800,
+        "Aylık sınırsız": 1500,
+        "Deneme dersi": 200
+      }
+    },
+    "D": {
+      "line": 4606,
+      "value": {
+        "30": {
+          "label": "Son 30 gün",
+          "weeks": [2400, 3100, 3300, 3300],
+          "pk": {
+            "8 derslik paket": 3,
+            "12 derslik paket": 2,
+            "Aylık sınırsız": 3,
+            "Deneme dersi": 2
+          },
+          "cls": [
+            ["Salsa orta", 8, 83, 91],
+            ["Bachata başlangıç", 8, 75, 88],
+            ["Arjantin tango teknik", 8, 72, 94],
+            ["Salsa başlangıç", 12, 71, 86],
+            ["Bachata orta", 8, 68, 90],
+            ["Pilates mat", 8, 60, 89]
+          ]
+        },
+        "90": {
+          "label": "Son 90 gün",
+          "weeks": [
+            2400, 2700, 2100, 3000, 2400, 2700, 2400, 2500, 2500, 2400, 3100,
+            3300, 3300
+          ],
+          "pk": {
+            "8 derslik paket": 9,
+            "12 derslik paket": 6,
+            "Aylık sınırsız": 8,
+            "Deneme dersi": 6
+          },
+          "cls": [
+            ["Salsa orta", 25, 80, 90],
+            ["Bachata başlangıç", 25, 72, 87],
+            ["Arjantin tango teknik", 26, 69, 93],
+            ["Salsa başlangıç", 38, 70, 85],
+            ["Bachata orta", 24, 64, 89],
+            ["Pilates mat", 26, 58, 88]
+          ]
+        }
+      }
+    },
+    "CX": { "line": 4618, "value": { "d1": "2026-10-01", "d2": "2026-11-04" } },
+    "o@4632": {
+      "line": 4632,
+      "value": { "sales": 0, "coll": 0, "by": {}, "wk": [], "n": 0 }
+    },
+    "EG": {
+      "line": 4698,
+      "value": [
+        ["Elif Kara", 17, 7250, 5450],
+        ["Mert Aydın", 14, 4200, 4200],
+        ["Ceren Bulut", 9, 2700, 1350],
+        ["Kaan Sezer", 12, 3600, 3600]
+      ]
+    },
+    "REPS": {
+      "line": 4719,
+      "value": {
+        "ozet": "Satış ve doluluk özeti",
+        "tahsilat": "Tahsilat ve borç",
+        "uye": "Borçlu üye listesi",
+        "hakedis": "Eğitmen hakedişi",
+        "crm": "Aday hunisi"
+      }
+    },
+    "j": {
+      "line": 4735,
+      "value": {
+        "id": { "$expr": "++JID" },
+        "n": { "$expr": "o.n" },
+        "r": { "$expr": "o.r" },
+        "pii": { "$expr": "o.pii" },
+        "rows": { "$expr": "o.rows" },
+        "st": "run",
+        "p": 0,
+        "fail": { "$expr": "o.fail" },
+        "retried": false
+      }
+    },
+    "ST@4759": {
+      "line": 4759,
+      "value": {
+        "ok": ["ok", "Aktarılır"],
+        "warn": ["", "Uyarı"],
+        "dup": ["soft", "Zaten kayıtlı"],
+        "err": ["bad", "Hatalı"],
+        "lim": ["bad", "Plan limiti"]
+      }
+    },
+    "r@4768": {
+      "line": 4768,
+      "value": {
+        "i": { "$expr": "i + 2" },
+        "n": "",
+        "m": "",
+        "t": "",
+        "st": "ok",
+        "why": ""
+      }
+    },
+    "rec": {
+      "line": 4804,
+      "value": {
+        "file": { "$expr": "R.file" },
+        "at": "4 Kas 14:20",
+        "ok": { "$expr": "ok" },
+        "skip": { "$expr": "skip" },
+        "rows": { "$expr": "R.rows" }
+      }
+    },
+    "ACC@4822": {
+      "line": 4822,
+      "value": {
+        "ayse@ornek.test": {
+          "pw": "Parola123!",
+          "role": "admin",
+          "n": "Ayşe Yılmaz",
+          "ver": true,
+          "mfa": false
+        },
+        "elif.kara@ornek.test": {
+          "pw": "Parola123!",
+          "role": "egt",
+          "n": "Elif Kara",
+          "ver": true,
+          "mfa": false
+        },
+        "selin.aksoy@ornek.test": {
+          "pw": "Parola123!",
+          "role": "uye",
+          "n": "Selin Aksoy",
+          "ver": true,
+          "mfa": false
+        },
+        "yeni@ornek.test": {
+          "pw": "Parola123!",
+          "role": "admin",
+          "n": "Yeni Kullanıcı",
+          "ver": false,
+          "mfa": false
+        },
+        "cok@ornek.test": {
+          "pw": "Parola123!",
+          "role": "admin",
+          "n": "Murat Yıldız",
+          "ver": true,
+          "mfa": false,
+          "orgs": [
+            {
+              "n": "Ritim Dans Stüdyosu",
+              "r": "Yönetici",
+              "role": "admin",
+              "ctr": ["Merkez şube", "Kadıköy şube"]
+            },
+            {
+              "n": "Kadıköy Salsa Evi",
+              "r": "Eğitmen",
+              "role": "egt",
+              "ctr": ["Merkez"]
+            },
+            {
+              "n": "Boğaz Tango Kulübü",
+              "r": "Yönetici",
+              "role": "admin",
+              "ctr": ["Merkez"],
+              "hold": "Abonelik ödemesi bekliyor, stüdyo yöneticisi çözene kadar açılmaz."
+            }
+          ]
+        },
+        "erisim@ornek.test": {
+          "pw": "Parola123!",
+          "role": "admin",
+          "n": "Gizem Aras",
+          "ver": true,
+          "mfa": false,
+          "orgs": []
+        }
+      }
+    },
+    "SEC": {
+      "line": 4825,
+      "value": [
+        ["Giriş", "Chrome, Windows", "4 Kas 08:12"],
+        ["Parola değişti", "Chrome, Windows", "4 Ağu 10:40"],
+        ["Giriş", "Safari, iPhone", "4 Kas 12:20"],
+        ["Oturum açıldı, yeni cihaz", "Firefox, macOS", "23 Eki 09:05"]
+      ]
+    },
+    "ok": {
+      "line": 4830,
+      "value": {
+        "len": { "$expr": "v.length >= 10" },
+        "let": { "$expr": "/[A-Za-z]/.test(v) && /\\d/.test(v)" }
+      }
+    },
+    "T@4835": {
+      "line": 4835,
+      "value": [
+        [
+          "Stüdyonu tanıt",
+          "Üyelerin ve ziyaretçilerin göreceği bilgiler. Sonra Ayarlar'dan değiştirebilirsin."
+        ],
+        [
+          "İlk salon ve ders",
+          "Programı kurmak için bir salon ve bir ders türü yeter."
+        ],
+        ["Hazırsın", "Özeti kontrol et, panele geç."]
+      ]
+    },
+    "MO": {
+      "line": 5010,
+      "value": {
+        "Oca": 1,
+        "Şub": 2,
+        "Mar": 3,
+        "Nis": 4,
+        "May": 5,
+        "Haz": 6,
+        "Tem": 7,
+        "Ağu": 8,
+        "Eyl": 9,
+        "Eki": 10,
+        "Kas": 11,
+        "Ara": 12
+      }
+    },
+    "A": {
+      "line": 5013,
+      "value": [
+        [
+          "4 Kas 13:58",
+          "Ayşe Y.",
+          "Finans",
+          "Tahsilat kaydedildi",
+          "Burak Kaya · ₺1.800",
+          "ok",
+          "Yöntem: kart",
+          ""
+        ],
+        [
+          "4 Kas 12:40",
+          "Ayşe Y.",
+          "Yoklama",
+          "Yoklama düzeltildi",
+          "Salsa orta, 3 Kas · Derya Sönmez",
+          "ok",
+          "Gelmedi → Geldi · Gerekçe: Yanlış işaretlendi",
+          ""
+        ],
+        [
+          "4 Kas 11:15",
+          "Elif K.",
+          "Hakediş",
+          "Hakediş ödemesi kaydı denendi",
+          "Elif Kara · ₺1.800",
+          "denied",
+          "Eğitmen rolünde bu işlem yok",
+          ""
+        ],
+        [
+          "4 Kas 10:02",
+          "Mehmet K.",
+          "Ekip",
+          "Rol atandı",
+          "Merve Tan · Resepsiyon",
+          "ok",
+          "Rol yok → Resepsiyon",
+          ""
+        ],
+        [
+          "3 Kas 18:22",
+          "Sistem",
+          "Otomasyon",
+          "Toplu bildirim gönderildi",
+          "Yeni dönem duyurusu · 42 alıcı",
+          "fail",
+          "38 gönderildi, 4 iletilemedi (geçersiz adres)",
+          "OP-2040"
+        ],
+        [
+          "3 Kas 16:05",
+          "Ayşe Y.",
+          "Belgeler",
+          "Belge sürümü yayınlandı",
+          "Sağlık ve sorumluluk beyanı v2",
+          "ok",
+          "Tüm üyelerden yeniden kabul istendi",
+          ""
+        ],
+        [
+          "3 Kas 15:30",
+          "Ayşe Y.",
+          "Üyeler",
+          "Hak düzeltildi",
+          "Onur Çelik · 8 derslik paket",
+          "ok",
+          "Kalan ders: 1 → 2 · Gerekçe: Telafi",
+          ""
+        ],
+        [
+          "2 Kas 19:44",
+          "Ayşe Y.",
+          "Finans",
+          "İade yapıldı",
+          "Mert Aydın · ₺450",
+          "fail",
+          "Kart sağlayıcısı işlemi reddetti",
+          "OP-2035"
+        ],
+        [
+          "2 Kas 14:10",
+          "Ayşe Y.",
+          "Üyeler",
+          "Dondurma uygulandı",
+          "Nehir Gür · 5 gün",
+          "ok",
+          "Bitiş 10 Kas, hak süresi 5 gün uzadı",
+          ""
+        ],
+        [
+          "1 Kas 09:30",
+          "Ayşe Y.",
+          "Paketler",
+          "Paket sürümü yayınlandı",
+          "12 derslik paket v3",
+          "ok",
+          "Fiyat ₺1.700 → ₺1.800 (yeni satışlar)",
+          "OP-2036"
+        ],
+        [
+          "30 Eki 17:20",
+          "Sistem",
+          "Hakediş",
+          "Hakediş ödemesi düzeltmesi",
+          "Ceren Bulut · ₺1.350",
+          "fail",
+          "Sağlayıcı yanıt vermedi, otomatik yeniden deneme",
+          "OP-2039"
+        ],
+        [
+          "27 Eki 13:00",
+          "Ayşe Y.",
+          "Etkinlikler",
+          "Etkinlik yayınlandı",
+          "Tango Milonga Atölyesi",
+          "ok",
+          "Kontenjan 20, ücret ₺450",
+          ""
+        ],
+        [
+          "21 Eki 10:15",
+          "Mehmet K.",
+          "Üyeler",
+          "Üye pasifleştirildi",
+          "Aylin Polat",
+          "ok",
+          "Gerekçe: Taşındı",
+          ""
+        ],
+        [
+          "12 Eki 16:48",
+          "Ayşe Y.",
+          "Seans",
+          "Seans taşındı",
+          "Bachata orta · 14 Eki 19:00 → 20:00",
+          "ok",
+          "9 üyeye bildirim gitti",
+          ""
+        ]
+      ]
+    },
+    "RES": {
+      "line": 5039,
+      "value": {
+        "ok": ["ok", "Başarılı"],
+        "fail": ["bad", "Başarısız"],
+        "denied": ["", "Reddedildi"]
+      }
+    },
+    "OPS": {
+      "line": 5040,
+      "value": [
+        {
+          "id": "OP-2041",
+          "n": "Seans taşıma: Salsa orta, 6 Kas 18:00 → 19:00",
+          "st": "preview",
+          "left": 660,
+          "note": "12 üyeye bildirim gider, çakışma yok."
+        },
+        {
+          "id": "OP-2040",
+          "n": "Toplu bildirim: Yeni dönem duyurusu",
+          "st": "partial",
+          "done": 38,
+          "total": 42,
+          "retry": true,
+          "note": "4 alıcıya iletilemedi (geçersiz adres)."
+        },
+        {
+          "id": "OP-2039",
+          "n": "Hakediş ödemesi düzeltmesi: Ceren Bulut",
+          "st": "retry_wait",
+          "next": "14:35",
+          "att": 2,
+          "max": 5,
+          "note": "Sağlayıcı yanıt vermedi. Sistem kendisi yeniden deneyecek, senin yapacağın bir şey yok."
+        },
+        {
+          "id": "OP-2038",
+          "n": "Üye içe aktarma: uyeler-ornek.csv",
+          "st": "failed",
+          "retry": true,
+          "note": "Dosya okunamadı, zaman aşımı."
+        },
+        {
+          "id": "OP-2037",
+          "n": "Dışa aktarma: Eğitmen hakedişi",
+          "st": "running",
+          "p": 35
+        },
+        {
+          "id": "OP-2035",
+          "n": "İade: Mert Aydın · ₺450",
+          "st": "failed",
+          "retry": false,
+          "note": "Kart sağlayıcısı reddetti. İşlem tekrarlanamaz, Finans > İade ile yenisini başlat."
+        },
+        {
+          "id": "OP-2036",
+          "n": "Paket sürümü yayını: 12 derslik paket v3",
+          "st": "done",
+          "note": "Yeni satışlar v3 ile yapılır, eski satışlar etkilenmedi."
+        }
+      ]
+    },
+    "SL": {
+      "line": 5049,
+      "value": {
+        "preview": ["", "Onay bekliyor"],
+        "running": ["", "Çalışıyor"],
+        "partial": ["bad", "Kısmen tamamlandı"],
+        "retry_wait": ["", "Yeniden denenecek"],
+        "failed": ["bad", "Başarısız"],
+        "done": ["ok", "Tamamlandı"],
+        "expired": ["soft", "Onay süresi doldu"]
+      }
+    },
+    "F": {
+      "line": 5052,
+      "value": { "q": "", "mod": "", "res": "", "per": 30 }
+    },
+    "CAT@5134": {
+      "line": 5134,
+      "value": [
+        [
+          "Yükleniyor",
+          "Liste ya da kart verisi gelirken. Boş görünüm yerine iskelet; 400 ms altında gösterilmez.",
+          { "$expr": "sk" },
+          "<button type=\"button\" class=\"btn outline sm\" data-sd=\"load\">Yeniden yükle</button> <button type=\"button\" class=\"btn outline sm\" data-sd=\"pg-load\">Üyeler listesinde dene</button>"
+        ],
+        [
+          "Boş: henüz kayıt yok",
+          "İlk kullanım. Ne olduğunu söyler, tek birincil eylem sunar.",
+          {
+            "$expr": "st({ i: 'users', h: 'h3', t: 'Henüz üye yok', p: 'İlk üyeni davet et ya da üye listeni CSV ile içe aktar.', a: '<a class=\"btn sm\" href=\"#uyeler\">Üye davet et</a>' })"
+          },
+          ""
+        ],
+        [
+          "Boş: filtre sonucu yok",
+          "Filtre ya da arama hiçbir şey bulmadığında. Kayıt olmadığını değil, filtrenin dar olduğunu söyler.",
+          {
+            "$expr": "st({ i: 'search', h: 'h3', t: 'Bu filtreye uyan kayıt yok', p: 'Filtreleri değiştir ya da temizle.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"clr\">Filtreleri temizle</button>' })"
+          },
+          ""
+        ],
+        [
+          "Hata: sunucu",
+          "İşlem başarısız ya da veri yüklenemedi. Ne olduğunu, tekrar denenebilir mi ve işlem kimliğini söyler.",
+          {
+            "$expr": "st({ i: 'x', h: 'h3', bad: true, t: 'Liste yüklenemedi', p: 'Sunucuya ulaşılamadı. Girdiğin hiçbir şey kaybolmadı.', code: 'İşlem kimliği OP-7F3A-21', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"retry\">Tekrar dene</button>' })"
+          },
+          "<button type=\"button\" class=\"btn outline sm\" data-sd=\"pg-err\">Üyeler listesinde dene</button>"
+        ],
+        [
+          "Çevrimdışı",
+          "Bağlantı kesilince üst çubukta çıkar. Kaydet düğmeleri kapanmaz, hata verirse yukarıdaki durum anlatır.",
+          {
+            "$expr": "st({ i: 'zap', h: 'h3', t: 'Bağlantı yok', p: 'Bağlantı gelince değişiklikler tekrar denenebilir. Gerçek kesintide bu çubuk kendiliğinden açılır.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"off\">Çubuğu göster</button>' })"
+          },
+          ""
+        ],
+        [
+          "Sürüm çakışması (409)",
+          "Başkası aynı kaydı kaydetmişse. Sessizce üzerine yazılmaz; iki değer yan yana gösterilir.",
+          {
+            "$expr": "st({ i: 'merge', h: 'h3', t: 'Kayıt başka biri tarafından değiştirildi', p: 'Kaydederken sürüm uyuşmadı. Seçimini sen yaparsın.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"conf\">Çakışmayı aç</button>' })"
+          },
+          "<button type=\"button\" class=\"btn outline sm\" data-sd=\"pg-409\">Programda dene: sonraki kayıt çakışsın</button>"
+        ],
+        [
+          "Plan limiti",
+          "Plan sınırına ulaşınca eylem kapanır, nedeni ve çıkış yolu yazılır.",
+          {
+            "$expr": "st({ i: 'package', h: 'h3', t: 'Aktif üye limiti doldu', p: 'Stüdyo planında 250 aktif üye var, şu an 250 / 250. Üyeleri pasifleştir ya da planı yükselt.', a: '<button type=\"button\" class=\"btn sm\" data-sd=\"plan\">Limiti doldur (demo)</button><a class=\"btn outline sm\" href=\"#uyeler\">Üyelere git</a>' })"
+          },
+          ""
+        ],
+        [
+          "Yetkisiz erişim (403)",
+          "Rolün sayfayı görmeye yetmiyorsa. Eğitmen rolünde bir yönetim sayfasına gidilince bu çıkar.",
+          {
+            "$expr": "st({ i: 'lock', h: 'h3', t: 'Bu sayfaya erişimin yok', p: 'Eğitmen rolünde Finans sayfası yok.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"403\">Eğitmen olarak dene</button>' })"
+          },
+          ""
+        ],
+        [
+          "Kapalı erişim",
+          "Abonelik sona erince ya da hesap askıdayken. Panel salt okunur, veriler saklanır.",
+          {
+            "$expr": "st({ i: 'ban', h: 'h3', t: 'Panel salt okunur', p: 'Aboneliğin sona erdi. Görüntüleyebilir ve dışa aktarabilirsin, değişiklik yapamazsın.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"ro\">Üst çubuğu göster</button>' })"
+          },
+          ""
+        ],
+        [
+          "Sayfa bulunamadı (404)",
+          "Adres yanlış ya da kayıt silinmişse.",
+          {
+            "$expr": "st({ i: 'search', h: 'h3', t: 'Sayfa bulunamadı', p: 'Bağlantı eski ya da yanlış olabilir.', a: '<button type=\"button\" class=\"btn outline sm\" data-sd=\"404\">Gerçek ekranı aç</button>' })"
+          },
+          ""
+        ],
+        [
+          "Onay süresi doldu",
+          "Önizleme geçerlilik süresini aşınca. Onay verilemez, önizleme yenilenir.",
+          {
+            "$expr": "st({ i: 'clock', h: 'h3', t: 'Onay süresi doldu', p: 'Önizleme 15 dk geçerliydi. Kayıtlar değişmiş olabilir, önizlemeyi yenileyip tekrar onayla.', a: '<a class=\"btn outline sm\" href=\"#denetim\">İşlemlere git</a>' })"
+          },
+          ""
+        ],
+        [
+          "Tekrar gönderim: tek sonuç",
+          "Aynı işlem iki kez gönderilince ikinci kez yapılmaz, ilk sonuç gösterilir.",
+          {
+            "$expr": "st({ i: 'check', h: 'h3', t: 'Bu işlem zaten alındı', p: 'Tahsilat 14:21 saatinde kaydedildi. İkinci bir kayıt oluşturulmadı.', a: '<button type=\"button\" class=\"btn sm\" data-sd=\"dup\">Çift gönderim dene</button>' })"
+          },
+          ""
+        ]
+      ]
+    },
+    "ASET": {
+      "line": 5185,
+      "value": [
+        ["genel", "Genel"],
+        ["rezervasyon", "Rezervasyon"],
+        ["politika", "Politikalar"],
+        ["salonlar", "Salonlar"],
+        ["bildirim", "Bildirimler"],
+        ["sablon", "Şablonlar"],
+        ["yayin", "Yayın"],
+        ["ekip", "Ekip"],
+        ["plan", "Plan ve abonelik"],
+        ["org", "Organizasyon: sahiplik, kapatma, silme"],
+        ["gecmis", "Değişiklik geçmişi"]
+      ]
+    },
+    "EGT": {
+      "line": 5186,
+      "value": ["egt-bugun", "egt-program", "egt-hakedis", "hesap", "yardim"]
+    },
+    "G@5237": {
+      "line": 5237,
+      "value": [
+        [
+          "Üyeler ve haklar",
+          [
+            [
+              "Yeni üyeyi nasıl eklerim?",
+              "<a href=\"#uyeler\">Üyeler</a> sayfasında \"Üye davet et\" düğmesine bas ve e-posta adresini yaz. Davet e-postayla gider. Üye adını, telefonunu ve diğer bilgilerini kendisi tamamlar."
+            ],
+            [
+              "Üyenin adını, e-postasını ya da telefonunu değiştirebilir miyim?",
+              "Hayır. Bu bilgileri yalnızca üyenin kendisi değiştirir. Yönetim ekranında bilgi amaçlı gösterilir."
+            ],
+            [
+              "Üyeye paket ya da hak nasıl tahsis ederim?",
+              "Üyenin profilinde \"Paket / hak tahsis et\" düğmesini kullan. Paketi seç, başlangıç tarihini yaz ve ödemeyi şimdi tahsil et ya da borç olarak kaydet. Paketleri <a href=\"#paketler\">Paketler</a> sayfasından yönetirsin."
+            ],
+            [
+              "Üyenin paketini nasıl yenilerim ya da süresini uzatırım?",
+              "Profilde Haklar sekmesinde \"Paketi yenile\" ile yeni paketi mevcut hakkın bitiminden ya da bugünden başlat. \"Süreyi uzat\" yalnızca bitiş tarihini ileri alır, ders sayısını değiştirmez ve gerekçe ister. İkisinde de uygulamadan önce etkiyi aynı çekmecede görürsün."
+            ],
+            [
+              "Satış neden tamamlanmıyor?",
+              "Satış için gerekli bir belgeyi üye henüz kabul etmediyse satış tamamlanamaz. Çekmecedeki etki listesi hangi belgenin beklediğini gösterir. Kabulü yalnızca üyenin kendisi verir, durumu <a href=\"#belgeler\">Belgeler</a> sayfasında izlersin."
+            ],
+            [
+              "Negatif limit nedir?",
+              "Hakkı biten üyenin, belirlediğin limit kadar ders daha rezerve edebilmesidir. Profilde Haklar sekmesindeki Negatif limit kartından limiti ve ders değerini gerekçeyle ayarlarsın. Limit 0 ise kapalıdır."
+            ],
+            [
+              "Bir üyenin hakkını nasıl düzeltirim?",
+              "Profilde Haklar sekmesinde \"Hakkı düzelt\" düğmesine bas. Hak ekle ya da çıkar, ders sayısını yaz ve gerekçeni gir. Gerekçe zorunludur ve düzeltme hak geçmişine kayıt olarak düşer."
+            ],
+            [
+              "Üyeyi neden pasifleştiremiyorum?",
+              "Açık rezervasyonu olan üye pasifleştirilemez. Önce rezervasyonları iptal et. Pasifleştirirken gerekçe yazman gerekir, geçmiş kayıtlar korunur."
+            ]
+          ]
+        ],
+        [
+          "Ders programı",
+          [
+            [
+              "Seansı başka bir güne ya da saate nasıl taşırım?",
+              "<a href=\"#program\">Ders programı</a> sayfasında seansı sürükle. Saatler 15 dakikalık adımlarla değişir, alt kenardan tutup süreyi uzatabilir ya da kısaltabilirsin. Değişiklikler taslak kalır, alttaki çubuktan tek seferde kaydedilir."
+            ],
+            [
+              "Kaydet düğmesi neden kapalı?",
+              "Aynı salonda çakışan bir seans varsa çakışma bitene kadar kaydedilemez. Çakışan seanslar kırmızı görünür. Geçmiş seanslar da taşınamaz."
+            ],
+            [
+              "Kaydederken üyelere bildirim gider mi?",
+              "Kaydetmeden önce özet açılır. \"Üyelere bildirim gönder\" seçeneği orada, etkilenecek üye sayısıyla birlikte görünür."
+            ],
+            [
+              "Seansın kontenjanını nasıl değiştiririm?",
+              "Seans detayında \"Seansı düzenle\" çekmecesini aç. Kontenjan oda sınırını aşamaz. Mevcut rezervasyonlar iptal edilmez. Önce etkilenen seansların önizlemesini görür, sonra uygularsın. Oda sınırlarını <a href=\"#ayarlar\">Ayarlar</a> sayfasındaki Salonlar bölümünde ayarlarsın."
+            ]
+          ]
+        ],
+        [
+          "Rezervasyon ve yoklama",
+          [
+            [
+              "Üye iptal edince hakkı iade edilir mi?",
+              "Ücretsiz iptal süresi içinde evet. Bu süre ve geç iptalde hakkın düşüp düşmeyeceği Ayarlar sayfasında, Rezervasyon bölümünde belirlenir."
+            ],
+            [
+              "Üyeyi bir seansa kendim nasıl eklerim?",
+              "Seans detayında \"Katılımcı ekle\" düğmesini kullan. Hakkı, borcu ve belge kabulü uygun olmayan üyeler nedeniyle birlikte görünür ve seçilemez. Kontenjan dolmuşsa yalnızca yönetici, açık onay ve gerekçeyle kontenjanı aşarak ekleyebilir."
+            ],
+            [
+              "Özel ders talebini nasıl onaylarım?",
+              "<a href=\"#talepler\">Talepler</a> sayfasında talebi aç, uygunluk satırlarını kontrol et ve onayla, reddet ya da alternatif öner. Eğitmen, borç ya da belge engeli varsa onaylayamazsın. Reddederken gerekçe zorunludur. Talep onaylanana kadar kesin rezervasyon değildir."
+            ],
+            [
+              "Yoklamayı nasıl alırım?",
+              "Seans detayında yoklamayı başlat, üyeleri Geldi ya da Gelmedi olarak işaretle ve yoklamayı kapat. Kapanan yoklamayı yalnızca yönetici düzeltebilir: \"Yoklamayı düzenle\" düğmesine bas, işaretleri değiştir ve gerekçeni yaz. Önceki kayıt geçmişte kalır."
+            ]
+          ]
+        ],
+        [
+          "Tahsilat ve borç",
+          [
+            [
+              "Eğitmen hakedişi nasıl hesaplanır?",
+              "Yoklaması kapanan her seans için eğitmenin anlaşmasına göre bir hakediş satırı oluşur: seans başı, saatlik ya da katılımcı başı. Satırları ve ödemeleri <a href=\"#hakedis\">Hakediş</a> sayfasında görürsün. Anlaşmayı Stüdyo sayfasındaki Anlaşmalar sekmesinde yeni sürümle değiştirirsin, yalnızca yürürlük tarihinden sonraki seanslar etkilenir."
+            ],
+            [
+              "Eğitmene yaptığım ödemeyi nasıl düzeltirim?",
+              "Hakediş sayfasında Ödemeler sekmesinden ödemenin yanındaki Düzelt düğmesini kullan. Fark ve gerekçe yazılır, özgün kayıt değişmez, düzeltme ayrı satır olarak eklenir. Üyeden aldığın tahsilat eğitmen ödemesi sayılmaz."
+            ],
+            [
+              "Tahsilatı nasıl kaydederim?",
+              "<a href=\"#finans\">Finans</a> sayfasında \"Tahsilat al\" düğmesini kullan ya da üyenin profilinden başla. Açık borcu olan üyede tutar kutuya otomatik gelir. Yöntem olarak nakit, kart ya da havale seçersin."
+            ],
+            [
+              "Satışı nasıl iade ederim?",
+              "<a href=\"#finans\">Finans</a> sayfasında satış satırındaki \"İade\" düğmesini kullan. İade tutarı kullanılmayan hakka göre hesaplanır, çekmecede borç, alacak, kapanan hak ve iptal olacak rezervasyon etkisini uygulamadan önce görürsün. İade önce açık borçtan düşer, kalan tutar alacak olur."
+            ],
+            [
+              "Alacak nedir, nasıl kapatırım?",
+              "Alacak, üyeye geri ödenecek ya da borcuna mahsup edilecek tutardır. Finans sayfasındaki Alacaklar sekmesinde \"Nakit iade\" ile ödeme yaparsın, \"Borca mahsup\" ile nakit hareketi olmadan açık borçtan düşersin."
+            ],
+            [
+              "Yanlış girilen tahsilatı silebilir miyim?",
+              "Silemezsin, iptal edebilirsin. Finans sayfasında tahsilat satırındaki \"İptal et\" düğmesini kullan ve gerekçe yaz. Kayıt \"İptal edildi\" olarak kalır ve tutar üyenin borcuna geri eklenir."
+            ]
+          ]
+        ],
+        [
+          "Belgeler",
+          [
+            [
+              "Yeni bir belge ya da sürüm nasıl yayınlarım?",
+              "<a href=\"#belgeler\">Belgeler</a> sayfasında \"Belge yükle\" düğmesine bas, PDF ya da düz metin dosyasını seç ve belgenin hangi işlemden önce kabul edileceğini işaretle. Yayınlamadan önce \"Etkiyi göster\" ile kaç üyenin kabul etmesi gerektiğini ve korunan rezervasyonları görürsün. Bilgiler değişirse etkiyi yeniden göstermen gerekir."
+            ],
+            [
+              "Yeni sürümde üyeler yeniden kabul etmek zorunda mı?",
+              "Sen seçersin. \"Tüm üyelerden yeniden kabul iste\" dersen eski sürümü kabul etmiş olmak yetmez. Mevcut rezervasyonlar iptal edilmez, üye bir sonraki işleminde yeni sürümü kabul eder."
+            ],
+            [
+              "Belgeyi üye adına kabul edebilir miyim?",
+              "Hayır. Kabulü yalnızca üyenin kendisi verir. Kabul durumunu Belgeler sayfasındaki Kabul durumu sekmesinden izlersin."
+            ]
+          ]
+        ],
+        [
+          "Hesap",
+          [
+            [
+              "Koyu temaya nasıl geçerim?",
+              "Üst çubuktaki tema düğmesini kullan ya da <a href=\"#hesap\">Hesabım</a> sayfasında Görünüm kartından Sistem, Açık ya da Koyu seç. Seçim bu cihazda geçerlidir."
+            ],
+            [
+              "Tanımadığım bir oturum görüyorum, ne yapmalıyım?",
+              "Hesabım sayfasında Oturumlar sekmesine git ve o oturumu kapat. Gerekirse parolanı değiştir."
+            ]
+          ]
+        ]
+      ]
+    },
+    "TYPES": {
+      "line": 5304,
+      "value": [
+        { "n": "Salsa başlangıç", "salon": "Salon A", "w": 3 },
+        { "n": "Salsa orta", "salon": "Salon A", "w": 2 },
+        { "n": "Bachata başlangıç", "salon": "Salon B", "w": 2 },
+        { "n": "Bachata orta", "salon": "Salon B", "w": 2 },
+        { "n": "Arjantin tango teknik", "salon": "Salon A", "w": 2 },
+        { "n": "Pilates mat", "salon": "Salon B", "w": 2 },
+        { "n": "Özel ders", "salon": "Stüdyo C", "w": 3 }
+      ]
+    },
+    "IN": {
+      "line": 5310,
+      "value": [
+        {
+          "id": 1,
+          "n": "Elif Kara",
+          "mail": "elif.kara@ornek.test",
+          "on": true,
+          "pending": false,
+          "d": ["Salsa başlangıç", "Arjantin tango teknik"]
+        },
+        {
+          "id": 2,
+          "n": "Mert Aydın",
+          "mail": "mert.aydin@ornek.test",
+          "on": true,
+          "pending": false,
+          "d": ["Bachata başlangıç", "Salsa başlangıç"]
+        },
+        {
+          "id": 3,
+          "n": "Kaan Sezer",
+          "mail": "kaan.sezer@ornek.test",
+          "on": true,
+          "pending": false,
+          "d": ["Salsa orta", "Bachata orta", "Bachata başlangıç"]
+        },
+        {
+          "id": 4,
+          "n": "Ceren Bulut",
+          "mail": "ceren.bulut@ornek.test",
+          "on": true,
+          "pending": false,
+          "d": ["Pilates mat"]
+        },
+        {
+          "id": 5,
+          "n": "Deniz Yıldırım",
+          "mail": "deniz.yildirim@ornek.test",
+          "on": true,
+          "pending": false,
+          "d": ["Özel ders"]
+        },
+        {
+          "id": 6,
+          "n": "Selma Ercan",
+          "mail": "selma.ercan@ornek.test",
+          "on": false,
+          "pending": false,
+          "d": ["Salsa orta"]
+        }
+      ]
+    },
+    "DAYS@5397": {
+      "line": 5397,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "MON@5397": {
+      "line": 5397,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "META": {
+      "line": 5409,
+      "value": {
+        "Salsa başlangıç": [60, 14, ["Salon A"]],
+        "Salsa orta": [60, 12, ["Salon A", "Salon B"]],
+        "Bachata başlangıç": [60, 12, ["Salon B", "Salon A"]],
+        "Bachata orta": [60, 12, ["Salon B"]],
+        "Arjantin tango teknik": [60, 12, ["Salon A"]],
+        "Pilates mat": [60, 10, ["Salon B"]],
+        "Özel ders": [45, 1, ["Stüdyo C"]]
+      }
+    },
+    "ROOMS@5411": {
+      "line": 5411,
+      "value": [
+        { "n": "Salon A", "cap": 16, "kind": "Grup dersi", "on": true },
+        { "n": "Salon B", "cap": 12, "kind": "Grup dersi", "on": true },
+        { "n": "Stüdyo C", "cap": 2, "kind": "Özel ders", "on": true }
+      ]
+    },
+    "CL": {
+      "line": 5418,
+      "value": [
+        {
+          "id": 1,
+          "k": "studio",
+          "who": "",
+          "from": "2026-10-29",
+          "to": "2026-10-29",
+          "why": "Resmi tatil",
+          "pol": "cancel",
+          "past": true,
+          "aff": 4
+        },
+        {
+          "id": 2,
+          "k": "studio",
+          "who": "",
+          "from": "2026-11-10",
+          "to": "2026-11-10",
+          "why": "Resmi tatil",
+          "pol": "cancel"
+        },
+        {
+          "id": 3,
+          "k": "room",
+          "who": "Salon B",
+          "from": "2026-11-17",
+          "to": "2026-11-18",
+          "why": "Bakım ya da tadilat",
+          "pol": "cancel"
+        },
+        {
+          "id": 4,
+          "k": "coach",
+          "who": "Elif Kara",
+          "from": "2026-11-23",
+          "to": "2026-11-27",
+          "why": "Yıllık izin",
+          "pol": "keep"
+        }
+      ]
+    },
+    "st": {
+      "line": 5442,
+      "value": [
+        [
+          "Stüdyo bilgileri",
+          "Ad, adres, saat dilimi",
+          true,
+          "ayarlar",
+          "Ayarlar"
+        ],
+        [
+          "Salon",
+          { "$expr": "activeRooms().length + ' açık salon'" },
+          { "$expr": "activeRooms().length > 0" },
+          "tab:cls",
+          "Ekle"
+        ],
+        [
+          "Ders türleri",
+          {
+            "$expr": "TYPES.filter(function (t) { return t.on; }).length + ' açık tür'"
+          },
+          { "$expr": "TYPES.some(function (t) { return t.on; })" },
+          "tab:cls",
+          "Ekle"
+        ],
+        [
+          "Eğitmen ve uygunluk",
+          {
+            "$expr": "miss.length ? first(miss[0].n) + (miss.length > 1 ? ' ve ' + (miss.length - 1) + ' kişi' : '') + ' için uygunluk eksik' : act.length + ' aktif eğitmen'"
+          },
+          { "$expr": "act.length > 0 && !miss.length" },
+          "tab:av",
+          "Tamamla"
+        ],
+        ["Paket", "Üyelere satılan paketler", true, "paketler", "Paketler"],
+        ["Belge", "Sözleşme ve onay metinleri", true, "belgeler", "Belgeler"],
+        [
+          "İlk seans ya da seri",
+          "Programda açık seans var",
+          true,
+          "program",
+          "Program"
+        ],
+        ["Üye daveti", "Davet gönderildi", true, "uye-hesaplar", "Davetler"]
+      ]
+    },
+    "v@5548": {
+      "line": 5548,
+      "value": {
+        "n": { "$expr": "$$('ty-n').value.trim()" },
+        "len": { "$expr": "+$$('ty-len').value" },
+        "cap": { "$expr": "+$$('ty-cap').value" },
+        "salon": { "$expr": "$$('ty-room').value" },
+        "on": { "$expr": "$$('ty-on').checked" }
+      }
+    },
+    "v@5579": {
+      "line": 5579,
+      "value": {
+        "n": { "$expr": "$$('rm-n').value.trim()" },
+        "cap": { "$expr": "+$$('rm-cap').value" },
+        "kind": { "$expr": "$$('rm-kind').value" },
+        "on": { "$expr": "$$('rm-on').checked" }
+      }
+    },
+    "DAYS@5733": {
+      "line": 5733,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "MON@5733": {
+      "line": 5733,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "ROOMS@5734": { "line": 5734, "value": { "Salon A": 16, "Salon B": 12 } },
+    "PRODS": {
+      "line": 5734,
+      "value": ["Aylık sınırsız", "12 derslik paket", "8 derslik paket"]
+    },
+    "MEM": {
+      "line": 5742,
+      "value": {
+        "Cem Demir": { "a": "CD", "pk": "Aylık sınırsız", "doc": true },
+        "Selin Aksoy": { "a": "SA", "pk": "8 derslik paket", "doc": true },
+        "Burak Kaya": { "a": "BK", "pk": "12 derslik paket", "doc": true },
+        "Merve Tan": { "a": "MT", "pk": "Aylık sınırsız", "doc": true },
+        "Onur Çelik": { "a": "OÇ", "pk": "8 derslik paket", "doc": true },
+        "Derya Sönmez": { "a": "DS", "pk": "12 derslik paket", "doc": true },
+        "Ece Mutlu": { "a": "EM", "pk": "Aylık sınırsız", "doc": true },
+        "Kerem Zorlu": {
+          "a": "KZ",
+          "pk": "8 derslik paket",
+          "doc": true,
+          "bad": "Açık borç ₺450. Tahsilat al ya da negatif limit tanımla."
+        },
+        "Nehir Gür": { "a": "NG", "pk": "12 derslik paket", "doc": true },
+        "Tolga Yıldız": { "a": "TY", "pk": "8 derslik paket", "doc": true },
+        "Aylin Polat": {
+          "a": "AP",
+          "pk": "8 derslik paket",
+          "doc": true,
+          "bad": "Üye pasif."
+        },
+        "Seda Kurt": { "a": "SK", "pk": "12 derslik paket", "doc": false },
+        "Baran Yücel": { "a": "BY", "pk": "12 derslik paket", "doc": true },
+        "Yiğit Arslan": { "a": "YA", "pk": "Aylık sınırsız", "doc": true }
+      }
+    },
+    "r@5749": {
+      "line": 5749,
+      "value": {
+        "n": { "$expr": "n" },
+        "st": "ok",
+        "pay": { "$expr": "pay" },
+        "amt": { "$expr": "amt || 0" },
+        "warn": "",
+        "m": ""
+      }
+    },
+    "E": {
+      "line": 5750,
+      "value": [
+        {
+          "id": 1,
+          "t": "Çarşamba Salsa Pratiği",
+          "type": "pratik",
+          "st": "pub",
+          "d": "2026-11-04",
+          "s": "20:00",
+          "e": "22:00",
+          "loc": "in",
+          "room": "Salon B",
+          "cap": 12,
+          "fee": 0,
+          "prods": ["Aylık sınırsız", "12 derslik paket"],
+          "duty": ["Mert A."],
+          "doc": "",
+          "reg": [
+            { "$expr": "R('Cem Demir', 'free')" },
+            { "$expr": "R('Merve Tan', 'free')" },
+            { "$expr": "R('Ece Mutlu', 'free')" },
+            { "$expr": "R('Burak Kaya', 'free')" },
+            { "$expr": "R('Derya Sönmez', 'free')" },
+            {
+              "$expr": "R('Nehir Gür', 'free', 0, { warn: 'Uygunluk kaybı: 12 derslik paket 4 Kas\\'tan itibaren donduruldu. Yoklamada yeniden kontrol edilir.' })"
+            }
+          ],
+          "att": {
+            "on": false,
+            "act": "",
+            "why": "",
+            "marks": {},
+            "closed": false,
+            "fix": false
+          },
+          "dv": { "Mert A.": "wait" }
+        },
+        {
+          "id": 2,
+          "t": "Tango Milonga Atölyesi",
+          "type": "atolye",
+          "st": "pub",
+          "d": "2026-11-21",
+          "s": "14:00",
+          "e": "17:00",
+          "loc": "in",
+          "room": "Salon A",
+          "cap": 16,
+          "fee": 450,
+          "prods": [],
+          "duty": ["Elif K."],
+          "doc": "Atölye katılım şartları",
+          "reg": [
+            { "$expr": "R('Selin Aksoy', 'paid', 450, { m: 'Havale' })" },
+            { "$expr": "R('Onur Çelik', 'paid', 450, { m: 'Nakit' })" },
+            { "$expr": "R('Derya Sönmez', 'due', 450)" },
+            { "$expr": "R('Tolga Yıldız', 'paid', 450, { m: 'Havale' })" },
+            { "$expr": "R('Nehir Gür', 'due', 450)" },
+            { "$expr": "R('Cem Demir', 'paid', 450, { m: 'Havale' })" },
+            { "$expr": "R('Merve Tan', 'paid', 450, { m: 'Havale' })" },
+            { "$expr": "R('Burak Kaya', 'paid', 450, { m: 'Nakit' })" },
+            { "$expr": "R('Ece Mutlu', 'paid', 450, { m: 'Havale' })" }
+          ],
+          "att": {
+            "on": false,
+            "act": "",
+            "why": "",
+            "marks": {},
+            "closed": false,
+            "fix": false
+          },
+          "dv": { "Elif K.": "wait" }
+        },
+        {
+          "id": 3,
+          "t": "Açık Hava Dans Pikniği",
+          "type": "atolye",
+          "st": "draft",
+          "d": "2026-11-29",
+          "s": "12:00",
+          "e": "16:00",
+          "loc": "out",
+          "room": "",
+          "cap": null,
+          "fee": 150,
+          "prods": [],
+          "duty": ["Kaan S."],
+          "doc": "",
+          "reg": [],
+          "att": {
+            "on": false,
+            "act": "",
+            "why": "",
+            "marks": {},
+            "closed": false,
+            "fix": false
+          },
+          "dv": { "Kaan S.": "wait" }
+        },
+        {
+          "id": 4,
+          "t": "Cadılar Bayramı Pratik Gecesi",
+          "type": "pratik",
+          "st": "done",
+          "d": "2026-10-31",
+          "s": "21:00",
+          "e": "23:00",
+          "loc": "in",
+          "room": "Salon A",
+          "cap": 16,
+          "fee": 0,
+          "prods": ["Aylık sınırsız", "12 derslik paket"],
+          "duty": ["Elif K."],
+          "doc": "",
+          "reg": [
+            { "$expr": "R('Cem Demir', 'free', 0, { mk: 'attended' })" },
+            { "$expr": "R('Merve Tan', 'free', 0, { mk: 'attended' })" },
+            { "$expr": "R('Ece Mutlu', 'free', 0, { mk: 'no_show' })" },
+            { "$expr": "R('Burak Kaya', 'free', 0, { mk: 'attended' })" },
+            { "$expr": "R('Derya Sönmez', 'free', 0, { mk: 'attended' })" }
+          ],
+          "att": {
+            "on": true,
+            "act": "21:10",
+            "why": "Müzik sistemi geç kuruldu",
+            "marks": {},
+            "closed": true,
+            "fix": false
+          },
+          "dv": { "Elif K.": "ok" }
+        },
+        {
+          "id": 5,
+          "t": "Kış Salsa Kampı",
+          "type": "atolye",
+          "st": "cancel",
+          "d": "2026-12-12",
+          "s": "10:00",
+          "e": "18:00",
+          "loc": "in",
+          "room": "Salon A",
+          "cap": 14,
+          "fee": 900,
+          "prods": [],
+          "duty": ["Elif K."],
+          "doc": "Atölye katılım şartları",
+          "why": "Eğitmen müsait değil",
+          "reg": [
+            { "$expr": "R('Selin Aksoy', 'paid', 900, { st: 'cancel' })" },
+            { "$expr": "R('Derya Sönmez', 'paid', 900, { st: 'cancel' })" },
+            { "$expr": "R('Tolga Yıldız', 'due', 900, { st: 'cancel' })" }
+          ],
+          "att": {
+            "on": false,
+            "act": "",
+            "why": "",
+            "marks": {},
+            "closed": false,
+            "fix": false
+          },
+          "dv": { "Elif K.": "wait" }
+        }
+      ]
+    },
+    "ST@5769": {
+      "line": 5769,
+      "value": {
+        "draft": ["soft", "Taslak"],
+        "pub": ["", "Yayında"],
+        "done": ["ok", "Tamamlandı"],
+        "cancel": ["bad", "İptal edildi"]
+      }
+    },
+    "ck": {
+      "line": 5912,
+      "value": [
+        ["Yoklama kapandı", { "$expr": "e.att.closed" }],
+        ["Görevler doğrulandı", { "$expr": "dvOk" }],
+        ["Bekleyen ödeme yok", { "$expr": "dn === 0" }]
+      ]
+    },
+    "rs": {
+      "line": 5919,
+      "value": {
+        "step": 1,
+        "who": null,
+        "how": "paid",
+        "m": "Havale",
+        "ref": ""
+      }
+    },
+    "n": {
+      "line": 6031,
+      "value": {
+        "id": { "$expr": "eid++" },
+        "st": "draft",
+        "reg": [],
+        "att": {
+          "on": false,
+          "act": "",
+          "why": "",
+          "marks": {},
+          "closed": false,
+          "fix": false
+        },
+        "dv": {}
+      }
+    },
+    "DAYS@6049": {
+      "line": 6049,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "MON@6049": {
+      "line": 6049,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "MODEL": {
+      "line": 6050,
+      "value": {
+        "seans": "Seans başı",
+        "saat": "Saatlik",
+        "katilim": "Katılımcı başı"
+      }
+    },
+    "AGR": {
+      "line": 6061,
+      "value": {
+        "Elif K.": [
+          {
+            "v": 1,
+            "from": "2026-09-01",
+            "model": "seans",
+            "amt": 400,
+            "min": 0,
+            "note": "İlk anlaşma"
+          },
+          {
+            "v": 2,
+            "from": "2026-10-15",
+            "model": "seans",
+            "amt": 450,
+            "min": 0,
+            "note": "Ekim ücret güncellemesi"
+          }
+        ],
+        "Mert A.": [
+          {
+            "v": 1,
+            "from": "2026-09-01",
+            "model": "saat",
+            "amt": 300,
+            "min": 0,
+            "note": "İlk anlaşma"
+          }
+        ],
+        "Kaan S.": [
+          {
+            "v": 1,
+            "from": "2026-09-01",
+            "model": "katilim",
+            "amt": 60,
+            "min": 250,
+            "note": "İlk anlaşma"
+          }
+        ],
+        "Ceren B.": [
+          {
+            "v": 1,
+            "from": "2026-09-01",
+            "model": "seans",
+            "amt": 400,
+            "min": 0,
+            "note": "İlk anlaşma"
+          }
+        ],
+        "Deniz Y.": [
+          {
+            "v": 1,
+            "from": "2026-09-01",
+            "model": "saat",
+            "amt": 500,
+            "min": 0,
+            "note": "İlk anlaşma"
+          }
+        ]
+      }
+    },
+    "f@6252": {
+      "line": 6252,
+      "value": {
+        "c": "Elif K.",
+        "t": "Arjantin tango teknik",
+        "l": 60,
+        "att": 8
+      }
+    },
+    "M@6271": {
+      "line": 6271,
+      "value": [
+        "Cem Demir",
+        "Selin Aksoy",
+        "Burak Kaya",
+        "Merve Tan",
+        "Onur Çelik",
+        "Derya Sönmez",
+        "Ece Mutlu",
+        "Kerem Zorlu",
+        "Nehir Gür",
+        "Tolga Yıldız"
+      ]
+    },
+    "DOCS": {
+      "line": 6273,
+      "value": [
+        {
+          "id": 1,
+          "n": "Kayıt ve katılım şartları",
+          "v": 3,
+          "need": ["Satış", "Rezervasyon"],
+          "date": "12 Eki",
+          "st": "on",
+          "hist": [
+            [3, "12 Eki 2026", "Yeniden kabul istendi"],
+            [2, "3 Ağu 2026", "Yeniden kabul istenmedi"],
+            [1, "2 Haz 2026", "İlk yayın"]
+          ]
+        },
+        {
+          "id": 2,
+          "n": "Sağlık ve sorumluluk beyanı",
+          "v": 2,
+          "need": ["Rezervasyon"],
+          "date": "1 Eyl",
+          "st": "on",
+          "hist": [
+            [2, "1 Eyl 2026", "Yeniden kabul istendi"],
+            [1, "2 Haz 2026", "İlk yayın"]
+          ]
+        },
+        {
+          "id": 3,
+          "n": "İptal ve telafi koşulları",
+          "v": 1,
+          "need": ["Satış"],
+          "date": "15 Eyl",
+          "st": "on",
+          "hist": [[1, "15 Eyl 2026", "İlk yayın"]]
+        },
+        {
+          "id": 4,
+          "n": "Atölye katılım şartları",
+          "v": 1,
+          "need": ["Rezervasyon"],
+          "date": "",
+          "st": "draft",
+          "file": "atolye-sartlari.pdf · 142 KB",
+          "hist": []
+        }
+      ]
+    },
+    "ACC@6279": {
+      "line": 6279,
+      "value": {
+        "1": ["ok", "ok", "ok", "ok", "old", "ok", "ok", "none", "ok", "ok"],
+        "2": ["ok", "ok", "old", "ok", "ok", "ok", "old", "ok", "none", "ok"],
+        "3": ["ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok"],
+        "4": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ]
+      }
+    },
+    "CAT@6428": {
+      "line": 6428,
+      "value": [
+        {
+          "code": "instructor.agreement",
+          "n": "Eğitmen anlaşması",
+          "ch": "Uygulama",
+          "rev": 3,
+          "st": "pub",
+          "txt": "Eğitmen anlaşması. Ders başına ücret, iptal ve telafi kuralları Hakediş bölümündeki koşullarla birlikte geçerlidir. Stüdyo ödemeleri ay sonunda hakediş dökümüne göre yapar. Eğitmen, kendi derslerinde yoklamayı aynı gün içinde kapatmayı kabul eder."
+        },
+        {
+          "code": "member.event_terms",
+          "n": "Etkinlik katılım onayı",
+          "ch": "Uygulama",
+          "rev": 1,
+          "st": "draft",
+          "txt": "Etkinliğe katılarak, etkinlik sırasında çekilebilecek fotoğraf ve videoların stüdyo tarafından tanıtımda kullanılabileceğini, iptalin etkinlikten 48 saat öncesine kadar ücretsiz olduğunu kabul edersin."
+        },
+        {
+          "code": "member.privacy",
+          "n": "Gizlilik bildirimi",
+          "ch": "Uygulama ve e-posta",
+          "rev": 2,
+          "st": "pub",
+          "txt": "Kişisel verilerin yalnızca üyelik, rezervasyon ve ödeme işlemlerini yürütmek için işlenir. Verilerini istediğin zaman dışa aktarabilir ya da silinmesini isteyebilirsin."
+        }
+      ]
+    },
+    "CST": {
+      "line": 6433,
+      "value": {
+        "pub": ["Yayında", "badge"],
+        "draft": ["Taslak", "badge soft"],
+        "ret": ["Kaldırıldı", "badge soft"],
+        "inv": ["Geçersiz", "badge bad"]
+      }
+    },
+    "AGA": {
+      "line": 6460,
+      "value": { "Elif K.": 2, "Mert A.": 3, "Kaan S.": 2, "Deniz Y.": 3 }
+    },
+    "AGT": {
+      "line": 6460,
+      "value": {
+        "Elif K.": "2 Eki",
+        "Mert A.": "14 Eki",
+        "Kaan S.": "3 Eyl",
+        "Deniz Y.": "20 Eki"
+      }
+    },
+    "R": {
+      "line": 6476,
+      "value": [
+        {
+          "id": 1,
+          "n": "Selin Aksoy",
+          "a": "SA",
+          "day": "Cum 6 Kas",
+          "t": "16:00 - 17:00",
+          "coach": "Deniz Y.",
+          "asked": "3 Kas",
+          "st": "pend",
+          "note": "Tango figürleri için bire bir ders almak istiyorum.",
+          "hak": "8 derslik paket, 5 hak kaldı",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 2,
+          "n": "Derya Sönmez",
+          "a": "DS",
+          "day": "Cum 6 Kas",
+          "t": "19:30 - 20:30",
+          "coach": "Deniz Y.",
+          "asked": "3 Kas",
+          "st": "pend",
+          "note": "İş çıkışı ancak bu saate gelebiliyorum.",
+          "hak": "12 derslik paket, 7 hak kaldı",
+          "debt": 0,
+          "cok": false,
+          "cwhy": "Deniz Y. bu saatte uygun değil (uygunluk 10:00 - 18:00)."
+        },
+        {
+          "id": 3,
+          "n": "Kerem Zorlu",
+          "a": "KZ",
+          "day": "Pzt 9 Kas",
+          "t": "17:00 - 18:00",
+          "coach": "Deniz Y.",
+          "asked": "2 Kas",
+          "st": "pend",
+          "note": "",
+          "hak": "8 derslik paket, 4 hak kaldı",
+          "debt": 450,
+          "cok": true
+        },
+        {
+          "id": 4,
+          "n": "Merve Tan",
+          "a": "MT",
+          "day": "Cmt 7 Kas",
+          "t": "11:00 - 12:00",
+          "coach": "Deniz Y.",
+          "asked": "2 Kas",
+          "st": "alt",
+          "alt": "Cmt 7 Kas, 12:00 - 13:00",
+          "until": "6 Kas 18:00",
+          "note": "Cumartesi sabahı olabilir mi?",
+          "hak": "Aylık sınırsız",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 5,
+          "n": "Cem Demir",
+          "a": "CD",
+          "day": "Pzt 9 Kas",
+          "t": "10:00 - 11:00",
+          "coach": "Deniz Y.",
+          "asked": "31 Eki",
+          "st": "ok",
+          "res": "Özel ders seansı oluşturuldu: Pzt 9 Kas, 10:00 - 11:00, Stüdyo C.",
+          "note": "Sahne öncesi çalışma.",
+          "hak": "Aylık sınırsız",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 6,
+          "n": "Nehir Gür",
+          "a": "NG",
+          "day": "Per 5 Kas",
+          "t": "15:00 - 16:00",
+          "coach": "Deniz Y.",
+          "asked": "30 Eki",
+          "st": "no",
+          "res": "Reddedildi: Eğitmen o gün izinli.",
+          "note": "",
+          "hak": "12 derslik paket, 10 hak kaldı",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 8,
+          "n": "Selin Aksoy",
+          "a": "SA",
+          "day": "Sal 10 Kas",
+          "t": "17:00 - 18:00",
+          "coach": "Deniz Y.",
+          "asked": "2 Kas",
+          "st": "alt",
+          "alt": "Sal 10 Kas, 17:30 - 18:30",
+          "until": "6 Kas 18:00",
+          "note": "",
+          "hak": "8 derslik paket, 5 hak kaldı",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 9,
+          "n": "Selin Aksoy",
+          "a": "SA",
+          "day": "Çar 21 Eki",
+          "t": "12:30 - 13:15",
+          "coach": "Deniz Y.",
+          "asked": "18 Eki",
+          "st": "ok",
+          "res": "Özel ders seansı oluşturuldu: Çar 21 Eki, 12:30 - 13:15, Stüdyo C.",
+          "note": "",
+          "hak": "8 derslik paket, 5 hak kaldı",
+          "debt": 0,
+          "cok": true
+        },
+        {
+          "id": 7,
+          "n": "Tolga Yıldız",
+          "a": "TY",
+          "day": "Sal 3 Kas",
+          "t": "18:00 - 19:00",
+          "coach": "Deniz Y.",
+          "asked": "29 Eki",
+          "st": "wd",
+          "res": "Üye talebi geri çekti.",
+          "note": "",
+          "hak": "8 derslik paket, 6 hak kaldı",
+          "debt": 0,
+          "cok": true
+        }
+      ]
+    },
+    "BD@6488": {
+      "line": 6488,
+      "value": {
+        "pend": "<span class=\"badge\">Bekliyor</span>",
+        "alt": "<span class=\"badge soft\">Üyenin yanıtı bekleniyor</span>",
+        "ok": "<span class=\"badge ok\"><i data-i=\"check\"></i>Onaylandı</span>",
+        "no": "<span class=\"badge bad\">Reddedildi</span>",
+        "wd": "<span class=\"badge soft\">Geri çekildi</span>"
+      }
+    },
+    "DS": {
+      "line": 6490,
+      "value": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+    },
+    "MS": {
+      "line": 6490,
+      "value": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ]
+    },
+    "rows@6548": {
+      "line": 6548,
+      "value": [
+        [
+          "Seans",
+          "Özel ders",
+          { "$expr": "r.day + ', ' + r.t + ', Stüdyo C, ' + r.coach" }
+        ],
+        [
+          "Hak",
+          {
+            "$expr": "r.hak.indexOf('sınırsız') > -1 ? 'Sınırsız' : '1 ders ayrılır'"
+          },
+          "Yoklama kapanınca tüketilir."
+        ],
+        ["Üye", "Bildirim gider", "Kesin rezervasyon oluşur."]
+      ]
+    },
+    "DOW": {
+      "line": 6597,
+      "value": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    },
+    "LEADS": {
+      "line": 6620,
+      "value": [
+        {
+          "id": 1,
+          "n": "Yusuf Arslan",
+          "mail": "yusuf.arslan@ornek.test",
+          "tel": "+90 533 100 20 01",
+          "src": "Instagram",
+          "int": "Bachata",
+          "st": "won",
+          "next": "Davet kabulünü bekle",
+          "due": 10,
+          "owner": "Ayşe Y.",
+          "note": "",
+          "hist": [
+            ["3 Kas", "Üyelik daveti gönderildi"],
+            ["31 Eki", "Deneme dersine geldi: Bachata başlangıç"],
+            ["27 Eki", "Instagram mesajıyla ulaştı"]
+          ]
+        },
+        {
+          "id": 2,
+          "n": "Ceren Baydar",
+          "mail": "ceren.baydar@ornek.test",
+          "tel": "+90 533 100 20 02",
+          "src": "Web formu",
+          "int": "Salsa",
+          "st": "won",
+          "next": "Davet kabulünü bekle",
+          "due": 4,
+          "owner": "Ayşe Y.",
+          "note": "",
+          "hist": [
+            ["28 Eki", "Üyelik daveti gönderildi"],
+            ["26 Eki", "Deneme dersine geldi: Salsa başlangıç"],
+            ["22 Eki", "Web formunu doldurdu"]
+          ]
+        },
+        {
+          "id": 3,
+          "n": "Barış Ekin",
+          "mail": "baris.ekin@ornek.test",
+          "tel": "",
+          "src": "Tavsiye",
+          "int": "Tango",
+          "st": "done",
+          "next": "Daveti yeniden gönder",
+          "due": 5,
+          "owner": "Elif K.",
+          "note": "Davet süresi doldu, paket fiyatını sormuştu.",
+          "hist": [
+            ["20 Eki", "Üyelik daveti gönderildi, süresi doldu"],
+            ["17 Eki", "Deneme dersine geldi: Arjantin tango teknik"]
+          ]
+        },
+        {
+          "id": 4,
+          "n": "Gizem Özkan",
+          "mail": "gizem.ozkan@ornek.test",
+          "tel": "+90 533 100 20 04",
+          "src": "Instagram",
+          "int": "Salsa",
+          "st": "new",
+          "next": "Ara, deneme dersi öner",
+          "due": 4,
+          "owner": "Ayşe Y.",
+          "note": "Hiç dans etmemiş, grup dersi istiyor.",
+          "hist": [["3 Kas", "Instagram mesajıyla ulaştı"]]
+        },
+        {
+          "id": 5,
+          "n": "Ali Rıza Demir",
+          "mail": "",
+          "tel": "+90 533 100 20 05",
+          "src": "Yürüyerek",
+          "int": "Tango",
+          "st": "talk",
+          "next": "WhatsApp ile programı gönder",
+          "due": 3,
+          "owner": "Elif K.",
+          "note": "Hafta içi akşam gelebiliyor.",
+          "hist": [
+            ["2 Kas", "Stüdyoya uğradı, program bırakıldı"],
+            ["1 Kas", "Yürüyerek geldi"]
+          ]
+        },
+        {
+          "id": 6,
+          "n": "Pelin Yaman",
+          "mail": "pelin.yaman@ornek.test",
+          "tel": "",
+          "src": "Web formu",
+          "int": "Bachata",
+          "st": "trial",
+          "trial": "Per 5 Kas 19:00 Bachata başlangıç",
+          "next": "Deneme dersi",
+          "due": 5,
+          "owner": "Ayşe Y.",
+          "note": "",
+          "hist": [
+            ["2 Kas", "Deneme dersi planlandı: Per 5 Kas 19:00"],
+            ["30 Eki", "Web formunu doldurdu"]
+          ]
+        },
+        {
+          "id": 7,
+          "n": "Mert Kaplan",
+          "mail": "mert.kaplan@ornek.test",
+          "tel": "+90 533 100 20 07",
+          "src": "Tavsiye",
+          "int": "Salsa",
+          "st": "trial",
+          "trial": "Çar 4 Kas 19:00 Salsa başlangıç",
+          "next": "Deneme dersi",
+          "due": 4,
+          "owner": "Elif K.",
+          "note": "Cem Demir tavsiye etti.",
+          "hist": [
+            ["1 Kas", "Deneme dersi planlandı: Çar 4 Kas 19:00"],
+            ["30 Eki", "Cem Demir tavsiye etti"]
+          ]
+        },
+        {
+          "id": 8,
+          "n": "Sena Türk",
+          "mail": "sena.turk@ornek.test",
+          "tel": "+90 533 100 20 08",
+          "src": "Instagram",
+          "int": "Tango",
+          "st": "done",
+          "next": "Paket teklifini gönder",
+          "due": 3,
+          "owner": "Ayşe Y.",
+          "note": "8 derslik paketle ilgileniyor.",
+          "hist": [
+            ["1 Kas", "Deneme dersine geldi: Arjantin tango teknik"],
+            ["28 Eki", "Deneme dersi planlandı"]
+          ]
+        },
+        {
+          "id": 9,
+          "n": "Hakan Şen",
+          "mail": "hakan.sen@ornek.test",
+          "tel": "",
+          "src": "Web formu",
+          "int": "Bachata",
+          "st": "lost",
+          "lost": "Fiyat",
+          "next": "",
+          "due": 0,
+          "owner": "Elif K.",
+          "note": "",
+          "hist": [
+            ["29 Eki", "Kapandı: Fiyat"],
+            ["24 Eki", "Web formunu doldurdu"]
+          ]
+        },
+        {
+          "id": 10,
+          "n": "Duygu Eren",
+          "mail": "",
+          "tel": "+90 533 100 20 10",
+          "src": "Instagram",
+          "int": "Salsa",
+          "st": "new",
+          "next": "Ara, deneme dersi öner",
+          "due": 5,
+          "owner": "Ayşe Y.",
+          "note": "",
+          "hist": [["4 Kas", "Instagram mesajıyla ulaştı"]]
+        }
+      ]
+    },
+    "ST@6633": {
+      "line": 6633,
+      "value": {
+        "new": "Yeni",
+        "talk": "İletişimde",
+        "trial": "Deneme planlı",
+        "done": "Deneme yapıldı",
+        "won": "Üye oldu",
+        "lost": "Kaybedildi"
+      }
+    },
+    "OPEN": { "line": 6634, "value": ["new", "talk", "trial", "done"] },
+    "STB@6635": {
+      "line": 6635,
+      "value": {
+        "new": "badge solid",
+        "talk": "badge",
+        "trial": "badge",
+        "done": "badge",
+        "won": "badge ok",
+        "lost": "badge soft"
+      }
+    },
+    "SRC": {
+      "line": 6636,
+      "value": ["Instagram", "Web formu", "Tavsiye", "Yürüyerek", "Diğer"]
+    },
+    "INT": {
+      "line": 6638,
+      "value": ["Bachata", "Salsa", "Tango", "Özel ders", "Henüz bilmiyor"]
+    },
+    "TRIALS": {
+      "line": 6640,
+      "value": [
+        ["Çar 4 Kas 18:30 Bachata başlangıç", "3 yer boş"],
+        ["Çar 4 Kas 19:00 Salsa başlangıç", "9 yer boş"],
+        ["Per 5 Kas 19:00 Bachata başlangıç", "4 yer boş"],
+        ["Cum 6 Kas 19:00 Salsa başlangıç", "7 yer boş"]
+      ]
+    },
+    "LOSS": {
+      "line": 6641,
+      "value": [
+        "Fiyat",
+        "Zamanı uymadı",
+        "Başka stüdyo",
+        "Yanıt vermedi",
+        "Diğer"
+      ]
+    },
+    "INV@6643": {
+      "line": 6643,
+      "value": [
+        {
+          "id": 1,
+          "mail": "yusuf.arslan@ornek.test",
+          "kind": "Yeni üye",
+          "lead": 1,
+          "sent": "3 Kas",
+          "exp": 10,
+          "st": "pend",
+          "n": 0
+        },
+        {
+          "id": 2,
+          "mail": "ceren.baydar@ornek.test",
+          "kind": "Yeni üye",
+          "lead": 2,
+          "sent": "28 Eki",
+          "exp": 4,
+          "st": "pend",
+          "n": 2
+        },
+        {
+          "id": 3,
+          "mail": "kerem.zorlu@ornek.test",
+          "kind": "Hesap bağlama",
+          "who": "Kerem Zorlu",
+          "sid": 8,
+          "sent": "1 Kas",
+          "exp": 8,
+          "st": "pend",
+          "n": 0
+        },
+        {
+          "id": 4,
+          "mail": "baris.ekin@ornek.test",
+          "kind": "Yeni üye",
+          "lead": 3,
+          "sent": "20 Eki",
+          "expTxt": "27 Eki",
+          "st": "exp",
+          "n": 1
+        },
+        {
+          "id": 5,
+          "mail": "tolga.yildiz@ornek.test",
+          "kind": "Yeni üye",
+          "who": "Tolga Yıldız",
+          "sent": "12 Eki",
+          "expTxt": "19 Eki",
+          "acc": "13 Eki",
+          "st": "acc",
+          "n": 0
+        },
+        {
+          "id": 6,
+          "mail": "selim.ay@ornek.test",
+          "kind": "Yeni üye",
+          "sent": "14 Eki",
+          "expTxt": "21 Eki",
+          "st": "cx",
+          "n": 0
+        }
+      ]
+    },
+    "LAST": {
+      "line": 6654,
+      "value": ["Bugün", "Dün", "3 gün önce", "2 hafta önce"]
+    },
+    "INVB": {
+      "line": 6659,
+      "value": {
+        "pend": "<span class=\"badge\">Bekliyor</span>",
+        "exp": "<span class=\"badge soft\">Süresi doldu</span>",
+        "acc": "<span class=\"badge ok\"><i data-i=\"check\"></i>Kabul etti</span>",
+        "cx": "<span class=\"badge soft\">İptal edildi</span>"
+      }
+    },
+    "ACB": {
+      "line": 6691,
+      "value": {
+        "linked": "<span class=\"badge ok\"><i data-i=\"check\"></i>Bağlı</span>",
+        "invited": "<span class=\"badge\">Davet bekliyor</span>",
+        "none": "<span class=\"badge soft\">Hesap yok</span>"
+      }
+    },
+    "MG@6757": {
+      "line": 6757,
+      "value": [
+        {
+          "id": 1,
+          "st": "open",
+          "why": "Aynı telefon, aynı ad ve soyad",
+          "dupRez": "Çar 4 Kas 14:30 Arjantin tango teknik",
+          "r": [
+            { "$expr": "rec(byId(2), 'Kendisi, 3 Mar 2026')" },
+            {
+              "n": "Selin Aksoy",
+              "mail": "",
+              "tel": { "$expr": "byId(2).tel" },
+              "acct": false,
+              "by": "Yönetici, 20 Eki 2026",
+              "st": "Pasif",
+              "hak": "Deneme dersi, 1 hak kaldı",
+              "rez": 1,
+              "pay": 1,
+              "debt": 0,
+              "docs": "Kabul yok"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "st": "open",
+          "why": "Aynı ad ve soyad, benzer e-posta",
+          "r": [
+            { "$expr": "rec(byId(1), 'Kendisi, 12 Eyl 2025')" },
+            {
+              "n": "Cem Demir",
+              "mail": "cem.d@ornek.test",
+              "tel": "+90 535 111 22 33",
+              "acct": false,
+              "by": "Yönetici, 2 Kas 2026",
+              "st": "Pasif",
+              "hak": "Deneme dersi, 0 hak kaldı",
+              "rez": 1,
+              "pay": 1,
+              "debt": 150,
+              "docs": "Kabul yok"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "st": "open",
+          "why": "Aynı ad ve soyad, aynı telefon",
+          "r": [
+            { "$expr": "rec(byId(4), 'Kendisi, 20 Haz 2025')" },
+            {
+              "n": "Merve Tan",
+              "mail": "merve.tan2@ornek.test",
+              "tel": { "$expr": "byId(4).tel" },
+              "acct": true,
+              "by": "Kendisi, 14 Eki 2026",
+              "st": "Aktif",
+              "hak": "12 derslik paket, 12 hak kaldı",
+              "rez": 2,
+              "pay": 1,
+              "debt": 0,
+              "docs": "Tümü kabul"
+            }
+          ]
+        }
+      ]
+    },
+    "FV": {
+      "line": 6776,
+      "value": {
+        "n": { "$expr": "(r) => esc(r.n)" },
+        "mail": {
+          "$expr": "(r) => (r.mail ? esc(r.mail) : '<span class=\"muted\">Yok</span>')"
+        },
+        "tel": {
+          "$expr": "(r) => '<span class=\"tnum\">' + esc(r.tel) + '</span>'"
+        },
+        "acct": {
+          "$expr": "(r) => (r.acct ? '<span class=\"badge ok\">Bağlı</span>' : '<span class=\"badge soft\">Yok</span>')"
+        },
+        "by": { "$expr": "(r) => esc(r.by)" },
+        "st": { "$expr": "(r) => esc(r.st)" },
+        "hak": { "$expr": "(r) => esc(r.hak)" },
+        "rez": { "$expr": "(r) => r.rez + ' kayıt'" },
+        "pay": { "$expr": "(r) => r.pay + ' kayıt'" },
+        "debt": {
+          "$expr": "(r) => (r.debt ? '<span class=\"debt\">' + TL(r.debt) + '</span>' : '₺0')"
+        },
+        "docs": { "$expr": "(r) => esc(r.docs)" }
+      }
+    },
+    "CMP": {
+      "line": 6781,
+      "value": [
+        ["Ad soyad", "n"],
+        ["E-posta", "mail"],
+        ["Telefon", "tel"],
+        ["Hesap", "acct"],
+        ["Kaydı açan", "by"],
+        ["Durum", "st"],
+        ["Hak", "hak"],
+        ["Rezervasyon", "rez"],
+        ["Ödemeler", "pay"],
+        ["Açık borç", "debt"],
+        ["Belge kabulü", "docs"]
+      ]
+    },
+    "nl@6957": {
+      "line": 6957,
+      "value": {
+        "id": { "$expr": "LEADS.length + 1" },
+        "n": { "$expr": "n" },
+        "a": {
+          "$expr": "n.split(' ').map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr')"
+        },
+        "mail": { "$expr": "g('ld-mail').value.trim()" },
+        "tel": { "$expr": "g('ld-tel').value.trim()" },
+        "src": { "$expr": "g('ld-src').value" },
+        "int": { "$expr": "g('ld-int').value" },
+        "st": "new",
+        "next": {
+          "$expr": "g('ld-next').value.trim() || 'Ara, deneme dersi öner'"
+        },
+        "due": { "$expr": "+g('ld-due').value.slice(8)" },
+        "owner": "Ayşe Y.",
+        "note": { "$expr": "g('ld-note').value.trim()" },
+        "hist": [
+          ["4 Kas", { "$expr": "'Aday eklendi (' + g('ld-src').value + ')'" }]
+        ]
+      }
+    },
+    "COLS": {
+      "line": 7019,
+      "value": ["new", "talk", "trial", "done", "won", "lost"]
+    },
+    "chips": {
+      "line": 7024,
+      "value": [
+        { "$expr": "'<span class=\"badge soft\">' + l.int + '</span>'" }
+      ]
+    },
+    "G@7086": {
+      "line": 7086,
+      "value": [
+        ["Gecikmiş", { "$expr": "live.filter((t) => t.due < BASE)" }, "bad"],
+        ["Bugün", { "$expr": "live.filter((t) => t.due === BASE)" }],
+        [
+          "Bu hafta",
+          { "$expr": "live.filter((t) => t.due > BASE && t.due <= BASE + 6)" }
+        ],
+        ["Daha sonra", { "$expr": "live.filter((t) => t.due > BASE + 6)" }]
+      ]
+    },
+    "DISC@7181": {
+      "line": 7181,
+      "value": {
+        "0": "Yok",
+        "100": "İlk pakette ₺100",
+        "200": "İlk pakette ₺200"
+      }
+    },
+    "APPS@7239": {
+      "line": 7239,
+      "value": [
+        {
+          "id": 1,
+          "n": "Nilay Çakır",
+          "mail": "nilay.cakir@ornek.test",
+          "tel": "+90 533 100 30 01",
+          "int": "Salsa",
+          "msg": "Hiç dans etmedim, hafta içi akşam grubu var mı?",
+          "at": "3 Kas 21:14",
+          "cons": "İletişim izni verildi",
+          "consAt": "3 Kas 21:14 · form sürüm 2",
+          "match": null,
+          "st": "open"
+        },
+        {
+          "id": 2,
+          "n": "Nilay Çakır",
+          "mail": "nilay.cakir@ornek.test",
+          "tel": "+90 533 100 30 01",
+          "int": "Bachata",
+          "msg": "Bachata başlangıç saatlerini de öğrenebilir miyim?",
+          "at": "4 Kas 09:02",
+          "cons": "İletişim izni verildi",
+          "consAt": "4 Kas 09:02 · form sürüm 2",
+          "match": null,
+          "prev": 1,
+          "st": "open"
+        },
+        {
+          "id": 3,
+          "n": "C. Demir",
+          "mail": "",
+          "tel": "+90 533 100 10 01",
+          "int": "Özel ders",
+          "msg": "Özel ders için müsaitlik var mı?",
+          "at": "4 Kas 08:40",
+          "cons": "İletişim izni verildi",
+          "consAt": "4 Kas 08:40 · form sürüm 2",
+          "match": {
+            "t": "m",
+            "id": 1,
+            "n": "Cem Demir",
+            "why": "Telefon numarası Cem Demir kaydıyla aynı"
+          },
+          "st": "open"
+        },
+        {
+          "id": 4,
+          "n": "asdf",
+          "mail": "x@x",
+          "tel": "",
+          "int": "Henüz bilmiyor",
+          "msg": "test",
+          "at": "2 Kas 03:11",
+          "cons": "İletişim izni verilmedi",
+          "consAt": "",
+          "match": null,
+          "st": "open",
+          "noc": true
+        },
+        {
+          "id": 5,
+          "n": "Gizem Özkan",
+          "mail": "gizem.ozkan@ornek.test",
+          "tel": "+90 533 100 20 04",
+          "int": "Salsa",
+          "msg": "Salsa başlangıç grubu",
+          "at": "3 Kas 20:30",
+          "cons": "İletişim izni verildi",
+          "consAt": "3 Kas 20:30 · form sürüm 2",
+          "st": "lead",
+          "res": "Aday olarak alındı: Gizem Özkan"
+        }
+      ]
+    },
+    "nl@7295": {
+      "line": 7295,
+      "value": {
+        "id": { "$expr": "LEADS.length + 1" },
+        "n": { "$expr": "a.n" },
+        "a": { "$expr": "initials(a.n)" },
+        "mail": { "$expr": "a.mail" },
+        "tel": { "$expr": "a.tel" },
+        "src": "Web formu",
+        "int": { "$expr": "a.int" },
+        "st": "new",
+        "next": "Ara, deneme dersi öner",
+        "due": { "$expr": "BASE" },
+        "owner": "Ayşe Y.",
+        "note": { "$expr": "a.msg" },
+        "hist": [
+          ["4 Kas", { "$expr": "'Herkese açık sayfadan başvurdu: ' + a.int" }]
+        ]
+      }
+    },
+    "ST@7326": {
+      "line": 7326,
+      "value": {
+        "admin": { "on": false, "tok": "", "at": "", "n": 0 },
+        "egt": { "on": false, "tok": "", "at": "", "n": 0 }
+      }
+    }
+  }
+}

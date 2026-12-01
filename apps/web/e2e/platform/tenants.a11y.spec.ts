@@ -29,7 +29,7 @@ test("an organization's page has no WCAG 2.2 AA violations", async ({
 test("the setup queue and the create organization dialog have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/tenants/organizations")
   await expect(
     page.getByRole("list", { name: "Kurulum kuyruğu" })
@@ -46,7 +46,7 @@ test("the setup queue and the create organization dialog have no WCAG 2.2 AA vio
 test("a suspended organization and the suspend dialog have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/tenants/organizations/org_suspended")
   await expect(page.getByRole("note")).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
