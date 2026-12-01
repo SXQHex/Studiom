@@ -38,6 +38,10 @@ Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, ale
 - Eğitmenin durumu **aktif** ya da **pasif**tir. Stüdyodan ayrılan eğitmen pasif olur; geçmiş seansları ve hakedişi korunur.
 - Arayüzde durum bir rozet ve listelerde bir süzgeçtir; görünümü hedeftekidir.
 
+### Ders türü ve özel ders
+
+Erkin, 2026-12-01: Seans, hedefin ders türlerinden birinin adını taşır ("Arjantin tango teknik", "Salsa başlangıç", "Özel ders"); ad yoksa disiplinin adı gösterilir. Özel ders, kabul edilen talepten doğan 1 kişilik bir seanstır ve programda diğer derslerle birlikte görünür. Ders türlerinin kendi kaydı (salon, eğitmen, süre, kontenjan) Stüdyo › Dersler ve salonlar sayfasıyla gelir.
+
 ### Kurulum
 
 - Kurulumu bitmemiş sahip girişten sonra hedefteki `a-kurulum` sayfasını görür: giriş kabuğunda "Stüdyonu tanıt" başlıklı üç adımlı bir sayfa.

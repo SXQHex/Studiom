@@ -24,7 +24,7 @@ function AvatarFallback({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground group-data-[size=sm]/avatar:text-[10px]",
+        "flex size-full items-center justify-center rounded-full border bg-muted text-xs font-medium text-muted-foreground group-data-[size=sm]/avatar:text-[10px]",
         className
       )}
       {...props}

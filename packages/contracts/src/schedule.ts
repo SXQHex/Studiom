@@ -17,6 +17,11 @@ export const session = z.object({
   centerId: id,
   roomId: id,
   disciplineId: id,
+  /**
+   * The class's own name ("Arjantin tango teknik", "Özel ders"), as the program lists it;
+   * null shows the discipline's name.
+   */
+  title: z.string().min(1).nullable(),
   instructorId: id,
   assistantIds: z.array(id),
   startsAt: utcDateTime,
@@ -139,6 +144,8 @@ export type Eligibility = z.infer<typeof eligibility>
 export const rosterEntry = z.object({
   booking,
   name: z.string(),
+  /** The paying package's name ("8 derslik paket"); null without package. */
+  packageName: z.string().nullable(),
   /** Credits left on the paying package; null when unlimited or without package. */
   creditsLeft: z.number().int().nonnegative().nullable(),
   /** Who marked the attendance, shown as "X aldı" (ADR-003). */

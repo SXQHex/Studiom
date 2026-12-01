@@ -119,7 +119,9 @@ const authPage = (view: string, path?: string) =>
   entry("auth", view, path ? { path } : undefined)
 
 export const fidelityPages: FidelityPage[] = [
-  management("genel-bakis", "/management/center/today/today"),
+  management("genel-bakis", "/management/center/today/today", {
+    guard: "all",
+  }),
   management("program", "/management/center/program/calendar"),
   management("seans"),
   management("talepler", "/management/center/program/privateRequests"),

@@ -1,42 +1,25 @@
 import { useQuery } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import type { SessionListItem } from "@workspace/contracts/schedule"
-import {
-  CalendarClockIcon,
-  ClipboardCheckIcon,
-  HourglassIcon,
-  InboxIcon,
-  PlusIcon,
-} from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { PlusIcon } from "lucide-react"
+import { useState } from "react"
 import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button, LinkButton } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Card } from "@workspace/ui/components/card"
 import { StateView } from "@workspace/ui/components/state-view"
 import { initialsOf } from "@workspace/ui/lib/initials"
 
 import type { CenterScope } from "@/components/layouts/center-route"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
-import { waitlistsQuery } from "@/features/bookings/api/waitlists"
-import { can } from "@/features/capabilities/api/capabilities"
-import { capabilitiesQuery } from "@/features/capabilities/api/queries"
-import { inboxQuery } from "@/features/inbox/api/queries"
 import { useNow } from "@/lib/use-now"
 
 import { centerToday, centerWindow } from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
-import { useSessionNames, type SessionNames } from "../api/lookups"
-import { privateRequestsQuery } from "../api/private-requests"
+import { shortName, useSessionNames, type SessionNames } from "../api/lookups"
 import { sessionQuery, sessionsQuery } from "../api/queries"
 import { nextSession } from "../api/session-phase"
 import { SessionList } from "../components/session-list"
@@ -44,17 +27,20 @@ import { NewSessionDialog } from "../components/session-form"
 
 const sessionHref = (id: string) => `/management/center/program/sessions/${id}`
 
+/** Members the next session's panel names before "Tümünü gör". */
+const shownMembers = 3
+
 /**
- * Merkez › Bugün (T18): today's sessions on a timeline with a line at the current
- * time, the next session beside it and the work waiting at the desk.
+ * Genel bakış: today's program of the center (the target's `genel-bakis`). The day's
+ * sessions on a timeline with a line at the current time, and the next session
+ * beside it with who is coming.
  */
 export function TodayPage({ scope }: { scope: CenterScope }) {
-  const { t, i18n } = useTranslation(["center", "nav"])
+  const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
   const now = useNow()
-  const { center, organizationId, binding, isManager } = scope
-  const opens = (module: "program" | "people") =>
-    isManager || binding.modules.includes(module)
+  const { center, binding, isManager } = scope
+  const canPlan = isManager || binding.modules.includes("program")
   const [creating, setCreating] = useState(false)
   const today = centerToday(now, center.timeZone)
   const query = useQuery(
@@ -63,30 +49,26 @@ export function TodayPage({ scope }: { scope: CenterScope }) {
       ...centerWindow(today, center.timeZone),
     })
   )
-  const names = useSessionNames(organizationId, center.id)
+  const names = useSessionNames(scope.organizationId, center.id)
+  const day = (options: Intl.DateTimeFormatOptions) =>
+    formatSessionTime(now.toISOString(), center.timeZone, locale, options)
 
   return (
     <PageBody>
       <PageHeader
-        title={t("nav:center.today.pages.today")}
-        description={formatSessionTime(
-          now.toISOString(),
-          center.timeZone,
-          locale,
-          {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-          }
-        )}
+        title={t("today.title")}
+        description={t("today.date", {
+          weekday: day({ weekday: "long" }),
+          date: day({ day: "numeric", month: "long" }),
+        })}
       >
-        {opens("program") ? (
+        {canPlan ? (
           <>
             <LinkButton
               variant="outline"
               href="/management/center/program/calendar"
             >
-              {t("today.openCalendar")}
+              {t("today.openProgram")}
             </LinkButton>
             <Button
               onPress={() => {
@@ -111,44 +93,30 @@ export function TodayPage({ scope }: { scope: CenterScope }) {
         {({ items }) => {
           const next = nextSession(items, now)
           return (
-            <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-              <Card className="py-0">
-                <CardContent className="px-0">
-                  <SessionList
-                    sessions={items}
-                    names={names}
-                    timeZone={center.timeZone}
-                    now={now}
-                    label={t("today.timeline")}
-                    hrefOf={(s) => sessionHref(s.id)}
-                    nowLine
-                    empty={
-                      <StateView
-                        kind="empty"
-                        title={t("today.emptyTitle")}
-                        description={t("today.emptyText")}
-                      />
-                    }
-                  />
-                </CardContent>
-              </Card>
-              <div className="flex flex-col gap-4 md:gap-6">
-                {next === undefined ? null : (
-                  <NextSession
-                    session={next}
-                    names={names}
-                    timeZone={center.timeZone}
-                  />
-                )}
-                <PendingWork
+            <div className="grid items-start gap-6 min-[56.3125rem]:grid-cols-[minmax(0,1fr)_22rem]">
+              <Card className="gap-0 py-0">
+                <SessionList
                   sessions={items}
-                  centerId={center.id}
-                  organizationId={organizationId}
-                  program={opens("program")}
-                  people={opens("people")}
                   names={names}
+                  timeZone={center.timeZone}
+                  now={now}
+                  label={t("today.timeline")}
+                  empty={
+                    <StateView
+                      kind="empty"
+                      title={t("today.emptyTitle")}
+                      description={t("today.emptyText")}
+                    />
+                  }
                 />
-              </div>
+              </Card>
+              {next === undefined ? null : (
+                <NextSession
+                  session={next}
+                  names={names}
+                  timeZone={center.timeZone}
+                />
+              )}
             </div>
           )
         }}
@@ -169,30 +137,31 @@ function NextSession({
 }) {
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
+  const navigate = useNavigate()
   const detail = useQuery(sessionQuery(session.id)).data
   const coming = (detail?.roster ?? []).filter(
     (e) => e.booking.status === "booked" || e.booking.status === "attended"
   )
   const free = Math.max(0, session.capacity - session.booked)
   const time = (utc: string) => formatSessionTime(utc, timeZone, locale)
+  const href = sessionHref(session.id)
 
   return (
-    <Card aria-labelledby="next-session-title">
-      <CardHeader>
-        <CardDescription>{t("today.next")}</CardDescription>
-        <CardTitle>
-          <h2 id="next-session-title">{names.title(session)}</h2>
-        </CardTitle>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {time(session.startsAt)} – {time(session.endsAt)}
+    <Card as="aside" aria-label={t("today.next")} className="gap-0 py-0">
+      <div className="px-5 pt-4">
+        <h2 className="text-base/[1.4] font-semibold tracking-[-0.01em]">
+          {names.title(session)}
+        </h2>
+        <p className="mt-0.5 text-muted-foreground tabular-nums">
+          {time(session.startsAt)} - {time(session.endsAt)}
         </p>
-      </CardHeader>
-      <CardContent className="gap-4 text-sm">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      </div>
+      <div className="px-5 pt-3.5 pb-4">
+        <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2">
           <dt className="text-muted-foreground">
             {t("detail.facts.teachers")}
           </dt>
-          <dd>{names.teacher(session.instructorId)}</dd>
+          <dd>{names.teacherShort(session.instructorId)}</dd>
           <dt className="text-muted-foreground">{t("detail.facts.room")}</dt>
           <dd>{names.room(session)}</dd>
           <dt className="text-muted-foreground">
@@ -206,160 +175,61 @@ function NextSession({
             })}
           </dd>
         </dl>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
-            {t("today.coming")}
-          </h3>
+        <h3 className="mt-6 text-[0.8125rem] font-medium text-muted-foreground">
+          {t("today.coming")}
+        </h3>
+        <div className="mt-4 grid gap-3">
           {coming.length === 0 ? (
             <p className="text-muted-foreground">{t("today.nobodyYet")}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {coming.slice(0, 3).map((entry) => (
-                <li key={entry.booking.id} className="flex items-center gap-2">
+            coming.slice(0, shownMembers).map((entry) => {
+              const [first = "", ...rest] = entry.name.split(" ")
+              return (
+                <div key={entry.booking.id} className="flex items-center gap-2">
                   <Avatar size="sm" aria-hidden>
                     <AvatarFallback>
                       {initialsOf(entry.name, "tr")}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="flex flex-col">
-                    <span>{entry.name}</span>
-                    <small className="text-muted-foreground">
+                  <div className="min-w-0 flex-1">
+                    {shortName(first, rest.join(" "))}
+                    <br />
+                    <small className="text-[length:smaller] text-muted-foreground">
                       {entry.creditsLeft === null
-                        ? t("roster.unlimited")
-                        : t("roster.creditsLeft", { count: entry.creditsLeft })}
+                        ? (entry.packageName ?? t("roster.unlimited"))
+                        : t("today.credits", {
+                            name: entry.packageName ?? "",
+                            count: entry.creditsLeft,
+                          })}
                     </small>
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  </div>
+                </div>
+              )
+            })
           )}
-          {coming.length > 3 ? (
-            <Link
-              href={sessionHref(session.id)}
-              className="text-muted-foreground hover:underline"
-            >
+          {coming.length > shownMembers ? (
+            <Link href={href} className="text-muted-foreground hover:underline">
               {t("today.seeAll", { count: coming.length })}
             </Link>
           ) : null}
         </div>
-      </CardContent>
-      <CardFooter className="gap-2">
-        <LinkButton size="sm" variant="outline" href={sessionHref(session.id)}>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t bg-muted/50 px-5 py-2.5">
+        <LinkButton size="sm" variant="outline" href={href}>
           {t("today.openSession")}
         </LinkButton>
-      </CardFooter>
-    </Card>
-  )
-}
-
-interface Task {
-  id: string
-  icon: ReactNode
-  text: string
-  href: string
-}
-
-/** What waits for the desk: attendance, requests, waiting lists and mail. */
-function PendingWork({
-  sessions,
-  centerId,
-  organizationId,
-  program,
-  people,
-  names,
-}: {
-  sessions: readonly SessionListItem[]
-  centerId: string
-  organizationId: string
-  program: boolean
-  people: boolean
-  names: SessionNames
-}) {
-  const { t } = useTranslation("center")
-  const capabilities = useQuery(capabilitiesQuery(organizationId)).data
-  const waitlistOn =
-    program && capabilities !== undefined && can(capabilities, "waitlist")
-  const requests = useQuery({
-    ...privateRequestsQuery(centerId),
-    enabled: program,
-  }).data?.items
-  const waiting = useQuery({
-    ...waitlistsQuery(centerId),
-    enabled: waitlistOn,
-  }).data?.items
-  const unread = useQuery({
-    ...inboxQuery(centerId, "inbox"),
-    enabled: people,
-  }).data?.items
-
-  const tasks: Task[] = sessions
-    .filter((s) => s.unmarked > 0)
-    .map((s) => ({
-      id: `attendance-${s.id}`,
-      icon: <ClipboardCheckIcon aria-hidden />,
-      text: t("today.tasks.attendance", {
-        title: names.title(s),
-        count: s.unmarked,
-      }),
-      href: sessionHref(s.id),
-    }))
-  const openRequests =
-    requests?.filter((r) => r.status === "pending").length ?? 0
-  if (openRequests > 0) {
-    tasks.push({
-      id: "requests",
-      icon: <CalendarClockIcon aria-hidden />,
-      text: t("today.tasks.requests", { count: openRequests }),
-      href: "/management/center/program/privateRequests",
-    })
-  }
-  const queued = waiting?.filter((e) => e.offer === null).length ?? 0
-  if (queued > 0) {
-    tasks.push({
-      id: "waitlists",
-      icon: <HourglassIcon aria-hidden />,
-      text: t("today.tasks.waitlists", { count: queued }),
-      href: "/management/center/program/waitlists",
-    })
-  }
-  const newMail = unread?.filter((m) => m.readAt === null).length ?? 0
-  if (newMail > 0) {
-    tasks.push({
-      id: "inbox",
-      icon: <InboxIcon aria-hidden />,
-      text: t("today.tasks.inbox", { count: newMail }),
-      href: "/management/center/people/inbox",
-    })
-  }
-
-  return (
-    <Card aria-labelledby="pending-title">
-      <CardHeader>
-        <CardTitle>
-          <h2 id="pending-title">{t("today.pending")}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {tasks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t("today.nothingPending")}
-          </p>
-        ) : (
-          <ul className="flex flex-col divide-y text-sm">
-            {tasks.map((task) => (
-              <li
-                key={task.id}
-                className="flex items-center gap-3 py-2 first:pt-0 last:pb-0 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-              >
-                {task.icon}
-                <Link href={task.href} className="hover:underline">
-                  {task.text}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
+        <Button
+          size="sm"
+          onPress={() => {
+            void navigate({
+              to: "/management/center/program/sessions/$sessionId",
+              params: { sessionId: session.id },
+            })
+          }}
+        >
+          {t("today.openAttendance")}
+        </Button>
+      </div>
     </Card>
   )
 }

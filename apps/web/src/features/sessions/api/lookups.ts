@@ -33,12 +33,20 @@ export function teachersQuery(organizationId: string, centerId: string) {
   })
 }
 
+/** "Elif Kara" as "Elif K.": the first name and the initial of the last. */
+export function shortName(firstName: string, lastName: string) {
+  const initial = lastName.trim().charAt(0)
+  return initial === "" ? firstName : `${firstName} ${initial}.`
+}
+
 /** Names a session shows instead of its ids. */
 export interface SessionNames {
   title: (session: Session) => string
   discipline: (disciplineId: string) => string
   room: (session: Session) => string
   teacher: (personId: string) => string
+  /** The teacher as the day's program writes them: "Elif K." */
+  teacherShort: (personId: string) => string
 }
 
 /**
@@ -57,12 +65,16 @@ export function useSessionNames(
   const discipline = (id: string) =>
     disciplines.find((d) => d.id === id)?.name ?? ""
   return {
-    title: (s) => discipline(s.disciplineId),
+    title: (s) => s.title ?? discipline(s.disciplineId),
     discipline,
     room: (s) => rooms.find((r) => r.id === s.roomId)?.name ?? "",
     teacher: (id) => {
       const person = teachers.find((p) => p.id === id)
       return person ? `${person.firstName} ${person.lastName}` : ""
+    },
+    teacherShort: (id) => {
+      const person = teachers.find((p) => p.id === id)
+      return person ? shortName(person.firstName, person.lastName) : ""
     },
   }
 }

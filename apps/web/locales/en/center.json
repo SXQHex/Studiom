@@ -335,32 +335,25 @@
     "series": "Course"
   },
   "today": {
-    "addSession": "Add session",
+    "addSession": "Add class",
     "coming": "Booked members",
-    "emptyText": "You can add a session from the calendar.",
-    "emptyTitle": "No sessions today",
-    "next": "Next session",
+    "credits_one": "{{name}}, {{count}} credit left",
+    "credits_other": "{{name}}, {{count}} credits left",
+    "date": "{{weekday}}, {{date}}",
+    "emptyText": "You can add a class from the program.",
+    "emptyTitle": "No classes today",
+    "next": "Next class",
     "nobodyYet": "No bookings yet.",
-    "nothingPending": "Nothing waiting.",
     "nowAt": "Now {{time}}",
-    "openCalendar": "Open calendar",
+    "openAttendance": "Open attendance",
+    "openProgram": "Open program",
     "openSession": "Open session",
-    "pending": "Waiting for you",
     "places_one": "{{booked}} / {{capacity}}, {{count}} place free",
     "places_other": "{{booked}} / {{capacity}}, {{count}} places free",
     "seeAll_one": "See all ({{count}})",
     "seeAll_other": "See all ({{count}})",
-    "tasks": {
-      "attendance_one": "{{title}}: attendance open for {{count}} person",
-      "attendance_other": "{{title}}: attendance open for {{count}} people",
-      "inbox_one": "{{count}} unread message in the inbox",
-      "inbox_other": "{{count}} unread messages in the inbox",
-      "requests_one": "{{count}} private session request needs an answer",
-      "requests_other": "{{count}} private session requests need an answer",
-      "waitlists_one": "{{count}} person on waiting lists has no offer yet",
-      "waitlists_other": "{{count}} people on waiting lists have no offer yet"
-    },
-    "timeline": "Today's sessions"
+    "timeline": "Today's classes",
+    "title": "Today's program"
   },
   "waitlist": {
     "columns": {

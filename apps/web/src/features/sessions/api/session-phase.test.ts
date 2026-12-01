@@ -19,6 +19,7 @@ function session(
     centerId: "ctr",
     roomId: "room",
     disciplineId: "dis",
+    title: null,
     instructorId: "per",
     assistantIds: [],
     startsAt,

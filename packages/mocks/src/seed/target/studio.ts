@@ -80,6 +80,8 @@ const members = read(
       pkg: z.string(),
       per: z.string(),
       ended: z.boolean().optional(),
+      /** The member's next class in the program week, "Çar 14:30". */
+      next: z.string().optional(),
     })
   )
 )
@@ -116,12 +118,21 @@ const weekly = read(
       l: z.number(),
       t: z.string(),
       r: z.string(),
+      /** Places booked in the program's week. */
+      h: z.number(),
       c: z.number(),
       p: z.number().optional(),
     })
   )
 )
 const coaches = read("COACH", z.record(z.string(), z.string()))
+/** Class types of Stüdyo › Dersler; the private lesson's teacher is only named here. */
+const classTypes = read(
+  "TY",
+  z.array(z.object({ n: z.string(), c: z.string() }))
+)
+/** The program's short weekday names, Monday first. */
+const weekdayNames = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 /** Sample values of the message templates; the studio's name is one of them. */
 const sample = read("SAMPLE", z.object({ studyo_adi: z.string() }))
 
@@ -316,6 +327,8 @@ export interface StudioMember {
   debt: number
   /** Ended, used up or expired: the target lists the member as Pasif. */
   active: boolean
+  /** The class the member comes to next, as the program labels it ("Çar 14:30"). */
+  next: string | null
 }
 
 const studioMembers: StudioMember[] = members.map((m) => {
@@ -334,29 +347,86 @@ const studioMembers: StudioMember[] = members.map((m) => {
     creditsUsed: m.k === "c" ? (m.tot ?? 0) - (m.av ?? 0) : null,
     debt: m.debt,
     active: m.on,
+    next: m.next === undefined || m.next === "" ? null : m.next,
   }
 })
 
-/** Weekly classes of the first center; private lessons belong to their requests. */
-const schedule = weekly.flatMap((s) => {
+interface StudioSlot {
+  weekday: number
+  time: string
+  minutes: number
+  room: string
+  capacity: number
+  booked: number
+  label: string
+  title: string
+  instructor: TargetPerson
+  disciplineId: string
+  level: "all" | "beginner" | "intermediate" | "advanced"
+  members: TargetPerson[]
+  once: boolean
+}
+
+const clock = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
+
+const instructorNamed = (short: string) =>
+  person(
+    fullName(
+      short,
+      instructors.map((i) => i.n)
+    ),
+    "",
+    ""
+  )
+
+/** "Özel ders · Selin Aksoy": the class type and the member it is for. */
+function privateLesson(title: string) {
+  const [type = "", member = ""] = title.split(" · ")
+  const coach = classTypes.find((c) => c.n === type)?.c
+  const booked = studioMembers.find(
+    (m) => `${m.person.firstName} ${m.person.lastName}` === member
+  )
+  // The target gives a private lesson no discipline; it is held under the studio's first.
+  const discipline = allDisciplines[0]
+  if (!coach || !booked || !discipline) return null
+  return {
+    title: type,
+    instructor: instructorNamed(coach),
+    disciplineId: discipline.id,
+    level: "all" as const,
+    members: [booked.person],
+    /** A private lesson is held once, in the program's week. */
+    once: true,
+  }
+}
+
+/**
+ * The program's week of the first center: weekly classes and the private lessons of
+ * accepted requests, each with the places the target shows booked.
+ */
+const schedule = weekly.flatMap((s): StudioSlot[] => {
   const type = s.p ? null : classType(s.t)
   const coach = coaches[s.t]
+  const lesson = s.p ? privateLesson(s.t) : null
+  const shared = {
+    weekday: s.d + 1,
+    time: clock(s.s),
+    minutes: s.l,
+    room: s.r,
+    capacity: s.c,
+    booked: s.h,
+    label: `${weekdayNames[s.d] ?? ""} ${clock(s.s)}`,
+  }
+  if (lesson) return [{ ...shared, ...lesson }]
   if (!type || !coach) return []
   return [
     {
-      weekday: s.d + 1,
-      time: `${String(Math.floor(s.s / 60)).padStart(2, "0")}:${String(s.s % 60).padStart(2, "0")}`,
-      minutes: s.l,
-      room: s.r,
-      capacity: s.c,
-      instructor: person(
-        fullName(
-          coach,
-          instructors.map((i) => i.n)
-        ),
-        "",
-        ""
-      ),
+      ...shared,
+      title: s.t,
+      instructor: instructorNamed(coach),
+      members: [],
+      once: false,
       ...type,
     },
   ]

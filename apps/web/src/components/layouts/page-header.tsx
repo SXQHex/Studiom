@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
 
-/** The top of a drawn page: its title, a line on what it is for and its actions. */
+/**
+ * The top of a drawn page: its title, a line on what it is for and its actions
+ * (the target's `.page-head`). Actions wrap under the title when the row is full.
+ */
 export function PageHeader({
   title,
   description,
@@ -14,25 +17,30 @@ export function PageHeader({
   return (
     <header
       data-slot="page-header"
-      className="flex flex-wrap items-end justify-between gap-3"
+      className="flex flex-wrap items-end justify-between gap-4"
     >
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+      <div>
+        <h1 className="text-2xl/tight font-semibold tracking-[-0.02em] text-balance">
+          {title}
+        </h1>
         {description === undefined ? null : (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="mt-1 text-muted-foreground">{description}</p>
         )}
       </div>
       {children === undefined ? null : (
-        <div className="flex flex-wrap gap-2">{children}</div>
+        <div className="flex gap-2">{children}</div>
       )}
     </header>
   )
 }
 
-/** The padded column a drawn page lays its header and sections in. */
+/**
+ * The padded column a drawn page lays its header and sections in (the target's
+ * `.main`): 1.25rem above, 3rem below, 2rem at the sides and 1rem on narrow screens.
+ */
 export function PageBody({ children }: { children: ReactNode }) {
   return (
-    <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+    <div className="@container/main flex w-full max-w-[76rem] flex-1 flex-col gap-4 px-4 pt-5 pb-12 text-sm/normal min-[56.3125rem]:px-8">
       {children}
     </div>
   )

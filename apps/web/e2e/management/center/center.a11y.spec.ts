@@ -5,7 +5,7 @@ import { freezeClock } from "../../support/clock"
 import { signIn } from "../../support/sign-in"
 
 const pages = [
-  ["today/today", "Bugün"],
+  ["today/today", "Bugünün programı"],
   ["program/calendar", "Takvim"],
   ["program/sessions/ses_kadikoy_0024", "Reformer pilates"],
   ["program/privateRequests", "Özel seans talepleri"],
