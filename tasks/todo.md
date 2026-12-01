@@ -28,9 +28,10 @@ R01: `proposals.md` S1–S13 karara bağlandı ve belgelere işlendi, 2026-12-01
 - [ ] `/auth/step-up` ve Platform hesaplarına özel giriş adımları kaldırılır ([ADR-022](../docs/decisions/ADR-022-self-sign-up.md)).
 - [ ] Platform'a ait sözleşme ve mock parçaları `apps/admin` için `packages/` altında kalır; kullanılmayan kod knip ile temizlenir.
 
-### R04: Mock kararları (S10, S13)
+### R04: Mock ve plan kararları (S10, S13, S14)
 
-- [ ] Örnek Dans Stüdyosu `pro` planına geçer; plan verisi `pro` planına üç aktif merkez hakkı verir; arayüzde "Stüdyo planı" görünür ([ADR-007](../docs/decisions/ADR-007-mock-layer.md), [ADR-010](../docs/decisions/ADR-010-plan-capabilities-as-data.md)).
+- [ ] Örnek Dans Stüdyosu Business planında kalır; plan rozeti "İşletme" görünür ([ADR-007](../docs/decisions/ADR-007-mock-layer.md), [ADR-010](../docs/decisions/ADR-010-plan-capabilities-as-data.md)).
+- [ ] Mutabakat sayfası Merkez › Satış menüsünden Organizasyon menüsüne Hesaplaşma olarak taşınır; Birleşik rapor Organizasyon menüsüne eklenir; ikisi yalnız Business'ta görünür ([ADR-002](../docs/decisions/ADR-002-navigation-rules.md)) (S14).
 - [ ] Eğitmene aktif/pasif durumu eklenir; Selma Ercan pasif eğitmen olarak seed'e girer ([ADR-004](../docs/decisions/ADR-004-domain-model-decisions.md)).
 - [ ] Berlin ve euro merkezi ayrı mock senaryosuna taşınır; para birimi, saat dilimi ve yerel ayar testleri bu senaryoyla koşar.
 - [ ] Hızlı giriş listesi giriş sayfasından mock kipindeki geliştirici paneline taşınır; Playwright mock oturum yardımcısına geçer ([ADR-009](../docs/decisions/ADR-009-testing-and-quality-gates.md)).

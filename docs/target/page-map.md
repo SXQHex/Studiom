@@ -55,8 +55,8 @@ Hedefin bu sayfalarında test hedefte sekmeye tıklar ve yalnız sekme içeriği
 | `merkezler` | Disiplinler         | `/management/organization/definitions/disciplines`                  |
 | `merkezler` | Kişiler             | –                                                                   |
 | `merkezler` | Başvurular          | `/management/organization/organizations/applications`               |
-| `merkezler` | Hesaplaşma          | `/management/center/sales/settlement`                               |
-| `merkezler` | Birleşik rapor      | –                                                                   |
+| `merkezler` | Hesaplaşma          | – (Organizasyon menüsü, yalnız Business)                            |
+| `merkezler` | Birleşik rapor      | – (Organizasyon menüsü, yalnız Business)                            |
 | `studyo`    | Eğitmenler          | –                                                                   |
 | `studyo`    | Dersler ve salonlar | `/management/center/centers/rooms`                                  |
 | `studyo`    | Uygunluk            | –                                                                   |
