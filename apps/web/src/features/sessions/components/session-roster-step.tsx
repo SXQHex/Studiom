@@ -95,6 +95,8 @@ export function SessionRosterStep({
         callOperation(seriesPreview, {
           sessionId: session.id,
           personId: m.id,
+          // The group starts at this session, as the sheet says.
+          scope: "following",
         }),
       retry: false,
     })),
@@ -142,6 +144,7 @@ export function SessionRosterStep({
       callOperation(seriesJoin, {
         sessionId: session.id,
         personId: id,
+        scope: "following",
         confirmFull: false,
       }),
     onSuccess: () => client.invalidateQueries(),
@@ -154,7 +157,9 @@ export function SessionRosterStep({
         (b) => ids.has(b.sessionId) && b.priority && b.status === "booked"
       )
       await Promise.all(
-        ours.map((b) => callOperation(bookingsCancel, { bookingId: b.id }))
+        ours.map((b) =>
+          callOperation(bookingsCancel, { bookingId: b.id, leaveGroup: true })
+        )
       )
       return ours.length
     },

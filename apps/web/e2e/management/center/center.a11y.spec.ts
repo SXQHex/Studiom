@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { axeViolations } from "../../support/axe"
+import { axeViolations, overlaysSettled } from "../../support/axe"
 import { freezeClock } from "../../support/clock"
 import { signIn } from "../../support/sign-in"
 
@@ -48,6 +48,7 @@ test("a member profile and the session dialogs have no violations", async ({
   await page.getByRole("button", { name: "Seans ekle" }).click()
   const sheet = page.getByRole("dialog", { name: "Seri oluştur" })
   await expect(sheet).toHaveCSS("opacity", "1")
+  await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
   await page.keyboard.press("Escape")
   await expect(sheet).toBeHidden()
@@ -57,5 +58,6 @@ test("a member profile and the session dialogs have no violations", async ({
   const summary = page.getByRole("dialog")
   await expect(summary.getByRole("button", { name: "Düzenle" })).toBeVisible()
   await expect(summary).toHaveCSS("opacity", "1")
+  await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })

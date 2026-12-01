@@ -319,13 +319,21 @@ export const bookingsCreate = defineOperation("bookings_create_v1", {
     waitlist: z.boolean().default(false),
     /** Booking into a closed session needs a written reason. */
     reason: z.string().trim().min(1).optional(),
+    /**
+     * A booking of a cancelled session that moves to this makeup, with its package,
+     * role and seat (ADR-004). Only the center moves bookings.
+     */
+    makeupOf: id.optional(),
   }),
   response: booking,
 })
 
 /** What joining a course would do, so full sessions can be listed first. */
+/** A course from its first upcoming session, or from this one onwards (a fixed group). */
+const courseScope = z.enum(["all", "following"]).default("all")
+
 export const seriesPreview = defineOperation("bookings_series_preview_v1", {
-  request: z.object(bookingChoice),
+  request: z.object({ ...bookingChoice, scope: courseScope }),
   response: z.object({ eligibility, fullSessions: z.array(session) }),
 })
 
@@ -333,6 +341,7 @@ export const seriesPreview = defineOperation("bookings_series_preview_v1", {
 export const seriesJoin = defineOperation("bookings_series_join_v1", {
   request: z.object({
     ...bookingChoice,
+    scope: courseScope,
     /** Enroll although some sessions are full; the screen asks first. */
     confirmFull: z.boolean().default(false),
   }),
@@ -340,7 +349,11 @@ export const seriesJoin = defineOperation("bookings_series_join_v1", {
 })
 
 export const bookingsCancel = defineOperation("bookings_cancel_v1", {
-  request: z.object({ bookingId: id }),
+  request: z.object({
+    bookingId: id,
+    /** The center takes a member out of a fixed group: the credit returns without a late cancel. */
+    leaveGroup: z.boolean().default(false),
+  }),
   response: booking,
 })
 

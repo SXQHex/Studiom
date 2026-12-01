@@ -1,6 +1,6 @@
 import { parseDate } from "@internationalized/date"
 import { useMutation } from "@tanstack/react-query"
-import { bookingsCreate } from "@workspace/contracts/schedule"
+import { bookingsCreate, sessionsCancel } from "@workspace/contracts/schedule"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -178,40 +178,54 @@ export function SessionCancelStep({
     setFailure(null)
     const reason = note.trim() === "" ? why : `${why}: ${note.trim()}`
     try {
-      await cancel.mutateAsync({ sessionId: session.id, scope, reason })
-      if (withMakeup && makeupAt !== null) {
-        const created = await create.mutateAsync({
-          centerId: center.id,
-          disciplineId: session.disciplineId,
-          title: `${names.title(session)} · ${t("program.cancel.makeupTitle")}`,
-          roomId: makeupRoom,
-          instructorId: session.instructorId,
-          assistantIds: session.assistantIds,
-          date: makeupDate,
-          startTime: timeOf(start),
-          durationMinutes: length,
-          capacity: session.capacity,
-          level: session.level,
-          options: session.options,
-          weeks: 1,
-        })
-        const target = created.items[0]
-        // The cancelled bookings move to the makeup with the same package.
+      // The makeup is made first: if its room or teacher refuses it, nothing is cancelled.
+      const created =
+        withMakeup && makeupAt !== null
+          ? await create.mutateAsync({
+              centerId: center.id,
+              disciplineId: session.disciplineId,
+              title: `${names.title(session)} · ${t("program.cancel.makeupTitle")}`,
+              roomId: makeupRoom,
+              instructorId: session.instructorId,
+              assistantIds: session.assistantIds,
+              date: makeupDate,
+              startTime: timeOf(start),
+              durationMinutes: length,
+              capacity: session.capacity,
+              level: session.level,
+              options: session.options,
+              weeks: 1,
+            })
+          : null
+      const target = created?.items[0]
+      try {
+        await cancel.mutateAsync({ sessionId: session.id, scope, reason })
+      } catch (caught) {
+        // Without the cancel there is nothing to make up for.
         if (target) {
-          await Promise.allSettled(
-            roster
-              .filter((r) => r.booking.status === "booked")
-              .map((r) =>
-                callOperation(bookingsCreate, {
-                  sessionId: target.id,
-                  personId: r.booking.personId,
-                  ...(r.booking.packageId === null
-                    ? {}
-                    : { packageId: r.booking.packageId }),
-                })
-              )
-          )
+          await callOperation(sessionsCancel, {
+            sessionId: target.id,
+            scope: "this",
+            reason,
+          })
         }
+        throw caught
+      }
+      // The cancelled bookings move to the makeup with the same package, role and seat.
+      if (target) {
+        const moved = await Promise.allSettled(
+          roster
+            .filter((r) => r.booking.status === "booked")
+            .map((r) =>
+              callOperation(bookingsCreate, {
+                sessionId: target.id,
+                personId: r.booking.personId,
+                makeupOf: r.booking.id,
+              })
+            )
+        )
+        const refused = moved.find((m) => m.status === "rejected")
+        if (refused) throw refused.reason
       }
       context.done(
         (scope === "this"
