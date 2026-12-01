@@ -9,6 +9,13 @@ import { ApiRequestError } from "@/lib/api/client"
  * screens explain are written out, so the key extractor sees every one.
  */
 export function useRefusalText() {
+  const ruleText = useRuleText()
+  return (error: unknown): string =>
+    ruleText(error instanceof ApiRequestError ? error.reason : undefined)
+}
+
+/** The sentence for one business rule, such as an eligibility's reason. */
+export function useRuleText() {
   const { t } = useTranslation("center")
   const explained: Partial<Record<RuleReason, string>> = {
     session_cancelled: t("reasons.session_cancelled"),
@@ -48,11 +55,7 @@ export function useRefusalText() {
     request_closed: t("reasons.request_closed"),
     not_waitlisted: t("reasons.not_waitlisted"),
   }
-  return (error: unknown): string => {
-    const reason = error instanceof ApiRequestError ? error.reason : undefined
-    return (
-      (reason === undefined ? undefined : explained[reason]) ??
-      t("errors.failed")
-    )
-  }
+  return (reason: RuleReason | null | undefined): string =>
+    (reason === undefined || reason === null ? undefined : explained[reason]) ??
+    t("errors.failed")
 }

@@ -195,6 +195,8 @@ export const sessionsGet = defineOperation("sessions_get_v1", {
 export const sessionDraft = z.object({
   centerId: id,
   disciplineId: id,
+  /** The class's own name; null shows the discipline's name. */
+  title: session.shape.title.default(null),
   roomId: id,
   instructorId: id,
   assistantIds: z.array(id).default([]),

@@ -128,6 +128,7 @@ export const fidelityPages: FidelityPage[] = [
     guard: "all",
   }),
   management("program", "/management/center/program/calendar", {
+    guard: "all",
     // FullCalendar's grid keeps its own table semantics (S15).
     unstructured: {
       name: "calendar",

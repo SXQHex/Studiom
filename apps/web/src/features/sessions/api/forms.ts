@@ -79,6 +79,7 @@ export function sessionDraftOf(
   return {
     centerId,
     disciplineId: form.disciplineId,
+    title: null,
     roomId: form.roomId,
     instructorId: form.instructorId,
     assistantIds: [],

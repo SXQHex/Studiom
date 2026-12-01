@@ -7,7 +7,7 @@ import type { SessionNames } from "./lookups"
 import { sessionPhase } from "./session-phase"
 
 /** "Elif Kara" → "EK", as the target marks a session's teacher. */
-export function initialsOf(name: string): string {
+function initialsOf(name: string): string {
   return name
     .split(" ")
     .filter(Boolean)

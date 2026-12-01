@@ -1,0 +1,228 @@
+import { useMutation } from "@tanstack/react-query"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import { Button } from "@workspace/ui/components/button"
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@workspace/ui/components/field"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@workspace/ui/components/native-select"
+
+import { useRefusalText } from "@/lib/refusal"
+
+import { shortName } from "../api/lookups"
+import { clockOf, dayLabel } from "../api/program-format"
+import { updateSessionsMutation } from "../api/queries"
+import { Effects, OptionCards, SwitchRow, Warning } from "./program-parts"
+import {
+  ProgramSheetBody,
+  ProgramSheetFoot,
+  ProgramSheetHead,
+} from "./program-sheet"
+import { followingOf, type SessionSheetContext } from "./session-sheet-context"
+
+type Scope = "this" | "following"
+
+const reasons = ["ill", "leave", "availability", "handover", "other"] as const
+
+/** "Eğitmeni değiştir" (target `#oc-p-coach`): another active teacher, with a reason. */
+export function SessionCoachStep({
+  context,
+}: {
+  context: SessionSheetContext
+}) {
+  const { t } = useTranslation("center")
+  const refusal = useRefusalText()
+  const { session, title, nearby, names, teachers, center, locale } = context
+  const tz = center.timeZone
+  const lab = (utc: string) => dayLabel(utc, tz, locale)
+  const others = teachers.filter((p) => p.id !== session.instructorId)
+  const [teacherId, setTeacherId] = useState(others[0]?.id ?? "")
+  const [why, setWhy] = useState("")
+  const [scope, setScope] = useState<Scope>("this")
+  const [notify, setNotify] = useState(true)
+  const update = useMutation(updateSessionsMutation)
+
+  const teacher = others.find((p) => p.id === teacherId)
+  const reach = scope === "this" ? [session] : followingOf(context)
+  let error = ""
+  if (!teacher) error = t("program.coach.noOther")
+  else {
+    const skip = new Set(reach.map((s) => s.id))
+    for (const target of reach.slice(0, 12)) {
+      const other = nearby.find(
+        (o) =>
+          !skip.has(o.id) &&
+          o.status === "scheduled" &&
+          (o.instructorId === teacher.id ||
+            o.assistantIds.includes(teacher.id)) &&
+          o.startsAt < target.endsAt &&
+          target.startsAt < o.endsAt
+      )
+      if (other) {
+        error = t("program.coach.busy", {
+          day: lab(target.startsAt),
+          time: clockOf(
+            other.startsAt > target.startsAt ? other.startsAt : target.startsAt,
+            tz,
+            locale
+          ),
+          name: teacher.firstName,
+          title: names.title(other),
+        })
+        break
+      }
+    }
+  }
+  const newShort = teacher
+    ? shortName(teacher.firstName, teacher.lastName)
+    : "-"
+  const rows = [
+    {
+      label: t("program.coach.teacher"),
+      value: `${names.teacherShort(session.instructorId)} → ${newShort}`,
+      note:
+        scope === "this"
+          ? t("program.coach.forOne", { day: lab(session.startsAt) })
+          : t("program.coach.forSome", { count: reach.length }),
+    },
+    {
+      label: t("program.coach.availability"),
+      value: error === "" ? t("program.coach.ok") : t("program.coach.problem"),
+      note:
+        error === "" ? t("program.coach.okNote") : t("program.coach.fixNote"),
+    },
+    {
+      label: t("program.coach.program"),
+      value: t("program.coach.same"),
+      note: t("program.coach.sameNote", { count: session.booked }),
+    },
+    {
+      label: t("program.notifyRow"),
+      value: notify
+        ? t("program.email", { count: session.booked })
+        : t("program.noSend"),
+      note: notify ? t("program.coach.notifyNote") : t("program.coach.seeSelf"),
+    },
+  ]
+
+  const save = () => {
+    if (!teacher) return
+    update.mutate(
+      { sessionId: session.id, scope, changes: { instructorId: teacher.id } },
+      {
+        onSuccess: () => {
+          context.done(
+            t("program.coach.done", { name: newShort }) +
+              (scope === "this"
+                ? t("program.coach.doneOne", { day: lab(session.startsAt) })
+                : t("program.coach.doneSome")) +
+              (notify ? t("program.notified") : "")
+          )
+        },
+      }
+    )
+  }
+
+  return (
+    <>
+      <ProgramSheetHead
+        title={t("program.steps.coach")}
+        description={`${title} · ${lab(session.startsAt)}, ${clockOf(session.startsAt, tz, locale)} - ${clockOf(session.endsAt, tz, locale)} · ${names.room(session)}`}
+      />
+      <ProgramSheetBody>
+        <Field className="gap-1">
+          <FieldLabel htmlFor="oc-co">{t("program.coach.new")}</FieldLabel>
+          <NativeSelect
+            id="oc-co"
+            value={teacherId}
+            aria-describedby="oc-co-h"
+            onChange={(e) => {
+              setTeacherId(e.target.value)
+            }}
+          >
+            {others.map((p) => (
+              <NativeSelectOption key={p.id} value={p.id}>
+                {`${p.firstName} ${p.lastName}`}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <FieldDescription id="oc-co-h" className="text-xs">
+            {t("program.coach.now", {
+              name: names.teacher(session.instructorId),
+            })}
+          </FieldDescription>
+        </Field>
+        <Field className="gap-1">
+          <FieldLabel htmlFor="oc-cw" className="justify-between">
+            {t("program.cancel.why")}
+            <span className="text-xs font-normal text-muted-foreground">
+              {t("program.required")}
+            </span>
+          </FieldLabel>
+          <NativeSelect
+            id="oc-cw"
+            value={why}
+            onChange={(e) => {
+              setWhy(e.target.value)
+            }}
+          >
+            <NativeSelectOption value="">
+              {t("program.pickReason")}
+            </NativeSelectOption>
+            {reasons.map((r) => (
+              <NativeSelectOption key={r} value={r}>
+                {t(`program.coach.reasons.${r}`)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        {session.seriesId === null ? null : (
+          <OptionCards
+            legend={t("program.scope")}
+            value={scope}
+            onChange={setScope}
+            options={[
+              {
+                id: "this",
+                title: t("program.edit.one"),
+                hint: t("program.coach.oneHint"),
+              },
+              {
+                id: "following",
+                title: t("program.edit.following"),
+                hint: t("program.coach.followingHint"),
+              },
+            ]}
+          />
+        )}
+        <Effects title={t("program.effect")} rows={rows} />
+        {error === "" && !update.isError ? null : (
+          <Warning>{error === "" ? refusal(update.error) : error}</Warning>
+        )}
+        <SwitchRow
+          title={t("program.notify")}
+          description={t("program.coach.notifyHint")}
+          isSelected={notify}
+          onChange={setNotify}
+        />
+      </ProgramSheetBody>
+      <ProgramSheetFoot>
+        <Button variant="outline" onPress={context.back}>
+          {t("program.back")}
+        </Button>
+        <Button
+          isDisabled={error !== "" || why === "" || update.isPending}
+          onPress={save}
+        >
+          {t("program.steps.coach")}
+        </Button>
+      </ProgramSheetFoot>
+    </>
+  )
+}

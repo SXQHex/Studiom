@@ -171,7 +171,6 @@ function Week({
                 full: t("calendar.full"),
               }}
               onMove={() => undefined}
-              onPick={() => undefined}
               onRefuse={() => undefined}
               onSessionKey={(id, event) => {
                 if (event.key !== "Enter") return false

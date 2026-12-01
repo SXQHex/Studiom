@@ -411,7 +411,12 @@ function privateLesson(title: string) {
  */
 function teacherClassType(coach: string) {
   const teacher = instructors.find(
-    (i) => i.n === fullName(coach, instructors.map((x) => x.n))
+    (i) =>
+      i.n ===
+      fullName(
+        coach,
+        instructors.map((x) => x.n)
+      )
   )
   const first = teacher?.d[0]
   return first === undefined ? null : classType(first)

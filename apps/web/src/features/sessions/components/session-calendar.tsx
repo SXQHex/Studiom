@@ -41,10 +41,11 @@ export interface CalendarSession {
 export interface CalendarLabels {
   cancelled: string
   full: string
+  /** Added to an unsaved block's name ("…, taslak"). */
+  draft?: string
 }
 
 const minutes = (iso: string) => Date.parse(iso) / 60_000
-
 
 /** A grid day as the center writes it. */
 function formatDay(
@@ -57,6 +58,17 @@ function formatDay(
 }
 
 /** The body of one session block (target `.ev`): time, title, room and places, teacher. */
+/** The day header, "Pzt" over a bold "2" (target `.cal-h`). */
+function dayHeader(timeZone: string, locale: string) {
+  return ({ date: day }: { date: Date }) => (
+    <>
+      {formatDay(day, timeZone, locale, { weekday: "short" })}
+      <br />
+      <b>{formatDay(day, timeZone, locale, { day: "numeric" })}</b>
+    </>
+  )
+}
+
 function sessionBody(
   byId: ReadonlyMap<string, CalendarSession>,
   labels: CalendarLabels
@@ -68,12 +80,19 @@ function sessionBody(
     const full = s.booked >= s.capacity
     return (
       <span data-session-id={s.id} className="ev-body">
-        <span className="ev-tm">
+        <span className="sr-only">
+          {s.draft && labels.draft !== undefined
+            ? `${s.label}, ${labels.draft}`
+            : s.label}
+        </span>
+        <span className="ev-tm" aria-hidden>
           {s.cancelled ? `${s.time} · ${labels.cancelled}` : s.time}
         </span>
-        <span className="ev-tt">{s.title}</span>
+        <span className="ev-tt" aria-hidden>
+          {s.title}
+        </span>
         {short ? null : (
-          <span className="ev-mt">
+          <span className="ev-mt" aria-hidden>
             {s.room}
             {s.cancelled ? null : (
               <>
@@ -96,7 +115,7 @@ function sessionBody(
             ) : null}
           </span>
         )}
-        <span className="ev-co" title={s.teacher}>
+        <span className="ev-co" title={s.teacher} aria-hidden>
           {s.initials}
         </span>
       </span>
@@ -121,7 +140,6 @@ export function SessionCalendar({
   labels,
   onMove,
   onOpen,
-  onPick,
   onRefuse,
   onSessionKey,
 }: {
@@ -136,8 +154,6 @@ export function SessionCalendar({
   labels: CalendarLabels
   onMove: (id: string, startsAt: string, endsAt: string) => void
   onOpen: (id: string) => void
-  /** An empty slot was picked: offer a new session there. */
-  onPick: (startsAt: string) => void
   /** A drop was refused because it lands in the past. */
   onRefuse: () => void
   /** A key pressed on a session block; true when it was handled. */
@@ -151,7 +167,7 @@ export function SessionCalendar({
   // FullCalendar draws the session blocks; their keys are read where they bubble to.
   useEffect(() => {
     const element = frame.current
-    if (!element) return
+    if (!element) return undefined
     const listener = (event: KeyboardEvent) => {
       if (!(event.target instanceof HTMLElement)) return
       const id = event.target
@@ -206,31 +222,17 @@ export function SessionCalendar({
         snapDuration="00:15:00"
         slotEventOverlap={false}
         slotMinHeight={56}
-        dayHeaderContent={({ date }) => (
-          <>
-            {formatDay(date, timeZone, locale, { weekday: "short" })}
-            <br />
-            <b>
-              {formatDay(date, timeZone, locale, { day: "numeric" })}
-            </b>
-          </>
-        )}
+        dayHeaderContent={dayHeader(timeZone, locale)}
         height="auto"
         editable={editable}
         eventDurationEditable={editable}
         eventStartEditable={editable}
-        selectable={editable}
-        selectMirror
         events={events}
         eventDrop={moved}
         eventResize={moved}
         eventClick={({ event, jsEvent }) => {
           jsEvent.preventDefault()
           onOpen(event.id)
-        }}
-        select={({ start, view: grid }) => {
-          grid.calendar.unselect()
-          onPick(start.toISOString())
         }}
         eventClass={({ event }) => {
           const s = byId.get(event.id)

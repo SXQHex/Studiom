@@ -1,6 +1,5 @@
 import type { CalendarDate } from "@internationalized/date"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
 import type { SessionListItem } from "@workspace/contracts/schedule"
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -37,8 +36,13 @@ import {
   type SessionNames,
 } from "../api/lookups"
 import { sessionsQuery, updateSessionsMutation } from "../api/queries"
+import { AddSessionsSheet } from "../components/add-sessions-sheet"
+import {
+  SaveChangesDialog,
+  type SaveScope,
+} from "../components/save-changes-dialog"
 import { SessionCalendar } from "../components/session-calendar"
-import { NewSessionDialog } from "../components/session-form"
+import { SessionSummarySheet } from "../components/session-summary-sheet"
 
 type View = "week" | "day"
 
@@ -81,7 +85,6 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
   const { center, organizationId, binding, isManager } = scope
   const canManage = isManager || binding.modules.includes("program")
   const now = useNow()
-  const navigate = useNavigate()
   const [shown, setView] = useState<View>("week")
   const [day, setDay] = useState<CalendarDate>(() =>
     centerToday(now, center.timeZone)
@@ -91,12 +94,10 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
   const [drafts, setDrafts] = useState<ReadonlyMap<string, SessionDraft>>(
     () => new Map()
   )
-  const [creating, setCreating] = useState<{
-    date: string
-    startTime: string
-    roomId?: string
-  } | null>(null)
-  const [failed, setFailed] = useState<string[]>([])
+  const [opened, setOpened] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [notice, setNotice] = useState("")
   const [spoken, setSpoken] = useState("")
   const save = useMutation(updateSessionsMutation)
@@ -115,12 +116,13 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
     useQuery(teachersQuery(organizationId, center.id)).data?.items ?? []
   const names = useSessionNames(organizationId, center.id)
   const sessions = query.data?.items ?? []
+  const openedSession = sessions.find((s) => s.id === opened)
 
   const toast = (text: string) => {
     setNotice(text)
   }
   useEffect(() => {
-    if (notice === "") return
+    if (notice === "") return undefined
     const timer = setTimeout(() => {
       setNotice("")
     }, 2600)
@@ -203,44 +205,62 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
   }
 
   const openSession = (sessionId: string) => {
-    void navigate({
-      to: "/management/center/program/sessions/$sessionId",
-      params: { sessionId },
-    })
+    setOpened(sessionId)
   }
 
-  const saveDrafts = async () => {
-    const entries = [...drafts]
+  /** Saves every draft, a series from this week on when asked (target `#mv-ok`). */
+  const saveDrafts = async (wanted: SaveScope, notify: boolean) => {
+    setSaveError(null)
+    const entries = [...drafts].map(([sessionId, draft]) => {
+      const session = sessions.find((s) => s.id === sessionId)
+      const reach: SaveScope =
+        wanted === "following" && session?.seriesId != null
+          ? "following"
+          : "this"
+      return { sessionId, draft, reach }
+    })
     const results = await Promise.allSettled(
-      entries.map(([sessionId, draft]) =>
+      entries.map(({ sessionId, draft, reach }) =>
         save.mutateAsync({
           sessionId,
-          scope: "this",
+          scope: reach,
           changes: draftChanges(draft, center.timeZone),
         })
       )
     )
     const left = new Map(drafts)
-    const reasons: string[] = []
+    let following = false
     results.forEach((result, index) => {
-      const [sessionId] = entries[index] ?? []
-      if (result.status === "fulfilled" && sessionId) left.delete(sessionId)
-      else if (result.status === "rejected")
-        reasons.push(refusal(result.reason))
+      const entry = entries[index]
+      if (!entry) return
+      if (result.status === "fulfilled") {
+        left.delete(entry.sessionId)
+        following ||= entry.reach === "following"
+      } else setSaveError(refusal(result.reason))
     })
+    const saved = drafts.size - left.size
     setDrafts(left)
-    setFailed(reasons)
-    const saved = entries.length - left.size
-    if (saved > 0) toast(t("calendar.saved", { count: saved }))
+    if (left.size === 0) setConfirming(false)
+    if (saved > 0) {
+      toast(
+        (following
+          ? t("program.save.doneFollowing", { count: saved })
+          : t("program.save.done", { count: saved })) +
+          (notify ? t("program.notified") : "")
+      )
+    }
   }
 
   return (
     <PageBody>
-      <PageHeader title={t("calendar.title")} description={t("calendar.description")}>
+      <PageHeader
+        title={t("calendar.title")}
+        description={t("calendar.description")}
+      >
         {canManage ? (
           <Button
             onPress={() => {
-              setCreating({ date: day.toString(), startTime: "18:00" })
+              setAdding(true)
             }}
           >
             <PlusIcon data-icon="inline-start" />
@@ -324,8 +344,7 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <div
-              role="group"
+            <fieldset
               aria-label={t("calendar.view")}
               className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px]"
             >
@@ -341,7 +360,7 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                   {t(`calendar.${v}`)}
                 </Toggle>
               ))}
-            </div>
+            </fieldset>
           </div>
         </div>
         <div
@@ -371,14 +390,6 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                   toast(t("calendar.notPast"))
                 }}
                 onSessionKey={moveByKey}
-                onPick={(startsAt) => {
-                  const { date, time } = localParts(startsAt, center.timeZone)
-                  setCreating({
-                    date,
-                    startTime: time,
-                    ...(roomId === "" ? {} : { roomId }),
-                  })
-                }}
               />
             )}
           </QueryState>
@@ -394,22 +405,53 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
           </span>
         </div>
       </Card>
-      {drafts.size > 0 || failed.length > 0 ? (
+      {drafts.size > 0 ? (
         <SaveBar
           sessions={sessions}
           drafts={drafts}
           names={names}
           timeZone={center.timeZone}
           locale={locale}
-          failed={failed}
           saving={save.isPending}
           onUndo={() => {
             setDrafts(new Map())
-            setFailed([])
             toast(t("calendar.undone"))
           }}
           onSave={() => {
-            void saveDrafts()
+            setSaveError(null)
+            setConfirming(true)
+          }}
+        />
+      ) : null}
+      {confirming ? (
+        <SaveChangesDialog
+          entries={sessions.flatMap((session) => {
+            const draft = drafts.get(session.id)
+            return draft
+              ? [
+                  {
+                    session,
+                    draft,
+                    title: calendarSessionOf(session, {
+                      names,
+                      now,
+                      timeZone: center.timeZone,
+                      locale,
+                    }).title,
+                    room: names.room(session),
+                  },
+                ]
+              : []
+          })}
+          timeZone={center.timeZone}
+          locale={locale}
+          saving={save.isPending}
+          error={saveError}
+          onClose={() => {
+            setConfirming(false)
+          }}
+          onSave={(wanted, notify) => {
+            void saveDrafts(wanted, notify)
           }}
         />
       ) : null}
@@ -419,18 +461,55 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
       {notice === "" ? null : (
         <div
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)]"
+          className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2"
         >
           {notice}
         </div>
       )}
-      {creating ? (
-        <NewSessionDialog
+      {openedSession ? (
+        <SessionSummarySheet
+          key={openedSession.id}
+          session={openedSession}
+          title={
+            calendarSessionOf(openedSession, {
+              names,
+              now,
+              timeZone: center.timeZone,
+              locale,
+            }).title
+          }
+          pending={drafts.has(openedSession.id)}
+          names={names}
+          rooms={rooms}
+          teachers={teachers}
           center={center}
-          isOpen
-          initial={creating}
-          onOpenChange={(open) => {
-            if (!open) setCreating(null)
+          locale={locale}
+          now={now}
+          canManage={canManage}
+          onClose={() => {
+            setOpened(null)
+          }}
+          onDone={(text) => {
+            setOpened(null)
+            toast(text)
+          }}
+        />
+      ) : null}
+      {adding ? (
+        <AddSessionsSheet
+          center={center}
+          names={names}
+          rooms={rooms}
+          teachers={teachers}
+          locale={locale}
+          now={now}
+          onClose={() => {
+            setAdding(false)
+          }}
+          onDone={(text, firstDay) => {
+            setAdding(false)
+            setDay(firstDay)
+            toast(text)
           }}
         />
       ) : null}
@@ -460,7 +539,6 @@ function Grid({
   editable: boolean
   onMove: (id: string, startsAt: string, endsAt: string) => void
   onOpen: (id: string) => void
-  onPick: (startsAt: string) => void
   onRefuse: () => void
   onSessionKey: (id: string, event: KeyboardEvent) => boolean
 }) {
@@ -482,6 +560,7 @@ function Grid({
         labels={{
           cancelled: t("calendar.cancelled"),
           full: t("calendar.full"),
+          draft: t("calendar.draftLabel"),
         }}
         sessions={sessions.map((s) =>
           calendarSessionOf(s, {
@@ -505,7 +584,6 @@ function SaveBar({
   names,
   timeZone,
   locale,
-  failed,
   saving,
   onUndo,
   onSave,
@@ -515,7 +593,6 @@ function SaveBar({
   names: SessionNames
   timeZone: string
   locale: string
-  failed: readonly string[]
   saving: boolean
   onUndo: () => void
   onSave: () => void
@@ -536,17 +613,20 @@ function SaveBar({
     >
       <span
         className={
-          clash === null && failed.length === 0
+          clash === null
             ? "text-[0.8125rem] text-foreground"
             : "text-[0.8125rem] text-destructive"
         }
       >
-        {failed.length > 0
-          ? `${t("calendar.failed", { count: failed.length })} ${[...new Set(failed)].join(" ")}`
-          : message}
+        {message}
       </span>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" onPress={onUndo} isDisabled={saving}>
+        <Button
+          size="sm"
+          variant="outline"
+          onPress={onUndo}
+          isDisabled={saving}
+        >
           {t("calendar.undo")}
         </Button>
         <Button

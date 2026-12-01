@@ -286,7 +286,7 @@ export function sessionHandlers(
               centerId: center.id,
               roomId: draft.roomId,
               disciplineId: draft.disciplineId,
-              title: null,
+              title: draft.title,
               instructorId: draft.instructorId,
               assistantIds: draft.assistantIds,
               startsAt,
