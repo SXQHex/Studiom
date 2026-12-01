@@ -9,6 +9,7 @@ function session(id: string, roomId: string, startsAt: string): Session {
     centerId: "ctr",
     roomId,
     disciplineId: "dis",
+    title: null,
     instructorId: "per",
     assistantIds: [],
     startsAt,

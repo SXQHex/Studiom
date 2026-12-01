@@ -335,32 +335,25 @@
     "series": "Kur"
   },
   "today": {
-    "addSession": "Seans ekle",
+    "addSession": "Ders ekle",
     "coming": "Kayıtlı üyeler",
-    "emptyText": "Takvimden yeni seans ekleyebilirsin.",
-    "emptyTitle": "Bugün seans yok",
-    "next": "Sıradaki seans",
+    "credits_one": "{{name}}, {{count}} hak kaldı",
+    "credits_other": "{{name}}, {{count}} hak kaldı",
+    "date": "{{weekday}}, {{date}}",
+    "emptyText": "Programdan yeni ders ekleyebilirsin.",
+    "emptyTitle": "Bugün ders yok",
+    "next": "Sıradaki ders",
     "nobodyYet": "Henüz kayıt yok.",
-    "nothingPending": "Bekleyen iş yok.",
     "nowAt": "Şu an {{time}}",
-    "openCalendar": "Takvimi aç",
+    "openAttendance": "Yoklamayı aç",
+    "openProgram": "Programı aç",
     "openSession": "Seansı aç",
-    "pending": "Bekleyen işler",
     "places_one": "{{booked}} / {{capacity}}, {{count}} yer boş",
     "places_other": "{{booked}} / {{capacity}}, {{count}} yer boş",
     "seeAll_one": "Tümünü gör ({{count}})",
     "seeAll_other": "Tümünü gör ({{count}})",
-    "tasks": {
-      "attendance_one": "{{title}}: {{count}} kişinin yoklaması bekliyor",
-      "attendance_other": "{{title}}: {{count}} kişinin yoklaması bekliyor",
-      "inbox_one": "Gelen kutusunda {{count}} okunmamış ileti",
-      "inbox_other": "Gelen kutusunda {{count}} okunmamış ileti",
-      "requests_one": "{{count}} özel seans talebi yanıt bekliyor",
-      "requests_other": "{{count}} özel seans talebi yanıt bekliyor",
-      "waitlists_one": "Bekleme listelerinde {{count}} kişi teklif bekliyor",
-      "waitlists_other": "Bekleme listelerinde {{count}} kişi teklif bekliyor"
-    },
-    "timeline": "Bugünün seansları"
+    "timeline": "Bugünün dersleri",
+    "title": "Bugünün programı"
   },
   "waitlist": {
     "columns": {

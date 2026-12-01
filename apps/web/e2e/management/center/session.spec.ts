@@ -12,10 +12,8 @@ test.beforeEach(async ({ page }) => {
 test("attendance of a finished session needs a reason and names who took it", async ({
   page,
 }) => {
-  await page
-    .getByRole("link", { name: /yoklaması bekliyor/ })
-    .first()
-    .click()
+  // The morning reformer class ended within the last three hours; its attendance waits.
+  await page.goto("/management/center/program/sessions/ses_kadikoy_0024")
   const panel = page.getByRole("tabpanel", { name: "Yoklama" })
   await expect(panel).toContainText("Seans bitti. Değişiklik için gerekçe yaz.")
   await expect(panel).toContainText("0 geldi, 0 gelmedi, 4 bekliyor")

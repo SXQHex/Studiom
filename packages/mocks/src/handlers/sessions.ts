@@ -49,6 +49,11 @@ export function sessionHandlers(
     const pkg = db.packages.findFirst((q) =>
       q.where({ id: booking.packageId ?? "" })
     )
+    const template = pkg
+      ? db.packageTemplates
+          .findMany((q) => q.where({ id: pkg.templateId }))
+          .find((t) => t.version === pkg.templateVersion)
+      : undefined
     const taker =
       booking.attendanceTakenBy === null
         ? undefined
@@ -58,6 +63,7 @@ export function sessionHandlers(
     return {
       booking,
       name: person ? `${person.firstName} ${person.lastName}` : "",
+      packageName: template?.name ?? null,
       attendanceTakenByName: taker
         ? `${taker.firstName} ${taker.lastName}`
         : null,
@@ -280,6 +286,7 @@ export function sessionHandlers(
               centerId: center.id,
               roomId: draft.roomId,
               disciplineId: draft.disciplineId,
+              title: null,
               instructorId: draft.instructorId,
               assistantIds: draft.assistantIds,
               startsAt,

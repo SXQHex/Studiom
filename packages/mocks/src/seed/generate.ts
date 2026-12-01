@@ -286,6 +286,9 @@ export function generateDataset({
   }
 
   const templatesById = new Map(data.packageTemplates.map((t) => [t.id, t]))
+  /** Sessions filled to the target's count, with the members that go first. */
+  const plannedFill = new Map<string, { count: number; first: string[] }>()
+
   const centersById = new Map(data.centers.map((c) => [c.id, c]))
 
   // One package per active membership, sold at the home center.
@@ -1023,12 +1026,25 @@ export function generateDataset({
       ) {
         const date = today.add({ days: offset })
         if (!slot.weekdays.includes(isoWeekday(date))) continue
+        const comingWeek = offset >= 0 && offset < 7
+        if (slot.once === true && !comingWeek) continue
         const startsAt = localTimeToUtc(date, slot.time, center.timeZone)
+        const sessionId = nextId(`ses_${center.slug}`)
+        if (slot.booked !== undefined && comingWeek) {
+          const next = (center.namedMembers ?? [])
+            .filter((m) => m.next !== null && m.next === slot.label)
+            .map((m) => m.person.id)
+          plannedFill.set(sessionId, {
+            count: slot.booked,
+            first: [...(slot.members ?? []).map(personId), ...next],
+          })
+        }
         data.sessions.push({
-          id: nextId(`ses_${center.slug}`),
+          id: sessionId,
           centerId: center.id,
           roomId: room.id,
           disciplineId: discipline.id,
+          title: slot.title ?? null,
           instructorId: personId(slot.instructor),
           assistantIds: slot.assistant ? [personId(slot.assistant)] : [],
           startsAt,
@@ -1101,8 +1117,11 @@ export function generateDataset({
     )
     const makeups = new Map<string, number>()
 
-    const sessions = [...data.sessions].toSorted((a, b) =>
-      a.startsAt.localeCompare(b.startsAt)
+    // Sessions the target counts go first, so the members' credits reach them.
+    const sessions = [...data.sessions].toSorted(
+      (a, b) =>
+        Number(plannedFill.has(b.id)) - Number(plannedFill.has(a.id)) ||
+        a.startsAt.localeCompare(b.startsAt)
     )
     for (const session of sessions) {
       // Closed sessions take no bookings (ADR-021).
@@ -1130,17 +1149,25 @@ export function generateDataset({
             min: Math.max(0.2, 0.9 - daysAhead * 0.05),
             max: 1,
           })
+      const planned = plannedFill.get(session.id)
       const target = Math.min(
         session.capacity,
-        Math.round(session.capacity * fill)
+        planned?.count ?? Math.round(session.capacity * fill)
       )
       // Packages made for one discipline go first, so mixed ones last for the rest.
       const breadth = (pkg: SoldPackage) =>
         templatesById.get(pkg.templateId)?.disciplineIds.length ?? 0
-      const chosen = rng.helpers
-        .shuffle(eligible)
-        .toSorted((a, b) => breadth(a) - breadth(b))
-        .slice(0, target)
+      const shuffled = rng.helpers.shuffle(eligible)
+      // A counted session takes its named members first, then the rest in list order.
+      const rank = (pkg: SoldPackage) => {
+        const at = planned?.first.indexOf(pkg.personId) ?? -1
+        return at === -1 ? Number.POSITIVE_INFINITY : at
+      }
+      const chosen = (
+        planned
+          ? eligible.toSorted((a, b) => rank(a) - rank(b))
+          : shuffled.toSorted((a, b) => breadth(a) - breadth(b))
+      ).slice(0, target)
       chosen.forEach((pkg, index) => {
         const template = templatesById.get(pkg.templateId)
         let status: BookingStatus = "booked"

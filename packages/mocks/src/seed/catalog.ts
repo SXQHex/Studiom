@@ -211,6 +211,17 @@ interface SlotSeed {
   level: "all" | "beginner" | "intermediate" | "advanced"
   /** Places of the class when it is below the room's capacity. */
   capacity?: number
+  /** The class's own name; the discipline's name when absent. */
+  title?: string
+  /**
+   * Places the target shows booked; the sessions of the coming seven days are filled
+   * to it, first with the members whose next class is `label`, then with `members`.
+   */
+  booked?: number
+  label?: string
+  members?: PersonRef[]
+  /** Held once, in the coming seven days, instead of every week. */
+  once?: boolean
 }
 
 export interface TemplateSeed {
@@ -596,6 +607,11 @@ export const organizations: OrganizationSeed[] = [
           instructor: slot.instructor,
           level: slot.level,
           capacity: slot.capacity,
+          title: slot.title,
+          booked: slot.booked,
+          label: slot.label,
+          members: slot.members,
+          once: slot.once,
         }
       }),
     })),
