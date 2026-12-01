@@ -6,7 +6,11 @@ import { desktopChromium, profiles } from "./e2e/support/profiles"
 export default defineConfig({
   ...baseConfig,
   testDir: "./e2e",
-  testIgnore: ["**/*.visual.spec.ts", "**/*.a11y.spec.ts"],
+  testIgnore: [
+    "**/*.visual.spec.ts",
+    "**/*.a11y.spec.ts",
+    "**/*.fidelity.spec.ts",
+  ],
   projects: [
     ...profiles.map((p): Project =>
       Object.assign({}, p, { grepInvert: /@smoke/ })

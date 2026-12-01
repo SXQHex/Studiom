@@ -9,7 +9,7 @@
     "format": "oxfmt .",
     "typecheck": "turbo typecheck",
     "format:check": "oxfmt --check .",
-    "check": "turbo run typecheck && pnpm typecheck:root && pnpm lint && pnpm format:check && pnpm knip && pnpm deps && pnpm i18n:check && pnpm target:data --check",
+    "check": "turbo run typecheck && pnpm typecheck:root && pnpm lint && pnpm format:check && pnpm knip && pnpm deps && pnpm i18n:check && pnpm target:data --check && pnpm target:counts --check",
     "test": "vitest run",
     "knip": "knip",
     "deps": "depcruise --config .dependency-cruiser.json apps packages",
@@ -17,11 +17,13 @@
     "e2e": "pnpm --filter web e2e",
     "e2e:visual": "pnpm --filter web e2e:visual",
     "e2e:a11y": "pnpm --filter web e2e:a11y",
+    "e2e:fidelity": "pnpm --filter web e2e:fidelity",
     "i18n:check": "pnpm --filter web exec i18next-cli extract --ci && pnpm --filter web exec i18next-cli status",
     "typecheck:root": "tsc -p tsconfig.json",
     "deploy": "pnpm --filter web run deploy",
     "deploy:preview": "pnpm --filter web run deploy:preview",
-    "target:data": "node scripts/target/extract-data.ts"
+    "target:data": "node scripts/target/extract-data.ts",
+    "target:counts": "node scripts/target/extract-counts.ts"
   },
   "devDependencies": {
     "@size-limit/file": "14.3.0",

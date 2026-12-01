@@ -11,6 +11,7 @@
     "e2e": "playwright test",
     "e2e:visual": "playwright test --config playwright.visual.config.ts",
     "e2e:a11y": "playwright test --config playwright.a11y.config.ts",
+    "e2e:fidelity": "playwright test --config playwright.fidelity.config.ts",
     "mocks:worker": "msw init public --save",
     "deploy": "node ../../scripts/deploy-guard.ts && wrangler deploy",
     "deploy:preview": "wrangler versions upload"
@@ -45,10 +46,13 @@
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.169.0",
     "@types/node": "catalog:",
+    "@types/pngjs": "6.0.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "6.3.0",
     "i18next-cli": "1.95.4",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
     "typescript": "catalog:",
     "vite": "8.4.0",
     "wrangler": "4.168.0"

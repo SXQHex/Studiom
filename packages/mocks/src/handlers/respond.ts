@@ -3,6 +3,7 @@ import type { RuleReason } from "@workspace/contracts/rules"
 import { http, HttpResponse } from "msw"
 import { z } from "zod"
 
+import { sizeList } from "../list-sizes"
 import type { Scenario } from "../scenario"
 import type { MockDb } from "../store"
 
@@ -60,7 +61,8 @@ export function respond<Request extends z.ZodType>(
     if (!input.success) return problem("invalid", z.prettifyError(input.error))
     const result: unknown = await resolve(input.data)
     if (result instanceof Response) return result
-    return new HttpResponse(JSON.stringify(op.response.parse(result)), {
+    const sized = sizeList(op.name, result)
+    return new HttpResponse(JSON.stringify(op.response.parse(sized)), {
       headers: { "Content-Type": "application/json" },
     })
   })

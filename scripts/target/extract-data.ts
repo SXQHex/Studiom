@@ -4,12 +4,11 @@
 //
 //   node scripts/target/extract-data.ts           writes the fixture
 //   node scripts/target/extract-data.ts --check   fails when the fixture is out of date
-import { execFileSync } from "node:child_process"
-import { readFileSync, writeFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
+import { readFileSync } from "node:fs"
 import { parseSync, Visitor, type Expression, type Node } from "oxc-parser"
 
-const root = fileURLToPath(new URL("../../", import.meta.url))
+import { root, writeFixture } from "./write-fixture.ts"
+
 const source = `${root}docs/target/html/app.js`
 const output = `${root}packages/mocks/src/seed/target/app-data.json`
 
@@ -147,29 +146,9 @@ for (const entry of entries) {
   fixture[key] = { line: entry.line, value: entry.value }
 }
 
-// Written the way oxfmt prints it, so the format check and `--check` agree.
-const json = execFileSync(
-  `${root}node_modules/.bin/oxfmt`,
-  [`--stdin-filepath=${output}`],
-  {
-    input: JSON.stringify({ source: "docs/target/html/app.js", data: fixture }),
-    encoding: "utf8",
-  }
+writeFixture(
+  output,
+  { source: "docs/target/html/app.js", data: fixture },
+  "pnpm target:data",
+  `${Object.keys(fixture).length} data arrays written to ${output}`
 )
-if (process.argv.includes("--check")) {
-  let current = ""
-  try {
-    current = readFileSync(output, "utf8")
-  } catch {
-    // A missing fixture is out of date.
-  }
-  if (current !== json) {
-    console.error(
-      "target fixture is out of date: run `pnpm target:data` and commit the result."
-    )
-    process.exit(1)
-  }
-} else {
-  writeFileSync(output, json)
-  console.log(`${Object.keys(fixture).length} data arrays written to ${output}`)
-}
