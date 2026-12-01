@@ -1,0 +1,648 @@
+{
+  "source": "docs/target/page-map.md",
+  "views": {
+    "genel-bakis": {
+      "html": [[10, 69]],
+      "js": [],
+      "arrays": {},
+      "markup": { "rows": 0, "cards": 2, "listItems": 5 }
+    },
+    "program": {
+      "html": [[291, 324]],
+      "js": [[921, 1626]],
+      "arrays": {
+        "DN@925": 7,
+        "MN@925": 12,
+        "ROOMS@926": 3,
+        "S@927": 14,
+        "e": 2,
+        "o@1106": 3,
+        "t": 3,
+        "TY": 7,
+        "base": 10,
+        "rows@1246": 4,
+        "COACH": 7,
+        "TLAB": 5,
+        "rows@1403": 3,
+        "rows@1462": 4,
+        "rows@1530": 3,
+        "cp": 5
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "seans": {
+      "html": [[327, 450]],
+      "js": [[184, 499]],
+      "arrays": {
+        "people": 9,
+        "CAP": 2,
+        "HOLD": 2,
+        "CAND": 4,
+        "MM": 12,
+        "WL": 6,
+        "WLC": 4,
+        "WLB": 4
+      },
+      "markup": { "rows": 0, "cards": 4, "listItems": 0 }
+    },
+    "talepler": {
+      "html": [[1204, 1229]],
+      "js": [[6472, 6591]],
+      "arrays": { "R": 9, "BD@6488": 5, "DS": 7, "MS": 12, "rows@6548": 3 },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "etkinlikler": {
+      "html": [[495, 516]],
+      "js": [[5729, 6043]],
+      "arrays": {
+        "DAYS@5733": 7,
+        "MON@5733": 12,
+        "ROOMS@5734": 2,
+        "PRODS": 3,
+        "MEM": 14,
+        "r@5749": 6,
+        "E": 5,
+        "ST@5769": 4,
+        "ck": 3,
+        "rs": 5,
+        "n": 5
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "etkinlik": {
+      "html": [[519, 569]],
+      "js": [[5729, 6043]],
+      "arrays": {
+        "DAYS@5733": 7,
+        "MON@5733": 12,
+        "ROOMS@5734": 2,
+        "PRODS": 3,
+        "MEM": 14,
+        "r@5749": 6,
+        "E": 5,
+        "ST@5769": 4,
+        "ck": 3,
+        "rs": 5,
+        "n": 5
+      },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "uyeler": {
+      "html": [[169, 200]],
+      "js": [
+        [500, 574],
+        [651, 657]
+      ],
+      "arrays": { "stu": 12, "DAY": 3 },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "uye": {
+      "html": [[203, 222]],
+      "js": [
+        [575, 650],
+        [658, 920]
+      ],
+      "arrays": { "RB": 3, "YB": 4, "m": 23, "PK": 3, "MN@663": 12 },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "uye-hesaplar": {
+      "html": [[1256, 1307]],
+      "js": [[6592, 7322]],
+      "arrays": {
+        "DOW": 7,
+        "LEADS": 10,
+        "ST@6633": 6,
+        "OPEN": 4,
+        "STB@6635": 6,
+        "SRC": 5,
+        "INT": 5,
+        "TRIALS": 4,
+        "LOSS": 5,
+        "INV@6643": 6,
+        "LAST": 4,
+        "INVB": 4,
+        "ACB": 3,
+        "MG@6757": 3,
+        "FV": 11,
+        "CMP": 11,
+        "nl@6957": 13,
+        "COLS": 6,
+        "chips": 1,
+        "G@7086": 4,
+        "DISC@7181": 3,
+        "APPS@7239": 5,
+        "nl@7295": 13
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "uye-birlestir": {
+      "html": [[1232, 1253]],
+      "js": [[6592, 7322]],
+      "arrays": {
+        "DOW": 7,
+        "LEADS": 10,
+        "ST@6633": 6,
+        "OPEN": 4,
+        "STB@6635": 6,
+        "SRC": 5,
+        "INT": 5,
+        "TRIALS": 4,
+        "LOSS": 5,
+        "INV@6643": 6,
+        "LAST": 4,
+        "INVB": 4,
+        "ACB": 3,
+        "MG@6757": 3,
+        "FV": 11,
+        "CMP": 11,
+        "nl@6957": 13,
+        "COLS": 6,
+        "chips": 1,
+        "G@7086": 4,
+        "DISC@7181": 3,
+        "APPS@7239": 5,
+        "nl@7295": 13
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "adaylar": {
+      "html": [[1310, 1368]],
+      "js": [[6592, 7322]],
+      "arrays": {
+        "DOW": 7,
+        "LEADS": 10,
+        "ST@6633": 6,
+        "OPEN": 4,
+        "STB@6635": 6,
+        "SRC": 5,
+        "INT": 5,
+        "TRIALS": 4,
+        "LOSS": 5,
+        "INV@6643": 6,
+        "LAST": 4,
+        "INVB": 4,
+        "ACB": 3,
+        "MG@6757": 3,
+        "FV": 11,
+        "CMP": 11,
+        "nl@6957": 13,
+        "COLS": 6,
+        "chips": 1,
+        "G@7086": 4,
+        "DISC@7181": 3,
+        "APPS@7239": 5,
+        "nl@7295": 13
+      },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "gelen-kutusu": {
+      "html": [[664, 691]],
+      "js": [[2104, 2237]],
+      "arrays": { "IT": 11 },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "paketler": {
+      "html": [[460, 490]],
+      "js": [[1627, 1835]],
+      "arrays": {
+        "PKS": 6,
+        "SALES": 9,
+        "short": 3,
+        "QN": 3,
+        "COMM": 10,
+        "rows@1779": 2
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "finans": {
+      "html": [[600, 660]],
+      "js": [[1836, 2103]],
+      "arrays": {
+        "MON@1840": 12,
+        "M@1844": 10,
+        "CC": 1,
+        "REM@1868": 10,
+        "KN": 6
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "hakedis": {
+      "html": [[572, 598]],
+      "js": [[6044, 6266]],
+      "arrays": {
+        "DAYS@6049": 7,
+        "MON@6049": 12,
+        "MODEL": 3,
+        "AGR": 5,
+        "f@6252": 4
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "merkezler": {
+      "html": [[695, 740]],
+      "js": [[2889, 3315]],
+      "arrays": {
+        "CEN": 3,
+        "OM": 1,
+        "POL@2900": 4,
+        "DISC@2906": 4,
+        "DLOCK": 2,
+        "f@2942": 4,
+        "nc": 8,
+        "PPL": 7,
+        "MG@3084": 1,
+        "APPS@3085": 4,
+        "seq": 2,
+        "rep": 1,
+        "AUTH": 3,
+        "DEL": 1,
+        "PROD": 4,
+        "MOV": 6,
+        "REQ@3201": 2,
+        "ST@3216": 3,
+        "FIN": 3
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "studyo": {
+      "html": [[1371, 1457]],
+      "js": [[5300, 5728]],
+      "arrays": {
+        "TYPES": 7,
+        "IN": 6,
+        "DAYS@5397": 7,
+        "MON@5397": 12,
+        "META": 7,
+        "ROOMS@5411": 3,
+        "CL": 4,
+        "st": 8,
+        "v@5548": 5,
+        "v@5579": 4
+      },
+      "markup": { "rows": 0, "cards": 8, "listItems": 0 }
+    },
+    "ayarlar": {
+      "html": [[784, 999]],
+      "js": [
+        [2238, 2888],
+        [3316, 3393]
+      ],
+      "arrays": {
+        "SECN": 6,
+        "ROOMS@2313": 3,
+        "NT": 5,
+        "REM@2351": 5,
+        "RM": 4,
+        "CHN": 4,
+        "PM": 12,
+        "TEAM": 4,
+        "DEPS": 3,
+        "np": 5,
+        "HIST": 4,
+        "HSEC": 9,
+        "MK": 6,
+        "YN": 2,
+        "POL@2635": 4,
+        "VARS": 9,
+        "SAMPLE": 9,
+        "TPLS": 6,
+        "PLS": 3,
+        "PO@2729": 3,
+        "SUB": 5,
+        "USE": 2,
+        "INV@2730": 3,
+        "RANK": 3,
+        "FEAT": 12,
+        "PAGEF": 5,
+        "HIDE": 13,
+        "LOCK": 3,
+        "KS": 3,
+        "KD": 4,
+        "BILL": 5,
+        "STEPS": 5
+      },
+      "markup": { "rows": 0, "cards": 16, "listItems": 0 }
+    },
+    "otomasyon": {
+      "html": [[743, 781]],
+      "js": [[3541, 3825]],
+      "arrays": {
+        "MAILOFF": 1,
+        "MON@3548": 12,
+        "CONDS": 5,
+        "SEG": 5,
+        "TPL0": 4,
+        "TRIG": 2,
+        "AUTO": 4,
+        "JOBS": 4,
+        "STB@3594": 4,
+        "ICON": 3,
+        "c": 1,
+        "o@3769": 3,
+        "o@3812": 5
+      },
+      "markup": { "rows": 0, "cards": 3, "listItems": 0 }
+    },
+    "raporlar": {
+      "html": [[1003, 1070]],
+      "js": [[4600, 4818]],
+      "arrays": {
+        "MON@4604": 12,
+        "PRICE": 4,
+        "D": 2,
+        "CX": 2,
+        "o@4632": 5,
+        "EG": 4,
+        "REPS": 5,
+        "j": 9,
+        "ST@4759": 5,
+        "r@4768": 6,
+        "rec": 5
+      },
+      "markup": { "rows": 0, "cards": 9, "listItems": 0 }
+    },
+    "denetim": {
+      "html": [[1074, 1099]],
+      "js": [[5007, 5118]],
+      "arrays": { "MO": 12, "A": 14, "RES": 3, "OPS": 7, "SL": 7, "F": 4 },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "belgeler": {
+      "html": [[1152, 1201]],
+      "js": [[6267, 6471]],
+      "arrays": {
+        "M@6271": 10,
+        "DOCS": 4,
+        "ACC@6279": 4,
+        "CAT@6428": 3,
+        "CST": 4,
+        "AGA": 4,
+        "AGT": 4
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "hesap": {
+      "html": [[72, 166]],
+      "js": [
+        [145, 183],
+        [7323, 7354]
+      ],
+      "arrays": { "ids": 4, "ST@7326": 2 },
+      "markup": { "rows": 3, "cards": 8, "listItems": 0 }
+    },
+    "yardim": {
+      "html": [[1102, 1141]],
+      "js": [[5234, 5299]],
+      "arrays": { "G@5237": 6 },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "egt-bugun": {
+      "html": [[226, 236]],
+      "js": [[3826, 4123]],
+      "arrays": {
+        "DN@3830": 7,
+        "DL@3830": 7,
+        "MN@3830": 12,
+        "ALLOWED": 6,
+        "BD@3897": 6,
+        "PAGEP": 15,
+        "OWN": 3
+      },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "egt-program": {
+      "html": [[239, 250]],
+      "js": [[3826, 4123]],
+      "arrays": {
+        "DN@3830": 7,
+        "DL@3830": 7,
+        "MN@3830": 12,
+        "ALLOWED": 6,
+        "BD@3897": 6,
+        "PAGEP": 15,
+        "OWN": 3
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "egt-seans": {
+      "html": [[253, 276]],
+      "js": [[3826, 4123]],
+      "arrays": {
+        "DN@3830": 7,
+        "DL@3830": 7,
+        "MN@3830": 12,
+        "ALLOWED": 6,
+        "BD@3897": 6,
+        "PAGEP": 15,
+        "OWN": 3
+      },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "egt-hakedis": {
+      "html": [[279, 289]],
+      "js": [[3826, 4123]],
+      "arrays": {
+        "DN@3830": 7,
+        "DL@3830": 7,
+        "MN@3830": 12,
+        "ALLOWED": 6,
+        "BD@3897": 6,
+        "PAGEP": 15,
+        "OWN": 3
+      },
+      "markup": { "rows": 0, "cards": 2, "listItems": 0 }
+    },
+    "m-dersler": {
+      "html": [[1482, 1489]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "m-rez": {
+      "html": [[1491, 1496]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 3, "listItems": 0 }
+    },
+    "m-haklarim": {
+      "html": [[1498, 1501]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "m-ozel": {
+      "html": [[1503, 1506]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "m-bildirim": {
+      "html": [[1508, 1511]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 1, "listItems": 0 }
+    },
+    "m-hesap": {
+      "html": [[1512, 1528]],
+      "js": [[4124, 4494]],
+      "arrays": {
+        "DN@4128": 7,
+        "DL@4128": 7,
+        "MN@4128": 12,
+        "BASEQ": 1,
+        "REQ@4282": 3,
+        "RS": 5,
+        "prof": 3,
+        "NP": 4,
+        "T@4309": 4,
+        "ICS": 4,
+        "nr": 8
+      },
+      "markup": { "rows": 0, "cards": 5, "listItems": 0 }
+    },
+    "a-giris": {
+      "html": [[1564, 1577]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-kayit": {
+      "html": [[1578, 1590]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 2 }
+    },
+    "a-dogrula": {
+      "html": [[1591, 1596]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-parola": {
+      "html": [[1597, 1603]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-yeni-parola": {
+      "html": [[1604, 1611]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 2 }
+    },
+    "a-mfa": {
+      "html": [[1612, 1619]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-kurulum": {
+      "html": [[1620, 1637]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-davet": {
+      "html": [[1638, 1647]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 2 }
+    },
+    "a-davet-bitti": {
+      "html": [[1648, 1651]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-alan": {
+      "html": [[1652, 1661]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "a-silindi": {
+      "html": [[1662, 1665]],
+      "js": [[4819, 5006]],
+      "arrays": { "ACC@4822": 6, "SEC": 4, "ok": 2, "T@4835": 3 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "p-takvim": {
+      "html": [[1709, 1715]],
+      "js": [[4495, 4599]],
+      "arrays": { "DN@4499": 7, "DL@4499": 7, "MN@4499": 12 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    },
+    "p-basvuru": {
+      "html": [[1716, 1733]],
+      "js": [[4495, 4599]],
+      "arrays": { "DN@4499": 7, "DL@4499": 7, "MN@4499": 12 },
+      "markup": { "rows": 0, "cards": 3, "listItems": 0 }
+    },
+    "p-kapali": {
+      "html": [[1734, 1736]],
+      "js": [[4495, 4599]],
+      "arrays": { "DN@4499": 7, "DL@4499": 7, "MN@4499": 12 },
+      "markup": { "rows": 0, "cards": 0, "listItems": 0 }
+    }
+  }
+}

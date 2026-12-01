@@ -22,6 +22,7 @@ Bu dosya depodaki belgelerin tek girişidir. Her bilgi tek bir yerde durur; diğ
 | Hedefin kendisi                         | `docs/target/html/` (salt okunur)                                         |
 | Hedef sayfası → adres                   | [`target/page-map.md`](target/page-map.md)                                |
 | Sapmalar ve öneriler                    | [`target/proposals.md`](target/proposals.md)                              |
+| Hedef uyum testi                        | [`target/fidelity.md`](target/fidelity.md)                                |
 | PR açıklaması                           | [`.github/pull_request_template.md`](../.github/pull_request_template.md) |
 | Ajan becerileri, sayfa kapanış kontrolü | [`.agents/skills/README.md`](../.agents/skills/README.md)                 |
 

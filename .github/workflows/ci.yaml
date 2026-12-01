@@ -113,6 +113,9 @@ jobs:
         run: pnpm e2e:a11y
       - name: Visual Suite
         run: pnpm e2e:visual
+      # Every guarded page against its target, on all four profiles (ADR-009, ADR-030).
+      - name: Target Fidelity Suite
+        run: pnpm e2e:fidelity
       - name: Upload Playwright Report
         if: failure()
         uses: actions/upload-artifact@v7.0.2

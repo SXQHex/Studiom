@@ -10,12 +10,13 @@ Testler dört profilde ayrı ayrı hazırlanır: Desktop Chromium, Pixel 7, Desk
 
 ## Karar
 
-| Takım         | Ne                                                                      | Profil                                     | Dil / tema                              |
-| ------------- | ----------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------- |
-| **e2e**       | Her sayfa ve eylem; `?scenario=` ile dört durum; yetki ve plan kapıları | 4 profil, her biri ayrı Playwright projesi | tr, koyu                                |
-| **visual**    | Her sayfa × dört durum; saat dondurulur; yalnız mock                    | 4 profil, her biri ayrı taban              | tr, koyu; temsilci sayfalar açık ve RTL |
-| **e2e-smoke** | Kabuk başına bir akış                                                   | Desktop Chromium                           | en, açık, RTL klavye                    |
-| **a11y**      | Her sayfada `@axe-core/playwright`                                      | Desktop Chromium                           | tr, koyu ve açık                        |
+| Takım         | Ne                                                                                   | Profil                                     | Dil / tema                              |
+| ------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ | --------------------------------------- |
+| **e2e**       | Her sayfa ve eylem; `?scenario=` ile dört durum; yetki ve plan kapıları              | 4 profil, her biri ayrı Playwright projesi | tr, koyu                                |
+| **visual**    | Her sayfa × dört durum; saat dondurulur; yalnız mock                                 | 4 profil, her biri ayrı taban              | tr, koyu; temsilci sayfalar açık ve RTL |
+| **e2e-smoke** | Kabuk başına bir akış                                                                | Desktop Chromium                           | en, açık, RTL klavye                    |
+| **fidelity**  | Her sayfa hedefle: yapı ve bölge pikselleri ([`fidelity.md`](../target/fidelity.md)) | 4 profil, her biri ayrı Playwright projesi | tr, koyu                                |
+| **a11y**      | Her sayfada `@axe-core/playwright`                                                   | Desktop Chromium                           | tr, koyu ve açık                        |
 
 - Bir profilde geçen test başka profilin yerine sayılmaz. Profile özgü fark (dokunma, klavye, ekran genişliği) o profilin testinde yazılır.
 - Görsel tabanlar yalnız CI'da, resmî Playwright Docker imajında üretilir ([ADR-014](ADR-014-visual-baseline-approval.md)).

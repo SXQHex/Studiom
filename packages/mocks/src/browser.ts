@@ -1,12 +1,27 @@
 import { setupWorker } from "msw/browser"
 
 import { createHandlers } from "./handlers"
+import { setListSizes } from "./list-sizes"
 import { scenarioFromUrl } from "./scenario"
 import { generateDataset } from "./seed/generate"
 import { createDb } from "./store"
 
 const authKey = "studiom.mock.personId"
 const verifiedKey = "studiom.mock.platformVerified"
+/** Test-only list sizes the fidelity suite writes before the app starts (`list-sizes.ts`). */
+const listSizesKey = "studiom.mock.listSizes"
+
+function readListSizes(): Record<string, unknown> {
+  try {
+    const stored = sessionStorage.getItem(listSizesKey)
+    const parsed: unknown = stored === null ? null : JSON.parse(stored)
+    return typeof parsed === "object" && parsed !== null
+      ? Object.fromEntries(Object.entries(parsed))
+      : {}
+  } catch {
+    return {}
+  }
+}
 
 /** Keeps the signed-in sample person for the tab; storage may be unavailable. */
 const tabAuth = {
@@ -48,6 +63,11 @@ const tabAuth = {
  */
 export async function startMockWorker() {
   const db = await createDb(generateDataset({ now: new Date() }))
+  const listSizes = readListSizes()
+  setListSizes((operation) => {
+    const size = listSizes[operation]
+    return typeof size === "number" ? size : null
+  })
   const worker = setupWorker(
     ...createHandlers({
       db,
