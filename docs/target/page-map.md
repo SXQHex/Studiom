@@ -42,11 +42,11 @@ Bu tablo her hedef sayfasını bir kez listeler ve uygulamadaki adresini verir. 
 
 ### Sekme → sayfa
 
-Hedefin bu sayfalarında test hedefte sekmeye tıklar ve yalnız sekme içeriğini uygulama sayfasıyla karşılaştırır; sekme çubuğu ölçülmez (S3). Sayfası "–" olan sekmenin adresi, sekmenin görevi başında [ADR-026](../decisions/ADR-026-frontend-folder-structure.md) adlandırmasıyla verilir ve bu tabloya yazılır.
+Hedefin bu sayfalarında test hedefte sekmeye tıklar ve yalnız sekme içeriğini uygulama sayfasıyla karşılaştırır; sekme çubuğu ölçülmez (S3). Sayfası "–" olan sekmenin adresi, sekmenin görevi başında [ADR-026](../decisions/ADR-026-frontend-folder-structure.md) adlandırmasıyla verilir ve bu tabloya yazılır. "(doğrulanmadı)" yazan eşleme tahmindir; sayfanın ilk görevinde hedef açılıp sekme sekme doğrulanır.
 
 | `data-view` | Hedef sekmesi       | Uygulama sayfası                                                    |
 | ----------- | ------------------- | ------------------------------------------------------------------- |
-| `finans`    | Hareketler          | `/management/center/sales/sales`                                    |
+| `finans`    | Hareketler          | `/management/center/sales/sales` (doğrulanmadı)                     |
 | `finans`    | Açık borçlar        | `/management/center/sales/debts`                                    |
 | `finans`    | Alacaklar           | –                                                                   |
 | `merkezler` | Merkezler           | `/management/organization/organizations/centers`                    |
