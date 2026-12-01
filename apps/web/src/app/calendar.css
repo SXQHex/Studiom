@@ -215,6 +215,12 @@
   background: transparent;
   border-left-color: var(--muted-foreground);
 }
+/* On the muted block of a past or cancelled session the faded initials fall below
+   4.5:1 (WCAG 1.4.3); there they keep the full text colour (S16). */
+.studio-calendar .ev-past .ev-co,
+.studio-calendar .ev-cx .ev-co {
+  opacity: 1;
+}
 .studio-calendar .ev-cx .ev-tt {
   text-decoration: line-through;
   color: var(--muted-foreground);
