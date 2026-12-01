@@ -1,8 +1,8 @@
-# ADR-004: Alan modeli: seans, paket, aday, kurulum
+# ADR-004: Alan modeli: seans, paket, aday, eğitmen, kurulum
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S12 ve S13 kararları, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
@@ -33,9 +33,16 @@ Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, ale
 5. Kişi daveti kabul eder ([ADR-028](ADR-028-invitation-acceptance.md)).
 6. Aday "dönüştü" ya da gerekçeli "kaybedildi" kapanır.
 
+### Eğitmen
+
+- Eğitmenin durumu **aktif** ya da **pasif**tir. Stüdyodan ayrılan eğitmen pasif olur; geçmiş seansları ve hakedişi korunur.
+- Arayüzde durum bir rozet ve listelerde bir süzgeçtir; görünümü hedeftekidir.
+
 ### Kurulum
 
-Kurulumu bitmemiş sahip "Stüdyonu tanıt" adımlarını görür. Hedefte bu adımlar giriş yüzeyinde üç adımlı bir sayfadır (`a-kurulum`); yeri [proposals](../target/proposals.md) S12 satırındadır.
+- Kurulumu bitmemiş sahip girişten sonra hedefteki `a-kurulum` sayfasını görür: giriş kabuğunda "Stüdyonu tanıt" başlıklı üç adımlı bir sayfa.
+- Adım adresin parçasıdır; geri tuşu önceki adıma döner, sayfa yenilenince aynı adımda kalınır.
+- Düğmeler hedeftekidir: **Geri**, **Sonra yaparım**, **Devam**. Düğmelerin davranışı hedefin `app.js` dosyasındakidir.
 
 ## Sonuçlar
 

@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Yan panelin parçasıdır; ADR-030'un istisnasına girer.
+Kabul edildi (Erkin, 2026-11-29). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S1 kararı, [proposals](../target/proposals.md)). Yan panelin parçasıdır; ADR-030'un istisnasına girer.
 
 ## Bağlam
 
@@ -17,4 +17,4 @@ Yönetim kabuğunda sekiz modül ve kırktan fazla sayfa vardır; telefondaki al
 
 ## Sonuçlar
 
-- Platform ve Ben kabukları telefonda [ADR-002](ADR-002-navigation-rules.md)'deki gibidir.
+- Ben kabuğu telefonda [ADR-002](ADR-002-navigation-rules.md)'deki gibidir.

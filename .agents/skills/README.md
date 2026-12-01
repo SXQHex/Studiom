@@ -5,7 +5,7 @@ Bu klasör Studiom'da kullanılan ajan becerilerinin tek kaynağıdır: birbirin
 ## Öncelik
 
 1. Erkin'in açık kararları.
-2. [ADR-030](../../docs/decisions/ADR-030-target-fidelity.md): hedef birebir uygulanır, tek istisna yan paneldir.
+2. [ADR-030](../../docs/decisions/ADR-030-target-fidelity.md): hedef birebir uygulanır; yan panel ve Erkin'in karara bağladığı sapmalar ([`proposals.md`](../../docs/target/proposals.md)) istisnadır.
 3. [`AGENTS.md`](../../AGENTS.md), diğer ADR'ler ve [`tasks/plan.md`](../../tasks/plan.md).
 4. Beceriler.
 

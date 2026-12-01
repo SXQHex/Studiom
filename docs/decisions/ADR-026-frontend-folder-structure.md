@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-29). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S1 kararı, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
@@ -12,7 +12,7 @@ Bir modülün kodu tek klasörde okunmalıdır. Monorepo düzeni [ADR-006](ADR-0
 
 - **`apps/web/src`:**
   - `app/`: giriş noktası, router (`app/routes`), provider'lar.
-  - `components/layouts/`: kabuk düzenleri `platform`, `management`, `me`.
+  - `components/layouts/`: kabuk düzenleri `management`, `me`.
   - `features/<modül>/`: `api/` (sorgular, şemalar, tipler), `components/`, `pages/`.
   - `lib/`: modülden bağımsız yardımcılar.
 - `apps/web/locales/{tr,en}` ve `apps/web/e2e` `src` dışındadır.
