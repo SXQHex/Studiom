@@ -15,6 +15,8 @@ Kod `apps/web/e2e/fidelity/` altındadır. Komut: `pnpm e2e:fidelity`.
 
 2. **Piksel (`pixels`).** Her bölgenin her görünen eşi iki tarafta ayrı ayrı görüntülenir ve karşılaştırılır. Görüntüden önce bütün yazılar saydam yapılır, ikonlar renklerini korur, sayfa gövdesi dışındaki yapışkan ve sabit çubuklar gizlenir; yerleşim değişmez. Varsayılan pay, bölge piksellerinin %1'idir. Başarısız bölgenin hedef, uygulama ve fark görüntüleri raporda yer alır.
 
+Yan panel tek istisna olduğu için (ADR-030), masaüstünde hedefin yan panel sütunu uygulamanınki kadar geniş çizilir; böylece iki sayfa sütunu aynı genişlikte ölçülür. Telefonda ve yan paneli olmayan kabuklarda bir şey değişmez.
+
 Hedef `Geist` yazı tipini ister ama dosyasını taşımaz; test, uygulamanın kendi Geist kopyasını hedefe aynı adla verir. Hedef dosyalarına dokunulmaz.
 
 ## Bölgeler

@@ -81,6 +81,32 @@ export async function openAppSide(
 }
 
 /**
+ * The side panel is the one part that may differ (ADR-030), and its width sets how much room
+ * the page column gets. The target's panel column is drawn as wide as the app's, so both page
+ * columns have the same width before anything is measured. Where the target has no visible
+ * panel (phones, the other shells), nothing changes.
+ */
+async function alignColumns(target: Side, app: Side) {
+  const [targetFrame, appFrame] = await Promise.all([
+    target.frame.boundingBox(),
+    app.frame.boundingBox(),
+  ])
+  if (!targetFrame || !appFrame || targetFrame.x === 0) return
+  if (Math.abs(targetFrame.x - appFrame.x) < 0.5) return
+  await target.page.evaluate((panel) => {
+    const shell = document.querySelector<HTMLElement>(".app")
+    shell?.style.setProperty(
+      "grid-template-columns",
+      `${panel}px minmax(0, 1fr)`,
+      "important"
+    )
+  }, appFrame.x)
+  await expect
+    .poll(async () => (await target.frame.boundingBox())?.x ?? 0)
+    .toBeCloseTo(appFrame.x, 0)
+}
+
+/**
  * Structure gate: role counts, table columns, and the number and boxes of each region must
  * equal the target's. Text is not compared.
  */
@@ -89,6 +115,7 @@ export async function expectSameStructure(
   app: Side,
   entry: FidelityPage
 ) {
+  await alignColumns(target, app)
   const [want, got] = await Promise.all([
     readStructure(target.root),
     readStructure(app.root),
@@ -130,6 +157,7 @@ export async function expectSamePixels(
   entry: FidelityPage,
   info: TestInfo
 ) {
+  await alignColumns(target, app)
   await Promise.all([
     hideText(target.page, target.root),
     hideText(app.page, app.root),
