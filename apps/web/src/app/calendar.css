@@ -1,90 +1,238 @@
 /*
- * FullCalendar's monarch theme drawn with the app's own tokens instead of one
- * of its palettes, so the grid follows light, dark and high contrast.
+ * The studio's FullCalendar theme (ADR-018, `calendar-theme.ts`): the target's program grid
+ * (`docs/target/html/app.css`, "Ders programı"), drawn with the app's tokens so it follows
+ * light, dark and high contrast. 08:00 to 22:00, 3.5rem an hour, a 3.25rem time column and
+ * day columns of at least 7rem (6.5rem and a 2.75rem time column on narrow screens).
  */
 .studio-calendar {
-  --fc-monarch-primary: var(--primary);
-  --fc-monarch-primary-foreground: var(--primary-foreground);
-  --fc-monarch-primary-over: color-mix(
-    in oklch,
-    var(--primary) 90%,
-    var(--background)
-  );
-  --fc-monarch-primary-down: color-mix(
-    in oklch,
-    var(--primary) 80%,
-    var(--background)
-  );
-  --fc-monarch-secondary: var(--secondary);
-  --fc-monarch-secondary-foreground: var(--secondary-foreground);
-  --fc-monarch-secondary-over: color-mix(
-    in oklch,
-    var(--secondary) 90%,
-    var(--foreground)
-  );
-  --fc-monarch-secondary-down: color-mix(
-    in oklch,
-    var(--secondary) 80%,
-    var(--foreground)
-  );
-  --fc-monarch-tertiary: var(--accent);
-  --fc-monarch-tertiary-foreground: var(--accent-foreground);
-  --fc-monarch-tertiary-over: color-mix(
-    in oklch,
-    var(--accent) 90%,
-    var(--foreground)
-  );
-  --fc-monarch-tertiary-down: color-mix(
-    in oklch,
-    var(--accent) 80%,
-    var(--foreground)
-  );
-  --fc-monarch-event: var(--card);
-  --fc-monarch-event-contrast: var(--card-foreground);
-  --fc-monarch-highlight: color-mix(in oklch, var(--muted) 70%, transparent);
-  --fc-monarch-now: var(--now);
-  --fc-monarch-selected: var(--primary);
-  --fc-monarch-selected-foreground: var(--primary-foreground);
-  --fc-monarch-selected-over: color-mix(
-    in oklch,
-    var(--primary) 90%,
-    var(--background)
-  );
-  --fc-monarch-selected-down: color-mix(
-    in oklch,
-    var(--primary) 80%,
-    var(--background)
-  );
-  --fc-monarch-outline: var(--ring);
-  --fc-monarch-popover: var(--popover);
-  --fc-monarch-popover-foreground: var(--popover-foreground);
-  --fc-monarch-background: var(--background);
-  --fc-monarch-faint: color-mix(in oklch, var(--muted) 50%, transparent);
-  --fc-monarch-muted: var(--muted);
-  --fc-monarch-strong: color-mix(
-    in oklch,
-    var(--muted-foreground) 30%,
-    transparent
-  );
-  --fc-monarch-stronger: color-mix(
-    in oklch,
-    var(--muted-foreground) 35%,
-    transparent
-  );
-  --fc-monarch-strongest: color-mix(
-    in oklch,
-    var(--muted-foreground) 40%,
-    transparent
-  );
-  --fc-monarch-foreground: var(--foreground);
-  --fc-monarch-faint-foreground: color-mix(
-    in oklch,
-    var(--muted-foreground) 60%,
-    transparent
-  );
-  --fc-monarch-muted-foreground: var(--muted-foreground);
-  --fc-monarch-border: var(--border);
-  --fc-monarch-strong-border: var(--input);
-  --fc-monarch-strong-foreground: var(--foreground);
-  --fc-monarch-ring-color: var(--ring);
+  --sc-hour: 3.5rem;
+  --sc-axis: 3.25rem;
+  --sc-day: 7rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+@media (max-width: 900px) {
+  .studio-calendar {
+    --sc-axis: 2.75rem;
+    --sc-day: 6.5rem;
+  }
+}
+
+/* The grid is never narrower than its columns; the frame scrolls sideways. */
+.studio-calendar .sc {
+  min-width: calc(var(--sc-axis) + 1px + 7 * var(--sc-day));
+}
+.studio-calendar[data-view="day"] .sc {
+  min-width: calc(var(--sc-axis) + 1px + var(--sc-day));
+}
+
+/* Day headers (.cal-h) */
+.studio-calendar .sc-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--card);
+}
+.studio-calendar .sc-head-div {
+  border-bottom: 1px solid var(--border);
+}
+.studio-calendar .sc-h {
+  text-align: center;
+  color: var(--muted-foreground);
+  line-height: 1.2;
+}
+
+.studio-calendar .sc-h-in {
+  display: block;
+  padding: 0.5rem 0.375rem;
+}
+.studio-calendar .sc-h b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.625rem;
+  height: 1.625rem;
+  margin-top: 2px;
+  border-radius: 62.4375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.studio-calendar .sc-today b {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Time column (.cal-axis) */
+.studio-calendar .sc-axis {
+  width: var(--sc-axis);
+  position: relative;
+}
+.studio-calendar .sc-axis-in {
+  box-sizing: border-box;
+  width: var(--sc-axis);
+  padding-right: 0.5rem;
+  text-align: right;
+  transform: translateY(-50%);
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.studio-calendar .sc-axis-div {
+  border-left: 1px solid var(--border);
+}
+.studio-calendar .sc-head .sc-axis-div {
+  border-left-color: transparent;
+}
+.studio-calendar .sc-axis-first {
+  visibility: hidden;
+}
+
+/* Hours and day columns (.cal-col) */
+/* The hour line sits in the hour's last pixel; FullCalendar strips slot borders. */
+.studio-calendar .sc-slot {
+  box-shadow: inset 0 -1px var(--border);
+}
+.studio-calendar .sc-col {
+  border-left: 1px solid var(--border);
+}
+.studio-calendar .sc-off {
+  background-color: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+
+/* Now (.cal-now) */
+.studio-calendar .sc-now {
+  border-top: 2px solid var(--now);
+  z-index: 3;
+}
+.studio-calendar .sc-now-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: -6px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--now);
+}
+.studio-calendar .sc-now-head {
+  display: none;
+}
+
+/* A session (.ev) */
+.studio-calendar .ev {
+  position: absolute;
+  inset: 0 2px 2px;
+  padding: 0.25rem 0.5rem 0.375rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-left: 0.1875rem solid var(--primary);
+  border-radius: 0.375rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 6%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  text-align: left;
+}
+.studio-calendar .ev:hover {
+  background: var(--accent);
+}
+.studio-calendar .ev:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.studio-calendar .ev-body {
+  display: block;
+}
+.studio-calendar .ev-tm {
+  display: block;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-calendar .ev-tt {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-calendar .ev-mt {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.studio-calendar .ev-bar {
+  width: 1.75rem;
+  flex: none;
+  height: 0.25rem;
+  border-radius: 62.4375rem;
+  background: var(--muted);
+  overflow: hidden;
+}
+.studio-calendar .ev-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 62.4375rem;
+  background: var(--primary);
+}
+.studio-calendar .ev-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.375rem;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 62.4375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.studio-calendar .ev-co {
+  position: absolute;
+  right: 0.375rem;
+  top: 0.1875rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  opacity: 0.7;
+  letter-spacing: 0.02em;
+}
+.studio-calendar .ev-past {
+  cursor: default;
+  background: var(--muted);
+  border-left-color: var(--muted-foreground);
+  color: var(--muted-foreground);
+  box-shadow: none;
+}
+.studio-calendar .ev-past:hover {
+  background: var(--muted);
+}
+.studio-calendar .ev-cx {
+  cursor: default;
+  background: transparent;
+  border-left-color: var(--muted-foreground);
+}
+.studio-calendar .ev-cx .ev-tt {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+.studio-calendar .ev-priv {
+  border-left-style: double;
+  border-left-width: 0.25rem;
+}
+.studio-calendar .ev-draft {
+  border-style: dashed;
+  border-left-style: solid;
+  background: color-mix(in oklab, var(--primary) 6%, var(--card));
+}
+.studio-calendar .ev-bad {
+  border-color: var(--destructive);
+  border-left-color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 8%, var(--card));
+}
+.studio-calendar .sc-highlight {
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
 }

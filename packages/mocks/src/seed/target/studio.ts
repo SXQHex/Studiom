@@ -122,6 +122,8 @@ const weekly = read(
       h: z.number(),
       c: z.number(),
       p: z.number().optional(),
+      /** Cancelled in the program's week. */
+      x: z.number().optional(),
     })
   )
 )
@@ -365,6 +367,8 @@ interface StudioSlot {
   level: "all" | "beginner" | "intermediate" | "advanced"
   members: TargetPerson[]
   once: boolean
+  /** Cancelled in the program's week; it stays on the program, struck through. */
+  cancelled: boolean
 }
 
 const clock = (minutes: number) =>
@@ -402,12 +406,26 @@ function privateLesson(title: string) {
 }
 
 /**
+ * A class that is not one discipline and level ("Hafta sonu atölyesi") is held under its
+ * teacher's first class type.
+ */
+function teacherClassType(coach: string) {
+  const teacher = instructors.find(
+    (i) => i.n === fullName(coach, instructors.map((x) => x.n))
+  )
+  const first = teacher?.d[0]
+  return first === undefined ? null : classType(first)
+}
+
+/**
  * The program's week of the first center: weekly classes and the private lessons of
  * accepted requests, each with the places the target shows booked.
  */
 const schedule = weekly.flatMap((s): StudioSlot[] => {
-  const type = s.p ? null : classType(s.t)
   const coach = coaches[s.t]
+  const type = s.p
+    ? null
+    : (classType(s.t) ?? (coach ? teacherClassType(coach) : null))
   const lesson = s.p ? privateLesson(s.t) : null
   const shared = {
     weekday: s.d + 1,
@@ -417,6 +435,7 @@ const schedule = weekly.flatMap((s): StudioSlot[] => {
     capacity: s.c,
     booked: s.h,
     label: `${weekdayNames[s.d] ?? ""} ${clock(s.s)}`,
+    cancelled: s.x === 1,
   }
   if (lesson) return [{ ...shared, ...lesson }]
   if (!type || !coach) return []

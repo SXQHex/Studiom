@@ -26,6 +26,7 @@ import { useNow } from "@/lib/use-now"
 
 import { centerToday, centerWindow, weekStart } from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
+import { calendarSessionOf } from "../api/calendar-session"
 import { useSessionNames } from "../api/lookups"
 import { sessionsQuery } from "../api/queries"
 import { SessionCalendar } from "../components/session-calendar"
@@ -154,23 +155,29 @@ function Week({
               date={first.toString()}
               timeZone={center.timeZone}
               locale={locale}
+              now={now}
               sessions={items.map((s) => ({
-                id: s.id,
-                title: names.title(s),
-                detail: `${names.room(s)} · ${names.teacher(s.instructorId)}`,
-                startsAt: s.startsAt,
-                endsAt: s.endsAt,
+                ...calendarSessionOf(s, {
+                  names,
+                  now,
+                  timeZone: center.timeZone,
+                  locale,
+                }),
                 editable: false,
-                cancelled: s.status === "cancelled",
-                draft: false,
-                clashing: false,
               }))}
               editable={false}
-              draftLabel=""
-              clashLabel=""
-              cancelledLabel={t("calendar.cancelled")}
+              labels={{
+                cancelled: t("calendar.cancelled"),
+                full: t("calendar.full"),
+              }}
               onMove={() => undefined}
               onPick={() => undefined}
+              onRefuse={() => undefined}
+              onSessionKey={(id, event) => {
+                if (event.key !== "Enter") return false
+                setOpenId(id)
+                return true
+              }}
               onOpen={setOpenId}
             />
           )}

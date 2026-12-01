@@ -214,14 +214,17 @@ interface SlotSeed {
   /** The class's own name; the discipline's name when absent. */
   title?: string
   /**
-   * Places the target shows booked; the sessions of the coming seven days are filled
-   * to it, first with the members whose next class is `label`, then with `members`.
+   * Places the target shows booked; the sessions of the program's week (Monday to Sunday
+   * of today) are filled to it, first with the members whose next class is `label`, then
+   * with `members`.
    */
   booked?: number
   label?: string
   members?: PersonRef[]
-  /** Held once, in the coming seven days, instead of every week. */
+  /** Held once, in the program's week, instead of every week. */
   once?: boolean
+  /** Cancelled in the program's week. */
+  cancelled?: boolean
 }
 
 export interface TemplateSeed {
@@ -612,6 +615,7 @@ export const organizations: OrganizationSeed[] = [
           label: slot.label,
           members: slot.members,
           once: slot.once,
+          cancelled: slot.cancelled,
         }
       }),
     })),

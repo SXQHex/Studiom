@@ -1,4 +1,3 @@
 @import "@workspace/ui/globals.css";
 @import "@fullcalendar/react/skeleton.css";
-@import "@fullcalendar/react/themes/monarch/theme.css";
 @import "./calendar.css";

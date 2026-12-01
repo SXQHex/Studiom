@@ -332,7 +332,16 @@ export function createHandlers(context: MockContext): RequestHandler[] {
           const bookings = lookups.bookingsOfSession(s.id)
           const counts = countPlaces(bookings)
           const started = Date.parse(s.startsAt) <= context.now().getTime()
+          const sole =
+            s.capacity === 1 ? bookings.find(isActive)?.personId : undefined
+          const attendee =
+            sole === undefined
+              ? null
+              : db.people.findFirst((q) => q.where({ id: sole }))
           return Object.assign({}, s, {
+            attendeeName: attendee
+              ? `${attendee.firstName} ${attendee.lastName}`
+              : null,
             booked: counts.booked,
             waitlisted: counts.waitlisted,
             unmarked:

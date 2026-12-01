@@ -1034,11 +1034,14 @@ export function generateDataset({
       ) {
         const date = today.add({ days: offset })
         if (!slot.weekdays.includes(isoWeekday(date))) continue
-        const comingWeek = offset >= 0 && offset < 7
-        if (slot.once === true && !comingWeek) continue
+        // The program's week: Monday to Sunday of today, as the target's program shows it.
+        const programWeek =
+          offset > -isoWeekday(today) && offset <= 7 - isoWeekday(today)
+        if (slot.once === true && !programWeek) continue
+        const cancelled = slot.cancelled === true && programWeek
         const startsAt = localTimeToUtc(date, slot.time, center.timeZone)
         const sessionId = nextId(`ses_${center.slug}`)
-        if (slot.booked !== undefined && comingWeek) {
+        if (slot.booked !== undefined && programWeek) {
           const next = (center.namedMembers ?? [])
             .filter((m) => m.next !== null && m.next === slot.label)
             .map((m) => m.person.id)
@@ -1076,8 +1079,10 @@ export function generateDataset({
             discipline.enrollment === "series" && offset === 2
               ? "closed"
               : "open",
-          status: "scheduled",
-          cancelReason: null,
+          status: cancelled ? "cancelled" : "scheduled",
+          cancelReason: cancelled
+            ? "Eğitmen rahatsızlığı nedeniyle iptal edildi."
+            : null,
         })
       }
     })
@@ -1144,7 +1149,22 @@ export function generateDataset({
       const sessionDay = toCalendarDate(
         fromDate(new Date(session.startsAt), center.timeZone)
       ).toString()
-      const eligible = (packagesByCenter.get(center.id) ?? []).filter((pkg) => {
+      const planned = plannedFill.get(session.id)
+      // The program's week of the target studio is filled past the center's own members:
+      // a package valid at this center is used here too, after them (ADR-004, Business).
+      const visiting =
+        planned && !planned.only
+          ? data.packages.filter(
+              (pkg) =>
+                pkg.organizationId === center.organizationId &&
+                pkg.centerId !== center.id &&
+                templatesById.get(pkg.templateId)?.centerIds.includes(center.id)
+            )
+          : []
+      const eligible = [
+        ...(packagesByCenter.get(center.id) ?? []),
+        ...visiting,
+      ].filter((pkg) => {
         const template = templatesById.get(pkg.templateId)
         if (!template?.disciplineIds.includes(session.disciplineId))
           return false
@@ -1160,7 +1180,6 @@ export function generateDataset({
             min: Math.max(0.2, 0.9 - daysAhead * 0.05),
             max: 1,
           })
-      const planned = plannedFill.get(session.id)
       const target = Math.min(
         session.capacity,
         planned?.count ?? Math.round(session.capacity * fill)

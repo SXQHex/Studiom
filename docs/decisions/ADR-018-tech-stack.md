@@ -56,6 +56,7 @@ Ağ katmanı MSW, depo `@msw/data`, veri üretimi tohumlu Faker'dır ([ADR-007](
 
 - **Takvim:** hedefteki takvim davranışı hedeftir. FullCalendar sürükleme, boyutlandırma, sürükleyerek oluşturma, `Europe/Berlin` dilimi ve Türkçe yerel ayarı karşılar.
 - **Klavyeyle taşıma:** FullCalendar'da hazır klavye taşıması yoktur ([açık talep](https://github.com/fullcalendar/fullcalendar/issues/2535)). Hedefteki Shift+ok ile taşıma FullCalendar üzerine bir tuş işleyicisiyle yazılır; her taşıma ekran okuyucuya duyurulur. Seans düzenleme formu da taşımanın erişilebilir yolu olarak kalır.
+- **Izgaranın rolleri:** FullCalendar ızgarayı tablo semantiğiyle yazar; hedefin ızgarası rolsüzdür. Erkin, 2026-12-01: FC kendi semantiğiyle kalır, hedef uyum testinin yapı kapısı ızgaranın rollerini saymaz; ızgara piksel kapısında hedefle karşılaştırılır ([proposals](../target/proposals.md) S15).
 - **Syncfusion Scheduler denemesi:** bütün ekranlar bittikten sonra ayrı bir iş olarak, takvim sayfasının yanında `/calendar1` adresindeki paralel bir sayfada denenir. FullCalendar'dan geçiş kararı denemeden sonra Erkin'le verilir.
 - FullCalendar'ın shadcn kaydı React Aria tabanıyla uyumsuz çıktı; kendi teması tokenlara bağlanır (`apps/web/src/app/calendar.css`).
 - Ek durum kütüphanesi (Redux, Zustand) yoktur; sunucu durumu Query'de, adres durumu Router'dadır.

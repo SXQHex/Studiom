@@ -55,6 +55,7 @@
   "calendar": {
     "cancelled": "İptal",
     "description": "Seçilen merkezin haftası, salt okunur. Seansa dokununca bilgileri açılır.",
+    "full": "Dolu",
     "next": "Sonraki",
     "places": "Yer",
     "placesValue": "{{booked}} / {{capacity}}",

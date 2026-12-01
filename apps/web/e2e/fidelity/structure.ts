@@ -85,9 +85,30 @@ function structureOf(snapshot: string): Structure {
   return { roles, tables }
 }
 
-/** Reads a page body's structure from the browser's accessibility tree. */
-export async function readStructure(root: Locator): Promise<Structure> {
-  return structureOf(await root.ariaSnapshot())
+/**
+ * Reads a page body's structure from the browser's accessibility tree. A part named in
+ * `without` is left out: its roles are taken off the counts and its tables off the list.
+ */
+export async function readStructure(
+  root: Locator,
+  without?: Locator
+): Promise<Structure> {
+  const whole = structureOf(await root.ariaSnapshot())
+  if (!without || (await without.count()) === 0) return whole
+  const part = structureOf(await without.first().ariaSnapshot())
+  const roles = { ...whole.roles }
+  for (const [role, count] of Object.entries(part.roles)) {
+    const left = (roles[role] ?? 0) - count
+    if (left > 0) roles[role] = left
+    else delete roles[role]
+  }
+  const tables = [...whole.tables]
+  const start = tables.findIndex((_, index) =>
+    part.tables.every((columns, offset) => tables[index + offset] === columns)
+  )
+  if (part.tables.length > 0 && start !== -1)
+    tables.splice(start, part.tables.length)
+  return { roles, tables }
 }
 
 export interface Box {

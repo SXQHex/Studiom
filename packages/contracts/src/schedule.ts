@@ -83,6 +83,11 @@ export const sessionListItem = session.extend({
   waitlisted: z.number().int().nonnegative(),
   /** Places of a started session whose attendance is not marked yet. */
   unmarked: z.number().int().nonnegative(),
+  /**
+   * The person a one-place session (a private lesson) is booked for, shown after its title
+   * on the program ("Özel ders · Selin Aksoy"); null otherwise.
+   */
+  attendeeName: z.string().nullable(),
 })
 export type SessionListItem = z.infer<typeof sessionListItem>
 
