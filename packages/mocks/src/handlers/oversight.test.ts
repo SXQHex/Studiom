@@ -100,20 +100,7 @@ describe("package templates (T31)", () => {
     ).toBe(true)
   })
 
-  test("prices follow the centers' currency; freezing needs the plan", async () => {
-    mock.signIn("per_deniz")
-    await refused(
-      packageTemplateSave,
-      {
-        ...dance8,
-        id: undefined,
-        organizationId: "org_business",
-        name: "Karma 6",
-        disciplineIds: ["dis_biz_salsa"],
-        centerIds: ["ctr_biz_besiktas", "ctr_biz_berlin"],
-      },
-      "invalid_currency"
-    )
+  test("freezing needs the plan", async () => {
     mock.signIn("per_ayse")
     await refused(
       packageTemplateSave,
@@ -154,7 +141,7 @@ describe("package templates (T31)", () => {
 
 describe("oversight (T33–T35)", () => {
   test("exceptions name who did it and why, and filter", async () => {
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const all = await ok(exceptionRowsList, { organizationId: "org_business" })
     expect(new Set(all.items.map((e) => e.kind)).size).toBeGreaterThan(4)
     for (const row of all.items) {
@@ -163,19 +150,19 @@ describe("oversight (T33–T35)", () => {
     }
     const refunds = await ok(exceptionRowsList, {
       organizationId: "org_business",
-      centerId: "ctr_biz_cankaya",
+      centerId: "ctr_t_bostanci",
       kind: "refund",
     })
     expect(refunds.items.length).toBeGreaterThan(0)
     expect(
       refunds.items.every(
-        (e) => e.kind === "refund" && e.centerName === "Çankaya"
+        (e) => e.kind === "refund" && e.centerName === "Bostancı Şube"
       )
     ).toBe(true)
   })
 
   test("the organization's audit holds reads; a center's does not", async () => {
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const access = await ok(auditList, {
       organizationId: "org_business",
       kind: "access",
@@ -183,12 +170,12 @@ describe("oversight (T33–T35)", () => {
     expect(access.total).toBeGreaterThan(0)
     expect(access.items[0]).toMatchObject({
       action: "person_opened",
-      actorName: "Ozan Güneş",
+      actorName: "Mehmet Kara",
       actorRole: "org_manager",
     })
     const own = await ok(auditList, {
       organizationId: "org_business",
-      query: "Deniz",
+      query: "Ayşe",
       module: "organizations",
     })
     expect(own.items.some((e) => e.selfAssigned)).toBe(true)
@@ -196,17 +183,17 @@ describe("oversight (T33–T35)", () => {
     // A center filter keeps the organization's reads of that center.
     const centerReads = await ok(auditList, {
       organizationId: "org_business",
-      centerId: "ctr_biz_cankaya",
+      centerId: "ctr_t_bostanci",
       kind: "access",
     })
     expect(centerReads.items.length).toBeGreaterThan(0)
 
-    mock.signIn("per_anna")
-    const berlin = await ok(auditList, {
+    mock.signIn("per_t_zeynep_ari")
+    const besiktas = await ok(auditList, {
       organizationId: "org_business",
-      centerId: "ctr_biz_berlin",
+      centerId: "ctr_t_besiktas",
     })
-    expect(berlin.items.every((e) => e.kind === "action")).toBe(true)
+    expect(besiktas.items.every((e) => e.kind === "action")).toBe(true)
     expect(
       (await post(auditList, { organizationId: "org_business" })).status
     ).toBe(403)
@@ -222,16 +209,16 @@ describe("oversight (T33–T35)", () => {
     expect(basic).toMatchObject({ tier: "basic", instructors: null })
     expect(basic.totals.sessions).toBeGreaterThan(0)
 
-    mock.signIn("per_ozan")
+    mock.signIn("per_t_mehmet_kara")
     const merged = await ok(reportGet, {
       organizationId: "org_business",
       days: 30,
     })
     expect(merged.tier).toBe("consolidated")
     expect(merged.centers?.map((c) => c.name)).toEqual(
-      expect.arrayContaining(["Beşiktaş", "Çankaya", "Berlin"])
+      expect.arrayContaining(["Moda Merkez", "Bostancı Şube", "Beşiktaş Şube"])
     )
-    // Lira and euro are summed apart.
-    expect(merged.totals.sales.map((m) => m.currency)).toEqual(["EUR", "TRY"])
+    // Every center of the studio sells in lira.
+    expect(merged.totals.sales.map((m) => m.currency)).toEqual(["TRY"])
   })
 })

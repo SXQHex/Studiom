@@ -13,7 +13,7 @@ async function openSubscriptions(page: Page) {
 test("the owner changes a plan and sees what no longer fits", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await openSubscriptions(page)
   await page.getByRole("row", { name: /Ritim Dans ve Reformer/ }).click()
   const sheet = page.getByRole("dialog", { name: "Ritim Dans ve Reformer" })

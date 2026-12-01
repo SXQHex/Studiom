@@ -18,7 +18,7 @@ test("attendance of a finished session needs a reason and names who took it", as
     .click()
   const panel = page.getByRole("tabpanel", { name: "Yoklama" })
   await expect(panel).toContainText("Seans bitti. Değişiklik için gerekçe yaz.")
-  await expect(panel).toContainText("0 geldi, 0 gelmedi, 6 bekliyor")
+  await expect(panel).toContainText("0 geldi, 0 gelmedi, 4 bekliyor")
   const marks = panel.getByRole("radio", { name: "Geldi" })
   await expect(marks.first()).toBeDisabled()
 
@@ -26,7 +26,7 @@ test("attendance of a finished session needs a reason and names who took it", as
     .getByRole("textbox", { name: "Düzeltme gerekçesi" })
     .fill("Kağıt listeden aktarıldı")
   await panel.getByRole("radio", { name: "Gelmedi" }).first().click()
-  await expect(panel).toContainText("0 geldi, 1 gelmedi, 5 bekliyor")
+  await expect(panel).toContainText("0 geldi, 1 gelmedi, 3 bekliyor")
   // Each mark records who took it.
   await expect(panel.getByText(/ aldı$/)).toHaveCount(1)
   // After the end every mark is a correction: there is no "all came" shortcut.
@@ -36,9 +36,7 @@ test("attendance of a finished session needs a reason and names who took it", as
   await marks.nth(1).click()
   await marks.nth(2).click()
   await marks.nth(3).click()
-  await marks.nth(4).click()
-  await marks.nth(5).click()
-  await expect(panel).toContainText("5 geldi, 1 gelmedi, 0 bekliyor")
+  await expect(panel).toContainText("3 geldi, 1 gelmedi, 0 bekliyor")
 })
 
 test("the next session shows its people and takes a new participant", async ({
@@ -50,7 +48,7 @@ test("the next session shows its people and takes a new participant", async ({
   ).toBeVisible()
   await page.getByRole("tab", { name: /Katılımcılar/ }).click()
   const panel = page.getByRole("tabpanel", { name: /Katılımcılar/ })
-  await expect(panel).toContainText("23 / 24 yer dolu")
+  await expect(panel).toContainText("20 / 24 yer dolu")
 
   await panel.getByRole("button", { name: "Katılımcı ekle" }).click()
   const dialog = page.getByRole("dialog", { name: "Katılımcı ekle" })

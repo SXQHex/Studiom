@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 import { axeViolations } from "../support/axe"
 import { signIn } from "../support/sign-in"
 
-const manager = "Business org. yöneticisi (Mavi Hareket)"
+const manager = "Business org. yöneticisi (Örnek Dans Stüdyosu)"
 
 for (const [path, title] of [
   ["oversight/exceptions", "İstisnalar"],

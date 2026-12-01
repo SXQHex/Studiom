@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { signIn } from "../support/sign-in"
 
 /** Business has three centers, so its org. manager sees Gözetim (ADR-002). */
-const manager = "Business org. yöneticisi (Mavi Hareket)"
+const manager = "Business org. yöneticisi (Örnek Dans Stüdyosu)"
 const base = "/management/organization/oversight"
 
 /** The center filter: the select of the page, not a menu entry. */
@@ -52,7 +52,9 @@ test("row-level pages have no all-centers choice", async ({ page }) => {
   await page.goto(`${base}/finance`)
   await expect(heading(page, "Finans")).toBeVisible()
   await centerSelect(page).click()
-  await expect(page.getByRole("option", { name: "Çankaya" })).toBeVisible()
+  await expect(
+    page.getByRole("option", { name: "Bostancı Şube" })
+  ).toBeVisible()
   await expect(page.getByRole("option", { name: "Tüm merkezler" })).toHaveCount(
     0
   )
@@ -62,7 +64,7 @@ test("a person opens read-only and says the access is logged", async ({
   page,
 }) => {
   await signIn(page, manager, "management")
-  await page.goto(`${base}/people?center=ctr_biz_cankaya`)
+  await page.goto(`${base}/people?center=ctr_t_bostanci`)
   await expect(heading(page, "Kişiler")).toBeVisible()
   await page.getByRole("grid").getByRole("link").first().click()
   await expect(page).toHaveURL(/person=/)
@@ -80,7 +82,7 @@ test("the audit log keeps reads apart and names the binding", async ({
   await page.getByRole("radio", { name: "Erişim kaydı" }).click()
   const first = log.getByRole("row").nth(1)
   await expect(first).toContainText("Kişi kaydı açıldı")
-  await expect(first).toContainText("Org. yöneticisi · Mavi Hareket")
+  await expect(first).toContainText("Org. yöneticisi · Örnek Dans Stüdyosu")
 })
 
 test("Business reports set the centers side by side", async ({ page }) => {
@@ -88,11 +90,11 @@ test("Business reports set the centers side by side", async ({ page }) => {
   await page.goto(`${base}/reports`)
   await expect(heading(page, "Raporlar")).toBeVisible()
   const centers = page.getByRole("grid", { name: "Merkezlere göre" })
-  await expect(centers).toContainText("Beşiktaş")
-  await expect(centers).toContainText("Berlin")
+  await expect(centers).toContainText("Moda Merkez")
+  await expect(centers).toContainText("Beşiktaş Şube")
   // One center: the comparison goes, the teachers stay (advanced).
   await centerSelect(page).click()
-  await page.getByRole("option", { name: "Çankaya" }).click()
+  await page.getByRole("option", { name: "Bostancı Şube" }).click()
   await expect(centers).toHaveCount(0)
   await expect(page.getByRole("grid", { name: "Eğitmenler" })).toBeVisible()
 })

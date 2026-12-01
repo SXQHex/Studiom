@@ -32,8 +32,12 @@ test("organizations are searched and listed by status", async ({ page }) => {
   await page
     .getByRole("searchbox", { name: "Ad, adres ya da sahip ara" })
     .fill("ayşe")
-  await expect(table.getByRole("row")).toHaveCount(2)
-  await expect(table.getByRole("rowheader")).toHaveText(/Nefes Yoga/)
+  // Ayşe Demir owns Nefes Yoga, Ayşe Yılmaz the target studio.
+  await expect(table.getByRole("row")).toHaveCount(3)
+  await expect(table.getByRole("rowheader")).toHaveText([
+    /Nefes Yoga/,
+    /Örnek Dans Stüdyosu/,
+  ])
 
   await menu(page, "Sayfalar")
     .getByRole("link", { name: "Askıdakiler" })
@@ -49,20 +53,20 @@ test("an organization opens with its centers, usage and notes", async ({
   await menu(page, "Modüller").getByRole("link", { name: "Kiracılar" }).click()
   await page
     .getByRole("grid", { name: "Organizasyonlar" })
-    .getByRole("row", { name: /Mavi Hareket/ })
+    .getByRole("row", { name: /Örnek Dans Stüdyosu/ })
     .click()
   await expect(page).toHaveURL(
     /\/platform\/tenants\/organizations\/org_business$/
   )
   await expect(
-    page.getByRole("heading", { level: 1, name: "Mavi Hareket" })
+    page.getByRole("heading", { level: 1, name: "Örnek Dans Stüdyosu" })
   ).toBeVisible()
   await expect(
     page.getByRole("grid", { name: "Merkezler" }).getByRole("rowheader")
   ).toHaveCount(3)
   await expect(
     page.getByRole("progressbar", { name: "Aktif üye" })
-  ).toHaveAttribute("aria-valuetext", "300 / 1.250")
+  ).toHaveAttribute("aria-valuetext", "157 / 1.250")
 
   const note = "Yeni merkez için sözleşme gönderildi."
   await page.getByLabel("Yeni not").fill(note)
@@ -84,7 +88,7 @@ test("an unknown organization says so", async ({ page }) => {
 test("the platform opens an organization and invites its owner", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await menu(page, "Modüller").getByRole("link", { name: "Kiracılar" }).click()
   await page.getByRole("button", { name: "Organizasyon oluştur" }).click()
   const dialog = page.getByRole("dialog", { name: "Organizasyon oluştur" })
@@ -110,7 +114,7 @@ test("the platform opens an organization and invites its owner", async ({
 test("the owner opens an organization from the setup queue", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await menu(page, "Modüller").getByRole("link", { name: "Kiracılar" }).click()
   const queue = page.getByRole("list", { name: "Kurulum kuyruğu" })
   await expect(queue.getByRole("listitem")).toHaveCount(2)

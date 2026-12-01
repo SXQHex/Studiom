@@ -5,14 +5,16 @@ import { describe, expect, test } from "vitest"
 import { createDb } from "../store"
 import { organizationUsage } from "../usage"
 import { generateDataset, type Dataset } from "./generate"
+import { studio } from "./target/studio"
 
 // The seed follows "now" (ADR-007), so the checks run around several instants,
-// including both daylight saving changes in Berlin.
+// including both daylight saving changes and the target's own "now" (4 Kasım 14:20).
 const instants = [
   new Date(),
   new Date("2026-03-29T00:30:00Z"),
   new Date("2026-10-25T00:30:00Z"),
   new Date("2026-11-28T15:00:00Z"),
+  new Date("2026-11-04T11:20:00Z"),
 ]
 
 const byId = <T extends { id: string }>(items: readonly T[]) =>
@@ -35,16 +37,57 @@ describe.each(instants)("dataset around %s", (now) => {
         b.organizationId === organizationId
     )
 
-  test("active students match ADR-007: Starter 97, Pro 150, Business 300", () => {
+  test("active students: Starter 97, Pro 150, the studio as many as the target", () => {
     expect(activeMembers("org_starter")).toHaveLength(97)
     expect(activeMembers("org_pro")).toHaveLength(150)
-    expect(activeMembers("org_business")).toHaveLength(300)
+    for (const center of studio.centers) {
+      const home = activeMembers("org_business").filter(
+        (b) => b.scope === "member" && b.homeCenterId === center.id
+      )
+      expect(home).toHaveLength(center.members.length + center.generatedMembers)
+    }
   })
 
-  test("Business has three centers, one in Berlin", () => {
+  test("the studio's centers and rooms are the target's, in its order", () => {
     const own = data.centers.filter((c) => c.organizationId === "org_business")
-    expect(own).toHaveLength(3)
-    expect(own.filter((c) => c.timeZone === "Europe/Berlin")).toHaveLength(1)
+    expect(own.map((c) => c.name)).toEqual(studio.centers.map((c) => c.name))
+    for (const center of studio.centers) {
+      expect(
+        data.rooms
+          .filter((r) => r.centerId === center.id)
+          .map((r) => [r.name, r.capacity])
+      ).toEqual(center.rooms.map((r) => [r.name, r.capacity]))
+    }
+  })
+
+  test("the target's members hold the rights the target shows", () => {
+    for (const center of studio.centers) {
+      for (const member of center.members) {
+        const pkg = data.packages.find((p) => p.personId === member.person.id)
+        expect(pkg?.templateId).toBe(member.templateId)
+        if (member.creditsUsed !== null)
+          expect(pkg?.creditsUsed).toBe(member.creditsUsed)
+        expect(pkg?.status === "active").toBe(member.active)
+        const debt = data.debts.find((d) => d.packageId === pkg?.id)
+        expect(debt?.amount.amountMinor ?? 0).toBe(member.debt * 100)
+      }
+    }
+  })
+
+  test("the studio's instructors are the target's active ones", () => {
+    for (const center of studio.centers) {
+      const own = data.bindings
+        .filter(
+          (b) =>
+            b.scope === "instructor" &&
+            b.centerId === center.id &&
+            b.role === "instructor"
+        )
+        .map((b) => b.personId)
+      expect(own).toEqual(
+        center.instructors.filter((i) => i.active).map((i) => i.person.id)
+      )
+    }
   })
 
   test("one person holds platform, owner, center manager and instructor bindings", () => {
@@ -158,8 +201,16 @@ describe.each(instants)("dataset around %s", (now) => {
       if (b.status === "cancelled" || b.status === "waitlisted") continue
       drawn.set(b.packageId, (drawn.get(b.packageId) ?? 0) + 1)
     }
+    // A target member's spent lessons include ones before the seed's window.
+    const named = new Set(
+      studio.centers.flatMap((c) => c.members.map((m) => m.person.id))
+    )
     for (const pkg of data.packages) {
-      expect(pkg.creditsUsed).toBe(drawn.get(pkg.id) ?? 0)
+      if (named.has(pkg.personId)) {
+        expect(drawn.get(pkg.id) ?? 0).toBeLessThanOrEqual(pkg.creditsUsed)
+      } else {
+        expect(pkg.creditsUsed).toBe(drawn.get(pkg.id) ?? 0)
+      }
       if (pkg.creditsTotal !== null) {
         expect(pkg.creditsUsed).toBeLessThanOrEqual(pkg.creditsTotal)
       }
@@ -200,18 +251,25 @@ describe.each(instants)("dataset around %s", (now) => {
     }
   })
 
-  test("Berlin sessions follow Berlin wall-clock time across DST", () => {
-    const berlin = data.sessions.filter((s) => s.centerId === "ctr_biz_berlin")
-    const hours = new Set(
-      berlin.map((s) =>
-        new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Europe/Berlin",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(new Date(s.startsAt))
-      )
+  test("the first center's weekly classes are the target's", () => {
+    const [first] = studio.centers
+    if (!first) throw new Error("no studio center")
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Istanbul",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    const seen = new Set(
+      data.sessions
+        .filter((s) => s.centerId === first.id)
+        .map((s) => clock.format(new Date(s.startsAt)))
     )
-    expect([...hours].toSorted()).toEqual(["08:00", "18:00"])
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    const expected = new Set(
+      first.schedule.map((slot) => `${days[slot.weekday - 1]} ${slot.time}`)
+    )
+    expect(seen).toEqual(expected)
   })
 
   test("there is something to show today and soon", () => {

@@ -5,7 +5,7 @@ import { signIn } from "../support/sign-in"
 test("the owner invites a manager, makes them an owner, and cannot leave the team ownerless", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/system/team")
   const table = page.getByRole("grid", { name: "Platform ekibi" })
   await expect(table.getByRole("rowheader")).toHaveCount(2)
@@ -46,7 +46,7 @@ test("the owner invites a manager, makes them an owner, and cannot leave the tea
 test("an owner who leaves the team leaves the Platform shell too", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/system/team")
   const table = page.getByRole("grid", { name: "Platform ekibi" })
 

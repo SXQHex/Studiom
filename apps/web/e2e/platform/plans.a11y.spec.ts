@@ -6,7 +6,7 @@ import { signIn } from "../support/sign-in"
 test("the plans, a plan and its editor have no WCAG 2.2 AA violations", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await page.goto("/platform/subscriptions/plans")
   const table = page.getByRole("grid", { name: "Planlar ve fiyatlar" })
   await expect(table.getByRole("rowheader")).toHaveCount(3)

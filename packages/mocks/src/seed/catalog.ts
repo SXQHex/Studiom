@@ -2,6 +2,15 @@ import type { Plan } from "@workspace/contracts/plan"
 import type { Currency } from "@workspace/contracts/primitives"
 import type { StaffModule } from "@workspace/contracts/person"
 
+import {
+  studio,
+  studioManagers,
+  studioOwner,
+  studioTemplates,
+  type StudioMember,
+  type TargetPerson,
+} from "./target/studio"
+
 /**
  * The fixed part of the mock world (ADR-007): plans, tenants, centers, rooms, disciplines,
  * templates, weekly schedules and the named people. Members, packages, sessions and
@@ -171,6 +180,9 @@ export const people = {
 
 export type PersonKey = keyof typeof people
 
+/** A person of the catalog, or one the target names (`target/studio.ts`). */
+export type PersonRef = PersonKey | TargetPerson
+
 interface DisciplineSeed {
   id: string
   name: string
@@ -194,9 +206,11 @@ interface SlotSeed {
   minutes: number
   disciplineId: string
   roomId: string
-  instructor: PersonKey
+  instructor: PersonRef
   assistant?: PersonKey
   level: "all" | "beginner" | "intermediate" | "advanced"
+  /** Places of the class when it is below the room's capacity. */
+  capacity?: number
 }
 
 export interface TemplateSeed {
@@ -223,14 +237,16 @@ export interface CenterSeed {
   timeZone: string
   currency: Currency
   status: "active" | "archived"
-  /** Active members whose home center this is. */
+  /** Generated active members whose home center this is. */
   members: number
-  manager: PersonKey
+  /** Members the target names, with the package each one holds. */
+  namedMembers?: StudioMember[]
+  manager: PersonRef
   staff: {
     person: PersonKey
     modules: StaffModule[]
   }[]
-  instructors: PersonKey[]
+  instructors: PersonRef[]
   assistants: PersonKey[]
   rooms: RoomSeed[]
   schedule: SlotSeed[]
@@ -247,8 +263,8 @@ export interface OrganizationSeed {
   setupCompleted: boolean
   /** Days before now the tenant was created. */
   ageDays: number
-  owner: PersonKey
-  managers: PersonKey[]
+  owner: PersonRef
+  managers: PersonRef[]
   disciplines: DisciplineSeed[]
   templates: TemplateSeed[]
   centers: CenterSeed[]
@@ -360,7 +376,8 @@ export const organizations: OrganizationSeed[] = [
     setupCompleted: true,
     ageDays: 260,
     owner: "mert",
-    managers: [],
+    // ADR-007's person with four bindings: platform, organization, center, instructor.
+    managers: ["deniz"],
     disciplines: [
       {
         id: "dis_pro_salsa",
@@ -455,6 +472,7 @@ export const organizations: OrganizationSeed[] = [
             person: "zeynep",
             modules: ["program", "people", "sales"],
           },
+          { person: "deniz", modules: ["program"] },
         ],
         instructors: ["deniz", "can", "elif", "burak"],
         assistants: ["ipek"],
@@ -529,268 +547,58 @@ export const organizations: OrganizationSeed[] = [
     ],
     leads: 6,
   },
+  // The target's studio (ADR-030): its centers, rooms, members and instructors.
   {
     id: "org_business",
-    slug: "mavi-hareket",
-    name: "Mavi Hareket",
+    slug: "ornek-dans",
+    name: studio.name,
     planId: "business",
     status: "active",
     trialDays: null,
     setupCompleted: true,
     ageDays: 540,
-    owner: "deniz",
-    managers: ["ozan"],
-    disciplines: [
-      {
-        id: "dis_biz_salsa",
-        name: "Salsa",
-        kind: "dance",
-        enrollment: "session",
-        roleBalance: true,
-        seatSelection: false,
-      },
-      {
-        id: "dis_biz_vinyasa",
-        name: "Vinyasa yoga",
-        kind: "yoga",
-        enrollment: "session",
-        roleBalance: false,
-        seatSelection: false,
-      },
-      {
-        id: "dis_biz_reformer",
-        name: "Reformer pilates",
-        kind: "pilates",
-        enrollment: "session",
-        roleBalance: false,
-        seatSelection: true,
-      },
-      {
-        id: "dis_biz_mat",
-        name: "Mat pilates",
-        kind: "pilates",
-        enrollment: "session",
-        roleBalance: false,
-        seatSelection: false,
-      },
-    ],
-    templates: [
-      {
-        id: "tpl_biz_flex12",
-        name: "Esnek 12 seans",
-        kind: "standard",
-        disciplineIds: ["dis_biz_salsa", "dis_biz_vinyasa", "dis_biz_mat"],
-        credits: 12,
-        validityDays: 45,
-        freezeDays: 14,
-        cancelHours: 6,
-        centerIds: ["ctr_biz_besiktas", "ctr_biz_cankaya"],
-        price: 4_800,
-        currency: "TRY",
-        makeupMax: 2,
-      },
-      {
-        id: "tpl_biz_reformer8",
-        name: "Reformer 8 seans",
-        kind: "standard",
-        disciplineIds: ["dis_biz_reformer"],
-        credits: 8,
-        validityDays: 30,
-        freezeDays: 7,
-        cancelHours: 12,
-        centerIds: ["ctr_biz_besiktas"],
-        price: 6_400,
-        currency: "TRY",
-        makeupMax: 0,
-      },
-      {
-        id: "tpl_biz_unlimited",
-        name: "Sınırsız aylık",
-        kind: "standard",
-        disciplineIds: ["dis_biz_salsa", "dis_biz_vinyasa", "dis_biz_mat"],
-        credits: null,
-        validityDays: 30,
-        freezeDays: 7,
-        cancelHours: 6,
-        centerIds: ["ctr_biz_besiktas", "ctr_biz_cankaya"],
-        price: 6_000,
-        currency: "TRY",
-        makeupMax: 0,
-      },
-      {
-        id: "tpl_biz_berlin10",
-        name: "10er-Karte",
-        kind: "standard",
-        disciplineIds: ["dis_biz_vinyasa", "dis_biz_reformer"],
-        credits: 10,
-        validityDays: 60,
-        freezeDays: 14,
-        cancelHours: 12,
-        centerIds: ["ctr_biz_berlin"],
-        price: 190,
-        currency: "EUR",
-        makeupMax: 1,
-      },
-    ],
-    centers: [
-      {
-        id: "ctr_biz_besiktas",
-        slug: "besiktas",
-        name: "Beşiktaş",
-        city: "İstanbul",
-        timeZone: "Europe/Istanbul",
-        currency: "TRY",
-        status: "active",
-        members: 150,
-        manager: "deniz",
-        staff: [
-          {
-            person: "nil",
-            modules: ["people", "sales"],
-          },
-        ],
-        instructors: ["melis", "emre", "gizem"],
-        assistants: [],
-        rooms: [
-          { id: "room_biz_bes_big", name: "Büyük salon", capacity: 24 },
-          { id: "room_biz_bes_yoga", name: "Yoga salonu", capacity: 16 },
-          {
-            id: "room_biz_bes_reformer",
-            name: "Reformer odası",
-            capacity: 6,
-            reformers: 6,
-          },
-        ],
-        schedule: [
-          {
-            weekdays,
-            time: "07:30",
-            minutes: 60,
-            disciplineId: "dis_biz_vinyasa",
-            roomId: "room_biz_bes_yoga",
-            instructor: "melis",
-            level: "all",
-          },
-          {
-            weekdays: everyDay,
-            time: "11:00",
-            minutes: 50,
-            disciplineId: "dis_biz_reformer",
-            roomId: "room_biz_bes_reformer",
-            instructor: "gizem",
-            level: "all",
-          },
-          {
-            weekdays: [2, 4],
-            time: "18:00",
-            minutes: 50,
-            disciplineId: "dis_biz_mat",
-            roomId: "room_biz_bes_yoga",
-            instructor: "gizem",
-            level: "beginner",
-          },
-          {
-            weekdays,
-            time: "19:30",
-            minutes: 60,
-            disciplineId: "dis_biz_salsa",
-            roomId: "room_biz_bes_big",
-            instructor: "emre",
-            level: "all",
-          },
-        ],
-      },
-      {
-        id: "ctr_biz_cankaya",
-        slug: "cankaya",
-        name: "Çankaya",
-        city: "Ankara",
-        timeZone: "Europe/Istanbul",
-        currency: "TRY",
-        status: "active",
-        members: 100,
-        manager: "kerem",
-        staff: [],
-        instructors: ["tolga", "hande"],
-        assistants: [],
-        rooms: [
-          { id: "room_biz_can_1", name: "Salon 1", capacity: 20 },
-          { id: "room_biz_can_2", name: "Salon 2", capacity: 14 },
-        ],
-        schedule: [
-          {
-            weekdays: [1, 3, 5],
-            time: "09:30",
-            minutes: 60,
-            disciplineId: "dis_biz_vinyasa",
-            roomId: "room_biz_can_2",
-            instructor: "hande",
-            level: "all",
-          },
-          {
-            weekdays,
-            time: "18:30",
-            minutes: 50,
-            disciplineId: "dis_biz_mat",
-            roomId: "room_biz_can_2",
-            instructor: "hande",
-            level: "all",
-          },
-          {
-            weekdays: [2, 4, 6],
-            time: "20:00",
-            minutes: 60,
-            disciplineId: "dis_biz_salsa",
-            roomId: "room_biz_can_1",
-            instructor: "tolga",
-            level: "intermediate",
-          },
-        ],
-      },
-      {
-        id: "ctr_biz_berlin",
-        slug: "berlin",
-        name: "Berlin",
-        city: "Berlin",
-        timeZone: "Europe/Berlin",
-        currency: "EUR",
-        status: "active",
-        members: 50,
-        manager: "anna",
-        staff: [],
-        instructors: ["lukas", "mia"],
-        assistants: [],
-        rooms: [
-          { id: "room_biz_ber_1", name: "Raum 1", capacity: 18 },
-          {
-            id: "room_biz_ber_reformer",
-            name: "Reformer-Raum",
-            capacity: 6,
-            reformers: 6,
-          },
-        ],
-        schedule: [
-          {
-            weekdays: [1, 2, 3, 4, 5, 6],
-            time: "08:00",
-            minutes: 60,
-            disciplineId: "dis_biz_vinyasa",
-            roomId: "room_biz_ber_1",
-            instructor: "mia",
-            level: "all",
-          },
-          {
-            weekdays,
-            time: "18:00",
-            minutes: 50,
-            disciplineId: "dis_biz_reformer",
-            roomId: "room_biz_ber_reformer",
-            instructor: "lukas",
-            level: "all",
-          },
-        ],
-      },
-    ],
+    owner: studioOwner,
+    managers: studioManagers,
+    disciplines: studio.disciplines.map((d) => ({
+      id: d.id,
+      name: d.name,
+      kind: d.name === "Pilates" ? "pilates" : "dance",
+      enrollment: "session",
+      roleBalance: d.name !== "Pilates",
+      seatSelection: false,
+    })),
+    templates: studioTemplates,
+    centers: studio.centers.map((c) => ({
+      id: c.id,
+      slug: c.id.replace("ctr_t_", ""),
+      name: c.name,
+      city: c.city,
+      timeZone: "Europe/Istanbul",
+      currency: "TRY",
+      status: "active",
+      members: c.generatedMembers,
+      namedMembers: c.members,
+      manager: c.manager,
+      staff: [],
+      // A binding has no "Pasif" state yet, so a passive instructor is left out.
+      instructors: c.instructors.filter((i) => i.active).map((i) => i.person),
+      assistants: [],
+      rooms: c.rooms,
+      schedule: c.schedule.map((slot) => {
+        const room = c.rooms.find((r) => r.name === slot.room)
+        if (!room) throw new Error(`No room ${slot.room} in ${c.name}`)
+        return {
+          weekdays: [slot.weekday],
+          time: slot.time,
+          minutes: slot.minutes,
+          disciplineId: slot.disciplineId,
+          roomId: room.id,
+          instructor: slot.instructor,
+          level: slot.level,
+          capacity: slot.capacity,
+        }
+      }),
+    })),
     leads: 8,
   },
   {
@@ -1120,7 +928,7 @@ export const tenantNotes: {
 
 /** Members who belong to more than one organization (the Ben shell groups by organization). */
 export const crossMembers: { person: PersonKey; centerIds: string[] }[] = [
-  { person: "ece", centerIds: ["ctr_pro_kadikoy", "ctr_biz_besiktas"] },
+  { person: "ece", centerIds: ["ctr_pro_kadikoy", "ctr_t_besiktas"] },
   { person: "emre", centerIds: ["ctr_pro_kadikoy"] },
 ]
 
@@ -1145,16 +953,23 @@ export const invitee: NamedPerson & { centerId: string } = {
 }
 
 /** The "Örnek kullanıcılar" quick sign-in list (ADR-007); also the Playwright fixture. */
-export const sampleUsers: { person: PersonKey; label: string }[] = [
+export const sampleUsers: { person: PersonRef; label: string }[] = [
   {
     person: "deniz",
-    label: "Platform sahibi, Mavi Hareket sahibi, merkez yöneticisi ve eğitmen",
+    label: "Platform sahibi, Ritim org. yöneticisi, personel ve eğitmen",
   },
   { person: "selin", label: "Platform yöneticisi" },
   { person: "ayse", label: "Starter sahibi (Nefes Yoga)" },
   { person: "mert", label: "Pro sahibi (Ritim)" },
-  { person: "ozan", label: "Business org. yöneticisi (Mavi Hareket)" },
-  { person: "anna", label: "Merkez yöneticisi (Berlin)" },
+  { person: studioOwner, label: `Business sahibi (${studio.name})` },
+  ...studioManagers.map((person) => ({
+    person,
+    label: `Business org. yöneticisi (${studio.name})`,
+  })),
+  ...studio.centers.slice(-1).map((c) => ({
+    person: c.manager,
+    label: `Merkez yöneticisi (${c.name})`,
+  })),
   { person: "zeynep", label: "Personel, resepsiyon (Ritim)" },
   { person: "can", label: "Eğitmen (Ritim)" },
   { person: "ipek", label: "Eğitmen asistanı (Ritim)" },

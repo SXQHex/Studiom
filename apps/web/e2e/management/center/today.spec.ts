@@ -24,7 +24,7 @@ test("today lists the day's sessions around a line at the current time", async (
   await expect(
     page.getByRole("heading", { level: 2, name: "Salsa" })
   ).toBeVisible()
-  await expect(page.getByText("23 / 24, 1 yer boş")).toBeVisible()
+  await expect(page.getByText("20 / 24, 4 yer boş")).toBeVisible()
 })
 
 test("the waiting work leads to the page that clears it", async ({ page }) => {

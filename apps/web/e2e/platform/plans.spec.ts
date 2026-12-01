@@ -13,7 +13,7 @@ async function openPlans(page: Page) {
 test("the owner publishes a new plan version after reading its impact", async ({
   page,
 }) => {
-  await signIn(page, "Platform sahibi, Mavi Hareket", "platform")
+  await signIn(page, "Platform sahibi, Ritim", "platform")
   await openPlans(page)
   const table = page.getByRole("grid", { name: "Planlar ve fiyatlar" })
   await expect(table.getByRole("rowheader")).toHaveText([

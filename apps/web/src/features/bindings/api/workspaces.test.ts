@@ -37,7 +37,7 @@ test("an organization lists the centers the person works in", async () => {
     organizations,
     centers
   )
-  expect(workspaces.map((s) => s.organization.id)).toEqual(["org_business"])
+  expect(workspaces.map((s) => s.organization.id)).toEqual(["org_pro"])
   expect(workspaces[0]?.management).not.toBeNull()
   expect(workspaces[0]?.centers.length).toBeGreaterThan(0)
 })
