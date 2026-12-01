@@ -1,4 +1,3 @@
-import { fromDate, toCalendarDate } from "@internationalized/date"
 import { enrollment, sessionLevel } from "@workspace/contracts/organization"
 import { calendarDate, localTime } from "@workspace/contracts/primitives"
 import {
@@ -97,18 +96,5 @@ export function sessionDraftOf(
       levelPrerequisite: form.level === "advanced" ? "intermediate" : null,
     },
     weeks: form.weeks,
-  }
-}
-
-function pad(n: number) {
-  return String(n).padStart(2, "0")
-}
-
-/** The local date and wall-clock time of an instant at the center. */
-export function localParts(utc: string, timeZone: string) {
-  const zoned = fromDate(new Date(utc), timeZone)
-  return {
-    date: toCalendarDate(zoned).toString(),
-    time: `${pad(zoned.hour)}:${pad(zoned.minute)}`,
   }
 }

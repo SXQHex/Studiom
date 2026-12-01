@@ -1,6 +1,6 @@
 import type { Session, SessionChanges } from "@workspace/contracts/schedule"
 
-import { localParts } from "./forms"
+import { localParts } from "./center-day"
 
 /** A moved or resized session that is not saved yet. */
 export interface SessionDraft {

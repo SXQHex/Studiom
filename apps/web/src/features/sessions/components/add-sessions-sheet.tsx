@@ -17,7 +17,6 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
-import { Toggle } from "@workspace/ui/components/toggle"
 
 import { useRefusalText } from "@/lib/refusal"
 
@@ -34,7 +33,7 @@ import {
   weekdayOf,
 } from "../api/program-format"
 import { createSessionsMutation, sessionsQuery } from "../api/queries"
-import { Note, Warning } from "./program-parts"
+import { Note, Segment, Warning } from "./program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,
@@ -59,9 +58,6 @@ interface ClassType {
   name: string
   model: Session
 }
-
-const segment =
-  "h-7.5 rounded-md px-3 text-muted-foreground hover:bg-transparent aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_oklch(0_0_0/8%)]"
 
 /**
  * "Seans ekle" (target `#sa-sheet`): one session or a weekly series on chosen weekdays,
@@ -263,16 +259,15 @@ export function AddSessionsSheet({
             className="flex w-full gap-0.5 rounded-lg bg-muted p-[3px]"
           >
             {(["one", "series"] as const).map((m) => (
-              <Toggle
+              <Segment
                 key={m}
                 isSelected={mode === m}
                 onChange={() => {
                   setMode(m)
                 }}
-                className={segment}
               >
                 {m === "one" ? t("program.add.one") : t("program.add.series")}
-              </Toggle>
+              </Segment>
             ))}
           </fieldset>
           <span className="text-xs text-muted-foreground">
@@ -448,16 +443,15 @@ export function AddSessionsSheet({
                   locale
                 )
                 return (
-                  <Toggle
+                  <Segment
                     key={d}
                     isSelected={days.includes(d)}
                     onChange={(on) => {
                       setDays(on ? [...days, d] : days.filter((x) => x !== d))
                     }}
-                    className={segment}
                   >
                     {label}
-                  </Toggle>
+                  </Segment>
                 )
               })}
             </fieldset>

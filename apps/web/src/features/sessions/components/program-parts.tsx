@@ -1,12 +1,38 @@
-import { BanIcon, LockIcon } from "lucide-react"
+import { LockIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Label } from "react-aria-components"
+
+import { Button } from "@workspace/ui/components/button"
 
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group"
 import { Switch } from "@workspace/ui/components/switch"
+
+/** One button of a target `.seg` group: a plain button that reports whether it is on. */
+export function Segment({
+  isSelected,
+  onChange,
+  children,
+}: {
+  isSelected: boolean
+  onChange: (on: boolean) => void
+  children: ReactNode
+}) {
+  return (
+    <Button
+      variant="ghost"
+      aria-pressed={isSelected}
+      onPress={() => {
+        onChange(!isSelected)
+      }}
+      className="h-7.5 min-w-9 gap-1 rounded-md px-3 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_oklch(0_0_0/8%)] dark:hover:bg-transparent"
+    >
+      {children}
+    </Button>
+  )
+}
 
 /** One line of an effect list: what changes, its new value, and a note (target `.aff`). */
 export interface Effect {
@@ -131,7 +157,20 @@ export function Warning({ children }: { children: ReactNode }) {
       role="alert"
       className="flex items-start gap-2 rounded-lg border border-[color-mix(in_oklab,var(--destructive)_40%,var(--border))] px-3 py-2.5 text-[0.8125rem] text-destructive"
     >
-      <BanIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      {/* Drawn inline: a shared lucide chunk would grow the entry's preload map. */}
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="mt-0.5 size-3.5 shrink-0"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="m4.9 4.9 14.2 14.2" />
+      </svg>
       <span>{children}</span>
     </p>
   )

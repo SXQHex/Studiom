@@ -42,8 +42,8 @@ import {
 
 import { useRefusalText } from "@/lib/refusal"
 
+import { localParts } from "../api/center-day"
 import {
-  localParts,
   sessionCreateForm,
   sessionDraftOf,
   sessionEditChanges,

@@ -16,7 +16,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { callOperation } from "@/lib/api/client"
 import { useRefusalText } from "@/lib/refusal"
 
-import { localParts } from "../api/forms"
+import { localParts } from "../api/center-day"
 import {
   atCenter,
   clockOf,

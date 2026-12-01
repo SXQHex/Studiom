@@ -26,3 +26,16 @@ export function centerWindow(
 export function weekStart(day: CalendarDate): CalendarDate {
   return startOfWeek(day, "tr-TR")
 }
+
+function pad(n: number) {
+  return String(n).padStart(2, "0")
+}
+
+/** The local date and wall-clock time of an instant at the center. */
+export function localParts(utc: string, timeZone: string) {
+  const zoned = fromDate(new Date(utc), timeZone)
+  return {
+    date: toCalendarDate(zoned).toString(),
+    time: `${pad(zoned.hour)}:${pad(zoned.minute)}`,
+  }
+}

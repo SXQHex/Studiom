@@ -41,7 +41,7 @@ import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
 import { useRefusalText } from "@/lib/refusal"
 
-import { localParts } from "../api/forms"
+import { localParts } from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
 import { useSessionNames, type SessionNames } from "../api/lookups"
 import {

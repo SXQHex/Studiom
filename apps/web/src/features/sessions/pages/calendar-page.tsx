@@ -11,7 +11,6 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
-import { Toggle } from "@workspace/ui/components/toggle"
 
 import type { CenterScope } from "@/components/layouts/center-route"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
@@ -26,8 +25,12 @@ import {
   type SessionDraft,
 } from "../api/calendar-drafts"
 import { calendarSessionOf, hoursOf } from "../api/calendar-session"
-import { centerToday, centerWindow, weekStart } from "../api/center-day"
-import { localParts } from "../api/forms"
+import {
+  centerToday,
+  centerWindow,
+  localParts,
+  weekStart,
+} from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
 import {
   roomsQuery,
@@ -41,6 +44,7 @@ import {
   SaveChangesDialog,
   type SaveScope,
 } from "../components/save-changes-dialog"
+import { Segment } from "../components/program-parts"
 import { SessionCalendar } from "../components/session-calendar"
 import { SessionSummarySheet } from "../components/session-summary-sheet"
 
@@ -349,16 +353,15 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
               className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px]"
             >
               {(["week", "day"] as const).map((v) => (
-                <Toggle
+                <Segment
                   key={v}
                   isSelected={shown === v}
                   onChange={() => {
                     setView(v)
                   }}
-                  className="h-7.5 rounded-md px-3 text-muted-foreground hover:bg-transparent aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_oklch(0_0_0/8%)]"
                 >
                   {t(`calendar.${v}`)}
-                </Toggle>
+                </Segment>
               ))}
             </fieldset>
           </div>

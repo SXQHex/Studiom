@@ -14,8 +14,7 @@ import {
 
 import { useRefusalText } from "@/lib/refusal"
 
-import { weekStart } from "../api/center-day"
-import { localParts } from "../api/forms"
+import { localParts, weekStart } from "../api/center-day"
 import {
   atCenter,
   clockOf,
