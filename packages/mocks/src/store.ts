@@ -42,6 +42,12 @@ import {
 import type { z } from "zod"
 
 import type { Dataset } from "./seed/generate"
+import {
+  attendanceRecord,
+  overbooking,
+  personRole,
+  waitlistOutcome,
+} from "./seed/session-detail"
 import { organizationAdminSchemas } from "./seed/organization-admin"
 
 /** One `@msw/data` collection per contract schema; records are validated on the way in. */
@@ -108,6 +114,11 @@ export async function createDb(dataset: Dataset) {
     events: collection(studioEvent),
     inboxMessages: collection(inboxMessage),
     waitlistOffers: collection(waitlistOffer),
+    // Seans detayı: offer outcomes, bookings past the capacity, members' categories.
+    waitlistOutcomes: collection(waitlistOutcome),
+    overbookings: collection(overbooking),
+    personRoles: collection(personRole),
+    attendances: collection(attendanceRecord),
   }
   await Promise.all([
     fill(db.plans, dataset.plans),
@@ -153,6 +164,10 @@ export async function createDb(dataset: Dataset) {
     fill(db.events, dataset.events),
     fill(db.inboxMessages, dataset.inboxMessages),
     fill(db.waitlistOffers, dataset.waitlistOffers),
+    fill(db.waitlistOutcomes, dataset.waitlistOutcomes),
+    fill(db.overbookings, dataset.overbookings),
+    fill(db.personRoles, dataset.personRoles),
+    fill(db.attendances, dataset.attendances),
   ])
   return db
 }

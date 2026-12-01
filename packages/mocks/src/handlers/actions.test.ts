@@ -1,7 +1,10 @@
 import { peopleList } from "@workspace/contracts/person"
 import { peopleInvite, peopleInviteResend } from "@workspace/contracts/profile"
 import {
+  attendanceClose,
+  attendanceCorrect,
   attendanceSet,
+  attendanceStart,
   bookingsCancel,
   bookingsCreate,
   seriesJoin,
@@ -522,12 +525,41 @@ describe("attendance", () => {
     expect(undone.attendanceTakenBy).toBeNull()
   })
 
-  test("a mark after the session ended needs a reason", async () => {
+  test("started by hand, closed when every place is marked, corrected with a reason", async () => {
     const { session, booking } = await started()
-    mock.setNow(new Date(session.endsAt))
-    const mark = { bookingId: booking.id, status: "no_show" as const }
-    await refused(attendanceSet, mark, "reason_required")
-    await ok(attendanceSet, { ...mark, reason: "Liste geç girildi" })
+    const mark = { bookingId: booking.id, status: "attended" as const }
+    const opened = await ok(attendanceStart, { sessionId: session.id })
+    expect(opened.startedBy).toBe("teacher")
+    await ok(attendanceSet, mark)
+    const others = mock.db.bookings.findMany((q) =>
+      q.where({ sessionId: session.id, status: "booked" })
+    )
+    if (others.length > 0)
+      await refused(
+        attendanceClose,
+        { sessionId: session.id },
+        "attendance_incomplete"
+      )
+    for (const other of others)
+      await ok(attendanceSet, { bookingId: other.id, status: "no_show" })
+    const closed = await ok(attendanceClose, { sessionId: session.id })
+    expect(closed.closedBy).toBe("teacher")
+    await refused(attendanceSet, mark, "attendance_closed")
+    const correction = {
+      sessionId: session.id,
+      marks: [{ bookingId: booking.id, status: "no_show" as const }],
+      reason: "Üye gelmemişti",
+    }
+    // Only the center corrects a closed attendance (ADR-021).
+    expect((await post(attendanceCorrect, correction)).status).toBe(403)
+    mock.signIn("per_mert")
+    const corrected = await ok(attendanceCorrect, correction)
+    expect(corrected.correction?.reason).toBe("Üye gelmemişti")
+    const detail = await ok(sessionsGet, { sessionId: session.id })
+    expect(detail.attendance.closedAt).not.toBeNull()
+    expect(
+      detail.roster.find((e) => e.booking.id === booking.id)?.booking.status
+    ).toBe("no_show")
   })
 })
 

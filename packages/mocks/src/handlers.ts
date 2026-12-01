@@ -59,6 +59,10 @@ import {
 } from "./handlers/respond"
 import { sessionHandlers } from "./handlers/sessions"
 import {
+  createSessionPeople,
+  sessionDeskHandlers,
+} from "./handlers/session-desk"
+import {
   subscriptionHandlers,
   subscriptionRowOf,
 } from "./handlers/subscriptions"
@@ -95,6 +99,7 @@ function touchesCenter(b: Binding, centerId: string) {
 export function createHandlers(context: MockContext): RequestHandler[] {
   const { db, scenario, auth } = context
   const lookups = createLookups(db)
+  const sessionPeople = createSessionPeople(context, lookups)
   const write = createWriteQueue()
   const ids = createIds()
 
@@ -385,8 +390,9 @@ export function createHandlers(context: MockContext): RequestHandler[] {
       db.packageTemplates.findMany((q) => q.where({ organizationId }))
     ),
     ...authHandlers(context, ids, currentSession),
-    ...sessionHandlers(context, lookups, write, ids),
-    ...bookingHandlers(context, lookups, write, ids),
+    ...sessionHandlers(context, lookups, write, ids, sessionPeople),
+    ...bookingHandlers(context, lookups, write, ids, sessionPeople),
+    ...sessionDeskHandlers(context, lookups, write, sessionPeople),
     ...peopleHandlers(context, lookups, write, ids),
     ...deskHandlers(context, lookups, write, list),
     ...financeHandlers(context, lookups, write, ids),

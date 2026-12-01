@@ -4,7 +4,6 @@ import {
   sessionsCreate,
   sessionsGet,
   sessionsUpdate,
-  type Booking,
   type Session,
   type SessionChanges,
 } from "@workspace/contracts/schedule"
@@ -30,6 +29,7 @@ import {
 } from "../rules/schedule"
 import { eligibilityFor } from "./bookings"
 import type { Lookups } from "./lookups"
+import type { SessionPeople } from "./session-desk"
 import {
   handle,
   problem,
@@ -43,39 +43,12 @@ export function sessionHandlers(
   context: MockContext,
   lookups: Lookups,
   write: WriteQueue,
-  ids: Ids
+  ids: Ids,
+  people: SessionPeople
 ) {
   const { db, auth, now } = context
 
-  const rosterEntry = (booking: Booking) => {
-    const person = db.people.findFirst((q) => q.where({ id: booking.personId }))
-    const pkg = db.packages.findFirst((q) =>
-      q.where({ id: booking.packageId ?? "" })
-    )
-    const template = pkg
-      ? db.packageTemplates
-          .findMany((q) => q.where({ id: pkg.templateId }))
-          .find((t) => t.version === pkg.templateVersion)
-      : undefined
-    const taker =
-      booking.attendanceTakenBy === null
-        ? undefined
-        : db.people.findFirst((q) =>
-            q.where({ id: booking.attendanceTakenBy ?? "" })
-          )
-    return {
-      booking,
-      name: person ? `${person.firstName} ${person.lastName}` : "",
-      packageName: template?.name ?? null,
-      attendanceTakenByName: taker
-        ? `${taker.firstName} ${taker.lastName}`
-        : null,
-      creditsLeft:
-        !pkg || pkg.creditsTotal === null
-          ? null
-          : Math.max(0, pkg.creditsTotal - pkg.creditsUsed),
-    }
-  }
+  const { rosterEntry } = people
 
   /** The session and its center, or the refusal. */
   const found = (sessionId: string) => {
@@ -226,6 +199,20 @@ export function sessionHandlers(
         counts: countPlaces(bookings),
         capacityWarning: capacityWarningOf(session, bookings),
         roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
+        cancelled: bookings
+          .filter(
+            (b) => b.status === "cancelled" || b.status === "late_cancelled"
+          )
+          // Cancelled waiting places are the waiting list's outcomes, not participants.
+          .filter(
+            (b) =>
+              db.waitlistOutcomes.findFirst((q) =>
+                q.where({ bookingId: b.id })
+              ) === undefined
+          )
+          .map((b) => rosterEntry(b)),
+        attendance: people.attendanceOf(session),
+        waitlist: people.waitlistOf(session, center),
         viewer:
           actorId !== null && isMember
             ? {

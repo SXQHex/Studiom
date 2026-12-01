@@ -7,6 +7,7 @@ import {
   studioManagers,
   studioOwner,
   studioTemplates,
+  type DetailSeed,
   type StudioMember,
   type TargetPerson,
 } from "./target/studio"
@@ -231,6 +232,8 @@ interface SlotSeed {
   enrollment?: "session" | "series"
   /** The fixed group: members booked into every coming session with priority (ADR-021). */
   group?: PersonRef[]
+  /** The session of Seans detayı in the program's week: its people and waiting list. */
+  detail?: DetailSeed
 }
 
 export interface TemplateSeed {
@@ -659,6 +662,7 @@ export const organizations: OrganizationSeed[] = [
           // A private lesson is booked one session at a time.
           enrollment: slot.once ? "session" : "series",
           group: slot.group,
+          ...(slot.detail ? { detail: slot.detail } : {}),
         }
       }),
     })),

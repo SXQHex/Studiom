@@ -10,7 +10,6 @@ import {
   type Session,
 } from "@workspace/contracts/schedule"
 
-import { hasEnded } from "../rules/schedule"
 import {
   bookingEligibility,
   drawCredit,
@@ -18,10 +17,12 @@ import {
   isActive,
   isFullness,
   missingChoice,
+  sessionDay,
   returnCredit,
 } from "../rules/booking"
 import { isUpcoming, sessionsInScope } from "../rules/schedule"
 import type { Lookups } from "./lookups"
+import type { SessionPeople } from "./session-desk"
 import {
   handle,
   problem,
@@ -118,7 +119,8 @@ export function bookingHandlers(
   context: MockContext,
   lookups: Lookups,
   write: WriteQueue,
-  ids: Ids
+  ids: Ids,
+  people: SessionPeople
 ) {
   const { db, auth, now } = context
 
@@ -226,6 +228,25 @@ export function bookingHandlers(
             input.makeupOf
           )
         }
+        const staff = isStaff(center.organizationId)
+        // The desk books a waiting person straight in: their waiting place is taken over.
+        const waiting = lookups
+          .bookingsOfSession(session.id)
+          .find(
+            (b) => b.personId === input.personId && b.status === "waitlisted"
+          )
+        if (waiting && !input.waitlist && staff) {
+          await saveBooking({ ...waiting, status: "cancelled" })
+          await db.waitlistOffers.delete((q) =>
+            q.where({ bookingId: waiting.id })
+          )
+          await db.waitlistOutcomes.create({
+            bookingId: waiting.id,
+            outcome: "accepted",
+            joinedAt: waiting.createdAt,
+            resolvedAt: now().toISOString(),
+          })
+        }
         let eligibility = eligibilityFor(context, lookups, {
           ...input,
           session,
@@ -243,6 +264,42 @@ export function bookingHandlers(
             overrideClosed: true,
           })
         }
+        // A manager books past the capacity with a written reason (ADR-021).
+        const overbooked =
+          input.overCapacity !== undefined &&
+          staff &&
+          isFullness(eligibility.reason)
+        // A package that ran out of days keeps a waiting place; no offer goes to it.
+        const expired =
+          input.waitlist && staff
+            ? lookups
+                .packagesOf(input.personId, center.organizationId)
+                .map((p) => p.package)
+                .filter(
+                  (p) =>
+                    p.centerId === session.centerId &&
+                    sessionDay(session.startsAt, center.timeZone) >= p.expiresOn
+                )
+                .toSorted((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0]
+            : undefined
+        if (input.waitlist && expired && eligibility.packageIds.length === 0) {
+          const missing = missingChoice(session, input.role, "R1")
+          if (missing) return refuse(missing)
+          const [queued] = await createBookings([
+            {
+              sessionId: session.id,
+              personId: input.personId,
+              packageId: expired.id,
+              status: "waitlisted",
+              role: session.options.roleCapacity ? (input.role ?? null) : null,
+              seat: null,
+              isMakeup: false,
+              priority: false,
+              attendanceTakenBy: null,
+            },
+          ])
+          return queued ?? problem("internal")
+        }
         if (input.waitlist) {
           if (eligibility.allowed) return refuse("not_full")
           if (!eligibility.canWaitlist) {
@@ -253,7 +310,7 @@ export function bookingHandlers(
               waitable ? "plan_feature" : (eligibility.reason ?? "not_full")
             )
           }
-        } else if (eligibility.reason !== null) {
+        } else if (eligibility.reason !== null && !overbooked) {
           return refuse(eligibility.reason)
         }
         const packageId = pick(eligibility.packageIds, input.packageId)
@@ -281,6 +338,12 @@ export function bookingHandlers(
             attendanceTakenBy: null,
           },
         ])
+        if (created && overbooked && input.overCapacity) {
+          await db.overbookings.create({
+            bookingId: created.id,
+            reason: input.overCapacity.reason,
+          })
+        }
         return created ?? problem("internal")
       })
     ),
@@ -358,7 +421,18 @@ export function bookingHandlers(
         if (found instanceof Response) return found
         const { session } = found
         if (booking.status === "waitlisted") {
-          return saveBooking({ ...booking, status: "cancelled" })
+          const offered = people.runningOffer(booking.id) !== undefined
+          await db.waitlistOffers.delete((q) => q.where({ bookingId }))
+          const saved = await saveBooking({ ...booking, status: "cancelled" })
+          await db.waitlistOutcomes.create({
+            bookingId,
+            outcome: "removed",
+            joinedAt: booking.createdAt,
+            resolvedAt: now().toISOString(),
+          })
+          // A running offer was the open place: it goes to the next one.
+          if (offered) await people.offerNext(session, found.center)
+          return saved
         }
         if (booking.status !== "booked") return refuse("not_cancellable")
         if (!isUpcoming(session, now())) return refuse("session_started")
@@ -388,14 +462,17 @@ export function bookingHandlers(
             data: returnCredit,
           })
         }
-        return saveBooking({
+        const saved = await saveBooking({
           ...booking,
           status: free ? "cancelled" : "late_cancelled",
         })
+        // A place opened: the first waiting person gets a timed offer.
+        await people.offerNext(session, found.center)
+        return saved
       })
     ),
 
-    handle(attendanceSet, ({ bookingId, status, reason }) =>
+    handle(attendanceSet, ({ bookingId, status }) =>
       write(async () => {
         const actorId = auth.get()
         const booking = db.bookings.findFirst((q) => q.where({ id: bookingId }))
@@ -412,13 +489,10 @@ export function bookingHandlers(
         ) {
           return refuse("attendance_not_open")
         }
-        if (now().getTime() < Date.parse(session.startsAt)) {
-          return refuse("attendance_not_open")
-        }
-        // A change after the session ended is explained on screen.
-        if (hasEnded(session, now()) && reason === undefined) {
-          return refuse("reason_required")
-        }
+        // Open by hand or from the start; closed marks change only by a correction.
+        const attendance = people.attendanceOf(session)
+        if (attendance.startedAt === null) return refuse("attendance_not_open")
+        if (attendance.closedAt !== null) return refuse("attendance_closed")
         return saveBooking({
           ...booking,
           status,
