@@ -124,7 +124,11 @@ export async function expectSameStructure(
     ),
     readStructure(app.root, free ? app.root.locator(free.app) : undefined),
   ])
-  expect.soft(got.roles, "role counts").toEqual(want.roles)
+  const wanted = { ...want.roles }
+  for (const [role, count] of Object.entries(entry.addedRoles ?? {})) {
+    wanted[role] = (wanted[role] ?? 0) + count
+  }
+  expect.soft(got.roles, "role counts").toEqual(wanted)
   expect.soft(got.tables, "table columns").toEqual(want.tables)
 
   const tolerance = entry.boxTolerance ?? defaultBoxTolerance

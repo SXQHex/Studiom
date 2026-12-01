@@ -57,6 +57,11 @@ export interface FidelityPage {
    * (`proposals.md`); its box and pixels are still compared through the regions.
    */
   unstructured?: Region
+  /**
+   * Roles the app has beyond the target's, by Erkin's decision (`proposals.md`), such as the
+   * `tabpanel` of react-aria tabs (S20); the structure gate adds them to the target's counts.
+   */
+  addedRoles?: Record<string, number>
   /** How far a region's box may be from the target's, in CSS px. */
   boxTolerance?: number
   /** Share of a region's pixels that may differ with its text hidden. */
@@ -136,7 +141,11 @@ export const fidelityPages: FidelityPage[] = [
       app: "[data-slot='calendar']",
     },
   }),
-  management("seans"),
+  management("seans", "/management/center/program/sessions/ses_moda_0110", {
+    guard: "all",
+    // The target's tab panels have no role; react-aria's carry `tabpanel` (S20).
+    addedRoles: { tabpanel: 1 },
+  }),
   management("talepler", "/management/center/program/privateRequests"),
   management("etkinlikler"),
   management("etkinlik"),

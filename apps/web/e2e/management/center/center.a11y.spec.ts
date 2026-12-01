@@ -65,3 +65,49 @@ test("a member profile and the session dialogs have no violations", async ({
   await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("the session page's tabs, sheets and dialog have no violations", async ({
+  page,
+}) => {
+  await freezeClock(page)
+  await signIn(page, "Business sahibi (", "management")
+  await page.goto("/management/center/program/sessions/ses_moda_0110")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Arjantin tango teknik" })
+  ).toBeVisible()
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+
+  await page.getByRole("button", { name: "Katılımcı ekle" }).click()
+  const add = page.getByRole("dialog", { name: "Katılımcı ekle" })
+  await add.getByText("Tolga Yıldız", { exact: true }).click()
+  await expect(add.getByText("Kontenjanı aşarak ekle")).toBeVisible()
+  await sheetSettled(page)
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+  await page.keyboard.press("Escape")
+  await expect(add).toBeHidden()
+
+  await page.getByRole("tab", { name: /Bekleme listesi/ }).click()
+  await page.getByRole("button", { name: "Çıkar" }).first().click()
+  const remove = page.getByRole("dialog", { name: "Bekleme listesinden çıkar" })
+  await expect(remove).toBeVisible()
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+  await remove.getByRole("button", { name: "Vazgeç" }).click()
+
+  await page.getByRole("tab", { name: "Yoklama" }).click()
+  await page.getByRole("button", { name: "Yoklamayı başlat" }).click()
+  await expect(
+    page.getByRole("button", { name: "Geldi" }).first()
+  ).toBeEnabled()
+  expect(await axeViolations(page)).toEqual([])
+
+  await page.getByRole("button", { name: "Seansı düzenle" }).click()
+  await expect(
+    page.getByRole("dialog", { name: "Seansı düzenle" })
+  ).toBeVisible()
+  await sheetSettled(page)
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+})

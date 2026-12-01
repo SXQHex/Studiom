@@ -20,7 +20,7 @@ import { parseDate } from "@internationalized/date"
 
 import { countPlaces, isActive, isFullness, sessionDay } from "../rules/booking"
 import { addMinutes } from "../seed/clock"
-import { eligibilityFor } from "./bookings"
+import { eligibilityFor } from "./eligibility"
 import type { Lookups } from "./lookups"
 import {
   handle,
@@ -29,6 +29,26 @@ import {
   type MockContext,
   type WriteQueue,
 } from "./respond"
+
+/** Credits left on a package; null when unlimited or without one. */
+const creditsOf = (pkg: SoldPackage | undefined) =>
+  !pkg || pkg.creditsTotal === null
+    ? null
+    : Math.max(0, pkg.creditsTotal - pkg.creditsUsed)
+
+/** The package that ran out of days before the session, as its last day. */
+const expiryOf = (
+  pkg: SoldPackage | undefined,
+  session: Session,
+  center: Center
+): WaitlistHold | null => {
+  if (!pkg) return null
+  if (sessionDay(session.startsAt, center.timeZone) < pkg.expiresOn) return null
+  return {
+    reason: "package_expired",
+    on: parseDate(pkg.expiresOn).subtract({ days: 1 }).toString(),
+  }
+}
 
 /**
  * The people of one session as the center desk sees them (target `seans`): participants,
@@ -53,11 +73,6 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     packageId === null
       ? undefined
       : db.packages.findFirst((q) => q.where({ id: packageId }))
-
-  const creditsOf = (pkg: SoldPackage | undefined) =>
-    !pkg || pkg.creditsTotal === null
-      ? null
-      : Math.max(0, pkg.creditsTotal - pkg.creditsUsed)
 
   const rosterEntry = (booking: Booking): RosterEntry => {
     const pkg = packageById(booking.packageId)
@@ -86,21 +101,6 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     return {
       amountMinor: open.reduce((sum, d) => sum + d.amount.amountMinor, 0),
       currency: first.amount.currency,
-    }
-  }
-
-  /** The package that ran out of days before the session, as its last day. */
-  const expiryOf = (
-    pkg: SoldPackage | undefined,
-    session: Session,
-    center: Center
-  ): WaitlistHold | null => {
-    if (!pkg) return null
-    if (sessionDay(session.startsAt, center.timeZone) < pkg.expiresOn)
-      return null
-    return {
-      reason: "package_expired",
-      on: parseDate(pkg.expiresOn).subtract({ days: 1 }).toString(),
     }
   }
 
@@ -302,9 +302,7 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     const until = addMinutes(now().toISOString(), list.offerMinutes)
     const expiresAt = until < session.startsAt ? until : session.startsAt
     if (expiresAt <= now().toISOString()) return
-    await db.waitlistOffers.delete((q) =>
-      q.where({ bookingId: next.bookingId })
-    )
+    db.waitlistOffers.delete((q) => q.where({ bookingId: next.bookingId }))
     await db.waitlistOffers.create({
       bookingId: next.bookingId,
       offeredAt: now().toISOString(),
@@ -337,7 +335,7 @@ export function createSessionPeople(context: MockContext, lookups: Lookups) {
     session: Session,
     attendance: SessionAttendance
   ) => {
-    await db.attendances.delete((q) => q.where({ sessionId: session.id }))
+    db.attendances.delete((q) => q.where({ sessionId: session.id }))
     await db.attendances.create({ sessionId: session.id, ...attendance })
     return attendance
   }
@@ -442,14 +440,16 @@ export function sessionDeskHandlers(
           if (booking.status !== "attended" && booking.status !== "no_show")
             return refuse("attendance_not_open")
         }
-        for (const mark of marks) {
-          await db.bookings.update((q) => q.where({ id: mark.bookingId }), {
-            data(draft) {
-              draft.status = mark.status
-              draft.attendanceTakenBy = actorId
-            },
-          })
-        }
+        await Promise.all(
+          marks.map((mark) =>
+            db.bookings.update((q) => q.where({ id: mark.bookingId }), {
+              data(draft) {
+                draft.status = mark.status
+                draft.attendanceTakenBy = actorId
+              },
+            })
+          )
+        )
         return people.saveAttendance(session, {
           ...attendance,
           correction: { at: now().toISOString(), reason },

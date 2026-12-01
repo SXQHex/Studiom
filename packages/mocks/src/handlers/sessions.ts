@@ -27,7 +27,7 @@ import {
   teachingProblem,
   sessionsInScope,
 } from "../rules/schedule"
-import { eligibilityFor } from "./bookings"
+import { eligibilityFor } from "./eligibility"
 import type { Lookups } from "./lookups"
 import type { SessionPeople } from "./session-desk"
 import {
@@ -210,6 +210,13 @@ export function sessionHandlers(
                 q.where({ bookingId: b.id })
               ) === undefined
           )
+          // Someone booked again shows once, with the booking they hold now.
+          .filter(
+            (b) =>
+              !bookings.some(
+                (other) => other.personId === b.personId && isActive(other)
+              )
+          )
           .map((b) => rosterEntry(b)),
         attendance: people.attendanceOf(session),
         waitlist: people.waitlistOf(session, center),
@@ -267,6 +274,7 @@ export function sessionHandlers(
         // Role places cannot be added to a session without role balance.
         if (
           changes.roleCapacity !== undefined &&
+          changes.roleCapacity !== null &&
           targets.some((t) => t.options.roleCapacity === null)
         ) {
           return refuse("invalid_role_capacity")

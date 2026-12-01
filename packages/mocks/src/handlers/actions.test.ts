@@ -540,8 +540,11 @@ describe("attendance", () => {
         { sessionId: session.id },
         "attendance_incomplete"
       )
-    for (const other of others)
-      await ok(attendanceSet, { bookingId: other.id, status: "no_show" })
+    await Promise.all(
+      others.map((other) =>
+        ok(attendanceSet, { bookingId: other.id, status: "no_show" })
+      )
+    )
     const closed = await ok(attendanceClose, { sessionId: session.id })
     expect(closed.closedBy).toBe("teacher")
     await refused(attendanceSet, mark, "attendance_closed")

@@ -20,7 +20,7 @@ Kapsam Erkin'in sapma kararlarından çıkar ([`proposals.md`](proposals.md)):
    - her tablonun sütun sayısı,
    - her bölgenin sayısı ve kutusu (x, y, genişlik, yükseklik; sayfa sütununun sol üst köşesine göre, varsayılan pay 2 px).
 
-   Erkin'in kararıyla rolleri sayılmayan bölüm, sayfa kaydının `unstructured` alanında yazılıdır (şu an yalnız `program` sayfasının takvim ızgarası, S15); kutusu ve pikselleri bölgelerle yine karşılaştırılır.
+   Erkin'in kararıyla rolleri sayılmayan bölüm, sayfa kaydının `unstructured` alanında yazılıdır (şu an yalnız `program` sayfasının takvim ızgarası, S15); kutusu ve pikselleri bölgelerle yine karşılaştırılır. Uygulamanın Erkin'in kararıyla fazladan taşıdığı roller `addedRoles` alanındadır (şu an yalnız `seans` sayfasının `tabpanel` rolü, S20); yapı kapısı bunları hedefin sayılarına ekler.
 
    Metin içeriği karşılaştırılmaz: uygulama mock veriyle ve birden çok dille çalışır. react-aria tablosunun `grid` rolü hedefin `table` rolüyle aynı sayılır; başka eşitleme yoktur.
 

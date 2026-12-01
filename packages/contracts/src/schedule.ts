@@ -187,8 +187,8 @@ export const sessionChanges = z
     assistantIds: z.array(id),
     capacity: z.number().int().positive(),
     level: sessionLevel,
-    /** Only for sessions with role balance. */
-    roleCapacity,
+    /** Only for sessions with role balance; null turns the role places off. */
+    roleCapacity: roleCapacity.nullable(),
   })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, {
@@ -363,6 +363,8 @@ export const sessionsUpdate = defineOperation("sessions_update_v1", {
     sessionId: id,
     scope: editScope,
     changes: sessionChanges,
+    /** Why the sessions change, kept with the change ("Gerekçe", optional). */
+    reason: z.string().trim().min(1).optional(),
   }),
   response: changedSessions,
 })

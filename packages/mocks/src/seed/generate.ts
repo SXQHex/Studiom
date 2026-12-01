@@ -337,8 +337,8 @@ export function generateDataset({
         for (const w of slot.detail.waitlist)
           if (w.person) roles.set(w.person.id, w.role)
       }
-  for (const [personId, role] of roles)
-    data.personRoles.push({ personId, role })
+  for (const [memberId, role] of roles)
+    data.personRoles.push({ personId: memberId, role })
   /**
    * Private lessons first, then the counted sessions with a fixed group, so their members'
    * credits reach them, then the other counted sessions, then the rest.
@@ -1373,8 +1373,8 @@ export function generateDataset({
       const roleLeft = {
         ...(session.options.roleCapacity ?? { leader: 0, follower: 0 }),
       }
-      const roleFor = (personId: string, index: number): DanceRole => {
-        const named = roles.get(personId)
+      const roleFor = (memberId: string, index: number): DanceRole => {
+        const named = roles.get(memberId)
         const role =
           named && roleLeft[named] > 0
             ? named
@@ -1508,13 +1508,13 @@ export function generateDataset({
     const at = (moment: TargetMoment) =>
       localTimeToUtc(day.add({ days: moment.dayOffset }), moment.time, timeZone)
     // A package that does not cover the day (it ran out) is not written on the booking.
-    const packageOf = (personId: string) =>
-      eligible.find((p) => p.personId === personId)
+    const packageOf = (memberId: string) =>
+      eligible.find((p) => p.personId === memberId)
     const taken = new Set(chosen.map((p) => p.personId))
     // People the target names who are not members here: visitors stand in, in order.
     const standIns = visiting.filter((p) => !taken.has(p.personId))
     const push = (
-      personId: string,
+      memberId: string,
       pkg: SoldPackage | undefined,
       status: BookingStatus,
       role: DanceRole,
@@ -1524,7 +1524,7 @@ export function generateDataset({
       data.bookings.push({
         id,
         sessionId: session.id,
-        personId,
+        personId: memberId,
         packageId: pkg?.id ?? null,
         status,
         role,
@@ -1546,11 +1546,11 @@ export function generateDataset({
       )
     }
     for (const w of detail.waitlist) {
-      const personId = w.person?.id ?? standIns.shift()?.personId
-      if (personId === undefined) continue
+      const who = w.person?.id ?? standIns.shift()?.personId
+      if (who === undefined) continue
       const joinedAt = at(w.joined)
       if (w.outcome === "waiting") {
-        push(personId, packageOf(personId), "waitlisted", w.role, joinedAt)
+        push(who, packageOf(who), "waitlisted", w.role, joinedAt)
         continue
       }
       const resolvedAt = w.resolved ? at(w.resolved) : joinedAt
@@ -1560,10 +1560,10 @@ export function generateDataset({
           ? data.bookings.find(
               (b) =>
                 b.sessionId === session.id &&
-                b.personId === personId &&
+                b.personId === who &&
                 b.status === "booked"
             )?.id
-          : push(personId, packageOf(personId), "cancelled", w.role, joinedAt)
+          : push(who, packageOf(who), "cancelled", w.role, joinedAt)
       if (bookingId === undefined) continue
       data.waitlistOutcomes.push({
         bookingId,

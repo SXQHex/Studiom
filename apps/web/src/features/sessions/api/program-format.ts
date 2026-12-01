@@ -55,3 +55,10 @@ export function atCenter(date: string, minutes: number, timeZone: string) {
     .toDate()
     .toISOString()
 }
+
+/** "3 Kas" at the center. */
+export function formatShort(utc: string, timeZone: string, locale: string) {
+  const day = formatSessionTime(utc, timeZone, locale, { day: "numeric" })
+  const month = formatSessionTime(utc, timeZone, locale, { month: "short" })
+  return `${day} ${month}`
+}

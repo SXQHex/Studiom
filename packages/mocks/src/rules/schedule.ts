@@ -22,10 +22,6 @@ export function localDay(utc: string, timeZone: string): string {
   return toCalendarDate(fromDate(new Date(utc), timeZone)).toString()
 }
 
-export function hasEnded(session: Session, now: Date): boolean {
-  return now.getTime() >= Date.parse(session.endsAt)
-}
-
 /** Sessions that can still change: scheduled and not started. */
 export function isUpcoming(session: Session, now: Date): boolean {
   return session.status === "scheduled" && Date.parse(session.startsAt) > +now
