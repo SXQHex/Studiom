@@ -13,6 +13,7 @@ Organizasyon bir kişiyi eğitmen, personel ya da üye olarak davet eder. Davet 
 - **Davet ekranı davetin içeriğini gösterir** (`/auth/invite`): stüdyonun adı, rol ve davetin gittiği e-posta adresi. Yerleşim ve metinler hedefteki `a-davet` bölümündendir.
 - **Kabul formu hedeftekidir:** Ad soyad, Parola ve kullanım şartları kutusu; düğme **Daveti kabul et**. E-posta davetten gelir ve değiştirilemez. Parola kuralı [ADR-022](ADR-022-self-sign-up.md)'dedir.
 - **Süresi dolmuş davet ayrı ekrandır** (`/auth/invite-expired`): hedefteki `a-davet-bitti`, "Davetin süresi dolmuş" başlığı, **Stüdyoya haber ver** ve **Girişe dön** düğmeleriyle.
+- **Kullanılmış davet** "Bu davet zaten kabul edildi, giriş yap" der ve giriş bağlantısı verir. **Bilinmeyen jeton** "Davet kullanılamıyor" der.
 - **Davet adresinin hesabı varsa** kişi giriş yapar ve davete döner (`?invite=` jetonu).
 - **Bir kişi bir hesaptır;** davetli adresle kayıt bekleyen kişi kaydını devralır.
 - **Kullanım şartları** kayıt ve davet ekranlarında kabul edilir.
