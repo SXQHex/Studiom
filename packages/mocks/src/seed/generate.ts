@@ -287,7 +287,15 @@ export function generateDataset({
 
   const templatesById = new Map(data.packageTemplates.map((t) => [t.id, t]))
   /** Sessions filled to the target's count, with the members that go first. */
-  const plannedFill = new Map<string, { count: number; first: string[] }>()
+  const plannedFill = new Map<
+    string,
+    { count: number; first: string[]; only: boolean }
+  >()
+  /** Private lessons first, then the other counted sessions, then the rest. */
+  const order = (id: string) => {
+    const planned = plannedFill.get(id)
+    return planned ? (planned.only ? 0 : 1) : 2
+  }
 
   const centersById = new Map(data.centers.map((c) => [c.id, c]))
 
@@ -1034,9 +1042,12 @@ export function generateDataset({
           const next = (center.namedMembers ?? [])
             .filter((m) => m.next !== null && m.next === slot.label)
             .map((m) => m.person.id)
+          const members = (slot.members ?? []).map(personId)
           plannedFill.set(sessionId, {
             count: slot.booked,
-            first: [...(slot.members ?? []).map(personId), ...next],
+            // A private lesson is for its own members only.
+            first: members.length > 0 ? members : next,
+            only: members.length > 0,
           })
         }
         data.sessions.push({
@@ -1117,11 +1128,11 @@ export function generateDataset({
     )
     const makeups = new Map<string, number>()
 
-    // Sessions the target counts go first, so the members' credits reach them.
+    // Sessions the target counts go first, so the members' credits reach them;
+    // private lessons before the classes, so their member's credit is kept for them.
     const sessions = [...data.sessions].toSorted(
       (a, b) =>
-        Number(plannedFill.has(b.id)) - Number(plannedFill.has(a.id)) ||
-        a.startsAt.localeCompare(b.startsAt)
+        order(a.id) - order(b.id) || a.startsAt.localeCompare(b.startsAt)
     )
     for (const session of sessions) {
       // Closed sessions take no bookings (ADR-021).
@@ -1165,7 +1176,11 @@ export function generateDataset({
       }
       const chosen = (
         planned
-          ? eligible.toSorted((a, b) => rank(a) - rank(b))
+          ? eligible
+              .filter(
+                (pkg) => !planned.only || rank(pkg) !== Number.POSITIVE_INFINITY
+              )
+              .toSorted((a, b) => rank(a) - rank(b))
           : shuffled.toSorted((a, b) => breadth(a) - breadth(b))
       ).slice(0, target)
       chosen.forEach((pkg, index) => {
@@ -1179,7 +1194,11 @@ export function generateDataset({
           const waiting =
             Date.parse(session.endsAt) > now.getTime() - 3 * 60 * 60_000
           status = waiting ? "booked" : came ? "attended" : "no_show"
-        } else if (rng.datatype.boolean({ probability: 0.04 }))
+          // The target's counted sessions keep every booking they show.
+        } else if (
+          rng.datatype.boolean({ probability: 0.04 }) &&
+          planned === undefined
+        )
           status = "cancelled"
         const makeupMax =
           template?.makeup.allowed === true ? template.makeup.max : 0
