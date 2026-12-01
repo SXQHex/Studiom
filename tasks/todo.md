@@ -33,7 +33,7 @@ R01: `proposals.md` S1–S13 karara bağlandı ve belgelere işlendi, 2026-12-01
 - [ ] Örnek Dans Stüdyosu Business planında kalır; plan rozeti "İşletme" görünür ([ADR-007](../docs/decisions/ADR-007-mock-layer.md), [ADR-010](../docs/decisions/ADR-010-plan-capabilities-as-data.md)).
 - [ ] Mutabakat sayfası Merkez › Satış menüsünden Organizasyon menüsüne Hesaplaşma olarak taşınır; Birleşik rapor Organizasyon menüsüne eklenir; ikisi yalnız Business'ta görünür ([ADR-002](../docs/decisions/ADR-002-navigation-rules.md)) (S14).
 - [ ] Eğitmene aktif/pasif durumu eklenir; Selma Ercan pasif eğitmen olarak seed'e girer ([ADR-004](../docs/decisions/ADR-004-domain-model-decisions.md)).
-- [ ] Berlin ve euro merkezi ayrı mock senaryosuna taşınır; para birimi, saat dilimi ve yerel ayar testleri bu senaryoyla koşar.
+- [ ] Berlin ve euro merkezi ayrı mock senaryosuna taşınır; geliştirici panelinde "Senaryo: Berlin" ile açılır, testler parametreyle yükler; para birimi, saat dilimi ve yerel ayar testleri bu senaryoyla koşar.
 - [ ] Hızlı giriş listesi giriş sayfasından mock kipindeki geliştirici paneline taşınır; Playwright mock oturum yardımcısına geçer ([ADR-009](../docs/decisions/ADR-009-testing-and-quality-gates.md)).
 
 ### R05: Arayüz sözcükleri (S11)
@@ -75,7 +75,7 @@ Her görev: öğe listesi, sayfa, dört profil e2e ve visual. Adresler `page-map
 | R31   | `uye-hesaplar`: Kişiler › Davetler ve hesaplar                                            |
 | R32   | `uye-birlestir`                                                                           |
 | R33   | `adaylar`                                                                                 |
-| R34   | `finans` sekmeleri                                                                        |
+| R34   | `finans` sekmeleri; önce sekme → sayfa eşlemesi hedefte sekme sekme doğrulanır            |
 | R35   | `hakedis`                                                                                 |
 | R37   | `otomasyon`                                                                               |
 | R38   | Ben kabuğu eğitmen işlevleri: `egt-bugun`, `egt-program`, `egt-seans`, `egt-hakedis` (S5) |
