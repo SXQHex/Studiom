@@ -225,6 +225,12 @@ interface SlotSeed {
   once?: boolean
   /** Cancelled in the program's week. */
   cancelled?: boolean
+  /** The series runs on with no end (ADR-004); a term ends with its last session. */
+  endless?: boolean
+  /** How people enroll, when it differs from the discipline's default. */
+  enrollment?: "session" | "series"
+  /** The fixed group: members booked into every coming session with priority (ADR-021). */
+  group?: PersonRef[]
 }
 
 export interface TemplateSeed {
@@ -261,9 +267,32 @@ export interface CenterSeed {
     modules: StaffModule[]
   }[]
   instructors: PersonRef[]
+  /** Workshops and practice nights (Ö1), as days from today. */
+  events?: EventSeed[]
+  /** When and what the instructors teach (Ö3); none where the target sets nothing. */
+  teaching?: TeachingSeed[]
   assistants: PersonKey[]
   rooms: RoomSeed[]
   schedule: SlotSeed[]
+}
+
+interface EventSeed {
+  title: string
+  kind: "practice" | "workshop"
+  status: "draft" | "published" | "done" | "cancelled"
+  dayOffset: number
+  time: string
+  endTime: string
+  /** The room's name; null when held outside. */
+  room: string | null
+}
+
+/** An instructor's class types, weekly hours and leaves, as days from today. */
+interface TeachingSeed {
+  person: PersonRef
+  classes: string[]
+  week: ({ from: string; to: string } | null)[] | null
+  leaves: { fromOffset: number; toOffset: number; reason: string }[]
 }
 
 export interface OrganizationSeed {
@@ -577,7 +606,8 @@ export const organizations: OrganizationSeed[] = [
       id: d.id,
       name: d.name,
       kind: d.name === "Pilates" ? "pilates" : "dance",
-      enrollment: "session",
+      // A class type is a weekly series with its fixed group (Ö2).
+      enrollment: "series",
       roleBalance: d.name !== "Pilates",
       seatSelection: false,
     })),
@@ -596,6 +626,15 @@ export const organizations: OrganizationSeed[] = [
       staff: [],
       // A binding has no "Pasif" state yet, so a passive instructor is left out.
       instructors: c.instructors.filter((i) => i.active).map((i) => i.person),
+      events: c.events,
+      teaching: c.instructors
+        .filter((i) => i.active)
+        .map(({ person, classes, week, leaves }) => ({
+          person,
+          classes,
+          week,
+          leaves,
+        })),
       assistants: [],
       rooms: c.rooms,
       schedule: c.schedule.map((slot) => {
@@ -616,6 +655,10 @@ export const organizations: OrganizationSeed[] = [
           members: slot.members,
           once: slot.once,
           cancelled: slot.cancelled,
+          endless: true,
+          // A private lesson is booked one session at a time.
+          enrollment: slot.once ? "session" : "series",
+          group: slot.group,
         }
       }),
     })),

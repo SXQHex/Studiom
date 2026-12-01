@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
+import { firstWeekday, regionalLocale } from "../api/center-day"
 import { studioCalendarTheme } from "./calendar-theme"
 
 /** One session as the calendar draws it (the target's `.ev`). */
@@ -36,6 +37,32 @@ export interface CalendarSession {
   time: string
   /** The name a screen reader reads: "Salsa orta, Cum 18:00 - 19:00, Salon A". */
   label: string
+  /** Why the teacher cannot give it then ("Elif izinli (Yıllık izin)."), if they cannot. */
+  unavailable?: string
+}
+
+/** A workshop or practice night beside the sessions (target `.ev.eve`, Ö1). */
+export interface CalendarOuting {
+  id: string
+  title: string
+  startsAt: string
+  endsAt: string
+  /** "14:30 - 15:30" at the center. */
+  time: string
+  /** The room's name, or "Dışarıda" for one held outside. */
+  place: string
+  past: boolean
+  cancelled: boolean
+  /** Overlaps a session in its room. */
+  clashing: boolean
+}
+
+/** Hours the filtered teacher cannot teach, shaded (target `.cal-na`). */
+export interface CalendarShade {
+  startsAt: string
+  endsAt: string
+  /** "İzinli: Yıllık izin" or "Uygun değil" over a whole day; none over part of one. */
+  label: string | null
 }
 
 export interface CalendarLabels {
@@ -43,6 +70,25 @@ export interface CalendarLabels {
   full: string
   /** Added to an unsaved block's name ("…, taslak"). */
   draft?: string
+  /** "Etkinlik", the badge of an event. */
+  event?: string
+  /** "Etkinlik: Çarşamba Salsa Pratiği", read for an event. */
+  eventLabel?: (title: string) => string
+  /** " · Salon çakışması" after an event's room. */
+  roomClash?: string
+}
+
+/** Events and shades share the grid with the sessions; their ids say which they are. */
+const outingPrefix = "outing:"
+const shadePrefix = "shade:"
+const noOutings: readonly CalendarOuting[] = []
+const noShades: readonly CalendarShade[] = []
+
+/** The label over a shaded day ("İzinli: Yıllık izin"). */
+function shadeLabel({ event }: EventDisplayInfo) {
+  return event.title === "" ? null : (
+    <span className="sc-na-label">{event.title}</span>
+  )
 }
 
 const minutes = (iso: string) => Date.parse(iso) / 60_000
@@ -69,11 +115,36 @@ function dayHeader(timeZone: string, locale: string) {
   )
 }
 
+function outingBody(o: CalendarOuting, labels: CalendarLabels) {
+  const short = minutes(o.endsAt) - minutes(o.startsAt) < 45
+  return (
+    <span className="ev-body">
+      <span className="sr-only">{labels.eventLabel?.(o.title) ?? o.title}</span>
+      <span className="ev-tm" aria-hidden>
+        {o.cancelled ? `${o.time} · ${labels.cancelled}` : o.time}
+      </span>
+      <span className="ev-tt" aria-hidden>
+        {o.title}
+      </span>
+      {short ? null : (
+        <span className="ev-mt" aria-hidden>
+          <span className="ev-badge">{labels.event}</span>
+          {o.place}
+          {o.clashing ? labels.roomClash : null}
+        </span>
+      )}
+    </span>
+  )
+}
+
 function sessionBody(
   byId: ReadonlyMap<string, CalendarSession>,
+  outings: ReadonlyMap<string, CalendarOuting>,
   labels: CalendarLabels
 ) {
   return ({ event }: EventDisplayInfo) => {
+    const outing = outings.get(event.id)
+    if (outing) return outingBody(outing, labels)
     const s = byId.get(event.id)
     if (!s) return null
     const short = minutes(s.endsAt) - minutes(s.startsAt) < 45
@@ -115,7 +186,15 @@ function sessionBody(
             ) : null}
           </span>
         )}
-        <span className="ev-co" title={s.teacher} aria-hidden>
+        <span
+          className="ev-co"
+          title={
+            s.unavailable === undefined
+              ? s.teacher
+              : `${s.teacher}: ${s.unavailable}`
+          }
+          aria-hidden
+        >
           {s.initials}
         </span>
       </span>
@@ -136,6 +215,8 @@ export function SessionCalendar({
   locale,
   now,
   sessions,
+  outings = noOutings,
+  shades = noShades,
   editable,
   labels,
   onMove,
@@ -150,6 +231,8 @@ export function SessionCalendar({
   locale: string
   now: Date
   sessions: readonly CalendarSession[]
+  outings?: readonly CalendarOuting[]
+  shades?: readonly CalendarShade[]
   editable: boolean
   labels: CalendarLabels
   onMove: (id: string, startsAt: string, endsAt: string) => void
@@ -181,14 +264,33 @@ export function SessionCalendar({
     }
   }, [])
 
-  const events: EventInput[] = sessions.map((s) => ({
-    id: s.id,
-    title: s.label,
-    start: s.startsAt,
-    end: s.endsAt,
-    editable: editable && s.editable,
-  }))
+  const events: EventInput[] = [
+    ...sessions.map((s) => ({
+      id: s.id,
+      title: s.label,
+      start: s.startsAt,
+      end: s.endsAt,
+      editable: editable && s.editable,
+    })),
+    ...outings.map((o) => ({
+      id: `${outingPrefix}${o.id}`,
+      title: o.title,
+      start: o.startsAt,
+      end: o.endsAt,
+      editable: false,
+      // It opens on Etkinlikler, which is not drawn yet; until then it is read, not pressed.
+      interactive: false,
+    })),
+    ...shades.map((shade, index) => ({
+      id: `${shadePrefix}${String(index)}`,
+      title: shade.label ?? "",
+      start: shade.startsAt,
+      end: shade.endsAt,
+      display: "background",
+    })),
+  ]
   const byId = new Map(sessions.map((s) => [s.id, s]))
+  const outingsById = new Map(outings.map((o) => [`${outingPrefix}${o.id}`, o]))
   const moved = ({ event, oldEvent, revert }: EventChangeInfo) => {
     const start = event.start?.toISOString() ?? oldEvent.start?.toISOString()
     const end = event.end?.toISOString() ?? oldEvent.end?.toISOString()
@@ -213,7 +315,7 @@ export function SessionCalendar({
         initialView={view === "week" ? "timeGridWeek" : "timeGridDay"}
         initialDate={date}
         headerToolbar={false}
-        firstDay={1}
+        firstDay={firstWeekday(regionalLocale(locale))}
         allDaySlot={false}
         nowIndicator
         slotMinTime="08:00:00"
@@ -232,9 +334,18 @@ export function SessionCalendar({
         eventResize={moved}
         eventClick={({ event, jsEvent }) => {
           jsEvent.preventDefault()
-          onOpen(event.id)
+          // An event opens on Etkinlikler, which is not drawn yet.
+          if (byId.has(event.id)) onOpen(event.id)
         }}
         eventClass={({ event }) => {
+          const o = outingsById.get(event.id)
+          if (o)
+            return cn(
+              "ev ev-eve",
+              o.past && "ev-past",
+              o.cancelled && "ev-cx",
+              o.clashing && "ev-bad"
+            )
           const s = byId.get(event.id)
           return cn(
             "ev",
@@ -242,10 +353,14 @@ export function SessionCalendar({
             s?.cancelled && "ev-cx",
             s?.private && "ev-priv",
             s?.draft && "ev-draft",
-            s?.clashing && "ev-bad"
+            s?.clashing && "ev-bad",
+            s?.unavailable !== undefined && "ev-na"
           )
         }}
-        eventContent={sessionBody(byId, labels)}
+        eventContent={sessionBody(byId, outingsById, labels)}
+        backgroundEventColor="transparent"
+        backgroundEventClass="sc-na"
+        backgroundEventContent={shadeLabel}
       />
     </div>
   )

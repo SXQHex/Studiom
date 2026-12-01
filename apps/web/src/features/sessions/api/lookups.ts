@@ -43,7 +43,7 @@ export function shortName(firstName: string, lastName: string) {
 export interface SessionNames {
   title: (session: Session) => string
   discipline: (disciplineId: string) => string
-  room: (session: Session) => string
+  room: (session: Pick<Session, "roomId">) => string
   teacher: (personId: string) => string
   /** The teacher as the day's program writes them: "Elif K." */
   teacherShort: (personId: string) => string

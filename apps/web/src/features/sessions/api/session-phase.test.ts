@@ -33,6 +33,7 @@ function session(
       levelPrerequisite: null,
     },
     seriesId: null,
+    seriesEndsOn: null,
     sales: "open",
     status,
     cancelReason: null,

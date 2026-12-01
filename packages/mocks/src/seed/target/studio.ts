@@ -58,10 +58,46 @@ const instructors = read(
   "IN",
   z.array(
     z.object({
+      id: z.number(),
       n: z.string(),
       mail: z.string(),
       on: z.boolean(),
       d: z.array(z.string()),
+    })
+  )
+)
+/** Teaching hours of each instructor (by `IN` id), Monday first; null on a day off. */
+const availability = read(
+  "AV",
+  z.record(z.string(), z.array(z.tuple([z.string(), z.string()]).nullable()))
+)
+/** Closures of Stüdyo › Kapanışlar; `coach` ones are an instructor's leave. */
+const closures = read(
+  "CL",
+  z.array(
+    z.object({
+      k: z.enum(["studio", "room", "coach"]),
+      who: z.string(),
+      from: z.string(),
+      to: z.string(),
+      why: z.string(),
+      past: z.boolean().optional(),
+    })
+  )
+)
+/** Etkinlikler: workshops and practice nights, with their day, hours and room. */
+const outings = read(
+  "E",
+  z.array(
+    z.object({
+      t: z.string(),
+      type: z.enum(["pratik", "atolye"]),
+      st: z.enum(["draft", "pub", "done", "cancel"]),
+      d: z.string(),
+      s: z.string(),
+      e: z.string(),
+      loc: z.enum(["in", "out"]),
+      room: z.string(),
     })
   )
 )
@@ -124,6 +160,8 @@ const weekly = read(
       p: z.number().optional(),
       /** Cancelled in the program's week. */
       x: z.number().optional(),
+      /** The fixed group: members booked every week. */
+      grp: z.array(z.string()).optional(),
     })
   )
 )
@@ -202,10 +240,41 @@ export const studioManagers = organizationManagers.map((m) =>
   teamPerson(fullName(m, teamNames))
 )
 
-const studioInstructors = instructors.map((i) => ({
-  person: person(i.n, i.mail, ""),
-  active: i.on,
-}))
+/** Days from the target's today to a date it writes as YYYY-MM-DD. */
+function isoOffset(text: string) {
+  const [year = 0, month = 1, day = 1] = text.split("-").map(Number)
+  return Math.round(
+    (Date.UTC(year, month - 1, day) -
+      Date.UTC(targetToday.year, targetToday.month - 1, targetToday.day)) /
+      86_400_000
+  )
+}
+
+const studioInstructors = instructors.map((i) => {
+  const hours = availability[String(i.id)]
+  return {
+    person: person(i.n, i.mail, ""),
+    active: i.on,
+    /** Class types the instructor gives (Stüdyo › Eğitmenler). */
+    classes: i.d,
+    /** Teaching hours Monday to Sunday; null when the target sets none. */
+    week:
+      hours === undefined
+        ? null
+        : Array.from({ length: 7 }, (_, day) => {
+            const span = hours[day]
+            return span ? { from: span[0], to: span[1] } : null
+          }),
+    /** Leaves still to come, as days from the target's today. */
+    leaves: closures
+      .filter((c) => c.k === "coach" && c.who === i.n && c.past !== true)
+      .map((c) => ({
+        fromOffset: isoOffset(c.from),
+        toOffset: isoOffset(c.to),
+        reason: c.why,
+      })),
+  }
+})
 
 const allDisciplines = disciplineNames.map((name) => ({
   id: `dis_t_${ascii(name)}`,
@@ -369,6 +438,8 @@ interface StudioSlot {
   once: boolean
   /** Cancelled in the program's week; it stays on the program, struck through. */
   cancelled: boolean
+  /** Members of the class's fixed group, booked into every week (Ö2). */
+  group: TargetPerson[]
 }
 
 const clock = (minutes: number) =>
@@ -441,6 +512,13 @@ const schedule = weekly.flatMap((s): StudioSlot[] => {
     booked: s.h,
     label: `${weekdayNames[s.d] ?? ""} ${clock(s.s)}`,
     cancelled: s.x === 1,
+    group: (s.grp ?? []).map((name) => {
+      const member = studioMembers.find(
+        (m) => `${m.person.firstName} ${m.person.lastName}` === name
+      )
+      if (!member) throw new Error(`No member ${name} in the target`)
+      return member.person
+    }),
   }
   if (lesson) return [{ ...shared, ...lesson }]
   if (!type || !coach) return []
@@ -455,6 +533,24 @@ const schedule = weekly.flatMap((s): StudioSlot[] => {
     },
   ]
 })
+
+const eventStatus = {
+  draft: "draft",
+  pub: "published",
+  done: "done",
+  cancel: "cancelled",
+} as const
+
+/** The first center's events, as days from the target's today (Ö1). */
+const studioEvents = outings.map((e) => ({
+  title: e.t,
+  kind: e.type === "pratik" ? ("practice" as const) : ("workshop" as const),
+  status: eventStatus[e.st],
+  dayOffset: isoOffset(e.d),
+  time: e.s,
+  endTime: e.e,
+  room: e.loc === "in" ? e.room : null,
+}))
 
 export const studio = {
   name: sample.studyo_adi,
@@ -481,6 +577,7 @@ export const studio = {
       generatedMembers: index === 0 ? 0 : c.mem,
       instructors: index === 0 ? studioInstructors : [],
       schedule: index === 0 ? schedule : [],
+      events: index === 0 ? studioEvents : [],
     }
   }),
 }

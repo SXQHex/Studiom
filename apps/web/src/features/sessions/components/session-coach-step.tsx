@@ -18,6 +18,7 @@ import { useRefusalText } from "@/lib/refusal"
 import { shortName } from "../api/lookups"
 import { clockOf, dayLabel } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
+import { teachesClass, teachingIssue } from "../api/teaching"
 import { Effects, OptionCards, SwitchRow, Warning } from "./program-parts"
 import {
   ProgramSheetBody,
@@ -25,6 +26,7 @@ import {
   ProgramSheetHead,
 } from "./program-sheet"
 import { followingOf, type SessionSheetContext } from "./session-sheet-context"
+import { useTeachingText } from "./use-teaching-text"
 
 type Scope = "this" | "following"
 
@@ -38,7 +40,10 @@ export function SessionCoachStep({
 }) {
   const { t } = useTranslation("center")
   const refusal = useRefusalText()
-  const { session, title, nearby, names, teachers, center, locale } = context
+  const { session, title, nearby, names, teachers, schedules, center, locale } =
+    context
+  const teachingText = useTeachingText()
+  const classTitle = names.title(session)
   const tz = center.timeZone
   const lab = (utc: string) => dayLabel(utc, tz, locale)
   const others = teachers.filter((p) => p.id !== session.instructorId)
@@ -52,9 +57,18 @@ export function SessionCoachStep({
   const reach = scope === "this" ? [session] : followingOf(context)
   let error = ""
   if (!teacher) error = t("program.coach.noOther")
+  else if (!teachesClass(schedules, teacher.id, classTitle))
+    error = t("program.teaching.notTeaching", { name: teacher.firstName })
   else {
     const skip = new Set(reach.map((s) => s.id))
+    const schedule = schedules.find((x) => x.personId === teacher.id)
     for (const target of reach.slice(0, 12)) {
+      // Availability and leave first, then the teacher's own sessions (target `coEff`).
+      const issue = teachingIssue(schedule, target.startsAt, target.endsAt, tz)
+      if (issue) {
+        error = `${lab(target.startsAt)}: ${teachingText(teacher.firstName, issue)}`
+        break
+      }
       const other = nearby.find(
         (o) =>
           !skip.has(o.id) &&
@@ -146,11 +160,16 @@ export function SessionCoachStep({
               setTeacherId(e.target.value)
             }}
           >
-            {others.map((p) => (
-              <NativeSelectOption key={p.id} value={p.id}>
-                {`${p.firstName} ${p.lastName}`}
-              </NativeSelectOption>
-            ))}
+            {others.map((p) => {
+              const name = `${p.firstName} ${p.lastName}`
+              return (
+                <NativeSelectOption key={p.id} value={p.id}>
+                  {teachesClass(schedules, p.id, classTitle)
+                    ? name
+                    : t("program.teaching.option", { name })}
+                </NativeSelectOption>
+              )
+            })}
           </NativeSelect>
           <FieldDescription id="oc-co-h" className="text-xs">
             {t("program.coach.now", {

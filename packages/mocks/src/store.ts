@@ -28,7 +28,12 @@ import {
   suspension,
   tenantNote,
 } from "@workspace/contracts/platform"
-import { booking, session } from "@workspace/contracts/schedule"
+import {
+  booking,
+  instructorSchedule,
+  session,
+  studioEvent,
+} from "@workspace/contracts/schedule"
 import {
   inboxMessage,
   privateRequest,
@@ -99,6 +104,8 @@ export async function createDb(dataset: Dataset) {
     assignmentRequests: collection(organizationAdminSchemas.assignmentRequests),
     applications: collection(organizationAdminSchemas.applications),
     privateRequests: collection(privateRequest),
+    instructorSchedules: collection(instructorSchedule),
+    events: collection(studioEvent),
     inboxMessages: collection(inboxMessage),
     waitlistOffers: collection(waitlistOffer),
   }
@@ -142,6 +149,8 @@ export async function createDb(dataset: Dataset) {
     fill(db.assignmentRequests, dataset.assignmentRequests),
     fill(db.applications, dataset.applications),
     fill(db.privateRequests, dataset.privateRequests),
+    fill(db.instructorSchedules, dataset.instructorSchedules),
+    fill(db.events, dataset.events),
     fill(db.inboxMessages, dataset.inboxMessages),
     fill(db.waitlistOffers, dataset.waitlistOffers),
   ])

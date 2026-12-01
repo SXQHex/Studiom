@@ -3,12 +3,24 @@ import type { Room } from "@workspace/contracts/organization"
 import type { RuleReason } from "@workspace/contracts/rules"
 import type {
   EditScope,
+  InstructorSchedule,
   Session,
   SessionChanges,
 } from "@workspace/contracts/schedule"
 
 import { addMinutes, localTimeToUtc } from "../seed/clock"
 import { sessionDay } from "./booking"
+
+/**
+ * How far ahead the sessions of a series with no end are made (ADR-004): the window rolls
+ * on, so the program always has the coming weeks.
+ */
+export const seriesHorizonWeeks = 12
+
+/** The day an instant falls on at the center, YYYY-MM-DD. */
+export function localDay(utc: string, timeZone: string): string {
+  return toCalendarDate(fromDate(new Date(utc), timeZone)).toString()
+}
 
 export function hasEnded(session: Session, now: Date): boolean {
   return now.getTime() >= Date.parse(session.endsAt)
@@ -154,4 +166,49 @@ export function clashProblem(
     [o.instructorId, ...o.assistantIds].some((id) => teachers.has(id))
   )
   return busy ? "instructor_busy" : null
+}
+
+/** "19:00" as minutes after midnight. */
+function minutesOfClock(clock: string): number {
+  const [hours = 0, minutes = 0] = clock.split(":").map(Number)
+  return hours * 60 + minutes
+}
+
+/** The class type a title belongs to ("Salsa orta · Telafi" is "Salsa orta"), if any. */
+function classOf(
+  title: string,
+  schedules: readonly InstructorSchedule[]
+): string | undefined {
+  const base = title.replace(/ · .*$/, "")
+  return schedules
+    .flatMap((s) => s.classes)
+    .find((name) => base.startsWith(name))
+}
+
+/**
+ * Why the session's instructor cannot teach it (Ö3): away on leave, outside their
+ * teaching hours, or not giving this class type. Without a schedule nothing is checked.
+ */
+export function teachingProblem(
+  session: Session,
+  title: string,
+  schedules: readonly InstructorSchedule[],
+  timeZone: string
+): RuleReason | null {
+  const own = schedules.find((s) => s.personId === session.instructorId)
+  if (!own) return null
+  const type = classOf(title, schedules)
+  if (type !== undefined && !own.classes.includes(type))
+    return "not_teaching_class"
+  const day = localDay(session.startsAt, timeZone)
+  if (own.leaves.some((l) => l.from <= day && day <= l.to))
+    return "instructor_on_leave"
+  if (own.week === null) return null
+  const hours = own.week[(parseDate(day).toDate("UTC").getUTCDay() + 6) % 7]
+  if (!hours) return "instructor_unavailable"
+  const from = minutesOfClock(localTimeOf(session.startsAt, timeZone))
+  const to = minutesOfClock(localTimeOf(session.endsAt, timeZone))
+  return from < minutesOfClock(hours.from) || to > minutesOfClock(hours.to)
+    ? "instructor_unavailable"
+    : null
 }

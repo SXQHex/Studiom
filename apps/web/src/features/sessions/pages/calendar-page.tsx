@@ -1,6 +1,10 @@
 import type { CalendarDate } from "@internationalized/date"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import type { SessionListItem } from "@workspace/contracts/schedule"
+import type {
+  InstructorSchedule,
+  SessionListItem,
+  StudioEvent,
+} from "@workspace/contracts/schedule"
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -29,6 +33,7 @@ import {
   centerToday,
   centerWindow,
   localParts,
+  regionalLocale,
   weekStart,
 } from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
@@ -38,7 +43,14 @@ import {
   useSessionNames,
   type SessionNames,
 } from "../api/lookups"
-import { sessionsQuery, updateSessionsMutation } from "../api/queries"
+import { outingsOf, shadesOf } from "../api/program-overlays"
+import {
+  eventsQuery,
+  instructorSchedulesQuery,
+  sessionsQuery,
+  updateSessionsMutation,
+} from "../api/queries"
+import { teachingIssue } from "../api/teaching"
 import { AddSessionsSheet } from "../components/add-sessions-sheet"
 import {
   SaveChangesDialog,
@@ -47,6 +59,7 @@ import {
 import { Segment } from "../components/program-parts"
 import { SessionCalendar } from "../components/session-calendar"
 import { SessionSummarySheet } from "../components/session-summary-sheet"
+import { useTeachingText } from "../components/use-teaching-text"
 
 type View = "week" | "day"
 
@@ -107,14 +120,14 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
   const save = useMutation(updateSessionsMutation)
   const refusal = useRefusalText()
 
-  const first = shown === "week" ? weekStart(day) : day
+  const first = shown === "week" ? weekStart(day, regionalLocale(locale)) : day
   const days = shown === "week" ? 7 : 1
-  const query = useQuery(
-    sessionsQuery({
-      centerId: center.id,
-      ...centerWindow(first, center.timeZone, days),
-    })
-  )
+  const range = centerWindow(first, center.timeZone, days)
+  const query = useQuery(sessionsQuery({ centerId: center.id, ...range }))
+  const events =
+    useQuery(eventsQuery({ centerId: center.id, ...range })).data?.items ?? []
+  const schedules =
+    useQuery(instructorSchedulesQuery(center.id)).data?.items ?? []
   const rooms = useQuery(roomsQuery(center.id)).data?.items ?? []
   const teachers =
     useQuery(teachersQuery(organizationId, center.id)).data?.items ?? []
@@ -366,6 +379,18 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
             </fieldset>
           </div>
         </div>
+        {instructorId === "" ? null : (
+          <TeacherWeek
+            name={names.teacher(instructorId)}
+            sessions={sessions.filter(
+              (s) => s.instructorId === instructorId && s.status !== "cancelled"
+            )}
+            drafts={drafts}
+            schedule={schedules.find((x) => x.personId === instructorId)}
+            now={now}
+            timeZone={center.timeZone}
+          />
+        )}
         <div
           data-slot="calendar"
           className="relative max-h-[calc(100vh-17rem)] min-h-88 overflow-auto border-t"
@@ -379,6 +404,14 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                     (instructorId === "" || s.instructorId === instructorId)
                 )}
                 all={items}
+                // A teacher's week shows their sessions only, without the events.
+                events={instructorId === "" ? events : []}
+                schedules={schedules}
+                shaded={schedules.find((x) => x.personId === instructorId)}
+                days={Array.from({ length: days }, (_, i) =>
+                  first.add({ days: i })
+                )}
+                roomId={roomId}
                 drafts={drafts}
                 names={names}
                 now={now}
@@ -523,6 +556,11 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
 function Grid({
   sessions,
   all,
+  events,
+  schedules,
+  shaded,
+  days,
+  roomId,
   drafts,
   names,
   now,
@@ -532,6 +570,12 @@ function Grid({
 }: {
   sessions: readonly SessionListItem[]
   all: readonly SessionListItem[]
+  events: readonly StudioEvent[]
+  schedules: readonly InstructorSchedule[]
+  /** The filtered teacher, whose hours away are shaded. */
+  shaded: InstructorSchedule | undefined
+  days: readonly CalendarDate[]
+  roomId: string
   drafts: ReadonlyMap<string, SessionDraft>
   names: SessionNames
   now: Date
@@ -546,6 +590,7 @@ function Grid({
   onSessionKey: (id: string, event: KeyboardEvent) => boolean
 }) {
   const { t } = useTranslation("center")
+  const teachingText = useTeachingText()
   const clashing = clashingDrafts(all, drafts)
   const frame = useRef<HTMLDivElement>(null)
   // The grid opens at 09:00, as the target scrolls to it (`(9 - H0) * 56 - 8`).
@@ -564,19 +609,127 @@ function Grid({
           cancelled: t("calendar.cancelled"),
           full: t("calendar.full"),
           draft: t("calendar.draftLabel"),
+          event: t("calendar.event"),
+          eventLabel: (title) => t("calendar.eventLabel", { title }),
+          roomClash: t("calendar.roomClash"),
         }}
-        sessions={sessions.map((s) =>
-          calendarSessionOf(s, {
+        sessions={sessions.map((s) => {
+          const at = placed(s, drafts)
+          const drawn = calendarSessionOf(s, {
             names,
             now,
             timeZone,
             locale,
-            at: placed(s, drafts),
+            at,
             draft: drafts.has(s.id),
             clashing: clashing.has(s.id),
           })
-        )}
+          // A session its teacher cannot give then is outlined (target `.ev.na`).
+          const issue =
+            drawn.past || drawn.cancelled
+              ? null
+              : teachingIssue(
+                  schedules.find((x) => x.personId === s.instructorId),
+                  at.startsAt,
+                  at.endsAt,
+                  timeZone
+                )
+          return issue
+            ? {
+                ...drawn,
+                unavailable: teachingText(
+                  drawn.teacher.split(" ")[0] ?? "",
+                  issue
+                ),
+              }
+            : drawn
+        })}
+        outings={outingsOf(events, {
+          sessions: all,
+          drafts,
+          roomId,
+          now,
+          timeZone,
+          locale,
+          roomName: (id) => names.room({ roomId: id }),
+          outside: t("calendar.outside"),
+        })}
+        shades={shadesOf(shaded, days, timeZone, {
+          leave: (reason) => t("calendar.onLeave", { reason }),
+          off: t("calendar.unavailable"),
+        })}
       />
+    </div>
+  )
+}
+
+/**
+ * The filtered teacher's week (target `#cal-cs`): sessions and hours, and how many fall
+ * outside their availability or leave.
+ */
+function TeacherWeek({
+  name,
+  sessions,
+  drafts,
+  schedule,
+  now,
+  timeZone,
+}: {
+  name: string
+  sessions: readonly SessionListItem[]
+  drafts: ReadonlyMap<string, SessionDraft>
+  schedule: InstructorSchedule | undefined
+  now: Date
+  timeZone: string
+}) {
+  const { t } = useTranslation("center")
+  const placedAll = sessions.map((s) => placed(s, drafts))
+  const minutes = placedAll.reduce(
+    (sum, at) =>
+      sum +
+      Math.round((Date.parse(at.endsAt) - Date.parse(at.startsAt)) / 60_000),
+    0
+  )
+  const outside = placedAll.filter(
+    (at) =>
+      Date.parse(at.endsAt) > now.getTime() &&
+      teachingIssue(schedule, at.startsAt, at.endsAt, timeZone) !== null
+  ).length
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  const duration =
+    rest === 0
+      ? t("calendar.hours", { hours })
+      : t("calendar.hoursMinutes", { hours, minutes: rest })
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t px-5 py-2 text-[0.8125rem] text-muted-foreground">
+      <span>
+        <b className="font-medium text-foreground">{name}</b>
+      </span>
+      <span className="tabular-nums">
+        {t("calendar.weekLoad", { count: sessions.length, duration })
+          .split(/<b>(.*?)<\/b>/)
+          // Every second part was inside <b>: the numbers, set in the text colour.
+          .map((part, index) =>
+            index % 2 === 1 ? (
+              <b
+                key={part + String(index)}
+                className="font-medium text-foreground"
+              >
+                {part}
+              </b>
+            ) : (
+              part
+            )
+          )}
+      </span>
+      {outside > 0 ? (
+        <span className="text-destructive tabular-nums">
+          {t("calendar.outOfHours", { count: outside })}
+        </span>
+      ) : (
+        <span>{t("calendar.allFit")}</span>
+      )}
     </div>
   )
 }

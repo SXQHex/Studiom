@@ -221,7 +221,11 @@ export function AddSessionsSheet({
             durationMinutes: length,
             capacity: places,
             level: model.level,
-            options: model.options,
+            // A weekly series takes a fixed group; a single session is booked on its own.
+            options: {
+              ...model.options,
+              enrollment: mode === "one" ? "session" : "series",
+            },
             weeks: mode === "one" ? 1 : weeks,
           })
         )

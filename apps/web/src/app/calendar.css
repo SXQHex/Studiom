@@ -236,3 +236,46 @@
 .studio-calendar .sc-highlight {
   background: color-mix(in oklab, var(--primary) 8%, transparent);
 }
+
+/* The filtered teacher's hours away (.cal-na): hatched, under the sessions. */
+.studio-calendar .sc-na {
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 0.375rem,
+    color-mix(in oklab, var(--muted-foreground) 16%, transparent) 0.375rem
+      0.4375rem
+  );
+}
+.studio-calendar .sc-na-label {
+  display: block;
+  padding: 0.1875rem 0.375rem;
+  font-size: 0.625rem;
+  color: var(--muted-foreground);
+}
+
+/* A session its teacher cannot give then (.ev.na). */
+.studio-calendar .ev-na {
+  outline: 1.5px dashed var(--destructive);
+  outline-offset: -2px;
+}
+.studio-calendar .ev-na .ev-co {
+  color: var(--destructive);
+  opacity: 1;
+}
+
+/* An event of Etkinlikler (.ev.eve): not moved here, opened on its own page. */
+.studio-calendar .ev-eve {
+  cursor: default;
+  border-left-style: dashed;
+  background: color-mix(in oklab, var(--primary) 5%, var(--card));
+}
+.studio-calendar .ev-eve.ev-past {
+  background: var(--muted);
+}
+.studio-calendar .ev-eve.ev-cx {
+  background: transparent;
+}
+.studio-calendar .ev-eve.ev-bad {
+  background: color-mix(in oklab, var(--destructive) 8%, var(--card));
+}

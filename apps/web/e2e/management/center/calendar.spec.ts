@@ -174,3 +174,49 @@ test("a weekly series is previewed and created", async ({ page }) => {
   await expect(page.getByText("9 - 15 Kasım 2026")).toBeVisible()
   await expect(block(page, "Arjantin tango teknik, Per 19:00")).toBeVisible()
 })
+
+test("an event is shown on the grid beside the sessions (Ö1)", async ({
+  page,
+}) => {
+  await expect(
+    page.getByText("Etkinlik: Çarşamba Salsa Pratiği", { exact: true })
+  ).toBeAttached()
+  await page
+    .getByRole("combobox", { name: "Eğitmen" })
+    .selectOption({ label: "Mert A." })
+  await expect(
+    page.getByText("Etkinlik: Çarşamba Salsa Pratiği", { exact: true })
+  ).toHaveCount(0)
+})
+
+test("a teacher's week shows the load and the hours they are away (Ö3)", async ({
+  page,
+}) => {
+  await page
+    .getByRole("combobox", { name: "Eğitmen" })
+    .selectOption({ label: "Elif K." })
+  await expect(page.getByText("Elif Kara", { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Bu hafta \d+ seans, /)).toBeVisible()
+  await expect(
+    page.getByText("Uygunluk ve izinlerle çakışma yok")
+  ).toBeVisible()
+  await expect(page.getByText("Uygun değil").first()).toBeAttached()
+})
+
+test("a teacher who does not give the class cannot take it over (Ö3)", async ({
+  page,
+}) => {
+  await block(page, "Bachata orta, Cum 19:00").click()
+  const sheet = page.getByRole("dialog", { name: "Bachata orta" })
+  await expect(sheet).toContainText("Haftalık seri · süresiz")
+  await expect(sheet).toContainText("Sabit grup")
+  await expect(sheet).toContainText("Derya Sönmez")
+  await sheet.getByRole("button", { name: "Eğitmeni değiştir" }).click()
+  const coach = page.getByRole("dialog", { name: "Eğitmeni değiştir" })
+  const pick = coach.getByRole("combobox", { name: "Yeni eğitmen" })
+  await expect(pick).toContainText("Elif Kara (dersi vermiyor)")
+  await pick.selectOption({ label: "Elif Kara (dersi vermiyor)" })
+  await expect(coach).toContainText(
+    "Elif bu dersi vermiyor. Stüdyo > Eğitmenler bölümünde ders listesine ekle."
+  )
+})

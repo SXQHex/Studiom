@@ -11,7 +11,11 @@ import { Button } from "@workspace/ui/components/button"
 
 import type { SessionNames } from "../api/lookups"
 import { clockOf, dayLabel, weekdayClock } from "../api/program-format"
-import { sessionQuery, sessionsQuery } from "../api/queries"
+import {
+  instructorSchedulesQuery,
+  sessionQuery,
+  sessionsQuery,
+} from "../api/queries"
 import { sessionPhase } from "../api/session-phase"
 import { Effects, Note, type Effect } from "./program-parts"
 import {
@@ -79,6 +83,8 @@ export function SessionSummarySheet({
     })
   )
   const nearby = around.data?.items ?? []
+  const schedules =
+    useQuery(instructorSchedulesQuery(center.id)).data?.items ?? []
   const context: SessionSheetContext = {
     session,
     title,
@@ -93,6 +99,7 @@ export function SessionSummarySheet({
     names,
     rooms,
     teachers,
+    schedules,
     center,
     locale,
     now,
@@ -152,6 +159,8 @@ function SummaryView({
   const past = phase !== "upcoming" && !cancelled
   const room = rooms.find((r) => r.id === session.roomId)
   const single = session.seriesId === null
+  // A series with no end day runs on; its sessions are made a rolling window ahead.
+  const endless = session.seriesEndsOn === null
   const index = series.findIndex((s) => s.id === session.id)
   const last = series.at(-1)
   const free = session.capacity - session.booked
@@ -182,7 +191,7 @@ function SummaryView({
         when: weekdayClock(session.startsAt, tz, locale),
       }),
       note:
-        last === undefined
+        endless || last === undefined
           ? t("program.facts.noEnd")
           : t("program.facts.last", {
               day: dayLabel(last.startsAt, tz, locale),
@@ -223,10 +232,12 @@ function SummaryView({
           <Badge variant="secondary" className="text-muted-foreground">
             {single
               ? t("program.badges.single")
-              : t("program.badges.series", {
-                  index: index + 1,
-                  total: series.length,
-                })}
+              : endless
+                ? t("program.badges.endless")
+                : t("program.badges.series", {
+                    index: index + 1,
+                    total: series.length,
+                  })}
           </Badge>
         </div>
         <Effects rows={rows} />

@@ -24,7 +24,12 @@ import {
   subscriptionsList,
   tenantsList,
 } from "@workspace/contracts/platform"
-import { bookingsList, sessionsList } from "@workspace/contracts/schedule"
+import {
+  bookingsList,
+  eventsList,
+  instructorSchedulesList,
+  sessionsList,
+} from "@workspace/contracts/schedule"
 import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
 import { z } from "zod"
@@ -351,6 +356,22 @@ export function createHandlers(context: MockContext): RequestHandler[] {
           })
         })
     }),
+    list(eventsList, ({ centerId, from, to }) =>
+      db.events
+        .findMany((q) => q.where({ centerId }), {
+          orderBy: { startsAt: "asc" },
+        })
+        .filter(
+          (e) =>
+            Date.parse(e.startsAt) < Date.parse(to) &&
+            Date.parse(e.endsAt) > Date.parse(from)
+        )
+    ),
+
+    list(instructorSchedulesList, ({ centerId }) =>
+      db.instructorSchedules.findMany((q) => q.where({ centerId }))
+    ),
+
     list(bookingsList, ({ sessionId, personId }) =>
       db.bookings.findMany((q) =>
         q.where({

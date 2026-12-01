@@ -24,7 +24,12 @@ import { QueryState } from "@/components/layouts/query-state"
 import { useCurrentOrganization } from "@/features/organizations/api/current"
 import { useNow } from "@/lib/use-now"
 
-import { centerToday, centerWindow, weekStart } from "../api/center-day"
+import {
+  centerToday,
+  centerWindow,
+  regionalLocale,
+  weekStart,
+} from "../api/center-day"
 import { formatSessionTime } from "../api/format-session-time"
 import { calendarSessionOf } from "../api/calendar-session"
 import { useSessionNames } from "../api/lookups"
@@ -87,7 +92,7 @@ function Week({
     centerToday(now, center.timeZone)
   )
   const [openId, setOpenId] = useState<string | null>(null)
-  const first = days === 7 ? weekStart(day) : day
+  const first = days === 7 ? weekStart(day, regionalLocale(locale)) : day
   const query = useQuery(
     sessionsQuery({
       centerId: center.id,

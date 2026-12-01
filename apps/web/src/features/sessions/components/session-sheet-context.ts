@@ -1,6 +1,7 @@
 import type { Room } from "@workspace/contracts/organization"
 import type { Person } from "@workspace/contracts/person"
 import type {
+  InstructorSchedule,
   RosterEntry,
   Session,
   SessionListItem,
@@ -22,6 +23,8 @@ export interface SessionSheetContext {
   names: SessionNames
   rooms: readonly Room[]
   teachers: readonly Person[]
+  /** When and what each teacher gives (Ö3). */
+  schedules: readonly InstructorSchedule[]
   center: { id: string; organizationId: string; timeZone: string }
   locale: string
   now: Date

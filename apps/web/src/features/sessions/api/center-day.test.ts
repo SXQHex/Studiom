@@ -1,7 +1,13 @@
 import { CalendarDate } from "@internationalized/date"
 import { describe, expect, it } from "vitest"
 
-import { centerToday, centerWindow, weekStart } from "./center-day"
+import {
+  centerToday,
+  centerWindow,
+  firstWeekday,
+  regionalLocale,
+  weekStart,
+} from "./center-day"
 
 describe("center days", () => {
   it("reads today in the center's zone, not the device's", () => {
@@ -24,9 +30,21 @@ describe("center days", () => {
     expect(Date.parse(window.to) - Date.parse(window.from)).toBe(23 * 3_600_000)
   })
 
-  it("starts weeks on Monday", () => {
-    expect(weekStart(new CalendarDate(2026, 11, 8)).toString()).toBe(
-      "2026-11-02"
-    )
+  it("starts weeks on Monday unless a locale says otherwise", () => {
+    const sunday = new CalendarDate(2026, 11, 8)
+    expect(weekStart(sunday).toString()).toBe("2026-11-02")
+    expect(weekStart(sunday, "tr-TR").toString()).toBe("2026-11-02")
+    expect(weekStart(sunday, "en-US").toString()).toBe("2026-11-08")
+    expect(weekStart(sunday, "en-GB").toString()).toBe("2026-11-02")
+  })
+
+  it("gives the grid the weekday a locale's week opens with", () => {
+    expect(firstWeekday("tr-TR")).toBe(1)
+    expect(firstWeekday("en-US")).toBe(0)
+  })
+
+  it("takes the reader's region for the app's language", () => {
+    expect(regionalLocale("en", ["tr-TR", "en-GB"])).toBe("en-GB")
+    expect(regionalLocale("tr", ["en-US"])).toBe("tr")
   })
 })

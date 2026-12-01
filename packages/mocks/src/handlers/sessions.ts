@@ -22,7 +22,10 @@ import {
   clashProblem,
   roleProblem,
   roomProblem,
+  localDay,
   scopeProblem,
+  seriesHorizonWeeks,
+  teachingProblem,
   sessionsInScope,
 } from "../rules/schedule"
 import { eligibilityFor } from "./bookings"
@@ -164,6 +167,13 @@ export function sessionHandlers(
       changes.startTime !== undefined ||
       changes.durationMinutes !== undefined ||
       changes.roomId !== undefined
+    const schedules = db.instructorSchedules.findMany((q) =>
+      q.where({ centerId: center.id })
+    )
+    const titleOf = (s: Session) =>
+      s.title ??
+      db.disciplines.findFirst((q) => q.where({ id: s.disciplineId }))?.name ??
+      ""
     const changing = new Set(next.map((s) => s.id))
     const others = db.sessions.all().filter((s) => !changing.has(s.id))
     const previous = new Map(targets.map((s) => [s.id, s]))
@@ -176,6 +186,14 @@ export function sessionHandlers(
         roomProblem(before, session, room, counts.booked) ??
         roleProblem(before, session, counts) ??
         (peopleChanged ? teacherProblem(session, center.id) : null) ??
+        (changes.instructorId === undefined
+          ? null
+          : teachingProblem(
+              session,
+              titleOf(session),
+              schedules,
+              center.timeZone
+            )) ??
         (moved || peopleChanged
           ? clashProblem(session, [
               ...others,
@@ -244,6 +262,21 @@ export function sessionHandlers(
             { seriesId }
           )
         )
+        // The earlier part of a split series now ends with its last session.
+        const earlier = split
+          ? series
+              .filter((s) => s.startsAt < session.startsAt)
+              .toSorted((a, b) => a.startsAt.localeCompare(b.startsAt))
+          : []
+        const lastEarlier = earlier.at(-1)
+        const kept = earlier.map((s): Session =>
+          Object.assign({}, s, {
+            seriesEndsOn: localDay(
+              lastEarlier?.startsAt ?? s.startsAt,
+              center.timeZone
+            ),
+          })
+        )
         // Role places cannot be added to a session without role balance.
         if (
           changes.roleCapacity !== undefined &&
@@ -253,8 +286,8 @@ export function sessionHandlers(
         }
         const refusal = changeProblem(targets, next, center, changes)
         if (refusal) return refuse(refusal)
-        await saveSessions(next)
-        return { items: next }
+        await saveSessions([...kept, ...next])
+        return { items: [...kept, ...next] }
       })
     ),
 
@@ -271,36 +304,40 @@ export function sessionHandlers(
         ) {
           return problem("invalid", "Unknown discipline")
         }
-        const seriesId = draft.weeks > 1 ? ids("ser") : null
+        // A series with no end is made a rolling window ahead (ADR-004).
+        const weeks = draft.weeks ?? seriesHorizonWeeks
+        const seriesId = weeks > 1 ? ids("ser") : null
         const first = parseDate(draft.date)
-        const created: Session[] = Array.from(
-          { length: draft.weeks },
-          (_, week) => {
-            const startsAt = localTimeToUtc(
-              first.add({ weeks: week }),
-              draft.startTime,
-              center.timeZone
-            )
-            return {
-              id: ids("ses"),
-              centerId: center.id,
-              roomId: draft.roomId,
-              disciplineId: draft.disciplineId,
-              title: draft.title,
-              instructorId: draft.instructorId,
-              assistantIds: draft.assistantIds,
-              startsAt,
-              endsAt: addMinutes(startsAt, draft.durationMinutes),
-              capacity: draft.capacity,
-              level: draft.level,
-              options: draft.options,
-              seriesId,
-              sales: "open",
-              status: "scheduled",
-              cancelReason: null,
-            }
+        const seriesEndsOn =
+          seriesId === null || draft.weeks === null
+            ? null
+            : first.add({ weeks: weeks - 1 }).toString()
+        const created: Session[] = Array.from({ length: weeks }, (_, week) => {
+          const startsAt = localTimeToUtc(
+            first.add({ weeks: week }),
+            draft.startTime,
+            center.timeZone
+          )
+          return {
+            id: ids("ses"),
+            centerId: center.id,
+            roomId: draft.roomId,
+            disciplineId: draft.disciplineId,
+            title: draft.title,
+            instructorId: draft.instructorId,
+            assistantIds: draft.assistantIds,
+            startsAt,
+            endsAt: addMinutes(startsAt, draft.durationMinutes),
+            capacity: draft.capacity,
+            level: draft.level,
+            options: draft.options,
+            seriesId,
+            seriesEndsOn,
+            sales: "open",
+            status: "scheduled",
+            cancelReason: null,
           }
-        )
+        })
         if (created.some((s) => Date.parse(s.startsAt) <= now().getTime())) {
           return refuse("in_past")
         }

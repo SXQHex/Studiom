@@ -114,6 +114,10 @@ interface Entry {
 }
 
 const entries: Entry[] = []
+const filled = new Map<
+  string,
+  { line: number; value: { [key: string]: Json } }
+>()
 const { program, errors } = parseSync("app.js", code)
 if (errors.length > 0)
   throw new Error(`app.js could not be parsed: ${errors[0]?.message}`)
@@ -133,7 +137,36 @@ new Visitor({
     if (empty) return
     entries.push({ name: declarator.id.name, line: lineOf(init.start), value })
   },
+  // `AV[1] = mk([...])`: a table the target fills one key at a time, read as an object of
+  // the literal each key is given (the helper's first argument).
+  AssignmentExpression(assignment) {
+    const target = assignment.left
+    if (
+      target.type !== "MemberExpression" ||
+      !target.computed ||
+      target.object.type !== "Identifier" ||
+      target.property.type !== "Literal"
+    )
+      return
+    const right = assignment.right
+    const literal = right.type === "CallExpression" ? right.arguments[0] : right
+    if (
+      literal === undefined ||
+      (literal.type !== "ArrayExpression" &&
+        literal.type !== "ObjectExpression")
+    )
+      return
+    const name = target.object.name
+    const table = filled.get(name) ?? {
+      line: lineOf(assignment.start),
+      value: {},
+    }
+    table.value[String(target.property.value)] = toJson(evaluate(literal))
+    filled.set(name, table)
+  },
 }).visit(program)
+for (const [name, { line, value }] of filled)
+  entries.push({ name, line, value })
 
 // A name the target uses once is the key; a name it reuses in several pages gets its line.
 const uses = new Map<string, number>()
