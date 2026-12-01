@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S1, S11 ve S14 kararları, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
@@ -18,6 +18,7 @@ Starter, Pro ve Business limit ve özelliklerde ayrışır. Plan kontrolü her m
 
 |                |   Starter |             Pro |                     Business |
 | -------------- | --------: | --------------: | ---------------------------: |
+| Arayüzdeki adı | Başlangıç |          Stüdyo |                      İşletme |
 | Aktif merkez   |         1 |               1 |                   En fazla 5 |
 | Aktif salon    |         1 | Ticari kota yok |              Ticari kota yok |
 | Aktif disiplin |         1 |    Birden fazla |                 Birden fazla |
@@ -28,11 +29,11 @@ Starter, Pro ve Business limit ve özelliklerde ayrışır. Plan kontrolü her m
 
 - **Pro ve Business:** bekleme listesi ve süreli yer teklifi; dondurma ve paket değişikliği; gelişmiş CRM (deneme teklifi, indirim, kampanya, segment, otomasyon); personel yetkileri, eğitmen anlaşması ve hakediş; etkinlikler; e-posta ve otomatik hatırlatmalar; gelişmiş raporlar.
 - **Starter:** elle aday takibi, temel açık takvim ve başvuru, uygulama içi bildirimler, temel raporlar.
-- **Yalnız Business:** birleşik raporlar, merkezler arası paket kullanımı ve hesaplaşma.
+- **Yalnız Business:** birden çok merkez; merkezler arası sayfalar (merkez listesi, Hesaplaşma, Birleşik rapor) ve merkezler arası paket kullanımı. Bu sayfalar Organizasyon menüsündedir ([ADR-002](ADR-002-navigation-rules.md)).
 
-Hedef sayfalarındaki plan sınırı metinleri (ör. "A / 250 aktif") bu veriden okunur.
+Plan kimlikleri kodda `starter`, `pro`, `business`'tır; arayüzde hedefteki adlarıyla görünür ([sözlük](../glossary.md)). Hedef sayfalarındaki plan sınırı metinleri (ör. "A / 250 aktif") bu veriden okunur.
 
 ## Sonuçlar
 
 - Plan değişikliği mevcut satışları ve dönem ortasındaki abonelikleri bozmaz.
-- Plan düzenleme ekranı Platform kabuğundadır ve S1 kararına bağlıdır.
+- Plan kataloğu ve fiyatlar Platform konsolunda (`apps/admin`) düzenlenir ([ADR-001](ADR-001-shell-and-binding-model.md)).

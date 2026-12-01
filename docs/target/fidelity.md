@@ -4,6 +4,15 @@ Bu takım, uygulamadaki her sayfanın hedefteki sayfayla aynı olduğunu ölçer
 
 Kod `apps/web/e2e/fidelity/` altındadır. Komut: `pnpm e2e:fidelity`.
 
+## Kapsam
+
+Kapsam Erkin'in sapma kararlarından çıkar ([`proposals.md`](proposals.md)):
+
+- **Hedefte karşılığı olan her sayfa** iki kapıyla ölçülür.
+- **Sekmeli hedef sayfaları** (`finans`, `merkezler`, `studyo`, `paketler`; S3): test hedefte ilgili sekmeye tıklar ve yalnız sekme içeriğini uygulamadaki sayfayla karşılaştırır. Hedefin sekme çubuğu ölçülmez. Her sekme `fidelityPages` listesinde ayrı bir kayıttır; eşleme [page-map](page-map.md)'teki "Sekme → sayfa" tablosundadır.
+- **Ben kabuğu** (S5): sayfa düzeyinde yapı kapısı koşmaz. Hedefteki her işlevin bileşenleri, uygulamada o işlevi taşıyan birleşik sayfadaki karşılıklarıyla bölge bölge piksel kapısında karşılaştırılır.
+- **Kapsam dışı:** Platform konsolu (S1), giriş ve kayıt ekranları (S6), hedefte olmayan sayfalar ve Ayarlar (S2). Bu sayfaların kaydı `guard: "none"` kalır.
+
 ## İki kapı
 
 1. **Yapı (`structure`).** Hedefin `data-view` bölümü ile uygulamanın sayfa sütunu (`main`) karşılaştırılır:
@@ -15,7 +24,7 @@ Kod `apps/web/e2e/fidelity/` altındadır. Komut: `pnpm e2e:fidelity`.
 
 2. **Piksel (`pixels`).** Her bölgenin her görünen eşi iki tarafta ayrı ayrı görüntülenir ve karşılaştırılır. Görüntüden önce bütün yazılar saydam yapılır, ikonlar renklerini korur, sayfa gövdesi dışındaki yapışkan ve sabit çubuklar gizlenir; yerleşim değişmez. Varsayılan pay, bölge piksellerinin %1'idir. Başarısız bölgenin hedef, uygulama ve fark görüntüleri raporda yer alır.
 
-Yan panel tek istisna olduğu için (ADR-030), masaüstünde hedefin yan panel sütunu uygulamanınki kadar geniş çizilir; böylece iki sayfa sütunu aynı genişlikte ölçülür. Telefonda ve yan paneli olmayan kabuklarda bir şey değişmez.
+Yan panel istisna olduğu için (ADR-030), masaüstünde hedefin yan panel sütunu uygulamanınki kadar geniş çizilir; böylece iki sayfa sütunu aynı genişlikte ölçülür. Telefonda ve yan paneli olmayan kabuklarda bir şey değişmez.
 
 Hedef `Geist` yazı tipini ister ama dosyasını taşımaz; test, uygulamanın kendi Geist kopyasını hedefe aynı adla verir. Hedef dosyalarına dokunulmaz.
 

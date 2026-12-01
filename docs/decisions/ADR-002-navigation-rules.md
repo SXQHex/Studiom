@@ -2,41 +2,46 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. ADR-030'un tek istisnasıdır: bu ADR yalnız yan paneli ve menüyü belirler, sayfa gövdesini belirlemez.
+Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S1, S2, S3, S4, S5 ve S14 kararları, [proposals](../target/proposals.md)). ADR-030'un istisnasıdır: bu ADR yan paneli, menüyü ve menü öğelerinin hangi sayfayı açtığını belirler; sayfa gövdesini belirlemez.
 
 ## Bağlam
 
-Hedefin yan paneli tek bir yönetici menüsüdür. Erkin yan paneli kabuk, modül ve sayfa düzenine göre kurmaya karar verdi. Sayfanın kendisi hedeftir.
+Hedefin yan paneli tek bir yönetici menüsüdür. Erkin yan paneli kabuk, modül ve sayfa düzenine göre kurmaya karar verdi. Menü hedefle karşılaştırılmadığı için bir hedef sayfasının sekmeleri menüde ayrı sayfalar olabilir; her sayfanın gövdesi hedefteki karşılığıdır.
 
 ## Karar
 
 1. **Modül = yetki birimi.** Modülü gören bütün sayfalarını görür. İçerideki kısıtlar eylem (düğme) düzeyindedir.
-2. **Menü öğesi bir adrestir.** Menü bir hedef sayfasını açar. Hedef sayfası sekmeleriyle birlikte tek adrestir. Bir hedef sayfasını birden çok menü öğesine bölmek ya da birkaç sayfayı tek öğede birleştirmek sapmadır ([proposals](../target/proposals.md) S3, S4, S5).
-3. **Alt menü tek seviyedir.**
-4. **Organizasyon sayfalarında merkez bir süzgeçtir** (`?center=`). Önbellek anahtarı `org + sayfa + merkez`.
-5. **Plan dışı modüller gizlenir**, kilitli gösterilmez.
-6. **Masaüstünde** modül şeridi ve modülün sayfa paneli vardır. **Telefonda** Platform ve Ben kabuklarında modüller alt çubukta, sayfalar üstte yatay listededir; Yönetim kabuğu [ADR-027](ADR-027-management-shell-phone.md)'dedir.
+2. **Menü öğesi bir adrestir.** Her menü öğesi bir sayfa açar ve sayfa tek veri kümesi gösterir.
+3. **Sekmeli hedef sayfaları menüde ayrı sayfalardır.** Hedefteki `finans`, `merkezler`, `studyo` ve `paketler` sayfalarının her sekmesi uygulamada ayrı bir menü sayfasıdır. Sayfanın gövdesi o sekmenin içeriğidir; hedefin sekme çubuğu uygulamada yoktur. Sekme → sayfa eşlemesi [page-map](../target/page-map.md)'tedir.
+4. **Ben kabuğu birleşik sayfalardan oluşur.** Hedefin üye sayfaları (Dersler, Rezervasyonlarım, Haklarım, Özel ders, Bildirimler, Hesabım) ve eğitmen sayfaları (Bugün, Programım, Seans yoklaması, Hakedişim) aşağıdaki Ben menüsünde birleşir. Hedefteki her işlev bu sayfalarda hedefin bileşenleriyle bulunur; işlev → sayfa eşlemesi [page-map](../target/page-map.md)'tedir.
+5. **Alt menü tek seviyedir.**
+6. **Merkez grubu tek merkezin verisini gösterir;** merkezler arası işler Organizasyon grubundadır ([ADR-003](ADR-003-permission-model.md)).
+7. **Organizasyon sayfalarında merkez bir süzgeçtir** (`?center=`). Önbellek anahtarı `org + sayfa + merkez`.
+8. **Plan dışı modüller gizlenir**, kilitli gösterilmez.
+9. **Masaüstünde** modül şeridi ve modülün sayfa paneli vardır. **Telefonda** Ben kabuğunda modüller alt çubukta, sayfalar üstte yatay listededir; Yönetim kabuğu [ADR-027](ADR-027-management-shell-phone.md)'dedir.
 
 ### Menüler
 
-Erkin'in kabul ettiği menüler aşağıdadır. Her öğenin açtığı hedef sayfası [page-map](../target/page-map.md)'tedir.
+Erkin'in kabul ettiği menüler aşağıdadır. Her öğenin açtığı hedef sayfası ya da sekmesi [page-map](../target/page-map.md)'tedir.
 
 - **Yönetim › Merkez grubu:**
   - Bugün
   - Program: Takvim, Etkinlikler, Özel seans talepleri, Bekleme listeleri
-  - Kişiler: Üyeler, Adaylar, Başvurular, Gelen kutusu
-  - Satış: Paket fiyatları, Satışlar ve tahsilat, Borçlar, Hakediş; Business'ta ayrıca Mutabakat
+  - Kişiler: Üyeler, Davetler ve hesaplar, Adaylar, Başvurular, Gelen kutusu
+  - Satış: Paket fiyatları, Satışlar ve tahsilat, Borçlar, Hakediş
   - Merkez: Ekip, Salonlar, Kapanışlar, Raporlar, Denetim, Ayarlar
 - **Yönetim › Organizasyon grubu:**
   - Tanımlar: Disiplinler, Paketler, Çalışma takvimi, Şablonlar ve hatırlatmalar, Belgeler, Politikalar, Otomasyon
   - Gözetim: İstisnalar, Kişiler, Takvim, Rezervasyonlar, Finans, Raporlar, Denetim; salt okunur ve merkez süzgeçli; tek merkezli organizasyonda merkez bağı olan kişiye gizlenir
   - Organizasyon: Genel bakış, Profil ve marka, Merkezler, Başvurular ([ADR-029](ADR-029-organization-applications.md)), Ekip, Güvenlik, Abonelik ve faturalar, Sahiplik ve kapatma
+  - Merkezler arası sayfalar (Merkezler, Hesaplaşma, Birleşik rapor) yalnız Business planında görünür ([ADR-010](ADR-010-plan-capabilities-as-data.md))
 - **Ben:** Ana sayfa, Program (Benimkiler / Verdiklerim / Tümü), Talepler (yalnız eğitmen), Cüzdan, Hesabım
-- **Platform:** Genel bakış; Kiracılar (Organizasyonlar, Denemeler, Askıdakiler); Abonelik (Planlar ve fiyatlar, Abonelikler, Faturalar ve iadeler); Destek (Talepler, Destek oturumları kaydı, Duyurular); Sistem (Platform ekibi, Platform denetim kaydı, Ayarlar)
 
-Bir menü öğesinin açtığı sayfa hedefte yoksa ya da bir hedef sayfasının yalnız bir kısmını gösteriyorsa bu fark [proposals](../target/proposals.md) S1–S5 satırlarındadır. Karar gelene kadar menü değişmez; öğenin açtığı sayfa gövdesi hedeftir.
+### Hedefte karşılığı olmayan sayfalar
+
+Organizasyon genel bakış, Güvenlik, Abonelik ve faturalar, Sahiplik ve kapatma, Çalışma takvimi, Şablonlar ve hatırlatmalar, Gözetim sayfaları ve Merkez grubundaki Bekleme listeleri menüde kalır. Bu sayfalar Ayarlar ile birlikte çizimin en sonunda, hedefin bileşenleri ve görünümüyle çizilir ve hedef uyum testinin dışındadır ([`fidelity.md`](../target/fidelity.md)). Ayarlar'da organizasyon ve merkez ayarlarının nasıl ayrılacağı Ayarlar'ın sırası geldiğinde Erkin'le konuşulur.
 
 ## Sonuçlar
 
 - Menü ile [page-map](../target/page-map.md) aynı adresleri taşır.
-- Menünün bir öğesi hedefte yoksa öğe S2 satırına yazılır.
+- Menüye hedefte karşılığı olmayan yeni bir sayfa eklenmeden önce Erkin'e sorulur ([ADR-030](ADR-030-target-fidelity.md)).

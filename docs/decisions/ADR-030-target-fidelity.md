@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-30). Bütün ADR'lerin ve görevlerin üstündedir.
+Kabul edildi (Erkin, 2026-11-30). Yeniden yazıldı: 2026-12-01 (Erkin'in S1–S13 sapma kararları, [proposals](../target/proposals.md)). Bütün ADR'lerin ve görevlerin üstündedir.
 
 ## Bağlam
 
@@ -11,7 +11,8 @@ Kabul edildi (Erkin, 2026-11-30). Bütün ADR'lerin ve görevlerin üstündedir.
 ## Karar
 
 - **Hedef nihaidir.** Her sayfa hedefteki karşılığıyla birebir aynıdır: yerleşim, sütun, düğme, sekme, metin, durum ve davranış.
-- **Tek istisna yan paneldir.** Kabuklar, menüler ve gezinme ADR-001, ADR-002 ve ADR-027'dedir.
+- **Yan panel istisnadır.** Kabuklar, menüler ve gezinme ADR-001, ADR-002 ve ADR-027'dedir.
+- **Erkin'in karara bağladığı sapmalar** ilgili ADR'lerde yazılıdır; tam listesi [`proposals.md`](../target/proposals.md) dosyasındadır.
 - **Çatışmada hedef kazanır.** Bir ADR, görev, shadcn bloğu ya da kütüphane farklı bir şey söylüyorsa hedef uygulanır. Çatışma [`docs/target/proposals.md`](../target/proposals.md) dosyasına yazılır.
 - **Sapma yalnız Erkin'in açık kararıyla olur.** Karar tarihiyle ilgili ADR'de durur.
 - **Eksik ve geliştirme önerileri ayrı listededir** (`proposals.md`, "Öneriler"). Erkin kabul etmeden uygulanmaz.
@@ -24,4 +25,4 @@ Kabul edildi (Erkin, 2026-11-30). Bütün ADR'lerin ve görevlerin üstündedir.
 ## Sonuçlar
 
 - Mevcut her sayfa hedefe karşı yeniden denetlenir ([`tasks/todo.md`](../../tasks/todo.md)). Denetimden geçmemiş sayfa bitmiş sayılmaz.
-- Önceki ADR'lerdeki hedeften farklı kararlar `proposals.md` listesinde Erkin'in onayını bekler; onay gelene kadar hedef uygulanır.
+- Yeni bir çatışma çıkarsa `proposals.md` dosyasına karar bekleyen sapma olarak yazılır; Erkin karar verene kadar hedef uygulanır.

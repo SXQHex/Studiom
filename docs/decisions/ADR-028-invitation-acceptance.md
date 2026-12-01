@@ -2,22 +2,21 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-29). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı. Hedefteki `a-davet` ve `a-davet-bitti` ekranlarından farklıdır; fark [proposals](../target/proposals.md) S7 satırında Erkin'in kararını bekler. Karar gelene kadar bu ADR kodun bugünkü davranışını anlatır.
+Kabul edildi (Erkin, 2026-11-29). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S7 kararı, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
-Davet bağlantısını açan ekran, adresin hesabı olup olmadığını, davetin kime gittiğini ya da süresini bağlantıyı bulan herkese açabilir. Hedef ise stüdyo adını, rolü ve adresi gösterir ve parolayla kabul eder.
+Organizasyon bir kişiyi eğitmen, personel ya da üye olarak davet eder. Davet bağlantısını açan kişi kimin, hangi rolle ve hangi adrese davet edildiğini görmeli ve daveti tek ekranda kabul edebilmelidir. Ekranlar hedefteki `a-davet` ve `a-davet-bitti` bölümleridir.
 
 ## Karar
 
-- **Kabul için hesap şarttır.** Davet ekranı parola ya da ad istemez.
-- **Ekran davetin içeriğini okumaz.** Oturum yoksa **Giriş yap** ve **Hesap oluştur** görünür.
-- **Oturum açıksa** kişi kendi e-postasını ve adını görür; **Daveti kabul et** ve **Başka hesapla giriş yap** vardır.
-- **Kabul sonucu tek tiptir.** Süresi dolmuş, kullanılmış, bilinmeyen ya da başka adrese gitmiş davet aynı **Davet kullanılamıyor** uyarısını ve **Bağlantı hakkında yardım** bağlantısını gösterir (`/auth/invite-expired`).
-- **Giriş ve kayıttan davete dönülür** (`?invite=` jetonu).
+- **Davet ekranı davetin içeriğini gösterir** (`/auth/invite`): stüdyonun adı, rol ve davetin gittiği e-posta adresi. Yerleşim ve metinler hedefteki `a-davet` bölümündendir.
+- **Kabul formu hedeftekidir:** Ad soyad, Parola ve kullanım şartları kutusu; düğme **Daveti kabul et**. E-posta davetten gelir ve değiştirilemez. Parola kuralı [ADR-022](ADR-022-self-sign-up.md)'dedir.
+- **Süresi dolmuş davet ayrı ekrandır** (`/auth/invite-expired`): hedefteki `a-davet-bitti`, "Davetin süresi dolmuş" başlığı, **Stüdyoya haber ver** ve **Girişe dön** düğmeleriyle.
+- **Davet adresinin hesabı varsa** kişi giriş yapar ve davete döner (`?invite=` jetonu).
 - **Bir kişi bir hesaptır;** davetli adresle kayıt bekleyen kişi kaydını devralır.
-- **Kullanım şartları kayıt ekranında kabul edilir** (Erkin, 2026-11-29).
+- **Kullanım şartları** kayıt ve davet ekranlarında kabul edilir.
 
 ## Sonuçlar
 
-- S7 kararı hedef yönünde çıkarsa ekran ve `auth_invitation_accept_v1` işlemi hedefteki forma göre yeniden yazılır.
+- Kabul işlemi (`auth_invitation_accept_v1`) ad, parola ve şart onayını alır.

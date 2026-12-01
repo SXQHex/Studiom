@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte yeniden yazıldı.
+Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S1, S2 ve S14 kararları, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
@@ -11,6 +11,8 @@ Roller platform, organizasyon ve merkez kapsamlarındadır. Üye organizasyonun 
 ## Karar
 
 ### Platform
+
+Platform rolleri yalnız ayrı Platform konsolunda (`apps/admin`) geçerlidir ([ADR-001](ADR-001-shell-and-binding-model.md)).
 
 - **Platform Sahibi** her şeyi yapar. Yalnız o: plan kataloğu ve fiyatları, iade, kiracıyı kalıcı silme, platform ekibi, platform ayarları, kiracının planını değiştirme, destek kipinde yazma yetkisi.
 - **Platform Yöneticisi:** kiracıları görme, askıya alma ve geri açma, deneme süresini uzatma, salt okunur destek kipi, destek talepleri, duyurular.
@@ -27,13 +29,13 @@ Roller platform, organizasyon ve merkez kapsamlarındadır. Üye organizasyonun 
 
 ### Merkez
 
-- **Merkez yöneticisi:** bütün merkez modülleri.
+- **Merkez yöneticisi:** kendi merkezinin bütün modülleri. Başka merkezlerin menüsünü ve verisini görmez; merkezler arası işler (Hesaplaşma, Birleşik rapor, merkez listesi) sahip ve org. yöneticisindedir.
 - **Personel:** yönetici kişi başına modülün tamamını açar (Program, Kişiler, Satış, Merkez). Hazır kalıplar: "Resepsiyon", "Satış danışmanı". Para işlemleri [ADR-023](ADR-023-sales-rules.md)'tedir.
 - **Eğitmen:** Ben kabuğunda çalışır. Katılımcı adını ve kalan hakkı görür, borç ve ödemeyi görmez.
 - **Asistan:** yalnız atandığı seansları görür; katılımcıları görür, yoklama alır, not yazar. Seansı iptal edemez, taşıyamaz, kapasite değiştiremez. Hakediş yalnız ücret tanımlıysa görünür.
 - Yoklama alanı kaydeder ("X aldı").
 
-Hedefteki `ayarlar` sayfasının "İzinler" sekmesi bu modelin arayüzüdür; sekmenin içeriği hedeftedir, kapsam farkı [proposals](../target/proposals.md) S3 satırındadır.
+Hedefteki `ayarlar` sayfasının "İzinler" sekmesi bu modelin arayüzüdür; sekmenin içeriği hedeftedir. Ayarlar çizimin en sonunda çizilir ([ADR-002](ADR-002-navigation-rules.md)).
 
 ## Sonuçlar
 
