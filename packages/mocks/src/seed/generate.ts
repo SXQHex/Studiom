@@ -9,7 +9,9 @@ import { base, de, Faker, tr } from "@faker-js/faker"
 import type {
   Booking,
   BookingStatus,
+  InstructorSchedule,
   Session,
+  StudioEvent,
 } from "@workspace/contracts/schedule"
 import type {
   Debt,
@@ -68,6 +70,7 @@ import {
   type PersonRef,
   type TemplateSeed,
 } from "./catalog"
+import { seriesHorizonWeeks } from "../rules/schedule"
 import { addMinutes, localTimeToUtc, localToday } from "./clock"
 import {
   emptyOrganizationAdmin,
@@ -111,6 +114,10 @@ export interface Dataset extends OrganizationAdminDataset {
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
   privateRequests: PrivateRequest[]
+  /** Workshops and practice nights (Ö1). */
+  events: StudioEvent[]
+  /** When and what instructors teach at a center (Ö3). */
+  instructorSchedules: InstructorSchedule[]
   inboxMessages: InboxMessage[]
   waitlistOffers: WaitlistOffer[]
 }
@@ -184,6 +191,8 @@ export function generateDataset({
     supportSessions: [],
     ...emptyOrganizationAdmin(),
     privateRequests: [],
+    instructorSchedules: [],
+    events: [],
     inboxMessages: [],
     waitlistOffers: [],
   }
@@ -291,10 +300,17 @@ export function generateDataset({
     string,
     { count: number; first: string[]; only: boolean }
   >()
-  /** Private lessons first, then the other counted sessions, then the rest. */
+  /** Members of a session's fixed group (ADR-021): booked first, with priority. */
+  const fixedGroups = new Map<string, string[]>()
+  /**
+   * Private lessons first, then the counted sessions with a fixed group, so their members'
+   * credits reach them, then the other counted sessions, then the rest.
+   */
   const order = (id: string) => {
     const planned = plannedFill.get(id)
-    return planned ? (planned.only ? 0 : 1) : 2
+    if (!planned) return 3
+    if (planned.only) return 0
+    return fixedGroups.has(id) ? 1 : 2
   }
 
   const centersById = new Map(data.centers.map((c) => [c.id, c]))
@@ -337,7 +353,11 @@ export function generateDataset({
   }
 
   for (const org of organizationSeeds) {
-    for (const center of org.centers) seedSessions(org, center)
+    for (const center of org.centers) {
+      seedSessions(org, center)
+      seedTeaching(center)
+      seedEvents(center)
+    }
   }
 
   seedBookings()
@@ -1018,6 +1038,43 @@ export function generateDataset({
     })
   }
 
+  function seedTeaching(center: CenterSeed) {
+    const today = localToday(now, center.timeZone)
+    for (const teaching of center.teaching ?? []) {
+      data.instructorSchedules.push({
+        personId: personId(teaching.person),
+        centerId: center.id,
+        classes: teaching.classes,
+        week: teaching.week,
+        leaves: teaching.leaves.map((leave) => ({
+          from: today.add({ days: leave.fromOffset }).toString(),
+          to: today.add({ days: leave.toOffset }).toString(),
+          reason: leave.reason,
+        })),
+      })
+    }
+  }
+
+  function seedEvents(center: CenterSeed) {
+    const today = localToday(now, center.timeZone)
+    for (const event of center.events ?? []) {
+      const day = today.add({ days: event.dayOffset })
+      const room = center.rooms.find((r) => r.name === event.room)
+      if (event.room !== null && !room)
+        throw new Error(`No room ${event.room} in ${center.id}`)
+      data.events.push({
+        id: nextId(`evt_${center.slug}`),
+        centerId: center.id,
+        title: event.title,
+        kind: event.kind,
+        status: event.status,
+        startsAt: localTimeToUtc(day, event.time, center.timeZone),
+        endsAt: localTimeToUtc(day, event.endTime, center.timeZone),
+        roomId: room?.id ?? null,
+      })
+    }
+  }
+
   function seedSessions(org: OrganizationSeed, center: CenterSeed) {
     const today = localToday(now, center.timeZone)
     const disciplines = new Map(org.disciplines.map((d) => [d.id, d]))
@@ -1027,29 +1084,43 @@ export function generateDataset({
       const room = rooms.get(slot.roomId)
       if (!discipline || !room) throw new Error(`Bad slot in ${center.id}`)
       const seriesId = `ser_${center.slug}_${index + 1}`
+      // A series with no end is made a rolling window ahead (ADR-004).
+      const futureDays =
+        slot.endless === true
+          ? seriesHorizonWeeks * 7
+          : scheduleWindow.futureDays
       for (
         let offset = -scheduleWindow.pastDays;
-        offset <= scheduleWindow.futureDays;
+        offset <= futureDays;
         offset++
       ) {
         const date = today.add({ days: offset })
         if (!slot.weekdays.includes(isoWeekday(date))) continue
-        const comingWeek = offset >= 0 && offset < 7
-        if (slot.once === true && !comingWeek) continue
+        // The program's week: Monday to Sunday of today, as the target's program shows it.
+        const programWeek =
+          offset > -isoWeekday(today) && offset <= 7 - isoWeekday(today)
+        if (slot.once === true && !programWeek) continue
+        const cancelled = slot.cancelled === true && programWeek
         const startsAt = localTimeToUtc(date, slot.time, center.timeZone)
         const sessionId = nextId(`ses_${center.slug}`)
-        if (slot.booked !== undefined && comingWeek) {
+        const group = (slot.group ?? []).map(personId)
+        if (group.length > 0) fixedGroups.set(sessionId, group)
+        if (slot.booked !== undefined && programWeek) {
           const next = (center.namedMembers ?? [])
             .filter((m) => m.next !== null && m.next === slot.label)
             .map((m) => m.person.id)
           const members = (slot.members ?? []).map(personId)
           plannedFill.set(sessionId, {
             count: slot.booked,
-            // A private lesson is for its own members only.
-            first: members.length > 0 ? members : next,
+            // A private lesson is for its own members only; a fixed group comes first.
+            first:
+              members.length > 0
+                ? members
+                : [...group, ...next.filter((id) => !group.includes(id))],
             only: members.length > 0,
           })
         }
+        const enrollment = slot.enrollment ?? discipline.enrollment
         data.sessions.push({
           id: sessionId,
           centerId: center.id,
@@ -1063,7 +1134,7 @@ export function generateDataset({
           capacity: slot.capacity ?? room.reformers ?? room.capacity,
           level: slot.level,
           options: {
-            enrollment: discipline.enrollment,
+            enrollment,
             roleCapacity: discipline.roleBalance
               ? halves(slot.capacity ?? room.reformers ?? room.capacity)
               : null,
@@ -1072,13 +1143,28 @@ export function generateDataset({
               slot.level === "advanced" ? "intermediate" : null,
           },
           seriesId,
+          seriesEndsOn: null,
+          // One term session two days ahead is closed; the target's classes are all open.
           sales:
-            discipline.enrollment === "series" && offset === 2
+            enrollment === "series" && offset === 2 && slot.booked === undefined
               ? "closed"
               : "open",
-          status: "scheduled",
-          cancelReason: null,
+          status: cancelled ? "cancelled" : "scheduled",
+          cancelReason: cancelled
+            ? "Eğitmen rahatsızlığı nedeniyle iptal edildi."
+            : null,
         })
+      }
+      // A term ends with its last session; the target's weekly classes run on (ADR-004).
+      if (slot.endless !== true) {
+        const own = data.sessions.filter((s) => s.seriesId === seriesId)
+        const last = own.at(-1)
+        for (const s of own)
+          s.seriesEndsOn = last
+            ? toCalendarDate(
+                fromDate(new Date(last.startsAt), center.timeZone)
+              ).toString()
+            : null
       }
     })
     // One upcoming session is cancelled, with its reason.
@@ -1144,7 +1230,22 @@ export function generateDataset({
       const sessionDay = toCalendarDate(
         fromDate(new Date(session.startsAt), center.timeZone)
       ).toString()
-      const eligible = (packagesByCenter.get(center.id) ?? []).filter((pkg) => {
+      const planned = plannedFill.get(session.id)
+      // The program's week of the target studio is filled past the center's own members:
+      // a package valid at this center is used here too, after them (ADR-004, Business).
+      const visiting =
+        planned && !planned.only
+          ? data.packages.filter(
+              (pkg) =>
+                pkg.organizationId === center.organizationId &&
+                pkg.centerId !== center.id &&
+                templatesById.get(pkg.templateId)?.centerIds.includes(center.id)
+            )
+          : []
+      const eligible = [
+        ...(packagesByCenter.get(center.id) ?? []),
+        ...visiting,
+      ].filter((pkg) => {
         const template = templatesById.get(pkg.templateId)
         if (!template?.disciplineIds.includes(session.disciplineId))
           return false
@@ -1160,7 +1261,6 @@ export function generateDataset({
             min: Math.max(0.2, 0.9 - daysAhead * 0.05),
             max: 1,
           })
-      const planned = plannedFill.get(session.id)
       const target = Math.min(
         session.capacity,
         planned?.count ?? Math.round(session.capacity * fill)
@@ -1169,9 +1269,11 @@ export function generateDataset({
       const breadth = (pkg: SoldPackage) =>
         templatesById.get(pkg.templateId)?.disciplineIds.length ?? 0
       const shuffled = rng.helpers.shuffle(eligible)
-      // A counted session takes its named members first, then the rest in list order.
+      // A counted session takes its named members first, then the rest in list order;
+      // any other session takes its fixed group first.
+      const group = fixedGroups.get(session.id) ?? []
       const rank = (pkg: SoldPackage) => {
-        const at = planned?.first.indexOf(pkg.personId) ?? -1
+        const at = (planned?.first ?? group).indexOf(pkg.personId)
         return at === -1 ? Number.POSITIVE_INFINITY : at
       }
       const chosen = (
@@ -1181,7 +1283,9 @@ export function generateDataset({
                 (pkg) => !planned.only || rank(pkg) !== Number.POSITIVE_INFINITY
               )
               .toSorted((a, b) => rank(a) - rank(b))
-          : shuffled.toSorted((a, b) => breadth(a) - breadth(b))
+          : shuffled.toSorted(
+              (a, b) => rank(a) - rank(b) || breadth(a) - breadth(b)
+            )
       ).slice(0, target)
       chosen.forEach((pkg, index) => {
         const template = templatesById.get(pkg.templateId)
@@ -1223,8 +1327,9 @@ export function generateDataset({
           seat: session.options.seatSelection ? `R${index + 1}` : null,
           isMakeup,
           priority:
-            session.options.enrollment === "series" &&
-            template?.kind === "course",
+            group.includes(pkg.personId) ||
+            (session.options.enrollment === "series" &&
+              template?.kind === "course"),
           attendanceTakenBy:
             status === "attended" || status === "no_show"
               ? (session.assistantIds[0] ?? session.instructorId)

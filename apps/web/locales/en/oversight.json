@@ -55,6 +55,7 @@
   "calendar": {
     "cancelled": "Cancelled",
     "description": "The chosen center's week, read-only. Tap a session to see its details.",
+    "full": "Full",
     "next": "Next",
     "places": "Places",
     "placesValue": "{{booked}} / {{capacity}}",

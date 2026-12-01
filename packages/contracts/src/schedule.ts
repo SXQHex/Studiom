@@ -37,6 +37,11 @@ export const session = z.object({
   }),
   /** Sessions of one weekly series share the series id. */
   seriesId: id.nullable(),
+  /**
+   * The day of the series' last session. null for a single session, and for a series that
+   * runs on with no end: its sessions are made a rolling window ahead (ADR-004).
+   */
+  seriesEndsOn: calendarDate.nullable(),
   /** A closed session takes a booking only with a written reason. */
   sales: z.enum(["open", "closed"]),
   status: z.enum(["scheduled", "cancelled"]),
@@ -83,6 +88,11 @@ export const sessionListItem = session.extend({
   waitlisted: z.number().int().nonnegative(),
   /** Places of a started session whose attendance is not marked yet. */
   unmarked: z.number().int().nonnegative(),
+  /**
+   * The person a one-place session (a private lesson) is booked for, shown after its title
+   * on the program ("Özel ders · Selin Aksoy"); null otherwise.
+   */
+  attendeeName: z.string().nullable(),
 })
 export type SessionListItem = z.infer<typeof sessionListItem>
 
@@ -96,6 +106,66 @@ export const sessionsList = defineOperation("sessions_list_v1", {
   }),
   response: listResponse(sessionListItem),
 })
+
+/**
+ * A workshop or practice night of Etkinlikler (Ö1). It has its own places, apart from the
+ * class model; the program shows it next to the sessions of its room.
+ */
+export const studioEvent = z.object({
+  id,
+  centerId: id,
+  title: z.string().min(1),
+  kind: z.enum(["practice", "workshop"]),
+  status: z.enum(["draft", "published", "done", "cancelled"]),
+  startsAt: utcDateTime,
+  endsAt: utcDateTime,
+  /** The room it is held in; null when it is held outside the studio. */
+  roomId: id.nullable(),
+})
+export type StudioEvent = z.infer<typeof studioEvent>
+
+export const eventsList = defineOperation("events_list_v1", {
+  request: z.object({ centerId: id, from: utcDateTime, to: utcDateTime }),
+  response: listResponse(studioEvent),
+})
+
+/** Hours an instructor can teach on one weekday, at the center. */
+export const teachingHours = z.object({ from: localTime, to: localTime })
+export type TeachingHours = z.infer<typeof teachingHours>
+
+/** Days an instructor is away, with the reason the program shows ("Yıllık izin"). */
+export const instructorLeave = z.object({
+  from: calendarDate,
+  to: calendarDate,
+  reason: z.string().min(1),
+})
+export type InstructorLeave = z.infer<typeof instructorLeave>
+
+/**
+ * When and what an instructor teaches at a center (Ö3). The program shades the hours
+ * outside it and checks moves, new sessions and teacher changes against it.
+ */
+export const instructorSchedule = z.object({
+  personId: id,
+  centerId: id,
+  /** Class types the instructor gives, by the program's name ("Salsa orta"). */
+  classes: z.array(z.string().min(1)),
+  /**
+   * Teaching hours Monday to Sunday; null on a day off. A null week means no hours are
+   * set, and nothing is checked.
+   */
+  week: z.array(teachingHours.nullable()).length(7).nullable(),
+  leaves: z.array(instructorLeave),
+})
+export type InstructorSchedule = z.infer<typeof instructorSchedule>
+
+export const instructorSchedulesList = defineOperation(
+  "instructor_schedules_list_v1",
+  {
+    request: z.object({ centerId: id }),
+    response: listResponse(instructorSchedule),
+  }
+)
 
 export const bookingsList = defineOperation("bookings_list_v1", {
   request: z.object({ sessionId: id.optional(), personId: id.optional() }),
@@ -184,12 +254,15 @@ export const sessionsGet = defineOperation("sessions_get_v1", {
 })
 
 /**
- * A new session, or a weekly series of `weeks` sessions sharing one series id.
+ * A new session, or a weekly series of `weeks` sessions sharing one series id; a series
+ * with no `weeks` runs on with no end, made a rolling window ahead (ADR-004).
  * The discipline suggests the options; the form may change them (ADR-004).
  */
 export const sessionDraft = z.object({
   centerId: id,
   disciplineId: id,
+  /** The class's own name; null shows the discipline's name. */
+  title: session.shape.title.default(null),
   roomId: id,
   instructorId: id,
   assistantIds: z.array(id).default([]),
@@ -199,8 +272,8 @@ export const sessionDraft = z.object({
   capacity: z.number().int().positive(),
   level: sessionLevel,
   options: session.shape.options,
-  /** 1 is a single session; more repeats it on the same weekday. */
-  weeks: z.number().int().min(1).max(26),
+  /** 1 is a single session; more repeats it on the same weekday; null never ends. */
+  weeks: z.number().int().min(1).max(26).nullable(),
 })
 export type SessionDraft = z.infer<typeof sessionDraft>
 
@@ -246,13 +319,21 @@ export const bookingsCreate = defineOperation("bookings_create_v1", {
     waitlist: z.boolean().default(false),
     /** Booking into a closed session needs a written reason. */
     reason: z.string().trim().min(1).optional(),
+    /**
+     * A booking of a cancelled session that moves to this makeup, with its package,
+     * role and seat (ADR-004). Only the center moves bookings.
+     */
+    makeupOf: id.optional(),
   }),
   response: booking,
 })
 
 /** What joining a course would do, so full sessions can be listed first. */
+/** A course from its first upcoming session, or from this one onwards (a fixed group). */
+const courseScope = z.enum(["all", "following"]).default("all")
+
 export const seriesPreview = defineOperation("bookings_series_preview_v1", {
-  request: z.object(bookingChoice),
+  request: z.object({ ...bookingChoice, scope: courseScope }),
   response: z.object({ eligibility, fullSessions: z.array(session) }),
 })
 
@@ -260,6 +341,7 @@ export const seriesPreview = defineOperation("bookings_series_preview_v1", {
 export const seriesJoin = defineOperation("bookings_series_join_v1", {
   request: z.object({
     ...bookingChoice,
+    scope: courseScope,
     /** Enroll although some sessions are full; the screen asks first. */
     confirmFull: z.boolean().default(false),
   }),
@@ -267,7 +349,11 @@ export const seriesJoin = defineOperation("bookings_series_join_v1", {
 })
 
 export const bookingsCancel = defineOperation("bookings_cancel_v1", {
-  request: z.object({ bookingId: id }),
+  request: z.object({
+    bookingId: id,
+    /** The center takes a member out of a fixed group: the credit returns without a late cancel. */
+    leaveGroup: z.boolean().default(false),
+  }),
   response: booking,
 })
 

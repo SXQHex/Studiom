@@ -1,5 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import {
+  eventsList,
+  instructorSchedulesList,
   sessionsCancel,
   sessionsCreate,
   sessionsGet,
@@ -20,6 +22,22 @@ export function sessionsQuery(filter: SessionFilter) {
   return queryOptions({
     queryKey: [...sessionsKey, "list", filter],
     queryFn: () => callOperation(sessionsList, filter),
+  })
+}
+
+/** Workshops and practice nights of a center inside a time window (Ö1). */
+export function eventsQuery(filter: z.input<typeof eventsList.request>) {
+  return queryOptions({
+    queryKey: ["events", "list", filter],
+    queryFn: () => callOperation(eventsList, filter),
+  })
+}
+
+/** When and what each instructor of a center teaches (Ö3). */
+export function instructorSchedulesQuery(centerId: string) {
+  return queryOptions({
+    queryKey: ["instructor-schedules", centerId],
+    queryFn: () => callOperation(instructorSchedulesList, { centerId }),
   })
 }
 

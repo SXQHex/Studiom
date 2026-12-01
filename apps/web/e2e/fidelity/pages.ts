@@ -52,6 +52,11 @@ export interface FidelityPage {
   lists?: Record<string, CountSource>
   /** Regions to compare; the shared ones below when absent. */
   regions?: Region[]
+  /**
+   * A part whose roles are not counted by the structure gate, by Erkin's decision
+   * (`proposals.md`); its box and pixels are still compared through the regions.
+   */
+  unstructured?: Region
   /** How far a region's box may be from the target's, in CSS px. */
   boxTolerance?: number
   /** Share of a region's pixels that may differ with its text hidden. */
@@ -122,7 +127,15 @@ export const fidelityPages: FidelityPage[] = [
   management("genel-bakis", "/management/center/today/today", {
     guard: "all",
   }),
-  management("program", "/management/center/program/calendar"),
+  management("program", "/management/center/program/calendar", {
+    guard: "all",
+    // FullCalendar's grid keeps its own table semantics (S15).
+    unstructured: {
+      name: "calendar",
+      target: ".cal-scroll",
+      app: "[data-slot='calendar']",
+    },
+  }),
   management("seans"),
   management("talepler", "/management/center/program/privateRequests"),
   management("etkinlikler"),

@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S12 ve S13 kararları, [proposals](../target/proposals.md)).
+Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-030-target-fidelity.md) ile), 2026-12-01 (Erkin'in S12, S13, Ö1, Ö3 ve Ö4 kararları, [proposals](../target/proposals.md)).
 
 ## Bağlam
 
@@ -15,6 +15,8 @@ Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, ale
 - Veri modelindeki tek kavram **seans**tır. Tekrar seansın özelliğidir; düzenleme kapsamı "Yalnız bu / Bu ve sonrakiler / Tümü".
 - Seçenekler: kayıt birimi (tek seans ya da "Kura katıl"), rol dengesi, seviye ön koşulu, yer seçimi (salonda alet varsa). Disiplinler varsayılanları önerir.
 - Saatler UTC tutulur, merkezin IANA saat diliminde gösterilir ([ADR-008](ADR-008-i18n-time-and-rtl.md)).
+- **Haftalık seri** bir bitiş tarihiyle ya da süresiz açılır. Bitişli seri en fazla 26 hafta sürer ve seanslarının hepsi baştan oluşur; seans son günü (`seriesEndsOn`) taşır. Süresiz seri ileriye doğru kayan 12 haftalık bir pencerede seans üretir ve `seriesEndsOn` boştur. "Bu ve sonrakiler" düzenlemesi seriyi böler; önceki parça son seansının gününde biter.
+- **Etkinlik** (pratik gecesi, atölye) seans değildir ama programda seanslarla birlikte, "Etkinlik" rozetiyle görünür; aynı salondaki seansla çakışması işaretlenir. Merkez dışındaki etkinlik "Dışarıda" yazar. Etkinlik Etkinlikler sayfasında yönetilir; programdaki blok o sayfa çizilene kadar tıklanmaz.
 
 ### Paket
 
@@ -37,6 +39,8 @@ Dans, yoga ve pilates rezervasyon biçimleri farklıdır: serbest katılım, ale
 
 - Eğitmenin durumu **aktif** ya da **pasif**tir. Stüdyodan ayrılan eğitmen pasif olur; geçmiş seansları ve hakedişi korunur.
 - Arayüzde durum bir rozet ve listelerde bir süzgeçtir; görünümü hedeftekidir.
+- Eğitmen kaydı merkez başına **verdiği dersleri**, gün gün **haftalık uygunluğunu** (saat aralığı ya da uygun değil) ve **izinlerini** (tarih aralığı, neden) taşır.
+- Eğitmen değiştirilirken yeni eğitmen o dersi vermiyorsa, o gün izinliyse ya da seans uygunluğunun dışındaysa değişiklik reddedilir (`not_teaching_class`, `instructor_on_leave`, `instructor_unavailable`). Programın eğitmen süzgeci haftalık yükü ve uygun olmayan saatleri gösterir.
 
 ### Ders türü ve özel ders
 

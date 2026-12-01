@@ -116,9 +116,13 @@ export async function expectSameStructure(
   entry: FidelityPage
 ) {
   await alignColumns(target, app)
+  const free = entry.unstructured
   const [want, got] = await Promise.all([
-    readStructure(target.root),
-    readStructure(app.root),
+    readStructure(
+      target.root,
+      free ? target.root.locator(free.target) : undefined
+    ),
+    readStructure(app.root, free ? app.root.locator(free.app) : undefined),
   ])
   expect.soft(got.roles, "role counts").toEqual(want.roles)
   expect.soft(got.tables, "table columns").toEqual(want.tables)

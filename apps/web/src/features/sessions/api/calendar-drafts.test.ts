@@ -23,6 +23,7 @@ function session(id: string, roomId: string, startsAt: string): Session {
       levelPrerequisite: null,
     },
     seriesId: null,
+    seriesEndsOn: null,
     sales: "open",
     status: "scheduled",
     cancelReason: null,

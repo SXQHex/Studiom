@@ -31,8 +31,12 @@ test("a plan hides what it does not include", async ({ page }) => {
   await signIn(page, starter, "management")
   await showMenu(page)
   await menu(page, "Modüller").getByRole("link", { name: "Program" }).click()
-  // The module opens its first page; let that navigation land before the goto below.
+  // The module opens its first page by a redirect; let it land and the page draw
+  // before the goto below, or the redirect can still interrupt that goto.
   await expect(page).toHaveURL(/\/management\/center\/program\/calendar$/)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ders programı" })
+  ).toBeVisible()
   await expect(
     menu(page, "Sayfalar").getByRole("link", { name: "Takvim" })
   ).toBeVisible()

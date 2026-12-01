@@ -20,6 +20,8 @@ Kapsam Erkin'in sapma kararlarından çıkar ([`proposals.md`](proposals.md)):
    - her tablonun sütun sayısı,
    - her bölgenin sayısı ve kutusu (x, y, genişlik, yükseklik; sayfa sütununun sol üst köşesine göre, varsayılan pay 2 px).
 
+   Erkin'in kararıyla rolleri sayılmayan bölüm, sayfa kaydının `unstructured` alanında yazılıdır (şu an yalnız `program` sayfasının takvim ızgarası, S15); kutusu ve pikselleri bölgelerle yine karşılaştırılır.
+
    Metin içeriği karşılaştırılmaz: uygulama mock veriyle ve birden çok dille çalışır. react-aria tablosunun `grid` rolü hedefin `table` rolüyle aynı sayılır; başka eşitleme yoktur.
 
 2. **Piksel (`pixels`).** Her bölgenin her görünen eşi iki tarafta ayrı ayrı görüntülenir ve karşılaştırılır. Görüntüden önce bütün yazılar saydam yapılır, ikonlar renklerini korur, sayfa gövdesi dışındaki yapışkan ve sabit çubuklar gizlenir; yerleşim değişmez. Varsayılan pay, bölge piksellerinin %1'idir. Başarısız bölgenin hedef, uygulama ve fark görüntüleri raporda yer alır.

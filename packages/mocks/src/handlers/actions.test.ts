@@ -7,6 +7,7 @@ import {
   seriesJoin,
   seriesPreview,
   sessionsCancel,
+  sessionsCreate,
   sessionsGet,
   sessionsUpdate,
   type Session,
@@ -17,6 +18,7 @@ import type { z } from "zod"
 
 import { createMockServer } from "../node"
 import { sessionDay } from "../rules/booking"
+import { seriesHorizonWeeks } from "../rules/schedule"
 
 // A fixed Monday morning in Istanbul, so every run sees the same schedule.
 const now = new Date("2026-11-30T06:00:00.000Z")
@@ -554,10 +556,39 @@ describe("recurrence editing", () => {
       scope: "following",
       changes: { durationMinutes: 75 },
     })
-    expect(items.length).toBeGreaterThan(1)
-    expect(new Set(items.map((s) => s.seriesId)).size).toBe(1)
-    expect(items[0]?.seriesId).not.toBe(session.seriesId)
-    expect(seriesOf(session.seriesId)).toEqual(before)
+    const moved = items.filter((s) => s.seriesId !== session.seriesId)
+    expect(moved.length).toBeGreaterThan(1)
+    expect(new Set(moved.map((s) => s.seriesId)).size).toBe(1)
+    // The earlier part keeps its values and now ends with its own last session.
+    const lastDay = sessionDay(before.at(-1)?.startsAt ?? "", "Europe/Istanbul")
+    expect(seriesOf(session.seriesId)).toEqual(
+      before.map((s) => Object.assign({}, s, { seriesEndsOn: lastDay }))
+    )
+  })
+
+  test("a series with no end is made a rolling window ahead", async () => {
+    const [model] = upcoming("dis_pro_salsa")
+    if (!model) throw new Error("no salsa")
+    const day = new Date(Date.parse(model.startsAt) + 7 * 24 * hour)
+      .toISOString()
+      .slice(0, 10)
+    const { items } = await ok(sessionsCreate, {
+      centerId: model.centerId,
+      disciplineId: model.disciplineId,
+      title: null,
+      roomId: model.roomId,
+      instructorId: model.instructorId,
+      assistantIds: [],
+      date: day,
+      startTime: "07:00",
+      durationMinutes: 45,
+      capacity: model.capacity,
+      level: model.level,
+      options: model.options,
+      weeks: null,
+    })
+    expect(items).toHaveLength(seriesHorizonWeeks)
+    expect(items.every((s) => s.seriesEndsOn === null)).toBe(true)
   })
 
   test("a new date moves every session in scope by the same days", async () => {

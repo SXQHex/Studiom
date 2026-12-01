@@ -24,7 +24,12 @@ import {
   subscriptionsList,
   tenantsList,
 } from "@workspace/contracts/platform"
-import { bookingsList, sessionsList } from "@workspace/contracts/schedule"
+import {
+  bookingsList,
+  eventsList,
+  instructorSchedulesList,
+  sessionsList,
+} from "@workspace/contracts/schedule"
 import { systemHealth } from "@workspace/contracts/system"
 import { delay, http, type RequestHandler } from "msw"
 import { z } from "zod"
@@ -332,7 +337,16 @@ export function createHandlers(context: MockContext): RequestHandler[] {
           const bookings = lookups.bookingsOfSession(s.id)
           const counts = countPlaces(bookings)
           const started = Date.parse(s.startsAt) <= context.now().getTime()
+          const sole =
+            s.capacity === 1 ? bookings.find(isActive)?.personId : undefined
+          const attendee =
+            sole === undefined
+              ? null
+              : db.people.findFirst((q) => q.where({ id: sole }))
           return Object.assign({}, s, {
+            attendeeName: attendee
+              ? `${attendee.firstName} ${attendee.lastName}`
+              : null,
             booked: counts.booked,
             waitlisted: counts.waitlisted,
             unmarked:
@@ -342,6 +356,22 @@ export function createHandlers(context: MockContext): RequestHandler[] {
           })
         })
     }),
+    list(eventsList, ({ centerId, from, to }) =>
+      db.events
+        .findMany((q) => q.where({ centerId }), {
+          orderBy: { startsAt: "asc" },
+        })
+        .filter(
+          (e) =>
+            Date.parse(e.startsAt) < Date.parse(to) &&
+            Date.parse(e.endsAt) > Date.parse(from)
+        )
+    ),
+
+    list(instructorSchedulesList, ({ centerId }) =>
+      db.instructorSchedules.findMany((q) => q.where({ centerId }))
+    ),
+
     list(bookingsList, ({ sessionId, personId }) =>
       db.bookings.findMany((q) =>
         q.where({

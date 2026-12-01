@@ -9,6 +9,13 @@ import { ApiRequestError } from "@/lib/api/client"
  * screens explain are written out, so the key extractor sees every one.
  */
 export function useRefusalText() {
+  const ruleText = useRuleText()
+  return (error: unknown): string =>
+    ruleText(error instanceof ApiRequestError ? error.reason : undefined)
+}
+
+/** The sentence for one business rule, such as an eligibility's reason. */
+export function useRuleText() {
   const { t } = useTranslation("center")
   const explained: Partial<Record<RuleReason, string>> = {
     session_cancelled: t("reasons.session_cancelled"),
@@ -42,17 +49,16 @@ export function useRefusalText() {
     capacity_below_booked: t("reasons.capacity_below_booked"),
     invalid_role_capacity: t("reasons.invalid_role_capacity"),
     invalid_assistant: t("reasons.invalid_assistant"),
+    instructor_on_leave: t("reasons.instructor_on_leave"),
+    instructor_unavailable: t("reasons.instructor_unavailable"),
+    not_teaching_class: t("reasons.not_teaching_class"),
     already_member: t("reasons.already_member"),
     plan_limit: t("reasons.plan_limit"),
     not_invited: t("reasons.not_invited"),
     request_closed: t("reasons.request_closed"),
     not_waitlisted: t("reasons.not_waitlisted"),
   }
-  return (error: unknown): string => {
-    const reason = error instanceof ApiRequestError ? error.reason : undefined
-    return (
-      (reason === undefined ? undefined : explained[reason]) ??
-      t("errors.failed")
-    )
-  }
+  return (reason: RuleReason | null | undefined): string =>
+    (reason === undefined || reason === null ? undefined : explained[reason]) ??
+    t("errors.failed")
 }

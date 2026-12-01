@@ -36,6 +36,9 @@ export const ruleReason = z.enum([
   "capacity_below_booked",
   "invalid_role_capacity",
   "invalid_assistant",
+  "instructor_on_leave",
+  "instructor_unavailable",
+  "not_teaching_class",
   // Packages and money
   "template_not_sold_here",
   "invalid_currency",

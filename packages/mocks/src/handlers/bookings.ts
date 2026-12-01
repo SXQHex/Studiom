@@ -15,6 +15,7 @@ import {
   bookingEligibility,
   drawCredit,
   isFreeCancellation,
+  isActive,
   isFullness,
   missingChoice,
   returnCredit,
@@ -44,6 +45,7 @@ interface BookingRequest {
   seat?: string | undefined
   /** The course as a whole (join, preview) rather than this session alone. */
   course?: boolean | undefined
+  scope?: "all" | "following" | undefined
   overrideClosed?: boolean | undefined
 }
 
@@ -51,13 +53,14 @@ interface BookingRequest {
 function targetsOf(
   context: MockContext,
   lookups: Lookups,
-  session: Session
+  session: Session,
+  scope: "all" | "following" = "all"
 ): Session[] {
   if (session.options.enrollment === "session") return [session]
   const upcoming = sessionsInScope(
     lookups.seriesOf(session),
     session,
-    "all",
+    scope,
     context.now()
   )
   // A started or cancelled session still has to answer why it cannot be joined.
@@ -78,18 +81,20 @@ export function eligibilityFor(
     role,
     seat,
     course = false,
+    scope = "all",
     overrideClosed = false,
   }: BookingRequest
 ) {
   const { db } = context
   const { organizationId } = center
   return bookingEligibility({
-    targets: (course ? targetsOf(context, lookups, session) : [session]).map(
-      (target) => ({
-        session: target,
-        bookings: lookups.bookingsOfSession(target.id),
-      })
-    ),
+    targets: (course
+      ? targetsOf(context, lookups, session, scope)
+      : [session]
+    ).map((target) => ({
+      session: target,
+      bookings: lookups.bookingsOfSession(target.id),
+    })),
     timeZone: center.timeZone,
     now: context.now(),
     personId,
@@ -154,12 +159,73 @@ export function bookingHandlers(
     return next
   }
 
+  /** Whether the signed in person works for this organization. */
+  const isStaff = (organizationId: string) => {
+    const actorId = auth.get()
+    return (
+      actorId !== null &&
+      lookups
+        .bindingsOfPerson(actorId)
+        .some(
+          (b) =>
+            (b.scope === "organization" || b.scope === "center") &&
+            b.organizationId === organizationId
+        )
+    )
+  }
+
+  /** Moves a booking of a cancelled session to its makeup (ADR-004). */
+  const moveToMakeup = async (
+    session: Session,
+    organizationId: string,
+    personId: string,
+    bookingId: string
+  ) => {
+    if (!isStaff(organizationId)) return problem("forbidden")
+    const moved = db.bookings.findFirst((q) => q.where({ id: bookingId }))
+    const from = moved && lookups.sessionById(moved.sessionId)
+    if (!moved || !from || moved.personId !== personId) {
+      return problem("not_found")
+    }
+    if (from.status !== "cancelled") return refuse("not_cancellable")
+    if (!isUpcoming(session, now())) return refuse("session_started")
+    if (
+      lookups
+        .bookingsOfSession(session.id)
+        .some((b) => b.personId === personId && isActive(b))
+    ) {
+      return refuse("already_booked")
+    }
+    const [created] = await createBookings([
+      {
+        sessionId: session.id,
+        personId,
+        packageId: moved.packageId,
+        status: "booked",
+        role: session.options.roleCapacity ? moved.role : null,
+        seat: session.options.seatSelection ? moved.seat : null,
+        isMakeup: true,
+        priority: false,
+        attendanceTakenBy: null,
+      },
+    ])
+    return created ?? problem("internal")
+  }
+
   return [
     handle(bookingsCreate, (input) =>
       write(async () => {
         const found = forBooking(input.sessionId)
         if (found instanceof Response) return found
         const { session, center } = found
+        if (input.makeupOf !== undefined) {
+          return moveToMakeup(
+            session,
+            center.organizationId,
+            input.personId,
+            input.makeupOf
+          )
+        }
         let eligibility = eligibilityFor(context, lookups, {
           ...input,
           session,
@@ -233,8 +299,8 @@ export function bookingHandlers(
       const full = new Set(eligibility.fullSessionIds)
       return {
         eligibility,
-        fullSessions: targetsOf(context, lookups, session).filter((s) =>
-          full.has(s.id)
+        fullSessions: targetsOf(context, lookups, session, input.scope).filter(
+          (s) => full.has(s.id)
         ),
       }
     }),
@@ -264,7 +330,7 @@ export function bookingHandlers(
         const missing = missingChoice(session, input.role, input.seat)
         if (missing) return refuse(missing)
         const items = await createBookings(
-          targetsOf(context, lookups, session).map((target) => ({
+          targetsOf(context, lookups, session, input.scope).map((target) => ({
             sessionId: target.id,
             personId: input.personId,
             packageId,
@@ -284,7 +350,7 @@ export function bookingHandlers(
       })
     ),
 
-    handle(bookingsCancel, ({ bookingId }) =>
+    handle(bookingsCancel, ({ bookingId, leaveGroup }) =>
       write(async () => {
         const booking = db.bookings.findFirst((q) => q.where({ id: bookingId }))
         if (!booking) return problem("not_found")
@@ -305,11 +371,18 @@ export function bookingHandlers(
             version: pkg?.templateVersion ?? 0,
           })
         )
-        const free = isFreeCancellation(
-          session.startsAt,
-          template?.cancelHours ?? 0,
-          now()
-        )
+        // Only the center takes a member out of a fixed group, and only from it.
+        if (leaveGroup) {
+          if (!isStaff(found.center.organizationId)) return problem("forbidden")
+          if (!booking.priority) return refuse("not_cancellable")
+        }
+        const free =
+          leaveGroup ||
+          isFreeCancellation(
+            session.startsAt,
+            template?.cancelHours ?? 0,
+            now()
+          )
         if (free && pkg) {
           await db.packages.update((q) => q.where({ id: pkg.id }), {
             data: returnCredit,
