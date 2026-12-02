@@ -1,11 +1,11 @@
 import type { SessionCandidate } from "@workspace/contracts/schedule"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { useDeskText } from "./session-desk-text"
 

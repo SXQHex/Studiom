@@ -5,7 +5,6 @@ import type {
 } from "@workspace/contracts/commerce"
 import type { PersonProfile as Profile } from "@workspace/contracts/profile"
 import type { ReactNode } from "react"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
@@ -18,6 +17,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { initialsOf } from "@workspace/ui/lib/initials"
+import { Link } from "@workspace/ui/components/link"
 
 import { packageTemplatesQuery } from "@/features/packages/api/queries"
 import { formatSessionTime } from "@/features/sessions/api/format-session-time"

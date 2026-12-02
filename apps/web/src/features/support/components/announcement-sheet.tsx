@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import type { Plan, PlanId } from "@workspace/contracts/plan"
 import type { Announcement } from "@workspace/contracts/platform"
 import { useState } from "react"
@@ -25,6 +26,7 @@ import {
 } from "@workspace/ui/components/sheet"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { formatDay } from "@/lib/intl"
 
 import {
@@ -123,6 +125,8 @@ function Sent({
   )
 }
 
+const noPlans: PlanId[] = []
+
 function Draft({
   announcement,
   plans,
@@ -133,9 +137,19 @@ function Draft({
   onDone: () => void
 }) {
   const { t } = useTranslation(["platform", "shell"])
-  const [title, setTitle] = useState(announcement?.title ?? "")
-  const [body, setBody] = useState(announcement?.body ?? "")
-  const [planIds, setPlanIds] = useState<PlanId[]>(announcement?.planIds ?? [])
+  const form = useAppForm({
+    defaultValues: {
+      title: announcement?.title ?? "",
+      body: announcement?.body ?? "",
+      planIds: announcement?.planIds ?? noPlans,
+    },
+    onSubmit: () => {
+      save.mutate(input, { onSuccess: onDone })
+    },
+  })
+  const title = useStore(form.store, (state) => state.values.title)
+  const body = useStore(form.store, (state) => state.values.body)
+  const planIds = useStore(form.store, (state) => state.values.planIds)
   // A new draft gets its id on the first save; later saves keep to it.
   const [savedId, setSavedId] = useState(announcement?.id)
   const save = useSaveAnnouncement()
@@ -152,112 +166,112 @@ function Draft({
   const failed = save.isError || publish.isError || remove.isError
 
   return (
-    <form
-      className="flex min-h-0 flex-1 flex-col"
-      onSubmit={(event) => {
-        event.preventDefault()
-        save.mutate(input, { onSuccess: onDone })
-      }}
-    >
-      <SheetHeader>
-        <SheetTitle>
-          {announcement ? t("announcements.editTitle") : t("announcements.new")}
-        </SheetTitle>
-        <SheetDescription>{t("announcements.draftText")}</SheetDescription>
-      </SheetHeader>
-      <FieldGroup className="overflow-y-auto px-4">
-        <Field>
-          <FieldLabel htmlFor="notice-title">
-            {t("announcements.columns.title")}
-          </FieldLabel>
-          <Input
-            id="notice-title"
-            required
-            maxLength={120}
-            autoComplete="off"
-            value={title}
-            onChange={(event) => {
-              setTitle(event.target.value)
-            }}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="notice-body">
-            {t("announcements.body")}
-          </FieldLabel>
-          <Textarea
-            id="notice-body"
-            required
-            maxLength={2000}
-            rows={6}
-            value={body}
-            onChange={(event) => {
-              setBody(event.target.value)
-            }}
-          />
-        </Field>
-        <FieldSet>
-          <FieldLegend variant="label">
-            {t("announcements.columns.audience")}
-          </FieldLegend>
-          <FieldDescription>{t("announcements.audienceHint")}</FieldDescription>
-          <div className="flex flex-col gap-3">
-            {plans.map((plan) => (
-              <Field key={plan.id} orientation="horizontal">
-                <Checkbox
-                  id={`notice-plan-${plan.id}`}
-                  isSelected={planIds.includes(plan.id)}
-                  onChange={(on) => {
-                    setPlanIds((current) =>
-                      on
-                        ? [...current, plan.id]
-                        : current.filter((id) => id !== plan.id)
-                    )
-                  }}
-                />
-                <FieldLabel
-                  htmlFor={`notice-plan-${plan.id}`}
-                  className="font-normal"
-                >
-                  {plan.name}
-                </FieldLabel>
-              </Field>
-            ))}
-          </div>
-        </FieldSet>
-        {failed ? <FieldError>{t("announcements.failed")}</FieldError> : null}
-      </FieldGroup>
-      <SheetFooter>
-        <Button
-          isPending={publish.isPending}
-          isDisabled={!filled || (busy && !publish.isPending)}
-          onPress={() => {
-            publish.mutate(input, { onSuccess: onDone })
-          }}
-        >
-          {t("announcements.publish")}
-        </Button>
-        <Button
-          type="submit"
-          variant="outline"
-          isPending={save.isPending}
-          isDisabled={busy && !save.isPending}
-        >
-          {t("announcements.saveDraft")}
-        </Button>
-        {announcement ? (
+    <form.AppForm>
+      <form.Form className="flex min-h-0 flex-1 flex-col">
+        <SheetHeader>
+          <SheetTitle>
+            {announcement
+              ? t("announcements.editTitle")
+              : t("announcements.new")}
+          </SheetTitle>
+          <SheetDescription>{t("announcements.draftText")}</SheetDescription>
+        </SheetHeader>
+        <FieldGroup className="overflow-y-auto px-4">
+          <Field>
+            <FieldLabel htmlFor="notice-title">
+              {t("announcements.columns.title")}
+            </FieldLabel>
+            <Input
+              id="notice-title"
+              required
+              maxLength={120}
+              autoComplete="off"
+              value={title}
+              onChange={(event) => {
+                form.setFieldValue("title", event.target.value)
+              }}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="notice-body">
+              {t("announcements.body")}
+            </FieldLabel>
+            <Textarea
+              id="notice-body"
+              required
+              maxLength={2000}
+              rows={6}
+              value={body}
+              onChange={(event) => {
+                form.setFieldValue("body", event.target.value)
+              }}
+            />
+          </Field>
+          <FieldSet>
+            <FieldLegend variant="label">
+              {t("announcements.columns.audience")}
+            </FieldLegend>
+            <FieldDescription>
+              {t("announcements.audienceHint")}
+            </FieldDescription>
+            <div className="flex flex-col gap-3">
+              {plans.map((plan) => (
+                <Field key={plan.id} orientation="horizontal">
+                  <Checkbox
+                    id={`notice-plan-${plan.id}`}
+                    isSelected={planIds.includes(plan.id)}
+                    onChange={(on) => {
+                      form.setFieldValue("planIds", (current) =>
+                        on
+                          ? [...current, plan.id]
+                          : current.filter((id) => id !== plan.id)
+                      )
+                    }}
+                  />
+                  <FieldLabel
+                    htmlFor={`notice-plan-${plan.id}`}
+                    className="font-normal"
+                  >
+                    {plan.name}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </div>
+          </FieldSet>
+          {failed ? <FieldError>{t("announcements.failed")}</FieldError> : null}
+        </FieldGroup>
+        <SheetFooter>
           <Button
-            variant="ghost"
-            isPending={remove.isPending}
-            isDisabled={busy && !remove.isPending}
+            isPending={publish.isPending}
+            isDisabled={!filled || (busy && !publish.isPending)}
             onPress={() => {
-              remove.mutate(announcement.id, { onSuccess: onDone })
+              publish.mutate(input, { onSuccess: onDone })
             }}
           >
-            {t("announcements.deleteDraft")}
+            {t("announcements.publish")}
           </Button>
-        ) : null}
-      </SheetFooter>
-    </form>
+          <Button
+            type="submit"
+            variant="outline"
+            isPending={save.isPending}
+            isDisabled={busy && !save.isPending}
+          >
+            {t("announcements.saveDraft")}
+          </Button>
+          {announcement ? (
+            <Button
+              variant="ghost"
+              isPending={remove.isPending}
+              isDisabled={busy && !remove.isPending}
+              onPress={() => {
+                remove.mutate(announcement.id, { onSuccess: onDone })
+              }}
+            >
+              {t("announcements.deleteDraft")}
+            </Button>
+          ) : null}
+        </SheetFooter>
+      </form.Form>
+    </form.AppForm>
   )
 }

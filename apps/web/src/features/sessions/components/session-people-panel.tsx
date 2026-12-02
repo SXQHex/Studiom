@@ -17,7 +17,7 @@ import {
 } from "@workspace/ui/components/table"
 
 import { AddParticipantSheet } from "./add-participant-sheet"
-import { Status, Toolbar, Who } from "./session-desk-parts"
+import { CardNote, Toolbar, Who } from "./session-desk-parts"
 import { deskTable, placedOf, shortOf, useDeskText } from "./session-desk-text"
 
 /** "Katılımcılar": the session's bookings, the cancelled ones faded. */
@@ -103,12 +103,12 @@ export function SessionPeoplePanel({
             className="h-8 ps-8"
           />
         </div>
-        <Status>
+        <CardNote>
           {t("desk.people.count", {
             booked: placedOf(detail).length,
             cancelled: detail.cancelled.length,
           })}
-        </Status>
+        </CardNote>
         {canBook ? (
           <Button
             size="sm"

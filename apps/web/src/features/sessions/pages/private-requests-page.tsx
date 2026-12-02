@@ -6,7 +6,9 @@ import type {
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Card } from "@workspace/ui/components/card"
+import { FieldSet } from "@workspace/ui/components/field"
 import {
   Table,
   TableBody,
@@ -35,7 +37,7 @@ import {
 } from "../components/private-request-text"
 import {
   CardFoot,
-  Status,
+  CardNote,
   Toolbar,
   Who,
 } from "../components/session-desk-parts"
@@ -144,9 +146,9 @@ function RequestDesk({
       </div>
       <Card className="gap-0 py-0">
         <Toolbar>
-          <fieldset
+          <FieldSet
             aria-label={t("requests.filter.label")}
-            className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px]"
+            className="inline-flex flex-row gap-0.5 rounded-lg bg-muted p-[3px]"
           >
             {filters.map(([id, label]) => (
               <Segment
@@ -159,7 +161,7 @@ function RequestDesk({
                 {label}
               </Segment>
             ))}
-          </fieldset>
+          </FieldSet>
         </Toolbar>
         <RequestTable
           rows={rows}
@@ -168,16 +170,16 @@ function RequestDesk({
           onOpen={setOpenId}
         />
         <CardFoot>
-          <Status className="tabular-nums">
+          <CardNote className="tabular-nums">
             {t("requests.count", { count: rows.length })}
-          </Status>
-          <Status>{t("requests.hint")}</Status>
+          </CardNote>
+          <CardNote>{t("requests.hint")}</CardNote>
         </CardFoot>
       </Card>
       {notice === "" ? null : (
-        <output className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
+        <Status className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
           {notice}
-        </output>
+        </Status>
       )}
       <ProgramSheet
         isOpen={open !== undefined}

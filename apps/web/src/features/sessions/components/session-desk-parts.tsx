@@ -47,7 +47,7 @@ export function Toolbar({ children }: { children: ReactNode }) {
 }
 
 /** A small muted status line (target `.status`). */
-export function Status({
+export function CardNote({
   children,
   className,
 }: {

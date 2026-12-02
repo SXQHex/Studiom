@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import type { PackageTemplate } from "@workspace/contracts/commerce"
 import type { Center, Discipline } from "@workspace/contracts/organization"
 import {
@@ -6,7 +7,6 @@ import {
 } from "@workspace/contracts/package-templates"
 import type { Currency } from "@workspace/contracts/primitives"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -32,11 +32,14 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { useSaveTemplate, useSetTemplateStatus } from "../api/templates"
 import { useTemplateLabels, useTemplateRefusal } from "./template-labels"
 
 type Kind = PackageTemplate["kind"]
+const firstKind: Kind = "standard"
 
 /** Adds a template (`template` null) or writes its next version. */
 export function TemplateSheet({
@@ -186,6 +189,8 @@ function ChoiceList({
   )
 }
 
+const noIds: string[] = []
+
 function TemplateForm({
   organizationId,
   template,
@@ -207,30 +212,78 @@ function TemplateForm({
   const refusal = useTemplateRefusal()
   const save = useSaveTemplate()
   const [tried, setTried] = useState(false)
-  const [name, setName] = useState(template?.name ?? "")
-  const [kind, setKind] = useState<Kind>(template?.kind ?? "standard")
-  const [disciplineIds, setDisciplineIds] = useState<string[]>(
-    template?.disciplineIds ?? []
+  const form = useAppForm({
+    defaultValues: {
+      name: template?.name ?? "",
+      kind: template?.kind ?? firstKind,
+      disciplineIds: template?.disciplineIds ?? noIds,
+      unlimited: template?.credits.kind === "unlimited",
+      count:
+        template?.credits.kind === "limited"
+          ? String(template.credits.count)
+          : "8",
+      validity: String(template?.validityDays ?? 30),
+      freeze: String(template?.freezeDays ?? 0),
+      cancel: String(template?.cancelHours ?? 4),
+      makeup: template?.makeup.allowed === true,
+      makeupMax:
+        template?.makeup.allowed === true ? String(template.makeup.max) : "1",
+      centerIds:
+        template?.centerIds ??
+        (centers.length === 1 ? [centers[0]?.id ?? ""] : noIds),
+      price: template ? String(template.suggestedPrice.amountMinor / 100) : "",
+    },
+    onSubmit: () => {
+      setTried(true)
+      if (
+        !Object.values(valid).every(Boolean) ||
+        currency === undefined ||
+        priceValue === null ||
+        validityValue === null ||
+        freezeValue === null ||
+        cancelValue === null
+      )
+        return
+      save.mutate(
+        {
+          organizationId,
+          ...(template ? { id: template.id } : {}),
+          name,
+          kind,
+          disciplineIds,
+          credits:
+            unlimited || countValue === null
+              ? { kind: "unlimited" }
+              : { kind: "limited", count: countValue },
+          validityDays: validityValue,
+          freezeDays: freezeValue,
+          cancelHours: cancelValue,
+          centerIds,
+          suggestedPrice: { amountMinor: priceValue * 100, currency },
+          makeup:
+            makeup && makeupValue !== null
+              ? { allowed: true, max: makeupValue }
+              : { allowed: false },
+        },
+        { onSuccess: onDone }
+      )
+    },
+  })
+  const name = useStore(form.store, (state) => state.values.name)
+  const kind = useStore(form.store, (state) => state.values.kind)
+  const disciplineIds = useStore(
+    form.store,
+    (state) => state.values.disciplineIds
   )
-  const [unlimited, setUnlimited] = useState(
-    template?.credits.kind === "unlimited"
-  )
-  const [count, setCount] = useState(
-    template?.credits.kind === "limited" ? String(template.credits.count) : "8"
-  )
-  const [validity, setValidity] = useState(String(template?.validityDays ?? 30))
-  const [freeze, setFreeze] = useState(String(template?.freezeDays ?? 0))
-  const [cancel, setCancel] = useState(String(template?.cancelHours ?? 4))
-  const [makeup, setMakeup] = useState(template?.makeup.allowed === true)
-  const [makeupMax, setMakeupMax] = useState(
-    template?.makeup.allowed === true ? String(template.makeup.max) : "1"
-  )
-  const [centerIds, setCenterIds] = useState<string[]>(
-    template?.centerIds ?? (centers.length === 1 ? [centers[0]?.id ?? ""] : [])
-  )
-  const [price, setPrice] = useState(
-    template ? String(template.suggestedPrice.amountMinor / 100) : ""
-  )
+  const unlimited = useStore(form.store, (state) => state.values.unlimited)
+  const count = useStore(form.store, (state) => state.values.count)
+  const validity = useStore(form.store, (state) => state.values.validity)
+  const freeze = useStore(form.store, (state) => state.values.freeze)
+  const cancel = useStore(form.store, (state) => state.values.cancel)
+  const makeup = useStore(form.store, (state) => state.values.makeup)
+  const makeupMax = useStore(form.store, (state) => state.values.makeupMax)
+  const centerIds = useStore(form.store, (state) => state.values.centerIds)
+  const price = useStore(form.store, (state) => state.values.price)
 
   // A price is in the currency the chosen centers sell in; they must agree.
   const currencies = new Set<Currency>(
@@ -271,240 +324,231 @@ function TemplateForm({
             : t("sheetText")}
         </SheetDescription>
       </SheetHeader>
-      <form
-        id="template-form"
-        className="flex flex-col gap-6 px-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          setTried(true)
-          if (
-            !Object.values(valid).every(Boolean) ||
-            currency === undefined ||
-            priceValue === null ||
-            validityValue === null ||
-            freezeValue === null ||
-            cancelValue === null
-          )
-            return
-          save.mutate(
-            {
-              organizationId,
-              ...(template ? { id: template.id } : {}),
-              name,
-              kind,
-              disciplineIds,
-              credits:
-                unlimited || countValue === null
-                  ? { kind: "unlimited" }
-                  : { kind: "limited", count: countValue },
-              validityDays: validityValue,
-              freezeDays: freezeValue,
-              cancelHours: cancelValue,
-              centerIds,
-              suggestedPrice: { amountMinor: priceValue * 100, currency },
-              makeup:
-                makeup && makeupValue !== null
-                  ? { allowed: true, max: makeupValue }
-                  : { allowed: false },
-            },
-            { onSuccess: onDone }
-          )
-        }}
-      >
-        <FieldGroup>
-          {template ? (
-            <p
-              className="rounded-md border bg-muted/50 p-3 text-sm"
-              role="note"
-            >
-              {sold > 0
-                ? t("versionNote", { count: sold, version: template.version })
-                : t("versionNoteNone")}
-            </p>
-          ) : null}
-          <Field data-invalid={show("name") ? true : undefined}>
-            <FieldLabel htmlFor="template-name">{t("columns.name")}</FieldLabel>
-            <Input
-              id="template-name"
-              value={name}
-              autoComplete="off"
-              aria-invalid={show("name")}
-              onChange={(event) => {
-                setName(event.target.value)
-              }}
-            />
-            {show("name") ? <FieldError>{t("invalid.name")}</FieldError> : null}
-          </Field>
-          <Field>
-            <Label id="template-kind" className="text-sm font-medium">
-              {t("kindLabel")}
-            </Label>
-            <ToggleGroup
-              aria-labelledby="template-kind"
-              aria-describedby="template-kind-text"
-              variant="outline"
-              size="sm"
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={[kind]}
-              onSelectionChange={(keys) => {
-                const next = (["standard", "course", "trial"] as const).find(
-                  (k) => keys.has(k)
-                )
-                if (next) setKind(next)
-              }}
-              className="flex-wrap"
-            >
-              <ToggleGroupItem id="standard">
-                {labels.kind.standard}
-              </ToggleGroupItem>
-              <ToggleGroupItem id="course">
-                {labels.kind.course}
-              </ToggleGroupItem>
-              <ToggleGroupItem id="trial">{labels.kind.trial}</ToggleGroupItem>
-            </ToggleGroup>
-            <FieldDescription id="template-kind-text">
-              {labels.kindText[kind]}
-            </FieldDescription>
-          </Field>
-          <ChoiceList
-            id="template-discipline"
-            legend={t("columns.disciplines")}
-            options={disciplines.map((d) => ({ id: d.id, label: d.name }))}
-            selected={disciplineIds}
-            invalid={show("disciplines")}
-            error={t("invalid.disciplines")}
-            onChange={setDisciplineIds}
-          />
-          <FieldSet>
-            <FieldLegend variant="label">{t("columns.rights")}</FieldLegend>
-            <ToggleGroup
-              aria-label={t("columns.rights")}
-              variant="outline"
-              size="sm"
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={[unlimited ? "unlimited" : "limited"]}
-              onSelectionChange={(keys) => {
-                setUnlimited(keys.has("unlimited"))
-              }}
-            >
-              <ToggleGroupItem id="limited">
-                {t("credits.count")}
-              </ToggleGroupItem>
-              <ToggleGroupItem id="unlimited">
-                {t("credits.unlimited")}
-              </ToggleGroupItem>
-            </ToggleGroup>
-            {unlimited ? null : (
-              <NumberField
-                id="template-count"
-                label={t("countLabel")}
-                value={count}
-                invalid={show("count")}
-                error={t("invalid.positive")}
-                onChange={setCount}
-              />
-            )}
-            <NumberField
-              id="template-validity"
-              label={t("validityLabel")}
-              description={t("validityText")}
-              value={validity}
-              invalid={show("validity")}
-              error={t("invalid.positive")}
-              onChange={setValidity}
-            />
-          </FieldSet>
-          <FieldSet>
-            <FieldLegend variant="label">{t("rulesTitle")}</FieldLegend>
-            {canFreeze ? (
-              <NumberField
-                id="template-freeze"
-                label={t("freezeLabel")}
-                description={t("freezeText")}
-                value={freeze}
-                invalid={show("freeze")}
-                error={t("invalid.whole")}
-                onChange={setFreeze}
-              />
+      <form.AppForm>
+        <form.Form className="gap-6 px-4" id="template-form">
+          <FieldGroup>
+            {template ? (
+              <p
+                className="rounded-md border bg-muted/50 p-3 text-sm"
+                role="note"
+              >
+                {sold > 0
+                  ? t("versionNote", { count: sold, version: template.version })
+                  : t("versionNoteNone")}
+              </p>
             ) : null}
-            <NumberField
-              id="template-cancel"
-              label={t("cancelLabel")}
-              description={t("cancelText")}
-              value={cancel}
-              invalid={show("cancel")}
-              error={t("invalid.whole")}
-              onChange={setCancel}
-            />
+            <Field data-invalid={show("name") ? true : undefined}>
+              <FieldLabel htmlFor="template-name">
+                {t("columns.name")}
+              </FieldLabel>
+              <Input
+                id="template-name"
+                value={name}
+                autoComplete="off"
+                aria-invalid={show("name")}
+                onChange={(event) => {
+                  form.setFieldValue("name", event.target.value)
+                }}
+              />
+              {show("name") ? (
+                <FieldError>{t("invalid.name")}</FieldError>
+              ) : null}
+            </Field>
             <Field>
-              <Label id="template-makeup" className="text-sm font-medium">
-                {t("makeupLabel")}
+              <Label id="template-kind" className="text-sm font-medium">
+                {t("kindLabel")}
               </Label>
               <ToggleGroup
-                aria-labelledby="template-makeup"
+                aria-labelledby="template-kind"
+                aria-describedby="template-kind-text"
                 variant="outline"
                 size="sm"
                 selectionMode="single"
                 disallowEmptySelection
-                selectedKeys={[makeup ? "yes" : "no"]}
+                selectedKeys={[kind]}
                 onSelectionChange={(keys) => {
-                  setMakeup(keys.has("yes"))
+                  const next = (["standard", "course", "trial"] as const).find(
+                    (k) => keys.has(k)
+                  )
+                  if (next) form.setFieldValue("kind", next)
+                }}
+                className="flex-wrap"
+              >
+                <ToggleGroupItem id="standard">
+                  {labels.kind.standard}
+                </ToggleGroupItem>
+                <ToggleGroupItem id="course">
+                  {labels.kind.course}
+                </ToggleGroupItem>
+                <ToggleGroupItem id="trial">
+                  {labels.kind.trial}
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <FieldDescription id="template-kind-text">
+                {labels.kindText[kind]}
+              </FieldDescription>
+            </Field>
+            <ChoiceList
+              id="template-discipline"
+              legend={t("columns.disciplines")}
+              options={disciplines.map((d) => ({ id: d.id, label: d.name }))}
+              selected={disciplineIds}
+              invalid={show("disciplines")}
+              error={t("invalid.disciplines")}
+              onChange={(value) => {
+                form.setFieldValue("disciplineIds", value)
+              }}
+            />
+            <FieldSet>
+              <FieldLegend variant="label">{t("columns.rights")}</FieldLegend>
+              <ToggleGroup
+                aria-label={t("columns.rights")}
+                variant="outline"
+                size="sm"
+                selectionMode="single"
+                disallowEmptySelection
+                selectedKeys={[unlimited ? "unlimited" : "limited"]}
+                onSelectionChange={(keys) => {
+                  form.setFieldValue("unlimited", keys.has("unlimited"))
                 }}
               >
-                <ToggleGroupItem id="no">{t("makeup.no")}</ToggleGroupItem>
-                <ToggleGroupItem id="yes">{t("makeup.yes")}</ToggleGroupItem>
+                <ToggleGroupItem id="limited">
+                  {t("credits.count")}
+                </ToggleGroupItem>
+                <ToggleGroupItem id="unlimited">
+                  {t("credits.unlimited")}
+                </ToggleGroupItem>
               </ToggleGroup>
-            </Field>
-            {makeup ? (
+              {unlimited ? null : (
+                <NumberField
+                  id="template-count"
+                  label={t("countLabel")}
+                  value={count}
+                  invalid={show("count")}
+                  error={t("invalid.positive")}
+                  onChange={(value) => {
+                    form.setFieldValue("count", value)
+                  }}
+                />
+              )}
               <NumberField
-                id="template-makeup-max"
-                label={t("makeupMaxLabel")}
-                description={t("makeupText")}
-                value={makeupMax}
-                invalid={show("makeup")}
+                id="template-validity"
+                label={t("validityLabel")}
+                description={t("validityText")}
+                value={validity}
+                invalid={show("validity")}
                 error={t("invalid.positive")}
-                onChange={setMakeupMax}
+                onChange={(value) => {
+                  form.setFieldValue("validity", value)
+                }}
               />
+            </FieldSet>
+            <FieldSet>
+              <FieldLegend variant="label">{t("rulesTitle")}</FieldLegend>
+              {canFreeze ? (
+                <NumberField
+                  id="template-freeze"
+                  label={t("freezeLabel")}
+                  description={t("freezeText")}
+                  value={freeze}
+                  invalid={show("freeze")}
+                  error={t("invalid.whole")}
+                  onChange={(value) => {
+                    form.setFieldValue("freeze", value)
+                  }}
+                />
+              ) : null}
+              <NumberField
+                id="template-cancel"
+                label={t("cancelLabel")}
+                description={t("cancelText")}
+                value={cancel}
+                invalid={show("cancel")}
+                error={t("invalid.whole")}
+                onChange={(value) => {
+                  form.setFieldValue("cancel", value)
+                }}
+              />
+              <Field>
+                <Label id="template-makeup" className="text-sm font-medium">
+                  {t("makeupLabel")}
+                </Label>
+                <ToggleGroup
+                  aria-labelledby="template-makeup"
+                  variant="outline"
+                  size="sm"
+                  selectionMode="single"
+                  disallowEmptySelection
+                  selectedKeys={[makeup ? "yes" : "no"]}
+                  onSelectionChange={(keys) => {
+                    form.setFieldValue("makeup", keys.has("yes"))
+                  }}
+                >
+                  <ToggleGroupItem id="no">{t("makeup.no")}</ToggleGroupItem>
+                  <ToggleGroupItem id="yes">{t("makeup.yes")}</ToggleGroupItem>
+                </ToggleGroup>
+              </Field>
+              {makeup ? (
+                <NumberField
+                  id="template-makeup-max"
+                  label={t("makeupMaxLabel")}
+                  description={t("makeupText")}
+                  value={makeupMax}
+                  invalid={show("makeup")}
+                  error={t("invalid.positive")}
+                  onChange={(value) => {
+                    form.setFieldValue("makeupMax", value)
+                  }}
+                />
+              ) : null}
+            </FieldSet>
+            <ChoiceList
+              id="template-center"
+              legend={t("columns.centers")}
+              description={t("centersText")}
+              options={centers.map((c) => ({
+                id: c.id,
+                label: `${c.name} · ${c.currency}`,
+              }))}
+              selected={centerIds}
+              invalid={show("centers")}
+              error={mixed ? t("invalid.currency") : t("invalid.centers")}
+              onChange={(value) => {
+                form.setFieldValue("centerIds", value)
+              }}
+            />
+            <NumberField
+              id="template-price"
+              label={t("priceLabel", {
+                currency:
+                  new Intl.NumberFormat(locale, {
+                    style: "currency",
+                    currency: priceShown,
+                  })
+                    .formatToParts(0)
+                    .find((p) => p.type === "currency")?.value ?? priceShown,
+              })}
+              description={t("priceText")}
+              value={price}
+              invalid={show("price")}
+              error={t("invalid.positive")}
+              onChange={(value) => {
+                form.setFieldValue("price", value)
+              }}
+            />
+            {save.isError ? (
+              <FieldError>{refusal(save.error)}</FieldError>
             ) : null}
-          </FieldSet>
-          <ChoiceList
-            id="template-center"
-            legend={t("columns.centers")}
-            description={t("centersText")}
-            options={centers.map((c) => ({
-              id: c.id,
-              label: `${c.name} · ${c.currency}`,
-            }))}
-            selected={centerIds}
-            invalid={show("centers")}
-            error={mixed ? t("invalid.currency") : t("invalid.centers")}
-            onChange={setCenterIds}
-          />
-          <NumberField
-            id="template-price"
-            label={t("priceLabel", {
-              currency:
-                new Intl.NumberFormat(locale, {
-                  style: "currency",
-                  currency: priceShown,
-                })
-                  .formatToParts(0)
-                  .find((p) => p.type === "currency")?.value ?? priceShown,
-            })}
-            description={t("priceText")}
-            value={price}
-            invalid={show("price")}
-            error={t("invalid.positive")}
-            onChange={setPrice}
-          />
-          {save.isError ? <FieldError>{refusal(save.error)}</FieldError> : null}
-        </FieldGroup>
-        <Button type="submit" className="self-start" isPending={save.isPending}>
-          {template ? t("save") : t("add")}
-        </Button>
-      </form>
+          </FieldGroup>
+          <Button
+            type="submit"
+            className="self-start"
+            isPending={save.isPending}
+          >
+            {template ? t("save") : t("add")}
+          </Button>
+        </form.Form>
+      </form.AppForm>
       {template ? (
         <SheetFooter className="flex-row flex-wrap gap-2">
           <ArchiveTemplate template={template} onDone={onDone} />

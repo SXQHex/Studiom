@@ -1,7 +1,9 @@
 import { cn } from "cn"
 import {
   Checkbox as CheckboxPrimitive,
+  CheckboxGroup as CheckboxGroupPrimitive,
   composeRenderProps,
+  type CheckboxGroupProps,
   type CheckboxProps,
 } from "react-aria-components"
 import { CheckIcon } from "lucide-react"
@@ -34,4 +36,48 @@ function Checkbox({ className, children, ...props }: CheckboxProps) {
   )
 }
 
-export { Checkbox }
+/** A group of checkboxes with one label (`Label` inside it names the group). */
+function CheckboxGroup({ className, ...props }: CheckboxGroupProps) {
+  return (
+    <CheckboxGroupPrimitive
+      data-slot="checkbox-group"
+      className={composeRenderProps(className, (base) =>
+        cn("grid w-full gap-2", base)
+      )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * A checkbox whose whole row is the hit area: the box sits beside `children`,
+ * as `RadioGroupItem` does for radios. Style the row through `className`.
+ */
+function CheckboxRow({ className, children, ...props }: CheckboxProps) {
+  return (
+    <CheckboxPrimitive
+      data-slot="checkbox-row"
+      className={composeRenderProps(className, (base) =>
+        cn(
+          "group/checkbox flex cursor-pointer items-start gap-2.5 text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+          base
+        )
+      )}
+      {...props}
+    >
+      {composeRenderProps(children, (content, { isSelected }) => (
+        <>
+          <span
+            data-slot="checkbox-indicator"
+            className="mt-0.5 grid size-4 shrink-0 place-content-center rounded-[4px] border border-input shadow-xs transition-shadow group-data-[focus-visible]/checkbox:border-ring group-data-[focus-visible]/checkbox:ring-3 group-data-[focus-visible]/checkbox:ring-ring/50 group-data-[selected]/checkbox:border-primary group-data-[selected]/checkbox:bg-primary group-data-[selected]/checkbox:text-primary-foreground dark:bg-input/30 dark:group-data-[selected]/checkbox:bg-primary [&>svg]:size-3.5"
+          >
+            {isSelected ? <CheckIcon /> : null}
+          </span>
+          {content}
+        </>
+      ))}
+    </CheckboxPrimitive>
+  )
+}
+
+export { Checkbox, CheckboxGroup, CheckboxRow }

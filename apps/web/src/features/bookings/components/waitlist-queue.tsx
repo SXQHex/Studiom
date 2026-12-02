@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 import type { WaitlistEntry } from "@workspace/contracts/desk"
 import { useState } from "react"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -23,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Link } from "@workspace/ui/components/link"
 
 import { useRefusalText } from "@/lib/refusal"
 import { useTicker } from "@/lib/use-now"

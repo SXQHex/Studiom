@@ -6,7 +6,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
-import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { Field, FieldLabel, FieldSet } from "@workspace/ui/components/field"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import {
@@ -18,7 +18,7 @@ import { useRefusalText } from "@/lib/refusal"
 import { timeEnding } from "@/lib/tr-suffix"
 
 import { clockOf } from "../api/program-format"
-import { CardFoot, Status, Toolbar, Who } from "./session-desk-parts"
+import { CardFoot, CardNote, Toolbar, Who } from "./session-desk-parts"
 import { placedOf, shortOf } from "./session-desk-text"
 
 type Mark = "attended" | "no_show"
@@ -120,14 +120,14 @@ export function SessionAttendancePanel({
   return (
     <>
       <Toolbar>
-        <Status>{note}</Status>
-        <Status className="ms-auto tabular-nums">
+        <CardNote>{note}</CardNote>
+        <CardNote className="ms-auto tabular-nums">
           {t("desk.attendance.sum", {
             attended,
             noShow,
             unmarked: roster.length - attended - noShow,
           })}
-        </Status>
+        </CardNote>
       </Toolbar>
       <ul className="px-5 pb-2">
         {roster.map((entry) => {
@@ -138,11 +138,11 @@ export function SessionAttendancePanel({
               className="flex items-center justify-between gap-3 border-t py-2"
             >
               <Who name={entry.name} />
-              <fieldset
+              <FieldSet
                 aria-label={t("desk.attendance.group", {
                   name: shortOf(entry.name),
                 })}
-                className="m-0 inline-flex min-w-0 gap-0.5 rounded-lg border-0 bg-muted p-[3px]"
+                className="m-0 inline-flex min-w-0 flex-row gap-0.5 rounded-lg border-0 bg-muted p-[3px]"
               >
                 {(["attended", "no_show"] as const).map((m) => (
                   <Button
@@ -164,7 +164,7 @@ export function SessionAttendancePanel({
                       : t("desk.attendance.noShow")}
                   </Button>
                 ))}
-              </fieldset>
+              </FieldSet>
             </li>
           )
         })}
@@ -198,7 +198,7 @@ export function SessionAttendancePanel({
         </p>
       )}
       <CardFoot>
-        <Status>{hint}</Status>
+        <CardNote>{hint}</CardNote>
         {canManage ? (
           <span className="flex gap-2">
             {closed && !fixing && canCorrect ? (

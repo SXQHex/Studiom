@@ -7,9 +7,10 @@ import type {
 import { ArrowLeftIcon, BanIcon, PencilIcon, PlayIcon } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, type Key } from "react-aria-components"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
+import { Link } from "@workspace/ui/components/link"
 import { Button, LinkButton } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
 import { StateView } from "@workspace/ui/components/state-view"
@@ -132,7 +133,9 @@ function SessionDesk({
   const cancelled = phase === "cancelled"
   const upcoming = phase === "upcoming"
   const started = attendance.startedAt !== null
-  const [tab, setTab] = useState<Key>(started ? "attendance" : "people")
+  const [tab, setTab] = useState<string | number>(
+    started ? "attendance" : "people"
+  )
   const [sheet, setSheet] = useState<Sheet>(null)
   const [notice, setNotice] = useState("")
   const [problem, setProblem] = useState("")
@@ -370,9 +373,9 @@ function SessionDesk({
         </aside>
       </div>
       {notice === "" ? null : (
-        <output className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
+        <Status className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
           {notice}
-        </output>
+        </Status>
       )}
       {sheet === "edit" ? (
         <SessionChangeSheet

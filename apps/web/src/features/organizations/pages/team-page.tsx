@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -76,7 +77,7 @@ function Team() {
         ) : null}
       </PageHeader>
       {requested ? (
-        <output className="text-sm">{t("team.requestSent")}</output>
+        <Status className="text-sm">{t("team.requestSent")}</Status>
       ) : null}
       <Card className="py-0">
         <CardContent className="px-0">

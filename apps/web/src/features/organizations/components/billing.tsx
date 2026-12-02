@@ -10,6 +10,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -26,7 +27,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import {
   Progress,
   ProgressLabel,
@@ -41,8 +41,8 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { Textarea } from "@workspace/ui/components/textarea"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { limit } from "@/features/capabilities/api/capabilities"
 import { formatCalendarDate } from "@/lib/calendar-date"
 import { formatDay, formatMoney } from "@/lib/intl"
@@ -275,8 +275,23 @@ export function BillingProfileForm({
   const { t } = useTranslation("organization")
   const refusal = useRefusal()
   const save = useSaveBillingProfile()
-  const [draft, setDraft] = useState(profile)
   const [saved, setSaved] = useState(false)
+  const form = useAppForm({
+    defaultValues: profile,
+    listeners: {
+      onChange: () => {
+        setSaved(false)
+      },
+    },
+    onSubmit: ({ value }) => {
+      if (!canEdit) return
+      save.mutate(value, {
+        onSuccess: () => {
+          setSaved(true)
+        },
+      })
+    },
+  })
   const fieldLabel = {
     legalName: t("billing.profile.legalName"),
     taxOffice: t("billing.profile.taxOffice"),
@@ -289,78 +304,69 @@ export function BillingProfileForm({
   ) => (
     <Field>
       <FieldLabel htmlFor={`billing-${name}`}>{fieldLabel[name]}</FieldLabel>
-      <Input
-        id={`billing-${name}`}
-        type={type}
-        value={draft[name]}
-        readOnly={!canEdit}
-        onChange={(event) => {
-          setSaved(false)
-          setDraft({ ...draft, [name]: event.target.value })
-        }}
-      />
+      <form.AppField name={name}>
+        {(input) => (
+          <input.TextInput
+            id={`billing-${name}`}
+            type={type}
+            readOnly={!canEdit}
+          />
+        )}
+      </form.AppField>
     </Field>
   )
 
   return (
     <Card>
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (!canEdit) return
-          save.mutate(draft, {
-            onSuccess: () => {
-              setSaved(true)
-            },
-          })
-        }}
-      >
-        <CardHeader>
-          <CardTitle>
-            <h2>{t("billing.profileTitle")}</h2>
-          </CardTitle>
-          <CardDescription>
-            {canEdit ? t("billing.profileText") : t("billing.profileReadOnly")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid gap-6 @3xl/main:grid-cols-2">
-            {field("legalName")}
-            {field("email", "email")}
-            {field("taxOffice")}
-            {field("taxNumber")}
-            <Field className="@3xl/main:col-span-2">
-              <FieldLabel htmlFor="billing-address">
-                {t("billing.profile.address")}
-              </FieldLabel>
-              <Textarea
-                id="billing-address"
-                rows={2}
-                value={draft.address}
-                readOnly={!canEdit}
-                onChange={(event) => {
-                  setSaved(false)
-                  setDraft({ ...draft, address: event.target.value })
-                }}
-              />
-            </Field>
-            {save.isError ? (
-              <FieldError>{refusal(save.error)}</FieldError>
-            ) : null}
-          </FieldGroup>
-        </CardContent>
-        {canEdit ? (
-          <CardFooter className="flex flex-wrap items-center gap-3">
-            <Button type="submit" isPending={save.isPending}>
-              {t("billing.saveProfile")}
-            </Button>
-            <output className="text-sm text-muted-foreground">
-              {saved ? t("billing.profileSaved") : null}
-            </output>
-          </CardFooter>
-        ) : null}
-      </form>
+      <form.AppForm>
+        <form.Form className="gap-6">
+          <CardHeader>
+            <CardTitle>
+              <h2>{t("billing.profileTitle")}</h2>
+            </CardTitle>
+            <CardDescription>
+              {canEdit
+                ? t("billing.profileText")
+                : t("billing.profileReadOnly")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup className="grid gap-6 @3xl/main:grid-cols-2">
+              {field("legalName")}
+              {field("email", "email")}
+              {field("taxOffice")}
+              {field("taxNumber")}
+              <Field className="@3xl/main:col-span-2">
+                <FieldLabel htmlFor="billing-address">
+                  {t("billing.profile.address")}
+                </FieldLabel>
+                <form.AppField name="address">
+                  {(input) => (
+                    <input.TextAreaInput
+                      id="billing-address"
+                      rows={2}
+                      readOnly={!canEdit}
+                    />
+                  )}
+                </form.AppField>
+              </Field>
+              {save.isError ? (
+                <FieldError>{refusal(save.error)}</FieldError>
+              ) : null}
+            </FieldGroup>
+          </CardContent>
+          {canEdit ? (
+            <CardFooter className="flex flex-wrap items-center gap-3">
+              <Button type="submit" isPending={save.isPending}>
+                {t("billing.saveProfile")}
+              </Button>
+              <Status className="text-sm text-muted-foreground">
+                {saved ? t("billing.profileSaved") : null}
+              </Status>
+            </CardFooter>
+          ) : null}
+        </form.Form>
+      </form.AppForm>
     </Card>
   )
 }

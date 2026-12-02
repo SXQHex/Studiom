@@ -4,12 +4,11 @@ import type {
   SessionCandidate,
   SessionDetail,
 } from "@workspace/contracts/schedule"
-import { CheckIcon } from "lucide-react"
 import { useState } from "react"
-import { Checkbox } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
+import { CheckboxRow } from "@workspace/ui/components/checkbox"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Textarea } from "@workspace/ui/components/textarea"
 
@@ -163,24 +162,18 @@ export function AddParticipantSheet({
         ) : null}
         {isOver ? (
           <div className="grid gap-3">
-            <Checkbox
+            <CheckboxRow
               isSelected={over}
               onChange={setOver}
-              className="group/check flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 outline-none data-[selected]:border-foreground"
+              className="rounded-lg border px-3 py-2.5 data-[selected]:border-foreground"
             >
-              <span
-                aria-hidden
-                className="mt-0.5 grid size-4 shrink-0 place-content-center rounded-[4px] border border-input shadow-xs group-data-[focus-visible]/check:ring-3 group-data-[focus-visible]/check:ring-ring/50 group-data-[selected]/check:border-primary group-data-[selected]/check:bg-primary group-data-[selected]/check:text-primary-foreground"
-              >
-                {over ? <CheckIcon className="size-3.5" /> : null}
-              </span>
               <span className="text-start">
                 <b className="block font-medium">{t("desk.add.overTitle")}</b>
                 <small className="block text-xs/normal text-muted-foreground">
                   {t("desk.add.overHint")}
                 </small>
               </span>
-            </Checkbox>
+            </CheckboxRow>
             <Field className="gap-1">
               <FieldLabel htmlFor="ap-why" className="justify-between">
                 {t("desk.sheets.reason")}

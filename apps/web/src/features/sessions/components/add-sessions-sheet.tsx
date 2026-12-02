@@ -11,7 +11,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
-import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { Field, FieldLabel, FieldSet } from "@workspace/ui/components/field"
 
 import { NumberText } from "@/components/forms/number-text"
 import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
@@ -256,9 +256,9 @@ export function AddSessionsSheet({
       <ProgramSheetBody>
         <div className="grid gap-1">
           <span className="text-sm font-medium">{t("program.add.kind")}</span>
-          <fieldset
+          <FieldSet
             aria-label={t("program.add.kindLabel")}
-            className="flex w-full gap-0.5 rounded-lg bg-muted p-[3px]"
+            className="flex w-full flex-row gap-0.5 rounded-lg bg-muted p-[3px]"
           >
             {(["one", "series"] as const).map((m) => (
               <Segment
@@ -271,7 +271,7 @@ export function AddSessionsSheet({
                 {m === "one" ? t("program.add.one") : t("program.add.series")}
               </Segment>
             ))}
-          </fieldset>
+          </FieldSet>
           <span className="text-xs text-muted-foreground">
             {mode === "one"
               ? t("program.add.oneHint")
@@ -427,9 +427,9 @@ export function AddSessionsSheet({
         {mode === "series" ? (
           <div className="grid gap-1">
             <span className="text-sm font-medium">{t("program.add.days")}</span>
-            <fieldset
+            <FieldSet
               aria-label={t("program.add.daysLabel")}
-              className="flex w-full gap-0.5 rounded-lg bg-muted p-[3px]"
+              className="flex w-full flex-row gap-0.5 rounded-lg bg-muted p-[3px]"
             >
               {Array.from({ length: 7 }, (_, d) => {
                 const label = weekdayOf(
@@ -453,7 +453,7 @@ export function AddSessionsSheet({
                   </Segment>
                 )
               })}
-            </fieldset>
+            </FieldSet>
           </div>
         ) : null}
         <div>

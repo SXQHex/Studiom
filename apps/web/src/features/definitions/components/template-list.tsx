@@ -1,5 +1,5 @@
+import { useStore } from "@tanstack/react-form"
 import type { MessageTemplate } from "@workspace/contracts/organization-admin"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -30,6 +30,7 @@ import {
 } from "@workspace/ui/components/table"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { useSaveTemplate, useSetTemplateStatus } from "../api/queries"
 import { useDefinitionLabels, useRefusal } from "./labels"
 
@@ -130,8 +131,18 @@ function TemplateForm({
   const refusal = useRefusal()
   const save = useSaveTemplate()
   const status = useSetTemplateStatus()
-  const [subject, setSubject] = useState(template.subject)
-  const [body, setBody] = useState(template.body)
+  const form = useAppForm({
+    defaultValues: {
+      subject: template.subject,
+      body: template.body,
+    },
+    onSubmit: () => {
+      if (missing.length > 0) return
+      save.mutate({ id: template.id, subject, body }, { onSuccess: onDone })
+    },
+  })
+  const subject = useStore(form.store, (state) => state.values.subject)
+  const body = useStore(form.store, (state) => state.values.body)
   const used = fieldsIn(`${subject} ${body}`)
   const missing = template.requiredFields.filter((f) => !used.has(f))
   const archived = template.status === "archived"
@@ -146,78 +157,75 @@ function TemplateForm({
             : t("templates.reminderText")}
         </SheetDescription>
       </SheetHeader>
-      <form
-        className="flex flex-col gap-6 px-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (missing.length > 0) return
-          save.mutate({ id: template.id, subject, body }, { onSuccess: onDone })
-        }}
-      >
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="template-subject">
-              {t("templates.columns.subject")}
-            </FieldLabel>
-            <Input
-              id="template-subject"
-              value={subject}
-              onChange={(event) => {
-                setSubject(event.target.value)
-              }}
-            />
-          </Field>
-          <Field data-invalid={missing.length > 0 ? true : undefined}>
-            <FieldLabel htmlFor="template-body">
-              {t("templates.body")}
-            </FieldLabel>
-            <Textarea
-              id="template-body"
-              rows={6}
-              value={body}
-              aria-invalid={missing.length > 0}
-              aria-describedby="template-fields"
-              onChange={(event) => {
-                setBody(event.target.value)
-              }}
-            />
-            <FieldDescription id="template-fields">
-              {t("templates.fieldsHint")}
-            </FieldDescription>
-            <ul className="flex flex-wrap gap-1.5">
-              {Object.entries(labels.field).map(([key, name]) => (
-                <li key={key}>
-                  <Badge
-                    variant={
-                      template.requiredFields.some((f) => f === key)
-                        ? "secondary"
-                        : "outline"
-                    }
-                  >
-                    <code>{`{${key}}`}</code> {name}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-            {missing.length > 0 ? (
-              <FieldError>
-                {t("templates.missing", {
-                  fields: missing.map((f) => `{${f}}`).join(", "),
-                })}
-              </FieldError>
+      <form.AppForm>
+        <form.Form className="gap-6 px-4">
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="template-subject">
+                {t("templates.columns.subject")}
+              </FieldLabel>
+              <Input
+                id="template-subject"
+                value={subject}
+                onChange={(event) => {
+                  form.setFieldValue("subject", event.target.value)
+                }}
+              />
+            </Field>
+            <Field data-invalid={missing.length > 0 ? true : undefined}>
+              <FieldLabel htmlFor="template-body">
+                {t("templates.body")}
+              </FieldLabel>
+              <Textarea
+                id="template-body"
+                rows={6}
+                value={body}
+                aria-invalid={missing.length > 0}
+                aria-describedby="template-fields"
+                onChange={(event) => {
+                  form.setFieldValue("body", event.target.value)
+                }}
+              />
+              <FieldDescription id="template-fields">
+                {t("templates.fieldsHint")}
+              </FieldDescription>
+              <ul className="flex flex-wrap gap-1.5">
+                {Object.entries(labels.field).map(([key, name]) => (
+                  <li key={key}>
+                    <Badge
+                      variant={
+                        template.requiredFields.some((f) => f === key)
+                          ? "secondary"
+                          : "outline"
+                      }
+                    >
+                      <code>{`{${key}}`}</code> {name}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+              {missing.length > 0 ? (
+                <FieldError>
+                  {t("templates.missing", {
+                    fields: missing.map((f) => `{${f}}`).join(", "),
+                  })}
+                </FieldError>
+              ) : null}
+            </Field>
+            {save.isError ? (
+              <FieldError>{refusal(save.error)}</FieldError>
             ) : null}
-          </Field>
-          {save.isError ? <FieldError>{refusal(save.error)}</FieldError> : null}
-        </FieldGroup>
-        <Button
-          type="submit"
-          className="self-start"
-          isPending={save.isPending}
-          isDisabled={missing.length > 0}
-        >
-          {t("templates.save")}
-        </Button>
-      </form>
+          </FieldGroup>
+          <Button
+            type="submit"
+            className="self-start"
+            isPending={save.isPending}
+            isDisabled={missing.length > 0}
+          >
+            {t("templates.save")}
+          </Button>
+        </form.Form>
+      </form.AppForm>
       {template.kind === "reminder" ? (
         <SheetFooter>
           <Button

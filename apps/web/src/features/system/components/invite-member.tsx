@@ -17,19 +17,44 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { ApiRequestError } from "@/lib/api/client"
 
 import { useInviteMember } from "../api/team"
 import { RoleChoice } from "./role-choice"
 
+const firstRole: PlatformRole = "platform_manager"
+
 /** Adds a person to the platform team; the platform owner's alone (ADR-003). */
 export function InviteMember() {
   const { t } = useTranslation(["platform", "shell"])
   const [open, setOpen] = useState(false)
-  const [role, setRole] = useState<PlatformRole>("platform_manager")
   const invite = useInviteMember()
+  const form = useAppForm({
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      role: firstRole,
+    },
+    onSubmit: ({ value, formApi }) => {
+      invite.mutate(
+        {
+          firstName: value.firstName.trim(),
+          lastName: value.lastName.trim(),
+          email: value.email.trim(),
+          role: value.role,
+        },
+        {
+          onSuccess: () => {
+            setOpen(false)
+            formApi.reset()
+          },
+        }
+      )
+    },
+  })
   const member =
     invite.error instanceof ApiRequestError &&
     invite.error.reason === "already_member"
@@ -44,84 +69,82 @@ export function InviteMember() {
     >
       <Button>{t("team.invite")}</Button>
       <Dialog closeLabel={t("shell:close")} className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const form = new FormData(event.currentTarget)
-            const value = (name: string) => {
-              const v = form.get(name)
-              return typeof v === "string" ? v.trim() : ""
-            }
-            invite.mutate(
-              {
-                firstName: value("firstName"),
-                lastName: value("lastName"),
-                email: value("email"),
-                role,
-              },
-              {
-                onSuccess: () => {
-                  setOpen(false)
-                },
-              }
-            )
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("team.inviteTitle")}</DialogTitle>
-            <DialogDescription>{t("team.inviteText")}</DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="member-first">
-                  {t("team.firstName")}
+        <form.AppForm>
+          <form.Form className="gap-6">
+            <DialogHeader>
+              <DialogTitle>{t("team.inviteTitle")}</DialogTitle>
+              <DialogDescription>{t("team.inviteText")}</DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="member-first">
+                    {t("team.firstName")}
+                  </FieldLabel>
+                  <form.AppField name="firstName">
+                    {(field) => (
+                      <field.TextInput
+                        id="member-first"
+                        required
+                        autoComplete="off"
+                      />
+                    )}
+                  </form.AppField>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="member-last">
+                    {t("team.lastName")}
+                  </FieldLabel>
+                  <form.AppField name="lastName">
+                    {(field) => (
+                      <field.TextInput
+                        id="member-last"
+                        required
+                        autoComplete="off"
+                      />
+                    )}
+                  </form.AppField>
+                </Field>
+              </div>
+              <Field data-invalid={member || undefined}>
+                <FieldLabel htmlFor="member-email">
+                  {t("team.email")}
                 </FieldLabel>
-                <Input
-                  id="member-first"
-                  name="firstName"
-                  required
-                  autoComplete="off"
-                />
+                <form.AppField name="email">
+                  {(field) => (
+                    <field.TextInput
+                      id="member-email"
+                      type="email"
+                      required
+                      autoComplete="off"
+                      aria-invalid={member || undefined}
+                    />
+                  )}
+                </form.AppField>
+                {member ? (
+                  <FieldError>{t("team.alreadyMember")}</FieldError>
+                ) : null}
               </Field>
-              <Field>
-                <FieldLabel htmlFor="member-last">
-                  {t("team.lastName")}
-                </FieldLabel>
-                <Input
-                  id="member-last"
-                  name="lastName"
-                  required
-                  autoComplete="off"
-                />
-              </Field>
-            </div>
-            <Field data-invalid={member || undefined}>
-              <FieldLabel htmlFor="member-email">{t("team.email")}</FieldLabel>
-              <Input
-                id="member-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="off"
-                aria-invalid={member || undefined}
-              />
-              {member ? (
-                <FieldError>{t("team.alreadyMember")}</FieldError>
+              <form.Field name="role">
+                {(field) => (
+                  <RoleChoice
+                    id="member-role"
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+              {invite.isError && !member ? (
+                <FieldError>{t("team.failed")}</FieldError>
               ) : null}
-            </Field>
-            <RoleChoice id="member-role" value={role} onChange={setRole} />
-            {invite.isError && !member ? (
-              <FieldError>{t("team.failed")}</FieldError>
-            ) : null}
-          </FieldGroup>
-          <DialogFooter closeLabel={t("team.cancel")}>
-            <Button type="submit" isDisabled={invite.isPending}>
-              {t("team.inviteSubmit")}
-            </Button>
-          </DialogFooter>
-        </form>
+            </FieldGroup>
+            <DialogFooter closeLabel={t("team.cancel")}>
+              <Button type="submit" isDisabled={invite.isPending}>
+                {t("team.inviteSubmit")}
+              </Button>
+            </DialogFooter>
+          </form.Form>
+        </form.AppForm>
       </Dialog>
     </DialogTrigger>
   )

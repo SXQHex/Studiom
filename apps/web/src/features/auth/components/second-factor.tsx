@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { mfaVerify, secondFactorCode } from "@workspace/contracts/auth"
 import type { CurrentSession } from "@workspace/contracts/person"
 import { useState } from "react"
-import { Button as TextButton } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
@@ -13,15 +12,14 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import { LoadingState } from "@workspace/ui/components/loading-state"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { ApiRequestError, callOperation } from "@/lib/api/client"
 
 import { AuthHeading, AuthLayout } from "./auth-layout"
 import { AuthMessage } from "./auth-message"
 import { BackToLogin } from "./back-to-login"
-import { textOf } from "./form-data"
 import { LoadError } from "./load-error"
 import { challengeQuery } from "@/features/auth/api/queries"
 
@@ -65,6 +63,13 @@ export function SecondFactor({
       callOperation(mfaVerify, input),
     onSuccess: (session) => onVerified(session),
   })
+  const form = useAppForm({
+    defaultValues: { code: "" },
+    onSubmit: ({ value }) => {
+      if (asked.data)
+        verify.mutate({ challenge: asked.data.challenge, code: value.code })
+    },
+  })
 
   const refusal = codeOf(verify.error)
   if (refusal === "conflict") {
@@ -99,72 +104,72 @@ export function SecondFactor({
 
   const input = secondFactorCode[mode]
   const { preview } = asked.data
-  const id = asked.data.challenge
 
   return (
     <AuthLayout>
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const data = new FormData(event.currentTarget)
-          verify.mutate({ challenge: id, code: textOf(data, "code") })
-        }}
-      >
-        <FieldGroup>
-          <AuthHeading
-            title={title}
-            hint={mode === "app" ? hint : t("code.recoveryHint")}
-          />
-          <Field>
-            <div className="flex items-center">
-              <FieldLabel htmlFor="code">
-                {mode === "app" ? t("code.app") : t("code.recovery")}
-              </FieldLabel>
-              <TextButton
-                className="ms-auto text-sm underline-offset-4 hover:underline"
-                onPress={() => {
-                  verify.reset()
-                  setMode(mode === "app" ? "recovery" : "app")
-                }}
-              >
-                {mode === "app" ? t("code.useRecovery") : t("code.useApp")}
-              </TextButton>
-            </div>
-            <Input
-              // A new field per kind of code: what was typed does not carry over.
-              key={mode}
-              id="code"
-              name="code"
-              type="text"
-              inputMode={mode === "app" ? "numeric" : "text"}
-              autoComplete="one-time-code"
-              maxLength={input.length}
-              pattern={input.pattern}
-              title={
-                mode === "app" ? t("code.appRule") : t("code.recoveryRule")
-              }
-              required
+      <form.AppForm>
+        <form.Form className="gap-6">
+          <FieldGroup>
+            <AuthHeading
+              title={title}
+              hint={mode === "app" ? hint : t("code.recoveryHint")}
             />
-            <FieldDescription>
-              {t("code.preview", {
-                code: mode === "app" ? preview.code : preview.recoveryCode,
-              })}
-            </FieldDescription>
-          </Field>
-          {verify.isError ? (
-            <FieldError>
-              {refusal === "forbidden" ? t("code.wrong") : t("failed")}
-            </FieldError>
-          ) : null}
-          <Field>
-            <Button type="submit" isDisabled={verify.isPending}>
-              {t("code.submit")}
-            </Button>
-            <BackToLogin />
-          </Field>
-        </FieldGroup>
-      </form>
+            <Field>
+              <div className="flex items-center">
+                <FieldLabel htmlFor="code">
+                  {mode === "app" ? t("code.app") : t("code.recovery")}
+                </FieldLabel>
+                <Button
+                  variant="link"
+                  className="ms-auto h-auto rounded-sm border-0 p-0 font-normal text-foreground"
+                  onPress={() => {
+                    verify.reset()
+                    // What was typed does not carry over to the other kind of code.
+                    form.reset()
+                    setMode(mode === "app" ? "recovery" : "app")
+                  }}
+                >
+                  {mode === "app" ? t("code.useRecovery") : t("code.useApp")}
+                </Button>
+              </div>
+              <form.AppField name="code">
+                {(field) => (
+                  <field.TextInput
+                    id="code"
+                    type="text"
+                    inputMode={mode === "app" ? "numeric" : "text"}
+                    autoComplete="one-time-code"
+                    maxLength={input.length}
+                    pattern={input.pattern}
+                    title={
+                      mode === "app"
+                        ? t("code.appRule")
+                        : t("code.recoveryRule")
+                    }
+                    required
+                  />
+                )}
+              </form.AppField>
+              <FieldDescription>
+                {t("code.preview", {
+                  code: mode === "app" ? preview.code : preview.recoveryCode,
+                })}
+              </FieldDescription>
+            </Field>
+            {verify.isError ? (
+              <FieldError>
+                {refusal === "forbidden" ? t("code.wrong") : t("failed")}
+              </FieldError>
+            ) : null}
+            <Field>
+              <Button type="submit" isDisabled={verify.isPending}>
+                {t("code.submit")}
+              </Button>
+              <BackToLogin />
+            </Field>
+          </FieldGroup>
+        </form.Form>
+      </form.AppForm>
     </AuthLayout>
   )
 }

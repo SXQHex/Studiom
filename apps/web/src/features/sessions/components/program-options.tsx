@@ -1,10 +1,9 @@
-import { Label } from "react-aria-components"
-
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group"
 import { Switch } from "@workspace/ui/components/switch"
+import { Label } from "@workspace/ui/components/label"
 
 /** A switch with its title and a line under it (target `.opt-row`). */
 export function SwitchRow({

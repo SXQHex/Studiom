@@ -1,5 +1,4 @@
 import { SearchField } from "@workspace/ui/components/search-field"
-import { Label } from "react-aria-components"
 
 import {
   Select,
@@ -12,6 +11,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 /** A segment of fixed choices, such as the period of a list. */
 export function Segment<Value extends string | number>({
@@ -108,11 +108,12 @@ export function SearchFilter({
 }) {
   return (
     <div className="flex w-full max-w-72 flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium">
+      <Label id={`${id}-label`} className="leading-5">
         {label}
-      </label>
+      </Label>
       <SearchField
         id={id}
+        aria-labelledby={`${id}-label`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

@@ -33,6 +33,8 @@ Kabul edildi (Erkin, 2026-11-28). Yeniden yazıldı: 2026-11-30 ([ADR-030](ADR-0
 | i18n                        | i18next 27.2.10, react-i18next 18.0.3, i18next-cli 1.95.7, dil algılama ve tembel yükleme eklentileri | 36 Mn         | `pnpm add i18next react-i18next`, `i18next-cli init`                     | Lingui, Paraglide                         |
 | Mock                        | MSW 3.0.8, `@msw/data` 1.1.9, Faker 10.6.0                                                            | 34 Mn (msw)   | `msw init public --save`                                                 | Mirage                                    |
 
+Formlar `useAppForm` ile yazılır (`apps/web/src/components/forms/app-form.ts`): değerler TanStack Form'da durur, şema Zod'dur, alanlar shadcn `Field` ve `@workspace/ui` kutularına bağlıdır, form öğesi `@workspace/ui` `Form`'dur. Kişinin değer girmediği formlar (yalnız onay düğmesi olanlar) doğrudan `Form` kullanır (2026-12-02).
+
 ### Kalite, test ve yayın
 
 | İş                     | Seçim (sürüm)                                                                  | Resmî kurulum                                  | Not                                              |

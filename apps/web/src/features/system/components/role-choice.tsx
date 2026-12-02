@@ -1,12 +1,12 @@
 import type { PlatformRole } from "@workspace/contracts/person"
 import { platformRole } from "@workspace/contracts/person"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { useTeamLabels } from "./labels"
 

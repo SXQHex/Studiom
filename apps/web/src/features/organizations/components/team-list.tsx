@@ -6,6 +6,7 @@ import type {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -195,11 +196,11 @@ export function MemberSheet({
               <p className="text-muted-foreground">{t("team.ownerText")}</p>
             ) : null}
             {confirming ? (
-              <output className="block">
+              <Status className="block">
                 {member.role === "center_manager"
                   ? t("team.removeCenterText", { name: member.name })
                   : t("team.removeText", { name: member.name })}
-              </output>
+              </Status>
             ) : null}
             {remove.isError ? (
               <FieldError>{refusal(remove.error)}</FieldError>

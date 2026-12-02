@@ -1,9 +1,9 @@
 import type { InboxMessage } from "@workspace/contracts/desk"
 import { cn } from "cn"
 import { useTranslation } from "react-i18next"
-import { ListBox, ListBoxItem } from "react-aria-components"
 
 import { Badge } from "@workspace/ui/components/badge"
+import { ListBox, ListBoxItem } from "@workspace/ui/components/list-box"
 
 /** Received time: the hour today, otherwise the day. */
 function receivedLabel(utc: string, now: Date, locale: string) {

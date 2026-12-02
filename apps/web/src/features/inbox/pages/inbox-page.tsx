@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import type { InboxFolder, InboxMessage } from "@workspace/contracts/desk"
 import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftIcon } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -14,6 +13,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Link } from "@workspace/ui/components/link"
 
 import type { CenterScope } from "@/components/layouts/center-route"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
@@ -214,12 +214,12 @@ function MessageView({
       <p className="text-sm leading-relaxed whitespace-pre-line">
         {message.body}
       </p>
-      <a
+      <Link
         href={`mailto:${message.fromEmail}?subject=${encodeURIComponent(t("inbox.replySubject", { subject: message.subject }))}`}
         className="self-start text-sm font-medium underline-offset-4 hover:underline"
       >
         {t("inbox.reply")}
-      </a>
+      </Link>
     </article>
   )
 }

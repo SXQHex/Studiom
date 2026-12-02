@@ -6,6 +6,7 @@ import {
 import { useDeferredValue, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Card, CardContent } from "@workspace/ui/components/card"
 
 import { CenterFilter } from "@/components/layouts/center-filter"
@@ -101,9 +102,9 @@ function Exceptions() {
           <QueryState query={query}>
             {({ items, total }) => (
               <>
-                <output className="block border-b px-4 py-3 text-sm text-muted-foreground tabular-nums">
+                <Status className="block border-b px-4 py-3 text-sm text-muted-foreground tabular-nums">
                   {t("exceptions.count", { count: total })}
-                </output>
+                </Status>
                 <ExceptionFeed
                   rows={items}
                   label={title}

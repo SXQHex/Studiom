@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Discipline } from "@workspace/contracts/organization"
 import {
@@ -5,7 +6,6 @@ import {
   type OrganizationOverview,
 } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -29,7 +29,9 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { callOperation } from "@/lib/api/client"
 
 import { profileQuery, useCompleteSetup, useSaveProfile } from "../api/admin"
@@ -110,6 +112,8 @@ export function SetupWizard({
   )
 }
 
+const unset: string | null = null
+
 function ProfileStep({
   organizationId,
   onNext,
@@ -121,8 +125,28 @@ function ProfileStep({
   const refusal = useRefusal()
   const profile = useQuery(profileQuery(organizationId))
   const save = useSaveProfile()
-  const [phone, setPhone] = useState<string | null>(null)
-  const [about, setAbout] = useState<string | null>(null)
+  const form = useAppForm({
+    defaultValues: {
+      phone: unset,
+      about: unset,
+    },
+    onSubmit: () => {
+      if (!current || !valid) return
+      const { updatedAt: _a, updatedByName: _b, ...rest } = current
+      const { consentVersion: _c, ...publicPage } = rest.publicPage
+      save.mutate(
+        {
+          ...rest,
+          publicPage,
+          phone: phoneValue.trim(),
+          about: aboutValue.trim(),
+        },
+        { onSuccess: onNext }
+      )
+    },
+  })
+  const phone = useStore(form.store, (state) => state.values.phone)
+  const about = useStore(form.store, (state) => state.values.about)
   const current = profile.data
   if (!current) return null
   const phoneValue = phone ?? current.phone
@@ -130,59 +154,46 @@ function ProfileStep({
   const valid = phoneValue.trim().length >= 7 && aboutValue.trim().length >= 10
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (!valid) return
-        const { updatedAt: _a, updatedByName: _b, ...rest } = current
-        const { consentVersion: _c, ...publicPage } = rest.publicPage
-        save.mutate(
-          {
-            ...rest,
-            publicPage,
-            phone: phoneValue.trim(),
-            about: aboutValue.trim(),
-          },
-          { onSuccess: onNext }
-        )
-      }}
-    >
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="wizard-phone">{t("profile.phone")}</FieldLabel>
-          <Input
-            id="wizard-phone"
-            type="tel"
-            inputMode="tel"
-            value={phoneValue}
-            onChange={(event) => {
-              setPhone(event.target.value)
-            }}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="wizard-about">{t("profile.about")}</FieldLabel>
-          <Textarea
-            id="wizard-about"
-            rows={3}
-            value={aboutValue}
-            onChange={(event) => {
-              setAbout(event.target.value)
-            }}
-          />
-          <FieldDescription>{t("wizard.aboutHint")}</FieldDescription>
-        </Field>
-        {save.isError ? <FieldError>{refusal(save.error)}</FieldError> : null}
-      </FieldGroup>
-      <DialogFooter>
-        <Button type="submit" isPending={save.isPending} isDisabled={!valid}>
-          {t("wizard.next")}
-        </Button>
-      </DialogFooter>
-    </form>
+    <form.AppForm>
+      <form.Form className="gap-6">
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="wizard-phone">{t("profile.phone")}</FieldLabel>
+            <Input
+              id="wizard-phone"
+              type="tel"
+              inputMode="tel"
+              value={phoneValue}
+              onChange={(event) => {
+                form.setFieldValue("phone", event.target.value)
+              }}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="wizard-about">{t("profile.about")}</FieldLabel>
+            <Textarea
+              id="wizard-about"
+              rows={3}
+              value={aboutValue}
+              onChange={(event) => {
+                form.setFieldValue("about", event.target.value)
+              }}
+            />
+            <FieldDescription>{t("wizard.aboutHint")}</FieldDescription>
+          </Field>
+          {save.isError ? <FieldError>{refusal(save.error)}</FieldError> : null}
+        </FieldGroup>
+        <DialogFooter>
+          <Button type="submit" isPending={save.isPending} isDisabled={!valid}>
+            {t("wizard.next")}
+          </Button>
+        </DialogFooter>
+      </form.Form>
+    </form.AppForm>
   )
 }
+
+const firstKind: Discipline["kind"] = "pilates"
 
 function DisciplineStep({
   organizationId,
@@ -193,8 +204,17 @@ function DisciplineStep({
 }) {
   const { t } = useTranslation("organization")
   const queryClient = useQueryClient()
-  const [name, setName] = useState("")
-  const [kind, setKind] = useState<Discipline["kind"]>("pilates")
+  const form = useAppForm({
+    defaultValues: {
+      name: "",
+      kind: firstKind,
+    },
+    onSubmit: () => {
+      if (valid) save.mutate(undefined, { onSuccess: onNext })
+    },
+  })
+  const name = useStore(form.store, (state) => state.values.name)
+  const kind = useStore(form.store, (state) => state.values.kind)
   const save = useMutation({
     mutationFn: () =>
       callOperation(disciplineSave, {
@@ -216,68 +236,64 @@ function DisciplineStep({
   const valid = name.trim().length >= 2
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (valid) save.mutate(undefined, { onSuccess: onNext })
-      }}
-    >
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="wizard-discipline">
-            {t("wizard.disciplineName")}
-          </FieldLabel>
-          <Input
-            id="wizard-discipline"
-            value={name}
-            placeholder={t("wizard.disciplinePlaceholder")}
-            onChange={(event) => {
-              setName(event.target.value)
-            }}
-          />
-        </Field>
-        <Field>
-          <Label id="wizard-kind" className="text-sm font-medium">
-            {t("wizard.disciplineKind")}
-          </Label>
-          <ToggleGroup
-            aria-labelledby="wizard-kind"
-            variant="outline"
-            size="sm"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[kind]}
-            onSelectionChange={(keys) => {
-              const next = (["dance", "yoga", "pilates"] as const).find((k) =>
-                keys.has(k)
-              )
-              if (next) setKind(next)
-            }}
-          >
-            <ToggleGroupItem id="dance">
-              {t("disciplines.kind.dance")}
-            </ToggleGroupItem>
-            <ToggleGroupItem id="yoga">
-              {t("disciplines.kind.yoga")}
-            </ToggleGroupItem>
-            <ToggleGroupItem id="pilates">
-              {t("disciplines.kind.pilates")}
-            </ToggleGroupItem>
-          </ToggleGroup>
-          <FieldDescription>{t("wizard.disciplineHint")}</FieldDescription>
-        </Field>
-        {save.isError ? <FieldError>{t("refusal.failed")}</FieldError> : null}
-      </FieldGroup>
-      <DialogFooter>
-        <Button variant="ghost" onPress={onNext}>
-          {t("wizard.skip")}
-        </Button>
-        <Button type="submit" isPending={save.isPending} isDisabled={!valid}>
-          {t("wizard.next")}
-        </Button>
-      </DialogFooter>
-    </form>
+    <form.AppForm>
+      <form.Form className="gap-6">
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="wizard-discipline">
+              {t("wizard.disciplineName")}
+            </FieldLabel>
+            <Input
+              id="wizard-discipline"
+              value={name}
+              placeholder={t("wizard.disciplinePlaceholder")}
+              onChange={(event) => {
+                form.setFieldValue("name", event.target.value)
+              }}
+            />
+          </Field>
+          <Field>
+            <Label id="wizard-kind" className="text-sm font-medium">
+              {t("wizard.disciplineKind")}
+            </Label>
+            <ToggleGroup
+              aria-labelledby="wizard-kind"
+              variant="outline"
+              size="sm"
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[kind]}
+              onSelectionChange={(keys) => {
+                const next = (["dance", "yoga", "pilates"] as const).find((k) =>
+                  keys.has(k)
+                )
+                if (next) form.setFieldValue("kind", next)
+              }}
+            >
+              <ToggleGroupItem id="dance">
+                {t("disciplines.kind.dance")}
+              </ToggleGroupItem>
+              <ToggleGroupItem id="yoga">
+                {t("disciplines.kind.yoga")}
+              </ToggleGroupItem>
+              <ToggleGroupItem id="pilates">
+                {t("disciplines.kind.pilates")}
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <FieldDescription>{t("wizard.disciplineHint")}</FieldDescription>
+          </Field>
+          {save.isError ? <FieldError>{t("refusal.failed")}</FieldError> : null}
+        </FieldGroup>
+        <DialogFooter>
+          <Button variant="ghost" onPress={onNext}>
+            {t("wizard.skip")}
+          </Button>
+          <Button type="submit" isPending={save.isPending} isDisabled={!valid}>
+            {t("wizard.next")}
+          </Button>
+        </DialogFooter>
+      </form.Form>
+    </form.AppForm>
   )
 }
 
