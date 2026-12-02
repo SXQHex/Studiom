@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { useRouterState } from "@tanstack/react-router"
+import { Navigate, useRouterState } from "@tanstack/react-router"
 import type { EventDetail } from "@workspace/contracts/schedule"
 import { ArrowLeftIcon, BanIcon, PencilIcon } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -28,10 +28,12 @@ import {
   publishEventMutation,
 } from "../api/events"
 import { roomsQuery } from "../api/lookups"
+import { clockOf, minutesOf } from "../api/program-format"
 import { EventAddSheet } from "../components/event-add-sheet"
 import { EventAside } from "../components/event-aside"
 import { EventAttendancePanel } from "../components/event-attendance-panel"
 import { EventBadge } from "../components/event-badge"
+import { useEventCheck } from "../components/event-check"
 import {
   EventConfirmDialog,
   type ConfirmSpec,
@@ -90,7 +92,15 @@ export function EventPage({
         {t("eventDesk.back")}
       </Link>
       <QueryState query={query}>
-        {(detail) => <EventDesk scope={scope} detail={detail} />}
+        {(detail) =>
+          // Switching center keeps the address; another center's event is not shown
+          // in this one's desk, its list is.
+          detail.event.centerId === scope.center.id ? (
+            <EventDesk scope={scope} detail={detail} />
+          ) : (
+            <Navigate to={backHref} replace />
+          )
+        }
       </QueryState>
     </PageBody>
   )
@@ -144,14 +154,37 @@ function EventDesk({
   const practice = event.kind === "practice"
   const published = event.status === "published"
 
+  // The sheet's checks again on the saved draft (target `val(e, true)`): the day may
+  // have passed, or the room been taken, since it was saved.
+  const minutes = (utc: string) => minutesOf(clockOf(utc, tz, "en-GB"))
+  const check = useEventCheck({
+    center,
+    organizationId,
+    events,
+    now,
+    draft: {
+      title: event.title,
+      kind: event.kind,
+      date: centerDay(event.startsAt, tz),
+      startMin: minutes(event.startsAt),
+      endMin: minutes(event.endsAt),
+      inside: event.roomId !== null,
+      roomId: event.roomId,
+      places: event.capacity,
+      fee: (event.fee?.amountMinor ?? 0) / 100,
+      templateIds: event.templateIds,
+      instructorIds: event.instructorIds,
+      registered: active.length,
+      eventId: event.id,
+    },
+  })
+
   const done = (message: string) => {
     setNotice(message)
   }
   const failed = (error: unknown) => refusal(error)
 
   const openPublish = () => {
-    // The sheet's checks again: the day may have passed while it was a draft.
-    const past = centerDay(event.startsAt, tz) < centerDay(now, tz)
     setConfirm({
       title: t("eventDesk.publish.title"),
       lead: practice
@@ -161,10 +194,9 @@ function EventDesk({
         {
           label: t("eventDesk.publish.when"),
           value: `${text.day} ${text.start}`,
-          note: past
-            ? t("events.sheet.errPast")
-            : t("eventDesk.publish.noClash"),
-          bad: past,
+          note:
+            check.error === "" ? t("eventDesk.publish.noClash") : check.error,
+          bad: check.error !== "",
         },
         {
           label: t("eventDesk.publish.capacity"),
@@ -183,7 +215,7 @@ function EventDesk({
         },
       ],
       ok: t("eventDesk.publish.ok"),
-      blocked: past,
+      blocked: check.error !== "",
       run: async () => {
         await publish.mutateAsync({ eventId: event.id })
         return t("eventDesk.publish.done")

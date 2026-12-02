@@ -19,9 +19,9 @@ import { formatMoney } from "@/lib/intl"
 import { useRefusalText } from "@/lib/refusal"
 
 import { createEventMutation, updateEventMutation } from "../api/events"
-import { roomsQuery, teachersQuery, useSessionNames } from "../api/lookups"
-import { atCenter, clockOf, minutesOf } from "../api/program-format"
-import { sessionsQuery } from "../api/queries"
+import { teachersQuery } from "../api/lookups"
+import { clockOf, minutesOf } from "../api/program-format"
+import { useEventCheck } from "./event-check"
 import { SwitchRow } from "./program-options"
 import { Effects, Segment, Warning } from "./program-parts"
 import {
@@ -155,10 +155,6 @@ export function EventAddSheet({
   const locale = i18n.resolvedLanguage ?? i18n.language
   const refusal = useRefusalText()
   const tz = center.timeZone
-  const names = useSessionNames(organizationId, center.id)
-  const rooms = (useQuery(roomsQuery(center.id)).data?.items ?? [])
-    .filter((r) => r.status === "active")
-    .toSorted((a, b) => a.name.localeCompare(b.name, "tr"))
   const teachers =
     useQuery(teachersQuery(organizationId, center.id)).data?.items ?? []
   // A practice is for members on a lesson package: trials are left out, unlimited first,
@@ -217,81 +213,31 @@ export function EventAddSheet({
     nameRef.current?.focus()
   }, [])
 
-  const room = rooms.find((r) => r.id === pickedRoom) ?? rooms[0]
-  const today = dayAt(now, tz, 0)
-  const validDay = /^\d{4}-\d{2}-\d{2}$/.test(date)
-  const from = validDay ? atCenter(date, 0, tz) : null
-  const daySessions =
-    useQuery({
-      ...sessionsQuery({
-        centerId: center.id,
-        from: from ?? now.toISOString(),
-        to: new Date(
-          Date.parse(from ?? now.toISOString()) + dayMs
-        ).toISOString(),
-      }),
-      enabled: from !== null && inside,
-    }).data?.items ?? []
-
   const startMin = minutesOf(start)
   const endMin = minutesOf(end)
-  const timed = validDay && !Number.isNaN(startMin) && !Number.isNaN(endMin)
-  const startsAt = timed ? atCenter(date, startMin, tz) : ""
-  const endsAt = timed ? atCenter(date, endMin, tz) : ""
   const places = inside || !unlimited ? digitsOf(capacity) : null
   const amount = digitsOf(fee)
-  const clock = (utc: string) => clockOf(utc, tz, locale)
-
-  const clash = (() => {
-    if (!inside || !room || !timed || endMin <= startMin) return ""
-    const lesson = daySessions.find(
-      (s) =>
-        s.status === "scheduled" &&
-        s.roomId === room.id &&
-        s.startsAt < endsAt &&
-        startsAt < s.endsAt
-    )
-    if (lesson) {
-      return t("events.sheet.clashSession", {
-        title: names.title(lesson),
-        room: room.name,
-        from: clock(lesson.startsAt),
-        to: clock(lesson.endsAt),
-      })
-    }
-    const other = events.find(
-      (e) =>
-        e.id !== editing?.id &&
-        e.status !== "cancelled" &&
-        e.roomId === room.id &&
-        e.startsAt < endsAt &&
-        startsAt < e.endsAt
-    )
-    return other ? t("events.sheet.clashEvent", { title: other.title }) : ""
-  })()
-
-  const error = (() => {
-    if (title.trim() === "") return t("events.sheet.errTitle")
-    if (!validDay || date < today) return t("events.sheet.errPast")
-    if (!timed || endMin <= startMin) return t("events.sheet.errEnd")
-    if (clash !== "") return t("events.sheet.errClash", { clash })
-    if (places !== null && places <= 0) return t("events.sheet.errCapacity")
-    if (inside && room && places !== null && places > room.capacity) {
-      return t("events.sheet.errRoomLimit", {
-        room: room.name,
-        limit: room.capacity,
-      })
-    }
-    if (places !== null && places < registered) {
-      return t("events.sheet.errBelow", { count: registered })
-    }
-    if (kind === "workshop" && amount <= 0) return t("events.sheet.errFee")
-    if (kind === "practice" && templateIds.length === 0) {
-      return t("events.sheet.errProducts")
-    }
-    if (instructorIds.length === 0) return t("events.sheet.errDuty")
-    return ""
-  })()
+  const { rooms, room, startsAt, endsAt, clash, error } = useEventCheck({
+    center,
+    organizationId,
+    events,
+    now,
+    draft: {
+      title,
+      kind,
+      date,
+      startMin,
+      endMin,
+      inside,
+      roomId: pickedRoom === "" ? null : pickedRoom,
+      places,
+      fee: amount,
+      templateIds,
+      instructorIds,
+      registered,
+      eventId: editing?.id ?? null,
+    },
+  })
 
   const money = (value: number) =>
     formatMoney({ amountMinor: value * 100, currency: center.currency }, locale)
