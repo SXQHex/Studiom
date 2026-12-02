@@ -11,7 +11,7 @@ import {
 const none = "__none"
 
 /**
- * A select over plain string values, for forms that kept the browser's select until S24.
+ * A select over plain string values, for forms that hold string state (ADR-025).
  * The label is a separate element: give it the id `${id}-label`, or name the select with
  * `label` when no label is shown.
  */

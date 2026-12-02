@@ -86,6 +86,28 @@ function structureOf(snapshot: string): Structure {
 }
 
 /**
+ * The app draws every control with react-aria (ADR-025), the target with the browser's own
+ * elements. A react-aria Select's trigger is a `button` that opens a listbox; the target's
+ * `select` is a `combobox`. Both are the same control, so the trigger counts as a combobox.
+ */
+async function controlsAsTarget(
+  root: Locator,
+  structure: Structure
+): Promise<Structure> {
+  const selects = await root
+    .locator('[data-slot="select-trigger"]')
+    .filter({ visible: true })
+    .count()
+  if (selects === 0) return structure
+  const roles = { ...structure.roles }
+  const buttons = (roles["button"] ?? 0) - selects
+  if (buttons > 0) roles["button"] = buttons
+  else delete roles["button"]
+  roles["combobox"] = (roles["combobox"] ?? 0) + selects
+  return { ...structure, roles }
+}
+
+/**
  * Reads a page body's structure from the browser's accessibility tree. A part named in
  * `without` is left out: its roles are taken off the counts and its tables off the list.
  */
@@ -93,9 +115,15 @@ export async function readStructure(
   root: Locator,
   without?: Locator
 ): Promise<Structure> {
-  const whole = structureOf(await root.ariaSnapshot())
+  const whole = await controlsAsTarget(
+    root,
+    structureOf(await root.ariaSnapshot())
+  )
   if (!without || (await without.count()) === 0) return whole
-  const part = structureOf(await without.first().ariaSnapshot())
+  const part = await controlsAsTarget(
+    without.first(),
+    structureOf(await without.first().ariaSnapshot())
+  )
   const roles = { ...whole.roles }
   for (const [role, count] of Object.entries(part.roles)) {
     const left = (roles[role] ?? 0) - count

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 
+import { dateField } from "../../support/fields"
 import { freezeClock } from "../../support/clock"
 import { signIn } from "../../support/sign-in"
 
@@ -45,9 +46,7 @@ test("the add button opens the new session form for today", async ({
   await page.getByRole("button", { name: "Ders ekle" }).click()
   const dialog = page.getByRole("dialog", { name: "Yeni seans" })
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByLabel("Tarih", { exact: true })).toHaveValue(
-    "2026-11-04"
-  )
+  await expect(dateField(dialog, "Tarih")).toContainText("04.11.2026")
   await dialog.getByRole("button", { name: "Vazgeç" }).click()
   await expect(dialog).toBeHidden()
 })

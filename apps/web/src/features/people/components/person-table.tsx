@@ -1,6 +1,6 @@
+import { SearchField } from "@workspace/ui/components/search-field"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { Person } from "@workspace/contracts/person"
-import { SearchIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
@@ -8,11 +8,6 @@ import { useTranslation } from "react-i18next"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
 import { StateView } from "@workspace/ui/components/state-view"
 import {
   Table,
@@ -97,20 +92,13 @@ export function PersonTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <InputGroup className="max-w-sm">
-        <InputGroupAddon>
-          <SearchIcon aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          aria-label={t("people.search")}
-          placeholder={t("people.searchPlaceholder")}
-          value={search}
-          onChange={(e) => {
-            onSearchChange(e.target.value)
-          }}
-        />
-      </InputGroup>
+      <SearchField
+        className="max-w-sm"
+        aria-label={t("people.search")}
+        placeholder={t("people.searchPlaceholder")}
+        value={search}
+        onChange={onSearchChange}
+      />
       <QueryState query={query}>
         {({ items, total }) => {
           const pages = Math.max(1, Math.ceil(total / pageSize))

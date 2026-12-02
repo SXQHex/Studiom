@@ -1,4 +1,4 @@
-// Every control is shadcn on react-aria (ADR-025, proposals S24): the browser's own date,
+// Every control is shadcn on react-aria (ADR-025): the browser's own date,
 // time, number and search boxes, selects and details elements never come back.
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -36,7 +36,7 @@ const found = roots.flatMap(files).flatMap((path) =>
 
 if (found.length > 0) {
   console.error(
-    `native-controls: use the react-aria component instead (ADR-025, S24).\n${found.join("\n")}`
+    `native-controls: use the react-aria component instead (ADR-025).\n${found.join("\n")}`
   )
   process.exit(1)
 }

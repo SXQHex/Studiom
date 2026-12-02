@@ -1,15 +1,10 @@
+import { SearchField } from "@workspace/ui/components/search-field"
 import { useQuery } from "@tanstack/react-query"
-import { SearchIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -93,20 +88,13 @@ function PackageTemplates() {
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <InputGroup className="max-w-72">
-          <InputGroupAddon>
-            <SearchIcon aria-hidden />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label={t("search")}
-            placeholder={t("search")}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
-            }}
-          />
-        </InputGroup>
+        <SearchField
+          className="max-w-72"
+          aria-label={t("search")}
+          placeholder={t("search")}
+          value={search}
+          onChange={setSearch}
+        />
         <ToggleGroup
           aria-label={t("statusFilter")}
           variant="outline"

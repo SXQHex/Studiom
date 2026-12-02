@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { NumberText } from "@/components/forms/number-text"
 import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
 import { TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
@@ -243,18 +243,14 @@ export function SessionEditStep({ context }: { context: SessionSheetContext }) {
             </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="oc-c">
+            <FieldLabel htmlFor="oc-c" id="oc-c-label">
               {t("program.fields.capacity")}
             </FieldLabel>
-            <Input
+            <NumberText
               id="oc-c"
-              type="number"
               min={1}
-              className="tabular-nums"
               value={capacity}
-              onChange={(e) => {
-                setCapacity(e.target.value)
-              }}
+              onChange={setCapacity}
             />
           </Field>
           <Field className="col-span-2 gap-1">

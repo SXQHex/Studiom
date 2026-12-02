@@ -4,7 +4,7 @@ import { DatePicker, TimeField } from "@workspace/ui/components/date-field"
 /**
  * Date and time fields over plain strings ("2026-11-28", "14:00"), so forms keep the values
  * the browser's date and time boxes gave. The look follows the app's language
- * (ADR-025, S24); the label is a separate element named by `labelledBy`.
+ * (ADR-025); the label is a separate element named by `labelledBy`.
  */
 function dateOf(value: string) {
   try {

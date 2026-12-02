@@ -9,8 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion"
+import { SearchField } from "@workspace/ui/components/search-field"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
 import { StateView } from "@workspace/ui/components/state-view"
 
@@ -44,14 +50,11 @@ export function HelpPage() {
         <div className="flex min-w-0 flex-col gap-4">
           <Field className="max-w-md">
             <FieldLabel htmlFor="help-search">{t("search")}</FieldLabel>
-            <Input
+            <SearchField
               id="help-search"
-              type="search"
-              autoComplete="off"
+              icon={false}
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-              }}
+              onChange={setQuery}
             />
           </Field>
           {groups.length === 0 ? (
@@ -66,18 +69,21 @@ export function HelpPage() {
                 <h2 id={`help-${group.id}`} className="text-base font-medium">
                   {group.title}
                 </h2>
-                <div className="divide-y rounded-xl border">
+                <Accordion
+                  allowsMultipleExpanded
+                  className="rounded-xl border px-4"
+                >
                   {group.items.map((item) => (
-                    <details key={item.question} className="group px-4 py-3">
-                      <summary className="cursor-pointer text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                    <AccordionItem key={item.question} id={item.question}>
+                      <AccordionTrigger className="py-3">
                         {item.question}
-                      </summary>
-                      <p className="pt-2 text-sm text-muted-foreground">
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-3 text-muted-foreground">
                         {item.answer}
-                      </p>
-                    </details>
+                      </AccordionContent>
+                    </AccordionItem>
                   ))}
-                </div>
+                </Accordion>
               </section>
             ))
           )}

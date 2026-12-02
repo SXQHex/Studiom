@@ -12,8 +12,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { NumberText } from "@/components/forms/number-text"
 import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
 import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
@@ -342,21 +342,21 @@ export function AddSessionsSheet({
             </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-cap" className="justify-between">
+            <FieldLabel
+              htmlFor="sa-cap"
+              id="sa-cap-label"
+              className="justify-between"
+            >
               {t("program.fields.capacity")}
               <span className="text-xs font-normal text-muted-foreground">
                 {t("program.facts.roomLimit", { count: room?.capacity ?? 0 })}
               </span>
             </FieldLabel>
-            <Input
+            <NumberText
               id="sa-cap"
-              type="number"
               min={1}
-              className="tabular-nums"
               value={capacity}
-              onChange={(e) => {
-                setCapacity(e.target.value)
-              }}
+              onChange={setCapacity}
             />
           </Field>
           <Field className="gap-1">

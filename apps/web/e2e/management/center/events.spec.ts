@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 
 import { freezeClock } from "../../support/clock"
+import { dateField, setDate } from "../../support/fields"
 import { signIn } from "../../support/sign-in"
 
 /** Moda's workshops and practice nights, as the target lists them (target `etkinlikler`). */
@@ -87,7 +88,7 @@ test("a workshop is saved as a draft and joins the list", async ({ page }) => {
   await expect(save).toBeDisabled()
 
   await sheet(page).getByLabel("Başlık").fill("Bachata atölyesi")
-  await sheet(page).getByLabel("Tarih").fill("2026-11-12")
+  await setDate(dateField(sheet(page), "Tarih"), "2026-11-12")
   await expect(
     sheet(page).getByText("En az bir görevli eğitmen seç.")
   ).toBeVisible()
@@ -112,13 +113,13 @@ test("the sheet blocks a room clash, a full room and a free workshop", async ({
   await sheet(page).getByLabel("Başlık").fill("Milonga tekrar")
   await tickTeacher(page, "Mert Aydın")
 
-  await sheet(page).getByLabel("Tarih").fill("2026-11-21")
+  await setDate(dateField(sheet(page), "Tarih"), "2026-11-21")
   await expect(
     sheet(page).getByText(
       "Çakışma: Tango Milonga Atölyesi etkinliği aynı salonda aynı saatte."
     )
   ).toBeVisible()
-  await sheet(page).getByLabel("Tarih").fill("2026-11-12")
+  await setDate(dateField(sheet(page), "Tarih"), "2026-11-12")
 
   await sheet(page).getByLabel("Kontenjan").fill("20")
   await expect(

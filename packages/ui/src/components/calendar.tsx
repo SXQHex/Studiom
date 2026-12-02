@@ -20,7 +20,8 @@ import {
   type RangeCalendarProps,
 } from "react-aria-components"
 
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/lib/button-variants"
 import {
   Select,
   SelectContent,
@@ -30,6 +31,14 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+
+/** The heading's and year picker's own format types, so no option is passed as `undefined`. */
+type HeadingFormat = NonNullable<
+  React.ComponentProps<typeof CalendarHeading>["format"]
+>
+type YearFormat = NonNullable<
+  React.ComponentProps<typeof CalendarYearPicker>["format"]
+>
 
 const cellVariants = cva(
   "group/day relative mt-2 aspect-square h-full w-full cursor-default rounded-(--cell-radius) p-0 text-center select-none [&:is(:last-child>[data-selected=true])>div]:rounded-e-(--cell-radius)",
@@ -71,7 +80,7 @@ function Calendar<
     captionLayout?: "label" | "dropdown"
     numberOfMonths?: number
     showWeekNumber?: boolean
-    headerFormat?: Intl.DateTimeFormatOptions
+    headerFormat?: HeadingFormat
     renderCell?: (
       renderProps: CalendarCellRenderProps & {
         defaultChildren: React.ReactNode
@@ -98,7 +107,7 @@ function RangeCalendar<T extends DateValue>(
   props: RangeCalendarProps<T> & {
     buttonVariant?: React.ComponentProps<typeof Button>["variant"]
     captionLayout?: "label" | "dropdown"
-    headerFormat?: Intl.DateTimeFormatOptions
+    headerFormat?: HeadingFormat
     numberOfMonths?: number
     showWeekNumber?: boolean
     renderCell?: (
@@ -136,7 +145,7 @@ function CalendarInner({
   captionLayout?: "label" | "dropdown"
   numberOfMonths?: number
   showWeekNumber?: boolean
-  headerFormat?: Intl.DateTimeFormatOptions
+  headerFormat?: HeadingFormat
   renderCell?: (
     renderProps: CalendarCellRenderProps & { defaultChildren: React.ReactNode }
   ) => React.ReactNode
@@ -150,14 +159,14 @@ function CalendarInner({
           slot="previous"
           className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
         >
-          <ChevronLeftIcon className="rtl:rotate-180 size-4" />
+          <ChevronLeftIcon className="size-4 rtl:rotate-180" />
         </Button>
         <Button
           variant={buttonVariant}
           slot="next"
           className="size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
         >
-          <ChevronRightIcon className="rtl:rotate-180 size-4" />
+          <ChevronRightIcon className="size-4 rtl:rotate-180" />
         </Button>
       </header>
       {Array.from({ length: numberOfMonths }, (_, i) => (
@@ -165,13 +174,17 @@ function CalendarInner({
           <div className="flex h-(--cell-size) w-full items-center justify-center gap-1 px-(--cell-size)">
             {captionLayout === "dropdown" ? (
               <>
-                <MonthDropdown format={headerFormat} />
-                <YearDropdown format={headerFormat} />
+                <MonthDropdown
+                  {...(headerFormat ? { format: headerFormat } : {})}
+                />
+                <YearDropdown
+                  {...(headerFormat ? { format: headerFormat } : {})}
+                />
               </>
             ) : (
               <CalendarHeading
                 offset={{ months: i }}
-                format={headerFormat}
+                {...(headerFormat ? { format: headerFormat } : {})}
                 className="text-sm font-medium select-none"
               />
             )}
@@ -226,9 +239,9 @@ function CalendarInner({
   )
 }
 
-function MonthDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
+function MonthDropdown({ format }: { format?: HeadingFormat }) {
   return (
-    <CalendarMonthPicker format={format?.month}>
+    <CalendarMonthPicker {...(format?.month ? { format: format.month } : {})}>
       {(props) => (
         <Select {...props} className="relative">
           <SelectTrigger>
@@ -249,9 +262,9 @@ function MonthDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
   )
 }
 
-function YearDropdown({ format }: { format?: Intl.DateTimeFormatOptions }) {
+function YearDropdown({ format }: { format?: YearFormat }) {
   return (
-    <CalendarYearPicker format={format}>
+    <CalendarYearPicker {...(format ? { format } : {})}>
       {(props) => (
         <Select {...props} className="relative">
           <SelectTrigger>

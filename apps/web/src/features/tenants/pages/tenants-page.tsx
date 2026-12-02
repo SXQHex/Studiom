@@ -1,14 +1,9 @@
+import { SearchField } from "@workspace/ui/components/search-field"
 import { useQuery } from "@tanstack/react-query"
-import { SearchIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Card, CardContent } from "@workspace/ui/components/card"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
@@ -61,20 +56,13 @@ export function TenantsPage({
       {all && requests.data ? (
         <SetupQueue requests={requests.data.items} canCreate={canCreate} />
       ) : null}
-      <InputGroup className="max-w-sm">
-        <InputGroupAddon>
-          <SearchIcon aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          aria-label={t("tenants.search")}
-          placeholder={t("tenants.search")}
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-          }}
-        />
-      </InputGroup>
+      <SearchField
+        className="max-w-sm"
+        aria-label={t("tenants.search")}
+        placeholder={t("tenants.search")}
+        value={search}
+        onChange={setSearch}
+      />
       <Card className="py-0">
         <CardContent className="px-0">
           <QueryState query={query}>

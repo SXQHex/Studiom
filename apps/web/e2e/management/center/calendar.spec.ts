@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
+import { dateField, pick, selectField, setTime } from "../../support/fields"
 import { freezeClock } from "../../support/clock"
 import { isPhone, signIn } from "../../support/sign-in"
 
@@ -50,17 +51,11 @@ test("the program opens on the week and switches to one day", async ({
 
 test("the room and instructor filters narrow the grid", async ({ page }) => {
   await expect(block(page, "Bachata başlangıç, ")).toHaveCount(2)
-  await page
-    .getByRole("combobox", { name: "Salon" })
-    .selectOption({ label: "Stüdyo C" })
+  await pick(page, "Salon", "Stüdyo C")
   await expect(block(page, "Bachata başlangıç, ")).toHaveCount(0)
   await expect(block(page, "Özel ders · ")).toHaveCount(2)
-  await page
-    .getByRole("combobox", { name: "Salon" })
-    .selectOption({ label: "Tüm salonlar" })
-  await page
-    .getByRole("combobox", { name: "Eğitmen" })
-    .selectOption({ label: "Mert A." })
+  await pick(page, "Salon", "Tüm salonlar")
+  await pick(page, "Eğitmen", "Mert A.")
   await expect(block(page, "Bachata başlangıç, ")).toHaveCount(2)
   await expect(block(page, "Salsa ")).toHaveCount(0)
 })
@@ -77,7 +72,7 @@ test("a session opens its sheet and is edited for this week only", async ({
   await expect(
     edit.getByRole("button", { name: "Değişikliği kaydet" })
   ).toBeDisabled()
-  await edit.getByLabel("Başlangıç").fill("20:00")
+  await setTime(dateField(edit, "Başlangıç"), "20:00")
   await expect(edit).toContainText("Önceki: Çar 18:30 - 19:30 · Salon B")
   await edit.getByRole("button", { name: "Değişikliği kaydet" }).click()
   await expect(
@@ -97,14 +92,12 @@ test("a cancelled session gets a makeup that must not clash", async ({
   const cancel = page.getByRole("dialog", { name: "Seansı iptal et" })
   const confirm = cancel.getByRole("button", { name: "Seansı iptal et" })
   await expect(confirm).toBeDisabled()
-  await cancel
-    .getByRole("combobox", { name: /Neden/ })
-    .selectOption({ label: "Eğitmen rahatsız" })
+  await pick(cancel, /Neden.*/, "Eğitmen rahatsız")
   await cancel.getByRole("switch", { name: "Telafi seansı planla" }).focus()
   await page.keyboard.press("Space")
   await expect(cancel.getByRole("alert")).toContainText("ile çakışıyor.")
   await expect(confirm).toBeDisabled()
-  await cancel.getByLabel("Başlangıç").fill("20:30")
+  await setTime(dateField(cancel, "Başlangıç"), "20:30")
   await expect(cancel.getByRole("alert")).toBeHidden()
   await confirm.click()
   await expect(
@@ -181,9 +174,7 @@ test("an event is shown on the grid beside the sessions (Ö1)", async ({
   await expect(
     page.getByText("Etkinlik: Çarşamba Salsa Pratiği", { exact: true })
   ).toBeAttached()
-  await page
-    .getByRole("combobox", { name: "Eğitmen" })
-    .selectOption({ label: "Mert A." })
+  await pick(page, "Eğitmen", "Mert A.")
   await expect(
     page.getByText("Etkinlik: Çarşamba Salsa Pratiği", { exact: true })
   ).toHaveCount(0)
@@ -192,9 +183,7 @@ test("an event is shown on the grid beside the sessions (Ö1)", async ({
 test("a teacher's week shows the load and the hours they are away (Ö3)", async ({
   page,
 }) => {
-  await page
-    .getByRole("combobox", { name: "Eğitmen" })
-    .selectOption({ label: "Elif K." })
+  await pick(page, "Eğitmen", "Elif K.")
   await expect(page.getByText("Elif Kara", { exact: true })).toBeVisible()
   await expect(page.getByText(/^Bu hafta \d+ seans, /)).toBeVisible()
   await expect(
@@ -213,9 +202,11 @@ test("a teacher who does not give the class cannot take it over (Ö3)", async ({
   await expect(sheet).toContainText("Derya Sönmez")
   await sheet.getByRole("button", { name: "Eğitmeni değiştir" }).click()
   const coach = page.getByRole("dialog", { name: "Eğitmeni değiştir" })
-  const pick = coach.getByRole("combobox", { name: "Yeni eğitmen" })
-  await expect(pick).toContainText("Elif Kara (dersi vermiyor)")
-  await pick.selectOption({ label: "Elif Kara (dersi vermiyor)" })
+  await selectField(coach, "Yeni eğitmen").click()
+  await expect(
+    page.getByRole("option", { name: "Elif Kara (dersi vermiyor)" })
+  ).toBeVisible()
+  await page.getByRole("option", { name: "Elif Kara (dersi vermiyor)" }).click()
   await expect(coach).toContainText(
     "Elif bu dersi vermiyor. Stüdyo > Eğitmenler bölümünde ders listesine ekle."
   )

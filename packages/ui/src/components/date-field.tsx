@@ -1,26 +1,14 @@
 import * as React from "react"
 import { cn } from "cn"
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClockIcon,
-} from "lucide-react"
+import { CalendarIcon, ClockIcon } from "lucide-react"
 import {
   Button as ButtonPrimitive,
-  Calendar as CalendarPrimitive,
-  CalendarCell as CalendarCellPrimitive,
-  CalendarGrid as CalendarGridPrimitive,
-  CalendarGridBody as CalendarGridBodyPrimitive,
-  CalendarGridHeader as CalendarGridHeaderPrimitive,
-  CalendarHeaderCell as CalendarHeaderCellPrimitive,
   composeRenderProps,
   DateInput as DateInputPrimitive,
   DatePicker as DatePickerPrimitive,
   DateSegment as DateSegmentPrimitive,
   Dialog as DialogPrimitive,
   Group as GroupPrimitive,
-  Heading as HeadingPrimitive,
   Popover as PopoverPrimitive,
   TimeField as TimeFieldPrimitive,
   type DatePickerProps,
@@ -28,6 +16,8 @@ import {
   type TimeFieldProps,
   type TimeValue,
 } from "react-aria-components"
+
+import { Calendar } from "@workspace/ui/components/calendar"
 
 /** The box around the segments: it looks like `Input` and rings when a segment has focus. */
 const box =
@@ -48,7 +38,7 @@ function DateInput({
       {(segment) => (
         <DateSegmentPrimitive
           segment={segment}
-          className="rounded-sm px-px outline-none data-focused:bg-foreground/10 data-placeholder:text-muted-foreground data-[type=literal]:px-0 data-[type=literal]:text-muted-foreground"
+          className="inline-flex h-6 min-w-6 items-center justify-center rounded-sm px-1 outline-none data-focused:bg-foreground/10 data-placeholder:text-muted-foreground data-[type=literal]:min-w-0 data-[type=literal]:px-0 data-[type=literal]:text-muted-foreground"
         />
       )}
     </DateInputPrimitive>
@@ -99,41 +89,8 @@ function DatePicker<T extends DateValue>({
         offset={4}
         className="z-50 rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95"
       >
-        <DialogPrimitive className="p-3 outline-none">
-          <CalendarPrimitive>
-            <header className="flex items-center justify-between gap-2 pb-2">
-              <ButtonPrimitive slot="previous" className={navButton}>
-                <ChevronLeftIcon
-                  aria-hidden="true"
-                  className="size-4 rtl:rotate-180"
-                />
-              </ButtonPrimitive>
-              <HeadingPrimitive className="text-sm font-medium" />
-              <ButtonPrimitive slot="next" className={navButton}>
-                <ChevronRightIcon
-                  aria-hidden="true"
-                  className="size-4 rtl:rotate-180"
-                />
-              </ButtonPrimitive>
-            </header>
-            <CalendarGridPrimitive className="border-separate border-spacing-0.5">
-              <CalendarGridHeaderPrimitive>
-                {(day) => (
-                  <CalendarHeaderCellPrimitive className="size-8 text-xs font-normal text-muted-foreground">
-                    {day}
-                  </CalendarHeaderCellPrimitive>
-                )}
-              </CalendarGridHeaderPrimitive>
-              <CalendarGridBodyPrimitive>
-                {(date) => (
-                  <CalendarCellPrimitive
-                    date={date}
-                    className="flex size-8 items-center justify-center rounded-md text-sm tabular-nums outline-none data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-hovered:bg-muted data-outside-month:hidden data-unavailable:line-through data-selected:bg-primary data-selected:text-primary-foreground data-disabled:text-muted-foreground/50"
-                  />
-                )}
-              </CalendarGridBodyPrimitive>
-            </CalendarGridPrimitive>
-          </CalendarPrimitive>
+        <DialogPrimitive className="outline-none">
+          <Calendar />
         </DialogPrimitive>
       </PopoverPrimitive>
     </DatePickerPrimitive>

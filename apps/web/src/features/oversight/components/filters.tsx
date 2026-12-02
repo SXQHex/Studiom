@@ -1,11 +1,6 @@
-import { SearchIcon } from "lucide-react"
+import { SearchField } from "@workspace/ui/components/search-field"
 import { Label } from "react-aria-components"
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
 import {
   Select,
   SelectContent,
@@ -116,20 +111,12 @@ export function SearchFilter({
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <InputGroup>
-        <InputGroupAddon>
-          <SearchIcon aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          id={id}
-          type="search"
-          placeholder={placeholder}
-          value={value}
-          onChange={(event) => {
-            onChange(event.target.value)
-          }}
-        />
-      </InputGroup>
+      <SearchField
+        id={id}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   )
 }
