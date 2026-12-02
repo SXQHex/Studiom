@@ -81,7 +81,9 @@ test("the state filter and the search narrow the list, and clearing restores it"
   await expect(rows(page)).toHaveCount(5)
 })
 
-test("a workshop is saved as a draft and joins the list", async ({ page }) => {
+test("a workshop is saved as a draft, opens on its page and joins the list", async ({
+  page,
+}) => {
   await openSheet(page)
   await expect(sheet(page).getByText("Başlık yaz.")).toBeVisible()
   const save = sheet(page).getByRole("button", { name: "Taslak kaydet" })
@@ -97,9 +99,19 @@ test("a workshop is saved as a draft and joins the list", async ({ page }) => {
   await expect(save).toBeEnabled()
   await save.click()
 
+  // Like the target, the new draft opens on its own page.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Bachata atölyesi" })
+  ).toBeVisible()
   await expect(
     page.getByRole("status").filter({ hasText: "Taslak kaydedildi" })
   ).toBeVisible()
+  await expect(
+    page.getByText(
+      "Taslak. Üyeler yayınlanana kadar etkinliği göremez ve kayıt olamaz."
+    )
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Etkinlikler" }).first().click()
   await expect(rows(page)).toHaveCount(6)
   const added = rows(page).filter({ hasText: "Bachata atölyesi" })
   await expect(added).toContainText("Salon A")
@@ -160,5 +172,13 @@ test("a practice offers the lesson packages, unlimited first and ticked", async 
     sheet(page).getByText(
       "Ücretsiz. Ürünü uygun üyeler kayıt olur, ders hakkı tüketilmez."
     )
+  ).toBeVisible()
+})
+
+test("a row opens the event's page", async ({ page }) => {
+  await rows(page).filter({ hasText: "Tango Milonga Atölyesi" }).click()
+  await expect(page).toHaveURL(/\/program\/events\/evt_moda_0002$/)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tango Milonga Atölyesi" })
   ).toBeVisible()
 })

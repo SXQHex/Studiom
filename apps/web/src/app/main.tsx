@@ -36,6 +36,10 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router
   }
+  /** A message the next page shows once, such as "Taslak kaydedildi" after a new draft. */
+  interface HistoryState {
+    notice?: string
+  }
 }
 
 async function start(container: HTMLElement) {

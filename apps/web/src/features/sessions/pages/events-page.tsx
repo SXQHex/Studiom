@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import type { EventListItem, StudioEvent } from "@workspace/contracts/schedule"
 import { PlusIcon, SearchIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Status } from "@workspace/ui/components/status"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { FieldSet } from "@workspace/ui/components/field"
 import { Card } from "@workspace/ui/components/card"
@@ -29,6 +28,7 @@ import { centerEventsQuery } from "../api/events"
 import { roomsQuery } from "../api/lookups"
 import { clockOf, dayLabel } from "../api/program-format"
 import { EventAddSheet } from "../components/event-add-sheet"
+import { EventBadge } from "../components/event-badge"
 import { Segment } from "../components/program-parts"
 import { ProgramSheet } from "../components/program-sheet"
 import { CardFoot, CardNote, Toolbar } from "../components/session-desk-parts"
@@ -40,33 +40,6 @@ const list = {
   head: "h-auto px-0 pe-3 pb-2 text-xs/normal font-medium text-muted-foreground",
   cell: "border-t px-0 py-3 pe-3 whitespace-normal",
 } as const
-
-/** An event's state as the target badges it (`ST`). */
-function EventBadge({ status }: { status: StudioEvent["status"] }) {
-  const { t } = useTranslation("center")
-  if (status === "draft") {
-    return (
-      <Badge variant="secondary" className="text-muted-foreground">
-        {t("events.status.draft")}
-      </Badge>
-    )
-  }
-  if (status === "done") {
-    return (
-      <Badge variant="outline" className="text-success">
-        {t("events.status.done")}
-      </Badge>
-    )
-  }
-  if (status === "cancelled") {
-    return (
-      <Badge variant="outline" className="text-destructive">
-        {t("events.status.cancelled")}
-      </Badge>
-    )
-  }
-  return <Badge variant="outline">{t("events.status.published")}</Badge>
-}
 
 /**
  * Merkez › Program › Etkinlikler: workshops and practice nights with their places
@@ -123,20 +96,10 @@ function EventDesk({
   const { center, organizationId } = scope
   const tz = center.timeZone
   const now = useNow()
+  const navigate = useNavigate()
   const rooms = useQuery(roomsQuery(center.id)).data?.items ?? []
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<EventFilter>("all")
-  const [notice, setNotice] = useState("")
-
-  useEffect(() => {
-    if (notice === "") return undefined
-    const timer = setTimeout(() => {
-      setNotice("")
-    }, 2600)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [notice])
 
   const wanted = search.trim().toLocaleLowerCase("tr")
   const rows = items
@@ -293,7 +256,8 @@ function EventDesk({
               {(e) => (
                 <TableRow
                   id={e.id}
-                  className="border-b-0 transition-colors hover:bg-muted/60"
+                  href={`/management/center/program/events/${e.id}`}
+                  className="cursor-pointer border-b-0 transition-colors hover:bg-muted/60"
                 >
                   <TableCell className={list.cell}>
                     <span className="grid min-w-0 leading-[1.3]">
@@ -341,11 +305,6 @@ function EventDesk({
           <CardNote>{t("events.hint")}</CardNote>
         </CardFoot>
       </Card>
-      {notice === "" ? null : (
-        <Status className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
-          {notice}
-        </Status>
-      )}
       <ProgramSheet
         isOpen={adding}
         onClose={() => {
@@ -361,9 +320,14 @@ function EventDesk({
             onClose={() => {
               onAddingChange(false)
             }}
-            onDone={(message) => {
+            onDone={(message, eventId) => {
               onAddingChange(false)
-              setNotice(message)
+              // Like the target, a new draft opens on its own page.
+              void navigate({
+                to: "/management/center/program/events/$eventId",
+                params: { eventId },
+                state: { notice: message },
+              })
             }}
           />
         ) : null}

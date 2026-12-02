@@ -33,6 +33,7 @@ interface FieldProps {
   isRequired?: boolean
   isInvalid?: boolean
   isReadOnly?: boolean
+  isDisabled?: boolean
 }
 
 export function DateText({
@@ -73,6 +74,7 @@ export function TimeText({
   isRequired = false,
   isInvalid = false,
   isReadOnly = false,
+  isDisabled = false,
 }: FieldProps) {
   return (
     <TimeField
@@ -83,6 +85,7 @@ export function TimeText({
       isRequired={isRequired}
       isInvalid={isInvalid}
       isReadOnly={isReadOnly}
+      isDisabled={isDisabled}
       onChange={(next) => {
         onChange(next === null ? "" : next.toString().slice(0, 5))
       }}

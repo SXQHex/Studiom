@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 
 import { axeViolations, overlaysSettled, sheetSettled } from "../../support/axe"
 import { freezeClock } from "../../support/clock"
+import { dateField, setTime } from "../../support/fields"
 import { signIn } from "../../support/sign-in"
 
 const pages = [
@@ -170,5 +171,54 @@ test("the events list and the add event sheet have no violations", async ({
 
   await sheet.getByText("Paketli Pratik", { exact: true }).click()
   await expect(sheet.getByText("Katılabilen ürünler")).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+})
+
+test("the event page, its register sheet and dialogs have no violations", async ({
+  page,
+}) => {
+  await freezeClock(page)
+  await signIn(page, "Business sahibi (", "management")
+  await page.goto("/management/center/program/events/evt_moda_0002")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tango Milonga Atölyesi" })
+  ).toBeVisible()
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+
+  // A fee taken on the desk asks for the method (target `#ed-confirm`).
+  await page
+    .getByRole("row", { name: /Derya Sönmez/ })
+    .getByRole("button", { name: "Ödemeyi al" })
+    .click()
+  const pay = page.getByRole("alertdialog", { name: "Ödemeyi al" })
+  await expect(pay).toBeVisible()
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+  await pay.getByRole("button", { name: "Vazgeç" }).click()
+  await expect(pay).toBeHidden()
+
+  // The candidates with their blocking reasons (target `#ed-sheet`).
+  await page.getByRole("button", { name: "Katılımcı ekle" }).click()
+  const add = page.getByRole("dialog", { name: "Katılımcı ekle" })
+  await expect(add.getByText("Üye pasif.").first()).toBeVisible()
+  await sheetSettled(page)
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+  await page.keyboard.press("Escape")
+  await expect(add).toBeHidden()
+
+  // Today's practice: attendance started late asks for a reason.
+  await page.goto("/management/center/program/events/evt_moda_0001")
+  await page.getByRole("tab", { name: "Yoklama" }).click()
+  await setTime(dateField(page, "Fiilî başlangıç"), "20:10")
+  await expect(page.getByLabel("Gerekçe")).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+
+  await page.getByRole("button", { name: "Etkinliği iptal et" }).click()
+  await expect(
+    page.getByRole("alertdialog", { name: "Etkinliği iptal et" })
+  ).toBeVisible()
+  await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })

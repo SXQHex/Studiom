@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import type { PackageTemplate } from "@workspace/contracts/commerce"
 import type { Center } from "@workspace/contracts/organization"
-import type { EventListItem } from "@workspace/contracts/schedule"
+import type { EventDetail, EventListItem } from "@workspace/contracts/schedule"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -18,7 +18,7 @@ import { packageTemplatesQuery } from "@/features/packages/api/queries"
 import { formatMoney } from "@/lib/intl"
 import { useRefusalText } from "@/lib/refusal"
 
-import { createEventMutation } from "../api/events"
+import { createEventMutation, updateEventMutation } from "../api/events"
 import { roomsQuery, teachersQuery, useSessionNames } from "../api/lookups"
 import { atCenter, clockOf, minutesOf } from "../api/program-format"
 import { sessionsQuery } from "../api/queries"
@@ -130,13 +130,15 @@ function TickCards({
 
 /**
  * "Etkinlik ekle": a workshop or a practice night, saved as a draft once its room,
- * places, fee and teachers hold (target `#ev-sheet`).
+ * places, fee and teachers hold (target `#ev-sheet`). Given an event, the same sheet
+ * changes it ("Etkinliği düzenle").
  */
 export function EventAddSheet({
   center,
   organizationId,
   events,
   now,
+  event,
   onClose,
   onDone,
 }: {
@@ -144,8 +146,10 @@ export function EventAddSheet({
   organizationId: string
   events: readonly EventListItem[]
   now: Date
+  /** The event to change; a new draft when absent. */
+  event?: EventDetail
   onClose: () => void
-  onDone: (notice: string) => void
+  onDone: (notice: string, eventId: string) => void
 }) {
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
@@ -166,21 +170,47 @@ export function EventAddSheet({
     .toSorted((a, b) => lessonsOf(b) - lessonsOf(a))
   const documents = useQuery(documentsQuery(organizationId)).data?.items ?? []
   const create = useMutation(createEventMutation)
+  const change = useMutation(updateEventMutation)
+  const saving = event === undefined ? create : change
+  const editing = event?.event
+  const registered =
+    event?.places.filter((p) => p.status === "active").length ?? 0
+  const clock0 = (utc: string) => clockOf(utc, tz, "en-GB")
   const nameRef = useRef<HTMLInputElement>(null)
 
-  const [title, setTitle] = useState("")
-  const [kind, setKind] = useState<"workshop" | "practice">("workshop")
-  const [date, setDate] = useState(() => dayAt(now, tz, 24))
-  const [start, setStart] = useState("14:00")
-  const [end, setEnd] = useState("17:00")
-  const [inside, setInside] = useState(true)
-  const [pickedRoom, setPickedRoom] = useState("")
-  const [capacity, setCapacity] = useState("16")
-  const [unlimited, setUnlimited] = useState(false)
-  const [fee, setFee] = useState("450")
-  const [templateIds, setTemplateIds] = useState<string[]>([])
-  const [documentId, setDocumentId] = useState("")
-  const [instructorIds, setInstructorIds] = useState<string[]>([])
+  const [title, setTitle] = useState(editing?.title ?? "")
+  const [kind, setKind] = useState<"workshop" | "practice">(
+    editing?.kind ?? "workshop"
+  )
+  const [date, setDate] = useState(() =>
+    editing ? dayAt(new Date(editing.startsAt), tz, 0) : dayAt(now, tz, 24)
+  )
+  const [start, setStart] = useState(
+    editing ? clock0(editing.startsAt) : "14:00"
+  )
+  const [end, setEnd] = useState(editing ? clock0(editing.endsAt) : "17:00")
+  const [inside, setInside] = useState(editing ? editing.roomId !== null : true)
+  const [pickedRoom, setPickedRoom] = useState(editing?.roomId ?? "")
+  const [capacity, setCapacity] = useState(
+    editing ? String(editing.capacity ?? "") : "16"
+  )
+  const [unlimited, setUnlimited] = useState(
+    editing ? editing.capacity === null : false
+  )
+  const [fee, setFee] = useState(
+    editing
+      ? editing.fee === null
+        ? ""
+        : String(editing.fee.amountMinor / 100)
+      : "450"
+  )
+  const [templateIds, setTemplateIds] = useState<string[]>(
+    editing ? [...editing.templateIds] : []
+  )
+  const [documentId, setDocumentId] = useState(editing?.documentId ?? "")
+  const [instructorIds, setInstructorIds] = useState<string[]>(
+    editing ? [...editing.instructorIds] : []
+  )
 
   // The sheet opens on its title, as the target focuses `#ev-t`.
   useEffect(() => {
@@ -231,6 +261,7 @@ export function EventAddSheet({
     }
     const other = events.find(
       (e) =>
+        e.id !== editing?.id &&
         e.status !== "cancelled" &&
         e.roomId === room.id &&
         e.startsAt < endsAt &&
@@ -251,6 +282,9 @@ export function EventAddSheet({
         limit: room.capacity,
       })
     }
+    if (places !== null && places < registered) {
+      return t("events.sheet.errBelow", { count: registered })
+    }
     if (kind === "workshop" && amount <= 0) return t("events.sheet.errFee")
     if (kind === "practice" && templateIds.length === 0) {
       return t("events.sheet.errProducts")
@@ -263,37 +297,53 @@ export function EventAddSheet({
     formatMoney({ amountMinor: value * 100, currency: center.currency }, locale)
 
   const save = () => {
+    const fields = {
+      title: title.trim(),
+      kind,
+      startsAt,
+      endsAt,
+      roomId: inside && room ? room.id : null,
+      capacity: places,
+      fee:
+        kind === "workshop"
+          ? { amountMinor: amount * 100, currency: center.currency }
+          : null,
+      templateIds: kind === "practice" ? templateIds : [],
+      instructorIds,
+      documentId: kind === "workshop" && documentId !== "" ? documentId : null,
+    }
+    if (editing) {
+      change.mutate(
+        { eventId: editing.id, ...fields },
+        {
+          onSuccess: (saved) => {
+            onDone(t("events.sheet.updated"), saved.id)
+          },
+        }
+      )
+      return
+    }
     create.mutate(
+      { centerId: center.id, ...fields },
       {
-        centerId: center.id,
-        title: title.trim(),
-        kind,
-        startsAt,
-        endsAt,
-        roomId: inside && room ? room.id : null,
-        capacity: places,
-        fee:
-          kind === "workshop"
-            ? { amountMinor: amount * 100, currency: center.currency }
-            : null,
-        templateIds: kind === "practice" ? templateIds : [],
-        instructorIds,
-        documentId:
-          kind === "workshop" && documentId !== "" ? documentId : null,
-      },
-      {
-        onSuccess: () => {
-          onDone(t("events.done"))
+        onSuccess: (saved) => {
+          onDone(t("events.done"), saved.id)
         },
       }
     )
   }
 
+  // A published event's members hear about a new day, time or room (target `eCheck`).
+  const moved =
+    editing !== undefined &&
+    (editing.startsAt !== startsAt ||
+      editing.roomId !== (inside && room ? room.id : null))
+
   return (
     <>
       <ProgramSheetHead
-        title={t("events.sheet.title")}
-        description={t("events.sheet.sub")}
+        title={editing ? t("events.sheet.editTitle") : t("events.sheet.title")}
+        description={editing ? editing.title : t("events.sheet.sub")}
       />
       <ProgramSheetBody>
         <Field className="gap-1">
@@ -520,17 +570,30 @@ export function EventAddSheet({
                   ? t("events.sheet.feePractice")
                   : t("events.sheet.feeWorkshop"),
             },
+            ...(editing?.status === "published" && registered > 0
+              ? [
+                  {
+                    label: t("events.sheet.membersRow"),
+                    value: t("events.sheet.members", { count: registered }),
+                    note: moved
+                      ? t("events.sheet.membersMoved")
+                      : t("events.sheet.membersSame"),
+                  },
+                ]
+              : []),
           ]}
         />
         {error === "" ? null : <Warning>{error}</Warning>}
-        {create.isError ? <Warning>{refusal(create.error)}</Warning> : null}
+        {saving.isError ? <Warning>{refusal(saving.error)}</Warning> : null}
       </ProgramSheetBody>
       <ProgramSheetFoot>
         <Button variant="outline" onPress={onClose}>
           {t("events.sheet.cancel")}
         </Button>
-        <Button isDisabled={error !== "" || create.isPending} onPress={save}>
-          {t("events.sheet.save")}
+        <Button isDisabled={error !== "" || saving.isPending} onPress={save}>
+          {editing?.status === "published"
+            ? t("events.sheet.saveChanges")
+            : t("events.sheet.save")}
         </Button>
       </ProgramSheetFoot>
     </>
