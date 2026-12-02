@@ -303,11 +303,13 @@ export function PrivateRequestSheet({
         ) : null}
         {respond.isError ? <Warning>{refusal(respond.error)}</Warning> : null}
       </ProgramSheetBody>
+      {/* Each step's buttons are its own: a reused one would fade from the last colours. */}
       <ProgramSheetFoot>
         {step === "view" ? (
           pending ? (
             <>
               <Button
+                key="reject"
                 variant="ghost"
                 className="me-auto text-destructive hover:text-destructive"
                 onPress={() => {
@@ -317,6 +319,7 @@ export function PrivateRequestSheet({
                 {t("requests.sheet.reject")}
               </Button>
               <Button
+                key="propose"
                 variant="outline"
                 onPress={() => {
                   go("propose")
@@ -325,6 +328,7 @@ export function PrivateRequestSheet({
                 {t("requests.sheet.propose")}
               </Button>
               <Button
+                key="accept"
                 isDisabled={blocker !== undefined}
                 {...(blocker?.note === undefined
                   ? {}
@@ -337,13 +341,14 @@ export function PrivateRequestSheet({
               </Button>
             </>
           ) : (
-            <Button variant="outline" onPress={onClose}>
+            <Button key="close" variant="outline" onPress={onClose}>
               {t("requests.sheet.close")}
             </Button>
           )
         ) : (
           <>
             <Button
+              key="back"
               variant="outline"
               onPress={() => {
                 go("view")
@@ -352,6 +357,7 @@ export function PrivateRequestSheet({
               {t("requests.sheet.back")}
             </Button>
             <Button
+              key={`send-${step}`}
               isDisabled={
                 respond.isPending ||
                 (step === "reject" && why.trim() === "") ||
