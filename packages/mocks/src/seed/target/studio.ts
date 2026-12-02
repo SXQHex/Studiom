@@ -98,6 +98,13 @@ const outings = read(
       e: z.string(),
       loc: z.enum(["in", "out"]),
       room: z.string(),
+      cap: z.number().nullable(),
+      fee: z.number(),
+      prods: z.array(z.string()),
+      duty: z.array(z.string()),
+      doc: z.string(),
+      why: z.string().optional(),
+      reg: z.array(z.object({ $expr: z.string() })),
     })
   )
 )
@@ -785,6 +792,44 @@ const eventStatus = {
   cancel: "cancelled",
 } as const
 
+const eventMethod = { Havale: "transfer", Nakit: "cash", Kart: "card" } as const
+
+/**
+ * One registration of the target, written as a call: `R('Selin Aksoy', 'paid', 450,
+ * { m: 'Havale' })`. The name, payment and amount are its arguments; the last one
+ * may carry the method, a warning or a cancelled place.
+ */
+export interface StudioRegistration {
+  person: TargetPerson
+  payment: "free" | "paid" | "due"
+  amount: number
+  method: (typeof eventMethod)[keyof typeof eventMethod] | null
+  warning: string | null
+  cancelled: boolean
+}
+
+function registrationOf(text: string): StudioRegistration {
+  const call =
+    /^R\('([^']+)', '(free|paid|due)'(?:, (\d+))?(?:, \{(.*)\})?\)$/.exec(text)
+  if (!call) throw new Error(`Unreadable registration ${text}`)
+  const [, name = "", payment = "free", amount = "0", extra = ""] = call
+  const asker = memberNamed(name)
+  if (!asker) throw new Error(`No member ${name} in the target`)
+  const method = /m: '([^']+)'/.exec(extra)?.[1]
+  const warning = /warn: '((?:[^'\\]|\\.)*)'/.exec(extra)?.[1]
+  return {
+    person: asker,
+    payment: z.enum(["free", "paid", "due"]).parse(payment),
+    amount: Number(amount),
+    method:
+      method === undefined
+        ? null
+        : eventMethod[z.enum(["Havale", "Nakit", "Kart"]).parse(method)],
+    warning: warning === undefined ? null : warning.replaceAll("\\'", "'"),
+    cancelled: /st: 'cancel'/.test(extra),
+  }
+}
+
 /** The first center's events, as days from the target's today (Ö1). */
 const studioEvents = outings.map((e) => ({
   title: e.t,
@@ -794,6 +839,13 @@ const studioEvents = outings.map((e) => ({
   time: e.s,
   endTime: e.e,
   room: e.loc === "in" ? e.room : null,
+  capacity: e.cap,
+  fee: e.type === "pratik" ? null : e.fee,
+  products: e.prods,
+  duty: e.duty.map(instructorNamed),
+  document: e.doc === "" ? null : e.doc,
+  cancelReason: e.why ?? null,
+  registrations: e.reg.map((r) => registrationOf(r.$expr)),
 }))
 
 export const studio = {

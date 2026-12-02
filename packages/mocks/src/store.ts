@@ -33,6 +33,7 @@ import {
   instructorSchedule,
   session,
   studioEvent,
+  eventRegistration,
 } from "@workspace/contracts/schedule"
 import {
   inboxMessage,
@@ -114,6 +115,7 @@ export async function createDb(dataset: Dataset) {
     pendingDocuments: collection(pendingDocument),
     instructorSchedules: collection(instructorSchedule),
     events: collection(studioEvent),
+    eventRegistrations: collection(eventRegistration),
     inboxMessages: collection(inboxMessage),
     waitlistOffers: collection(waitlistOffer),
     // Seans detayı: offer outcomes, bookings past the capacity, members' categories.
@@ -165,6 +167,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.pendingDocuments, dataset.pendingDocuments),
     fill(db.instructorSchedules, dataset.instructorSchedules),
     fill(db.events, dataset.events),
+    fill(db.eventRegistrations, dataset.eventRegistrations),
     fill(db.inboxMessages, dataset.inboxMessages),
     fill(db.waitlistOffers, dataset.waitlistOffers),
     fill(db.waitlistOutcomes, dataset.waitlistOutcomes),

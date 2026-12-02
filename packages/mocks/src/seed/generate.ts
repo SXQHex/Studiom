@@ -12,6 +12,7 @@ import type {
   DanceRole,
   InstructorSchedule,
   Session,
+  EventRegistration,
   StudioEvent,
 } from "@workspace/contracts/schedule"
 import type {
@@ -131,6 +132,7 @@ export interface Dataset extends OrganizationAdminDataset {
   pendingDocuments: PendingDocument[]
   /** Workshops and practice nights (Ö1). */
   events: StudioEvent[]
+  eventRegistrations: EventRegistration[]
   /** When and what instructors teach at a center (Ö3). */
   instructorSchedules: InstructorSchedule[]
   inboxMessages: InboxMessage[]
@@ -221,6 +223,7 @@ export function generateDataset({
     pendingDocuments: [],
     instructorSchedules: [],
     events: [],
+    eventRegistrations: [],
     inboxMessages: [],
     waitlistOffers: [],
     waitlistOutcomes: [],
@@ -348,6 +351,12 @@ export function generateDataset({
       }
   for (const [memberId, role] of roles)
     data.personRoles.push({ personId: memberId, role })
+  /** The documents events ask for, made with the organization's other documents. */
+  const eventDocuments = new Map<
+    string,
+    { id: string; organizationId: string; title: string }
+  >()
+
   /** The private lesson of each accepted target request, by `centerId:index`. */
   const requestLessons = new Map<
     string,
@@ -445,7 +454,7 @@ export function generateDataset({
     for (const center of org.centers) {
       seedSessions(org, center)
       seedTeaching(center)
-      seedEvents(center)
+      seedEvents(org, center)
       seedRequestLessons(org, center)
     }
   }
@@ -683,6 +692,28 @@ export function generateDataset({
         ).length,
     })
   )
+  for (const doc of eventDocuments.values()) {
+    data.documents.push({
+      id: doc.id,
+      organizationId: doc.organizationId,
+      title: doc.title,
+      kind: "rules",
+      requiresAcceptance: true,
+      draft: null,
+      versions: [
+        {
+          version: 1,
+          body: `${doc.title}: kayıt, iptal ve katılım kuralları.`,
+          note: "İlk sürüm.",
+          publishedAt: new Date(now.getTime() - 30 * dayMs).toISOString(),
+          publishedByName: "Stüdyo",
+          acceptances: 0,
+        },
+      ],
+      updatedAt: null,
+      updatedByName: null,
+    })
+  }
   // Gözetim's sample exceptions and audit log read the finished world (T33, T35).
   const oversight = seedOversight({ now, ...data })
   data.exceptions.push(...oversight.exceptions)
@@ -1252,15 +1283,29 @@ export function generateDataset({
     })
   }
 
-  function seedEvents(center: CenterSeed) {
+  function seedEvents(org: OrganizationSeed, center: CenterSeed) {
     const today = localToday(now, center.timeZone)
+    const lira = (amount: number) => ({
+      amountMinor: amount * 100,
+      currency: center.currency,
+    })
     for (const event of center.events ?? []) {
       const day = today.add({ days: event.dayOffset })
       const room = center.rooms.find((r) => r.name === event.room)
       if (event.room !== null && !room)
         throw new Error(`No room ${event.room} in ${center.id}`)
+      const templateIds = event.products.map((name) => {
+        const template = data.packageTemplates.find(
+          (t) => t.organizationId === org.id && t.name === name
+        )
+        if (!template) throw new Error(`No package ${name} in ${org.id}`)
+        return template.id
+      })
+      const documentId =
+        event.document === null ? null : eventDocumentOf(org.id, event.document)
+      const id = nextId(`evt_${center.slug}`)
       data.events.push({
-        id: nextId(`evt_${center.slug}`),
+        id,
         centerId: center.id,
         title: event.title,
         kind: event.kind,
@@ -1268,8 +1313,36 @@ export function generateDataset({
         startsAt: localTimeToUtc(day, event.time, center.timeZone),
         endsAt: localTimeToUtc(day, event.endTime, center.timeZone),
         roomId: room?.id ?? null,
+        capacity: event.capacity,
+        fee: event.fee === null ? null : lira(event.fee),
+        templateIds,
+        instructorIds: event.duty.map(personId),
+        documentId,
+        cancelReason: event.cancelReason,
+      })
+      event.registrations.forEach((r, index) => {
+        data.eventRegistrations.push({
+          id: `${id}_reg_${String(index + 1).padStart(2, "0")}`,
+          eventId: id,
+          personId: personId(r.person),
+          status: r.cancelled ? "cancelled" : "active",
+          payment: r.payment,
+          amount: r.payment === "free" ? null : lira(r.amount),
+          method: r.method,
+          warning: r.warning,
+        })
       })
     }
+  }
+
+  /** The id of the document an event asks for; the document is made after the others. */
+  function eventDocumentOf(organizationId: string, title: string) {
+    const key = `${organizationId}:${title}`
+    const known = eventDocuments.get(key)
+    if (known) return known.id
+    const id = `doc_${organizationId}_event_${String(eventDocuments.size + 1)}`
+    eventDocuments.set(key, { id, organizationId, title })
+    return id
   }
 
   function seedSessions(org: OrganizationSeed, center: CenterSeed) {

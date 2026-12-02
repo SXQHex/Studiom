@@ -121,12 +121,68 @@ export const studioEvent = z.object({
   endsAt: utcDateTime,
   /** The room it is held in; null when it is held outside the studio. */
   roomId: id.nullable(),
+  /** Its own places, apart from the classes; null only outside, when unlimited. */
+  capacity: z.number().int().positive().nullable(),
+  /** A workshop's fee; a practice night is free (null). */
+  fee: money.nullable(),
+  /** The package templates whose holders may join a practice night. */
+  templateIds: z.array(id),
+  /** The teachers on duty. */
+  instructorIds: z.array(id),
+  /** The document a member accepts before registering; null when none is asked. */
+  documentId: id.nullable(),
+  cancelReason: z.string().nullable(),
 })
 export type StudioEvent = z.infer<typeof studioEvent>
 
 export const eventsList = defineOperation("events_list_v1", {
   request: z.object({ centerId: id, from: utcDateTime, to: utcDateTime }),
   response: listResponse(studioEvent),
+})
+
+/** A member's place at an event and how it is paid. */
+export const eventRegistration = z.object({
+  id,
+  eventId: id,
+  personId: id,
+  status: z.enum(["active", "cancelled"]),
+  /** Free for a practice night; a workshop is paid at once or owed. */
+  payment: z.enum(["free", "paid", "due"]),
+  amount: money.nullable(),
+  method: z.enum(["transfer", "cash", "card"]).nullable(),
+  /** What the desk should check at the door, such as a frozen package. */
+  warning: z.string().nullable(),
+})
+export type EventRegistration = z.infer<typeof eventRegistration>
+
+/** An event in the Etkinlikler list, with its active places and unpaid ones. */
+export const eventListItem = studioEvent.extend({
+  registered: z.number().int().nonnegative(),
+  due: z.object({ count: z.number().int().nonnegative(), amount: money }),
+})
+export type EventListItem = z.infer<typeof eventListItem>
+
+export const centerEventsList = defineOperation("center_events_list_v1", {
+  request: z.object({ centerId: id }),
+  response: listResponse(eventListItem),
+})
+
+/** A new event, saved as a draft; publishing is a step of its own. */
+export const eventCreate = defineOperation("event_create_v1", {
+  request: z.object({
+    centerId: id,
+    title: z.string().trim().min(1).max(80),
+    kind: studioEvent.shape.kind,
+    startsAt: utcDateTime,
+    endsAt: utcDateTime,
+    roomId: id.nullable(),
+    capacity: studioEvent.shape.capacity,
+    fee: money.nullable(),
+    templateIds: z.array(id),
+    instructorIds: z.array(id).min(1),
+    documentId: id.nullable(),
+  }),
+  response: studioEvent,
 })
 
 /** Hours an instructor can teach on one weekday, at the center. */
