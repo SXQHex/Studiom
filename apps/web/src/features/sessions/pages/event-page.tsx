@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { Navigate, useRouterState } from "@tanstack/react-router"
+import { useRouterState } from "@tanstack/react-router"
 import type { EventDetail } from "@workspace/contracts/schedule"
 import { ArrowLeftIcon, BanIcon, PencilIcon } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -13,6 +13,7 @@ import { StateView } from "@workspace/ui/components/state-view"
 import { Status } from "@workspace/ui/components/status"
 import { Tabs, TabsContent, TabsList } from "@workspace/ui/components/tabs"
 
+import { CenterOwned } from "@/components/layouts/center-owned"
 import type { CenterScope } from "@/components/layouts/center-route"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
@@ -92,15 +93,15 @@ export function EventPage({
         {t("eventDesk.back")}
       </Link>
       <QueryState query={query}>
-        {(detail) =>
-          // Switching center keeps the address; another center's event is not shown
-          // in this one's desk, its list is.
-          detail.event.centerId === scope.center.id ? (
+        {(detail) => (
+          <CenterOwned
+            centerId={detail.event.centerId}
+            currentCenterId={scope.center.id}
+            listHref={backHref}
+          >
             <EventDesk scope={scope} detail={detail} />
-          ) : (
-            <Navigate to={backHref} replace />
-          )
-        }
+          </CenterOwned>
+        )}
       </QueryState>
     </PageBody>
   )

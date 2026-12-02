@@ -149,3 +149,18 @@ test("cancelling opens the session's cancel step", async ({ page }) => {
   await sheet.getByRole("button", { name: "Geri" }).click()
   await expect(sheet).toBeHidden()
 })
+
+test("another center's session is not drawn in this center's desk", async ({
+  page,
+}) => {
+  // The address keeps the session when the center changes; the desk leads to the program.
+  await signIn(page, "Pro sahibi (Ritim)", "management")
+  await page.goto(sessionPath)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ders programı" })
+  ).toBeVisible()
+  await expect(page).toHaveURL(/\/management\/center\/program\/calendar$/)
+  await expect(
+    page.getByRole("heading", { name: "Arjantin tango teknik" })
+  ).toHaveCount(0)
+})

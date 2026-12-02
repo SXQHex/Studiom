@@ -16,6 +16,7 @@ import { Card } from "@workspace/ui/components/card"
 import { StateView } from "@workspace/ui/components/state-view"
 import { Tabs, TabsContent, TabsList } from "@workspace/ui/components/tabs"
 
+import { CenterOwned } from "@/components/layouts/center-owned"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
 import { attendanceStartMutation } from "@/features/bookings/api/queries"
@@ -93,12 +94,18 @@ export function SessionPage({
       </Link>
       <QueryState query={query}>
         {(detail) => (
-          <SessionDesk
-            detail={detail}
-            center={center}
-            canManage={canManage}
-            canCorrect={canCorrect}
-          />
+          <CenterOwned
+            centerId={detail.session.centerId}
+            currentCenterId={center.id}
+            listHref={backHref}
+          >
+            <SessionDesk
+              detail={detail}
+              center={center}
+              canManage={canManage}
+              canCorrect={canCorrect}
+            />
+          </CenterOwned>
         )}
       </QueryState>
     </PageBody>
