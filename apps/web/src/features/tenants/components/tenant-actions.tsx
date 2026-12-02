@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import type {
   Subscription,
   Suspension,
@@ -24,13 +25,13 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 import { Label } from "@workspace/ui/components/label"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { StartSupport } from "@/components/layouts/start-support"
 import { usePlatformRole } from "@/features/bindings/api/platform-role"
 import { useGrantGrace } from "@/features/subscriptions/api/queries"
@@ -89,6 +90,17 @@ function SuspendOrganization({ tenant }: { tenant: Tenant }) {
   const [open, setOpen] = useState(false)
   const { organization } = tenant
   const suspend = useSuspendOrganization(organization.id)
+  const form = useAppForm({
+    defaultValues: { reason: "" },
+    onSubmit: ({ value, formApi }) => {
+      suspend.mutate(value.reason.trim(), {
+        onSuccess: () => {
+          setOpen(false)
+          formApi.reset()
+        },
+      })
+    },
+  })
 
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
@@ -96,55 +108,48 @@ function SuspendOrganization({ tenant }: { tenant: Tenant }) {
         {t("actions.suspend")}
       </Button>
       <Dialog closeLabel={t("shell:close")} className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const reason = new FormData(event.currentTarget).get("reason")
-            if (typeof reason !== "string") return
-            suspend.mutate(reason.trim(), {
-              onSuccess: () => {
-                setOpen(false)
-              },
-            })
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("actions.suspendTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("actions.suspendText", { name: organization.name })}
-            </DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="suspend-reason">
-                {t("actions.reason")}
-              </FieldLabel>
-              <Input
-                id="suspend-reason"
-                name="reason"
-                required
-                autoComplete="off"
-                aria-describedby="suspend-reason-hint"
-              />
-              <FieldDescription id="suspend-reason-hint">
-                {t("actions.reasonShown")}
-              </FieldDescription>
-            </Field>
-            {suspend.isError ? (
-              <FieldError>{t("actions.failed")}</FieldError>
-            ) : null}
-          </FieldGroup>
-          <DialogFooter closeLabel={t("create.cancel")}>
-            <Button
-              type="submit"
-              variant="destructive"
-              isDisabled={suspend.isPending}
-            >
-              {t("actions.suspend")}
-            </Button>
-          </DialogFooter>
-        </form>
+        <form.AppForm>
+          <form.Form className="gap-6">
+            <DialogHeader>
+              <DialogTitle>{t("actions.suspendTitle")}</DialogTitle>
+              <DialogDescription>
+                {t("actions.suspendText", { name: organization.name })}
+              </DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="suspend-reason">
+                  {t("actions.reason")}
+                </FieldLabel>
+                <form.AppField name="reason">
+                  {(field) => (
+                    <field.TextInput
+                      id="suspend-reason"
+                      required
+                      autoComplete="off"
+                      aria-describedby="suspend-reason-hint"
+                    />
+                  )}
+                </form.AppField>
+                <FieldDescription id="suspend-reason-hint">
+                  {t("actions.reasonShown")}
+                </FieldDescription>
+              </Field>
+              {suspend.isError ? (
+                <FieldError>{t("actions.failed")}</FieldError>
+              ) : null}
+            </FieldGroup>
+            <DialogFooter closeLabel={t("create.cancel")}>
+              <Button
+                type="submit"
+                variant="destructive"
+                isDisabled={suspend.isPending}
+              >
+                {t("actions.suspend")}
+              </Button>
+            </DialogFooter>
+          </form.Form>
+        </form.AppForm>
       </Dialog>
     </DialogTrigger>
   )
@@ -236,6 +241,8 @@ function GrantGrace({
   )
 }
 
+const firstGrace: GraceDays = 3
+
 function GrantGraceForm({
   tenant,
   subscription,
@@ -249,70 +256,83 @@ function GrantGraceForm({
 }) {
   const { t } = useTranslation("platform")
   const grant = useGrantGrace()
-  const [days, setDays] = useState<GraceDays>(choices[0] ?? 3)
+  const form = useAppForm({
+    defaultValues: { days: choices[0] ?? firstGrace, reason: "" },
+    onSubmit: ({ value }) => {
+      grant.mutate(
+        {
+          organizationId: tenant.organization.id,
+          days: value.days,
+          reason: value.reason.trim(),
+        },
+        { onSuccess: onDone }
+      )
+    },
+  })
+  const days = useStore(form.store, (state) => state.values.days)
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const reason = new FormData(event.currentTarget).get("reason")
-        if (typeof reason !== "string") return
-        grant.mutate(
-          {
-            organizationId: tenant.organization.id,
-            days,
-            reason: reason.trim(),
-          },
-          { onSuccess: onDone }
-        )
-      }}
-    >
-      <DialogHeader>
-        <DialogTitle>{t("actions.grace")}</DialogTitle>
-        <DialogDescription>
-          {t("actions.graceText", {
-            name: tenant.organization.name,
-            used: subscription.graceDays,
-            max: graceLimitDays,
-          })}
-        </DialogDescription>
-      </DialogHeader>
-      <FieldGroup>
-        <Field>
-          <Label id="grace-days" className="text-sm font-medium">
-            {t("actions.graceDays")}
-          </Label>
-          <ToggleGroup
-            aria-labelledby="grace-days"
-            variant="outline"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[String(days)]}
-            onSelectionChange={(keys) => {
-              const next = choices.find((d) => keys.has(String(d)))
-              if (next) setDays(next)
-            }}
-          >
-            {choices.map((d) => (
-              <ToggleGroupItem key={d} id={String(d)}>
-                {t("subscriptions.days", { count: d })}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="grace-reason">{t("actions.reason")}</FieldLabel>
-          <Input id="grace-reason" name="reason" required autoComplete="off" />
-        </Field>
-        {grant.isError ? <FieldError>{t("actions.failed")}</FieldError> : null}
-      </FieldGroup>
-      <DialogFooter closeLabel={t("create.cancel")}>
-        <Button type="submit" isDisabled={grant.isPending}>
-          {t("actions.grace")}
-        </Button>
-      </DialogFooter>
-    </form>
+    <form.AppForm>
+      <form.Form className="gap-6">
+        <DialogHeader>
+          <DialogTitle>{t("actions.grace")}</DialogTitle>
+          <DialogDescription>
+            {t("actions.graceText", {
+              name: tenant.organization.name,
+              used: subscription.graceDays,
+              max: graceLimitDays,
+            })}
+          </DialogDescription>
+        </DialogHeader>
+        <FieldGroup>
+          <Field>
+            <Label id="grace-days" className="text-sm font-medium">
+              {t("actions.graceDays")}
+            </Label>
+            <ToggleGroup
+              aria-labelledby="grace-days"
+              variant="outline"
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[String(days)]}
+              onSelectionChange={(keys) => {
+                const next = choices.find((d) => keys.has(String(d)))
+                if (next) form.setFieldValue("days", next)
+              }}
+            >
+              {choices.map((d) => (
+                <ToggleGroupItem key={d} id={String(d)}>
+                  {t("subscriptions.days", { count: d })}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="grace-reason">
+              {t("actions.reason")}
+            </FieldLabel>
+            <form.AppField name="reason">
+              {(field) => (
+                <field.TextInput
+                  id="grace-reason"
+
+                  required
+                  autoComplete="off"
+                />
+              )}
+            </form.AppField>
+          </Field>
+          {grant.isError ? (
+            <FieldError>{t("actions.failed")}</FieldError>
+          ) : null}
+        </FieldGroup>
+        <DialogFooter closeLabel={t("create.cancel")}>
+          <Button type="submit" isDisabled={grant.isPending}>
+            {t("actions.grace")}
+          </Button>
+        </DialogFooter>
+      </form.Form>
+    </form.AppForm>
   )
 }
 

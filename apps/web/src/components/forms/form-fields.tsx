@@ -1,5 +1,3 @@
-import { createFormHook, createFormHookContexts } from "@tanstack/react-form"
-
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox, CheckboxRow } from "@workspace/ui/components/checkbox"
 import { FieldError } from "@workspace/ui/components/field"
@@ -12,8 +10,7 @@ import { DateText, TimeText } from "./date-time-fields"
 import { NumberText } from "./number-text"
 import { SelectBox } from "./select-box"
 
-const { fieldContext, formContext, useFieldContext, useFormContext } =
-  createFormHookContexts()
+import { useFieldContext, useFormContext } from "./form-context"
 
 /** Invalid once the person has tried to submit and the schema refused the value. */
 function useInvalid() {
@@ -39,11 +36,11 @@ function useDescribedBy(own: string | undefined) {
  * The field's schema messages, under the field (shadcn `FieldError`). A schema
  * message is the text to show: build the schema where the texts are known.
  */
-function Errors() {
+export function Errors() {
   const field = useFieldContext<unknown>()
   const invalid = useInvalid()
-  if (!invalid) return null
   const errorId = useErrorId()
+  if (!invalid) return null
   const errors = field.state.meta.errors.map((error: unknown) =>
     typeof error === "object" && error !== null && "message" in error
       ? { message: String(error.message) }
@@ -55,7 +52,7 @@ function Errors() {
 type Bound<T> = Omit<T, "name" | "value" | "defaultValue" | "onChange">
 
 /** A text box bound to a string field. */
-function TextInput(props: Bound<React.ComponentProps<typeof Input>>) {
+export function TextInput(props: Bound<React.ComponentProps<typeof Input>>) {
   const field = useFieldContext<string>()
   const invalid = useInvalid()
   const describedBy = useDescribedBy(props["aria-describedby"])
@@ -75,7 +72,9 @@ function TextInput(props: Bound<React.ComponentProps<typeof Input>>) {
 }
 
 /** A text area bound to a string field. */
-function TextAreaInput(props: Bound<React.ComponentProps<typeof Textarea>>) {
+export function TextAreaInput(
+  props: Bound<React.ComponentProps<typeof Textarea>>
+) {
   const field = useFieldContext<string>()
   const invalid = useInvalid()
   const describedBy = useDescribedBy(props["aria-describedby"])
@@ -95,7 +94,9 @@ function TextAreaInput(props: Bound<React.ComponentProps<typeof Textarea>>) {
 }
 
 /** A number box bound to a field that holds the typed digits. */
-function NumberInput(props: Bound<React.ComponentProps<typeof NumberText>>) {
+export function NumberInput(
+  props: Bound<React.ComponentProps<typeof NumberText>>
+) {
   const field = useFieldContext<string>()
   return (
     <NumberText
@@ -109,7 +110,7 @@ function NumberInput(props: Bound<React.ComponentProps<typeof NumberText>>) {
 }
 
 /** A date box bound to an ISO date string field ("2026-11-28"). */
-function DateInput(props: Bound<React.ComponentProps<typeof DateText>>) {
+export function DateInput(props: Bound<React.ComponentProps<typeof DateText>>) {
   const field = useFieldContext<string>()
   return (
     <DateText
@@ -123,7 +124,7 @@ function DateInput(props: Bound<React.ComponentProps<typeof DateText>>) {
 }
 
 /** A time box bound to a "14:00" string field. */
-function TimeInput(props: Bound<React.ComponentProps<typeof TimeText>>) {
+export function TimeInput(props: Bound<React.ComponentProps<typeof TimeText>>) {
   const field = useFieldContext<string>()
   return (
     <TimeText
@@ -137,7 +138,9 @@ function TimeInput(props: Bound<React.ComponentProps<typeof TimeText>>) {
 }
 
 /** A select bound to a string field. */
-function SelectInput(props: Bound<React.ComponentProps<typeof SelectBox>>) {
+export function SelectInput(
+  props: Bound<React.ComponentProps<typeof SelectBox>>
+) {
   const field = useFieldContext<string>()
   return (
     <SelectBox
@@ -151,7 +154,7 @@ function SelectInput(props: Bound<React.ComponentProps<typeof SelectBox>>) {
 }
 
 /** A checkbox bound to a boolean field. */
-function CheckboxInput(
+export function CheckboxInput(
   props: Omit<React.ComponentProps<typeof Checkbox>, "isSelected" | "onChange">
 ) {
   const field = useFieldContext<boolean>()
@@ -168,7 +171,7 @@ function CheckboxInput(
 }
 
 /** A checkbox row (box beside its text) bound to a boolean field. */
-function CheckboxRowInput(
+export function CheckboxRowInput(
   props: Omit<
     React.ComponentProps<typeof CheckboxRow>,
     "isSelected" | "onChange"
@@ -188,7 +191,7 @@ function CheckboxRowInput(
 }
 
 /** A switch bound to a boolean field. */
-function SwitchInput(
+export function SwitchInput(
   props: Omit<React.ComponentProps<typeof Switch>, "isSelected" | "onChange">
 ) {
   const field = useFieldContext<boolean>()
@@ -205,7 +208,7 @@ function SwitchInput(
 }
 
 /** The form element: submitting runs the form's Zod schema, then its `onSubmit`. */
-function AppFormRoot(
+export function AppFormRoot(
   props: Omit<React.ComponentProps<typeof Form>, "onSubmit">
 ) {
   const form = useFormContext()
@@ -222,7 +225,7 @@ function AppFormRoot(
 }
 
 /** The submit button; it is off while the form submits. */
-function SubmitButton({
+export function SubmitButton({
   isDisabled = false,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "type">) {
@@ -239,25 +242,3 @@ function SubmitButton({
     </form.Subscribe>
   )
 }
-
-/**
- * Forms are TanStack Form with a Zod schema, drawn with shadcn `Field` on
- * react-aria (ADR-018, ADR-025). `form.AppForm` > `form.Form` wraps the fields.
- */
-export const { useAppForm } = createFormHook({
-  fieldContext,
-  formContext,
-  fieldComponents: {
-    Errors,
-    TextInput,
-    TextAreaInput,
-    NumberInput,
-    DateInput,
-    TimeInput,
-    SelectInput,
-    CheckboxInput,
-    CheckboxRowInput,
-    SwitchInput,
-  },
-  formComponents: { Form: AppFormRoot, SubmitButton },
-})

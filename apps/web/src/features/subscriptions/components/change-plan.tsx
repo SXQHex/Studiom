@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import { useQuery } from "@tanstack/react-query"
 import { limitKeys, type PlanId } from "@workspace/contracts/plan"
 import type {
@@ -23,6 +24,7 @@ import {
 } from "@workspace/ui/components/toggle-group"
 import { Label } from "@workspace/ui/components/label"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { plansQuery } from "@/features/capabilities/api/queries"
 import { useLimitLabels } from "@/features/tenants/api/labels"
 import { tenantQuery } from "@/features/tenants/api/queries"
@@ -68,8 +70,20 @@ function ChangePlanForm({
   const plans = useQuery(plansQuery)
   const tenant = useQuery(tenantQuery(subscription.organizationId))
   const change = useChangePlan()
-  const [planId, setPlanId] = useState<PlanId>(subscription.planId)
-  const [cycle, setCycle] = useState<BillingCycle>(subscription.cycle)
+  const form = useAppForm({
+    defaultValues: {
+      planId: subscription.planId,
+      cycle: subscription.cycle,
+    },
+    onSubmit: ({ value }) => {
+      change.mutate(
+        { organizationId: subscription.organizationId, ...value },
+        { onSuccess: onDone }
+      )
+    },
+  })
+  const planId = useStore(form.store, (state) => state.values.planId)
+  const cycle = useStore(form.store, (state) => state.values.cycle)
 
   const latest = (id: PlanId) =>
     (plans.data?.items ?? [])
@@ -97,105 +111,99 @@ function ChangePlanForm({
       : []
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        change.mutate(
-          { organizationId: subscription.organizationId, planId, cycle },
-          { onSuccess: onDone }
-        )
-      }}
-    >
-      <DialogHeader>
-        <DialogTitle>{t("subscriptions.changePlan")}</DialogTitle>
-        <DialogDescription>
-          {t("subscriptions.changePlanText", { name: row.organizationName })}
-        </DialogDescription>
-      </DialogHeader>
-      <FieldGroup>
-        <Field>
-          <Label id="new-plan" className="text-sm font-medium">
-            {t("subscriptions.newPlan")}
-          </Label>
-          <ToggleGroup
-            aria-labelledby="new-plan"
-            variant="outline"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[planId]}
-            onSelectionChange={(keys) => {
-              const next = planIds.find((id) => keys.has(id))
-              if (next) setPlanId(next)
-            }}
-          >
-            {planIds.map((id) => (
-              <ToggleGroupItem key={id} id={id}>
-                {latest(id)?.name ?? id}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Field>
-        <Field>
-          <Label id="new-cycle" className="text-sm font-medium">
-            {t("subscriptions.columns.cycle")}
-          </Label>
-          <ToggleGroup
-            aria-labelledby="new-cycle"
-            variant="outline"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[cycle]}
-            onSelectionChange={(keys) => {
-              const next = cycles.find((c) => keys.has(c))
-              if (next) setCycle(next)
-            }}
-          >
-            {cycles.map((c) => (
-              <ToggleGroupItem key={c} id={c}>
-                {labels.cycle[c]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Field>
-        {unchanged || !target || !price ? null : (
-          <ul
-            aria-label={t("subscriptions.impact")}
-            className="flex flex-col divide-y rounded-lg border"
-          >
-            <li className="flex flex-col gap-0.5 px-3 py-2.5">
-              <span>
-                {row.planName} → {target.name}
-              </span>
-              <span className="text-muted-foreground">
-                {formatMoney(subscription.price, locale)}
-                {labels.per[subscription.cycle]} → {formatMoney(price, locale)}
-                {labels.per[cycle]}
-              </span>
-            </li>
-            <li className="px-3 py-2.5 text-muted-foreground">
-              {t("subscriptions.changeWhen")}
-            </li>
-            {over.map(({ key, used, max }) => (
-              <li key={key} className="px-3 py-2.5 text-destructive">
-                {t("subscriptions.overLimit", {
-                  limit: limitLabels[key],
-                  used,
-                  max,
-                })}
+    <form.AppForm>
+      <form.Form className="gap-6">
+        <DialogHeader>
+          <DialogTitle>{t("subscriptions.changePlan")}</DialogTitle>
+          <DialogDescription>
+            {t("subscriptions.changePlanText", { name: row.organizationName })}
+          </DialogDescription>
+        </DialogHeader>
+        <FieldGroup>
+          <Field>
+            <Label id="new-plan" className="text-sm font-medium">
+              {t("subscriptions.newPlan")}
+            </Label>
+            <ToggleGroup
+              aria-labelledby="new-plan"
+              variant="outline"
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[planId]}
+              onSelectionChange={(keys) => {
+                const next = planIds.find((id) => keys.has(id))
+                if (next) form.setFieldValue("planId", next)
+              }}
+            >
+              {planIds.map((id) => (
+                <ToggleGroupItem key={id} id={id}>
+                  {latest(id)?.name ?? id}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </Field>
+          <Field>
+            <Label id="new-cycle" className="text-sm font-medium">
+              {t("subscriptions.columns.cycle")}
+            </Label>
+            <ToggleGroup
+              aria-labelledby="new-cycle"
+              variant="outline"
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[cycle]}
+              onSelectionChange={(keys) => {
+                const next = cycles.find((c) => keys.has(c))
+                if (next) form.setFieldValue("cycle", next)
+              }}
+            >
+              {cycles.map((c) => (
+                <ToggleGroupItem key={c} id={c}>
+                  {labels.cycle[c]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </Field>
+          {unchanged || !target || !price ? null : (
+            <ul
+              aria-label={t("subscriptions.impact")}
+              className="flex flex-col divide-y rounded-lg border"
+            >
+              <li className="flex flex-col gap-0.5 px-3 py-2.5">
+                <span>
+                  {row.planName} → {target.name}
+                </span>
+                <span className="text-muted-foreground">
+                  {formatMoney(subscription.price, locale)}
+                  {labels.per[subscription.cycle]} →{" "}
+                  {formatMoney(price, locale)}
+                  {labels.per[cycle]}
+                </span>
               </li>
-            ))}
-          </ul>
-        )}
-        {change.isError ? (
-          <FieldError>{t("subscriptions.changeFailed")}</FieldError>
-        ) : null}
-      </FieldGroup>
-      <DialogFooter closeLabel={t("create.cancel")}>
-        <Button type="submit" isDisabled={unchanged || change.isPending}>
-          {t("subscriptions.changePlan")}
-        </Button>
-      </DialogFooter>
-    </form>
+              <li className="px-3 py-2.5 text-muted-foreground">
+                {t("subscriptions.changeWhen")}
+              </li>
+              {over.map(({ key, used, max }) => (
+                <li key={key} className="px-3 py-2.5 text-destructive">
+                  {t("subscriptions.overLimit", {
+                    limit: limitLabels[key],
+                    used,
+                    max,
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+          {change.isError ? (
+            <FieldError>{t("subscriptions.changeFailed")}</FieldError>
+          ) : null}
+        </FieldGroup>
+        <DialogFooter closeLabel={t("create.cancel")}>
+          <Button type="submit" isDisabled={unchanged || change.isPending}>
+            {t("subscriptions.changePlan")}
+          </Button>
+        </DialogFooter>
+      </form.Form>
+    </form.AppForm>
   )
 }

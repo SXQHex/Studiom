@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form"
 import type { MemberDocument } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -39,6 +40,7 @@ import {
 } from "@workspace/ui/components/table"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { formatDay } from "@/lib/intl"
 
 import {
@@ -156,7 +158,24 @@ function DocumentDetails({ document }: { document: MemberDocument }) {
   const refusal = useRefusal()
   const save = useSaveDocumentDraft()
   const live = document.versions[0]
-  const [text, setText] = useState(document.draft ?? live?.body ?? "")
+  const form = useAppForm({
+    defaultValues: {
+      text: document.draft ?? live?.body ?? "",
+    },
+    onSubmit: () => {
+      if (short) return
+      setSaved(false)
+      save.mutate(
+        { id: document.id, draft: text.trim() },
+        {
+          onSuccess: () => {
+            setSaved(true)
+          },
+        }
+      )
+    },
+  })
+  const text = useStore(form.store, (state) => state.values.text)
   const [saved, setSaved] = useState(false)
   const changed = text.trim() !== (document.draft ?? live?.body ?? "")
   const short = text.trim().length < minText
@@ -173,64 +192,51 @@ function DocumentDetails({ document }: { document: MemberDocument }) {
         </SheetDescription>
       </SheetHeader>
       <div className="flex flex-col gap-6 px-4">
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (short) return
-            setSaved(false)
-            save.mutate(
-              { id: document.id, draft: text.trim() },
-              {
-                onSuccess: () => {
-                  setSaved(true)
-                },
-              }
-            )
-          }}
-        >
-          <FieldGroup>
-            <Field data-invalid={short ? true : undefined}>
-              <FieldLabel htmlFor="document-text">
-                {document.draft === null
-                  ? t("documents.text")
-                  : t("documents.draftText")}
-              </FieldLabel>
-              <Textarea
-                id="document-text"
-                rows={8}
-                value={text}
-                aria-invalid={short}
-                onChange={(event) => {
-                  setSaved(false)
-                  setText(event.target.value)
-                }}
-              />
-              <FieldDescription>{t("documents.draftHint")}</FieldDescription>
-              {short ? (
-                <FieldError>
-                  {t("documents.tooShort", { min: minText })}
-                </FieldError>
+        <form.AppForm>
+          <form.Form className="gap-3">
+            <FieldGroup>
+              <Field data-invalid={short ? true : undefined}>
+                <FieldLabel htmlFor="document-text">
+                  {document.draft === null
+                    ? t("documents.text")
+                    : t("documents.draftText")}
+                </FieldLabel>
+                <Textarea
+                  id="document-text"
+                  rows={8}
+                  value={text}
+                  aria-invalid={short}
+                  onChange={(event) => {
+                    setSaved(false)
+                    form.setFieldValue("text", event.target.value)
+                  }}
+                />
+                <FieldDescription>{t("documents.draftHint")}</FieldDescription>
+                {short ? (
+                  <FieldError>
+                    {t("documents.tooShort", { min: minText })}
+                  </FieldError>
+                ) : null}
+              </Field>
+              {save.isError ? (
+                <FieldError>{refusal(save.error)}</FieldError>
               ) : null}
-            </Field>
-            {save.isError ? (
-              <FieldError>{refusal(save.error)}</FieldError>
-            ) : null}
-          </FieldGroup>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="submit"
-              variant="outline"
-              isPending={save.isPending}
-              isDisabled={!changed || short}
-            >
-              {t("documents.saveDraft")}
-            </Button>
-            <Status className="text-sm text-muted-foreground">
-              {saved ? t("documents.draftSaved") : null}
-            </Status>
-          </div>
-        </form>
+            </FieldGroup>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="submit"
+                variant="outline"
+                isPending={save.isPending}
+                isDisabled={!changed || short}
+              >
+                {t("documents.saveDraft")}
+              </Button>
+              <Status className="text-sm text-muted-foreground">
+                {saved ? t("documents.draftSaved") : null}
+              </Status>
+            </div>
+          </form.Form>
+        </form.AppForm>
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">{t("documents.history")}</h3>
           {document.versions.length === 0 ? (
