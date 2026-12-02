@@ -20,8 +20,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { useStartSupport } from "@/features/support/api/queries"
 import { platformSettingsQuery } from "@/features/system/api/settings"
 import { ApiRequestError } from "@/lib/api/client"
@@ -45,6 +45,29 @@ export function StartSupport({
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const start = useStartSupport()
+  const form = useAppForm({
+    defaultValues: {
+      reason:
+        ticket === undefined
+          ? ""
+          : t("support.start.forTicket", { subject: ticket.subject }),
+    },
+    onSubmit: ({ value, formApi }) => {
+      start.mutate(
+        Object.assign(
+          { organizationId, reason: value.reason.trim() },
+          ticket === undefined ? {} : { ticketId: ticket.id }
+        ),
+        {
+          onSuccess: () => {
+            setOpen(false)
+            formApi.reset()
+            void navigate({ to: "/management" })
+          },
+        }
+      )
+    },
+  })
   const reason =
     start.error instanceof ApiRequestError ? start.error.reason : undefined
 
@@ -55,71 +78,55 @@ export function StartSupport({
         {t("support.start.open")}
       </Button>
       <Dialog closeLabel={t("shell:close")} className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const text = new FormData(event.currentTarget).get("reason")
-            if (typeof text !== "string") return
-            start.mutate(
-              Object.assign(
-                { organizationId, reason: text.trim() },
-                ticket === undefined ? {} : { ticketId: ticket.id }
-              ),
-              {
-                onSuccess: () => {
-                  setOpen(false)
-                  void navigate({ to: "/management" })
-                },
-              }
-            )
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("support.start.title")}</DialogTitle>
-            <DialogDescription>
-              {minutes === undefined
-                ? t("support.start.textShort", { name: organizationName })
-                : t("support.start.text", { name: organizationName, minutes })}
-            </DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="support-reason">
-                {t("support.reason")}
-              </FieldLabel>
-              <Input
-                id="support-reason"
-                name="reason"
-                required
-                autoComplete="off"
-                defaultValue={
-                  ticket === undefined
-                    ? undefined
-                    : t("support.start.forTicket", { subject: ticket.subject })
-                }
-                aria-describedby="support-reason-hint"
-              />
-              <FieldDescription id="support-reason-hint">
-                {t("support.start.reasonHint")}
-              </FieldDescription>
-            </Field>
-            {start.isError ? (
-              <FieldError>
-                {reason === "has_binding"
-                  ? t("support.start.hasBinding")
-                  : reason === "support_active"
-                    ? t("support.start.active")
-                    : t("support.failed")}
-              </FieldError>
-            ) : null}
-          </FieldGroup>
-          <DialogFooter closeLabel={t("support.cancel")}>
-            <Button type="submit" isDisabled={start.isPending}>
-              {t("support.start.submit")}
-            </Button>
-          </DialogFooter>
-        </form>
+        <form.AppForm>
+          <form.Form className="gap-6">
+            <DialogHeader>
+              <DialogTitle>{t("support.start.title")}</DialogTitle>
+              <DialogDescription>
+                {minutes === undefined
+                  ? t("support.start.textShort", { name: organizationName })
+                  : t("support.start.text", {
+                      name: organizationName,
+                      minutes,
+                    })}
+              </DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="support-reason">
+                  {t("support.reason")}
+                </FieldLabel>
+                <form.AppField name="reason">
+                  {(field) => (
+                    <field.TextInput
+                      id="support-reason"
+                      required
+                      autoComplete="off"
+                      aria-describedby="support-reason-hint"
+                    />
+                  )}
+                </form.AppField>
+                <FieldDescription id="support-reason-hint">
+                  {t("support.start.reasonHint")}
+                </FieldDescription>
+              </Field>
+              {start.isError ? (
+                <FieldError>
+                  {reason === "has_binding"
+                    ? t("support.start.hasBinding")
+                    : reason === "support_active"
+                      ? t("support.start.active")
+                      : t("support.failed")}
+                </FieldError>
+              ) : null}
+            </FieldGroup>
+            <DialogFooter closeLabel={t("support.cancel")}>
+              <Button type="submit" isDisabled={start.isPending}>
+                {t("support.start.submit")}
+              </Button>
+            </DialogFooter>
+          </form.Form>
+        </form.AppForm>
       </Dialog>
     </DialogTrigger>
   )

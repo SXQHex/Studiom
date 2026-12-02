@@ -23,8 +23,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { useSaveSettings } from "../api/settings"
 
 const { trialDays, supportSessionMinutes } = platformSettings.shape
@@ -41,6 +41,36 @@ export function SettingsForm({
   const locale = i18n.resolvedLanguage ?? i18n.language
   const save = useSaveSettings()
   const [saved, setSaved] = useState(false)
+  const form = useAppForm({
+    defaultValues: {
+      trialDays: settings.trialDays,
+      supportSessionMinutes: settings.supportSessionMinutes,
+      supportEmail: settings.supportEmail,
+    },
+    validators: {
+      onSubmit: platformSettings.pick({
+        trialDays: true,
+        supportSessionMinutes: true,
+        supportEmail: true,
+      }),
+    },
+    listeners: {
+      onChange: () => {
+        setSaved(false)
+      },
+    },
+    onSubmit: ({ value }) => {
+      setSaved(false)
+      save.mutate(
+        { ...value, supportEmail: value.supportEmail.trim() },
+        {
+          onSuccess: () => {
+            setSaved(true)
+          },
+        }
+      )
+    },
+  })
   const when = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -48,138 +78,130 @@ export function SettingsForm({
 
   return (
     <Card>
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const form = new FormData(event.currentTarget)
-          const text = (name: string) => {
-            const v = form.get(name)
-            return typeof v === "string" ? v.trim() : ""
-          }
-          setSaved(false)
-          save.mutate(
-            {
-              trialDays: Number(text("trialDays")),
-              supportSessionMinutes: Number(text("supportSessionMinutes")),
-              supportEmail: text("supportEmail"),
-            },
-            {
-              onSuccess: () => {
-                setSaved(true)
-              },
-            }
-          )
-        }}
-        onChange={() => {
-          setSaved(false)
-        }}
-      >
-        <CardHeader>
-          <CardTitle>{t("settings.defaultsTitle")}</CardTitle>
-          <CardDescription>
-            {canEdit ? t("settings.defaultsText") : t("settings.ownerOnly")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="settings-trial" id="settings-trial-label">
-                {t("settings.trialDays")}
-              </FieldLabel>
-              <NumberField
-                id="settings-trial"
-                aria-labelledby="settings-trial-label"
-                name="trialDays"
-                isRequired
-                {...(trialDays.minValue == null
-                  ? {}
-                  : { minValue: trialDays.minValue })}
-                {...(trialDays.maxValue == null
-                  ? {}
-                  : { maxValue: trialDays.maxValue })}
-                step={1}
-                formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
-                defaultValue={settings.trialDays}
-                isReadOnly={!canEdit}
-                aria-describedby="settings-trial-text"
-                className="max-w-32"
-              />
-              <FieldDescription id="settings-trial-text">
-                {t("settings.trialDaysText")}
-              </FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel
-                htmlFor="settings-support"
-                id="settings-support-label"
-              >
-                {t("settings.supportSessionMinutes")}
-              </FieldLabel>
-              <NumberField
-                id="settings-support"
-                aria-labelledby="settings-support-label"
-                name="supportSessionMinutes"
-                isRequired
-                {...(supportSessionMinutes.minValue == null
-                  ? {}
-                  : { minValue: supportSessionMinutes.minValue })}
-                {...(supportSessionMinutes.maxValue == null
-                  ? {}
-                  : { maxValue: supportSessionMinutes.maxValue })}
-                step={1}
-                formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
-                defaultValue={settings.supportSessionMinutes}
-                isReadOnly={!canEdit}
-                aria-describedby="settings-support-text"
-                className="max-w-32"
-              />
-              <FieldDescription id="settings-support-text">
-                {t("settings.supportSessionMinutesText")}
-              </FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="settings-email">
-                {t("settings.supportEmail")}
-              </FieldLabel>
-              <Input
-                id="settings-email"
-                name="supportEmail"
-                type="email"
-                autoComplete="off"
-                required
-                defaultValue={settings.supportEmail}
-                readOnly={!canEdit}
-                aria-describedby="settings-email-text"
-                className="max-w-sm"
-              />
-              <FieldDescription id="settings-email-text">
-                {t("settings.supportEmailText")}
-              </FieldDescription>
-            </Field>
-            {save.isError ? (
-              <FieldError>{t("settings.failed")}</FieldError>
+      <form.AppForm>
+        <form.Form className="gap-6">
+          <CardHeader>
+            <CardTitle>{t("settings.defaultsTitle")}</CardTitle>
+            <CardDescription>
+              {canEdit ? t("settings.defaultsText") : t("settings.ownerOnly")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="settings-trial" id="settings-trial-label">
+                  {t("settings.trialDays")}
+                </FieldLabel>
+                <form.Field name="trialDays">
+                  {(field) => (
+                    <NumberField
+                      id="settings-trial"
+                      aria-labelledby="settings-trial-label"
+                      isRequired
+                      {...(trialDays.minValue == null
+                        ? {}
+                        : { minValue: trialDays.minValue })}
+                      {...(trialDays.maxValue == null
+                        ? {}
+                        : { maxValue: trialDays.maxValue })}
+                      step={1}
+                      formatOptions={{
+                        useGrouping: false,
+                        maximumFractionDigits: 0,
+                      }}
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      isReadOnly={!canEdit}
+                      aria-describedby="settings-trial-text"
+                      className="max-w-32"
+                    />
+                  )}
+                </form.Field>
+                <FieldDescription id="settings-trial-text">
+                  {t("settings.trialDaysText")}
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel
+                  htmlFor="settings-support"
+                  id="settings-support-label"
+                >
+                  {t("settings.supportSessionMinutes")}
+                </FieldLabel>
+                <form.Field name="supportSessionMinutes">
+                  {(field) => (
+                    <NumberField
+                      id="settings-support"
+                      aria-labelledby="settings-support-label"
+                      isRequired
+                      {...(supportSessionMinutes.minValue == null
+                        ? {}
+                        : { minValue: supportSessionMinutes.minValue })}
+                      {...(supportSessionMinutes.maxValue == null
+                        ? {}
+                        : { maxValue: supportSessionMinutes.maxValue })}
+                      step={1}
+                      formatOptions={{
+                        useGrouping: false,
+                        maximumFractionDigits: 0,
+                      }}
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      isReadOnly={!canEdit}
+                      aria-describedby="settings-support-text"
+                      className="max-w-32"
+                    />
+                  )}
+                </form.Field>
+                <FieldDescription id="settings-support-text">
+                  {t("settings.supportSessionMinutesText")}
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="settings-email">
+                  {t("settings.supportEmail")}
+                </FieldLabel>
+                <form.AppField name="supportEmail">
+                  {(field) => (
+                    <field.TextInput
+                      id="settings-email"
+                      type="email"
+                      autoComplete="off"
+                      required
+                      readOnly={!canEdit}
+                      aria-describedby="settings-email-text"
+                      className="max-w-sm"
+                    />
+                  )}
+                </form.AppField>
+                <FieldDescription id="settings-email-text">
+                  {t("settings.supportEmailText")}
+                </FieldDescription>
+              </Field>
+              {save.isError ? (
+                <FieldError>{t("settings.failed")}</FieldError>
+              ) : null}
+            </FieldGroup>
+          </CardContent>
+          <CardFooter className="flex flex-wrap items-center gap-3">
+            {canEdit ? (
+              <Button type="submit" isPending={save.isPending}>
+                {t("settings.save")}
+              </Button>
             ) : null}
-          </FieldGroup>
-        </CardContent>
-        <CardFooter className="flex flex-wrap items-center gap-3">
-          {canEdit ? (
-            <Button type="submit" isPending={save.isPending}>
-              {t("settings.save")}
-            </Button>
-          ) : null}
-          <Status className="text-sm text-muted-foreground">
-            {saved
-              ? t("settings.saved")
-              : settings.updatedAt && settings.updatedByName
-                ? t("settings.updated", {
-                    name: settings.updatedByName,
-                    at: when.format(new Date(settings.updatedAt)),
-                  })
-                : null}
-          </Status>
-        </CardFooter>
-      </form>
+            <Status className="text-sm text-muted-foreground">
+              {saved
+                ? t("settings.saved")
+                : settings.updatedAt && settings.updatedByName
+                  ? t("settings.updated", {
+                      name: settings.updatedByName,
+                      at: when.format(new Date(settings.updatedAt)),
+                    })
+                  : null}
+            </Status>
+          </CardFooter>
+        </form.Form>
+      </form.AppForm>
     </Card>
   )
 }

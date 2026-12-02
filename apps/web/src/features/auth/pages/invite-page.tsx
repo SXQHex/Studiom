@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
+import { Form } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
 import { LoadingState } from "@workspace/ui/components/loading-state"
 import { StateView } from "@workspace/ui/components/state-view"
@@ -89,8 +90,8 @@ function SignedIn({
   const { person } = session
 
   return (
-    <form
-      className="flex flex-col gap-6"
+    <Form
+      className="gap-6"
       onSubmit={(event) => {
         event.preventDefault()
         accept.mutate()
@@ -156,7 +157,7 @@ function SignedIn({
           </Button>
         </Field>
       </FieldGroup>
-    </form>
+    </Form>
   )
 }
 

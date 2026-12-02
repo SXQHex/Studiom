@@ -1,3 +1,4 @@
+import { Form } from "@workspace/ui/components/form"
 import { Kbd } from "@workspace/ui/components/kbd"
 import { Label } from "@workspace/ui/components/label"
 import { SidebarInput } from "@workspace/ui/components/sidebar"
@@ -8,14 +9,14 @@ export function SearchForm({
   placeholder,
   onOpen,
   ...props
-}: React.ComponentProps<"form"> & {
+}: Omit<React.ComponentProps<typeof Form>, "onSubmit"> & {
   label: string
   placeholder: string
   /** The field only opens the search window, by a press or by Enter. */
   onOpen: () => void
 }) {
   return (
-    <form
+    <Form
       {...props}
       onSubmit={(event) => {
         event.preventDefault()
@@ -40,6 +41,6 @@ export function SearchForm({
           Ctrl K
         </Kbd>
       </div>
-    </form>
+    </Form>
   )
 }

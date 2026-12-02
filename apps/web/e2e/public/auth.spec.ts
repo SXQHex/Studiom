@@ -62,9 +62,9 @@ test("a new account is verified and has no access yet", async ({ page }) => {
   )
   await acceptTerms(page)
   await press(page, "Hesap oluştur")
-  await expect(page.getByLabel("Parola tekrar")).toHaveJSProperty(
-    "validationMessage",
-    "Parolalar aynı değil."
+  // The form's schema refuses a second box that does not repeat the first.
+  await expect(page.getByLabel("Parola tekrar")).toHaveAccessibleDescription(
+    /Parolalar aynı değil\./
   )
   await fill(page, "Parola tekrar", "Dans-Gecesi-1")
   await press(page, "Hesap oluştur")

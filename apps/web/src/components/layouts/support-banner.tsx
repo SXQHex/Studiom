@@ -19,8 +19,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { usePlatformRole } from "@/features/bindings/api/platform-role"
 import {
   supportCurrentQuery,
@@ -109,6 +109,20 @@ function ElevateSupport({ session }: { session: SupportSession }) {
   const { t } = useTranslation(["platform", "shell"])
   const [open, setOpen] = useState(false)
   const elevate = useElevateSupport()
+  const form = useAppForm({
+    defaultValues: { reason: "" },
+    onSubmit: ({ value, formApi }) => {
+      elevate.mutate(
+        { sessionId: session.id, reason: value.reason.trim() },
+        {
+          onSuccess: () => {
+            setOpen(false)
+            formApi.reset()
+          },
+        }
+      )
+    },
+  })
 
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
@@ -116,50 +130,40 @@ function ElevateSupport({ session }: { session: SupportSession }) {
         {t("support.elevate.open")}
       </Button>
       <Dialog closeLabel={t("shell:close")} className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const reason = new FormData(event.currentTarget).get("reason")
-            if (typeof reason !== "string") return
-            elevate.mutate(
-              { sessionId: session.id, reason: reason.trim() },
-              {
-                onSuccess: () => {
-                  setOpen(false)
-                },
-              }
-            )
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("support.elevate.title")}</DialogTitle>
-            <DialogDescription>
-              {t("support.elevate.text", { name: session.organizationName })}
-            </DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="elevate-reason">
-                {t("support.elevate.reason")}
-              </FieldLabel>
-              <Input
-                id="elevate-reason"
-                name="reason"
-                required
-                autoComplete="off"
-              />
-            </Field>
-            {elevate.isError ? (
-              <FieldError>{t("support.failed")}</FieldError>
-            ) : null}
-          </FieldGroup>
-          <DialogFooter closeLabel={t("support.cancel")}>
-            <Button type="submit" isDisabled={elevate.isPending}>
-              {t("support.elevate.submit")}
-            </Button>
-          </DialogFooter>
-        </form>
+        <form.AppForm>
+          <form.Form className="gap-6">
+            <DialogHeader>
+              <DialogTitle>{t("support.elevate.title")}</DialogTitle>
+              <DialogDescription>
+                {t("support.elevate.text", { name: session.organizationName })}
+              </DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="elevate-reason">
+                  {t("support.elevate.reason")}
+                </FieldLabel>
+                <form.AppField name="reason">
+                  {(field) => (
+                    <field.TextInput
+                      id="elevate-reason"
+                      required
+                      autoComplete="off"
+                    />
+                  )}
+                </form.AppField>
+              </Field>
+              {elevate.isError ? (
+                <FieldError>{t("support.failed")}</FieldError>
+              ) : null}
+            </FieldGroup>
+            <DialogFooter closeLabel={t("support.cancel")}>
+              <Button type="submit" isDisabled={elevate.isPending}>
+                {t("support.elevate.submit")}
+              </Button>
+            </DialogFooter>
+          </form.Form>
+        </form.AppForm>
       </Dialog>
     </DialogTrigger>
   )

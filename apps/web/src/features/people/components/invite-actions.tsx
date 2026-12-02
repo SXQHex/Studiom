@@ -20,8 +20,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { useRefusalText } from "@/lib/refusal"
 
 import { inviteForm } from "../api/forms"
@@ -33,6 +33,21 @@ export function InviteMember({ centerId }: { centerId: string }) {
   const refusal = useRefusalText()
   const [open, setOpen] = useState(false)
   const invite = useMutation(inviteMutation)
+  const form = useAppForm({
+    defaultValues: { firstName: "", lastName: "", email: "" },
+    validators: { onSubmit: inviteForm },
+    onSubmit: ({ value, formApi }) => {
+      invite.mutate(
+        { ...inviteForm.parse(value), centerId },
+        {
+          onSuccess: () => {
+            setOpen(false)
+            formApi.reset()
+          },
+        }
+      )
+    },
+  })
 
   return (
     <DialogTrigger
@@ -47,78 +62,73 @@ export function InviteMember({ centerId }: { centerId: string }) {
         {t("members.invite")}
       </Button>
       <Dialog closeLabel={t("shell:close")} className="sm:max-w-md">
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const data = Object.fromEntries(new FormData(event.currentTarget))
-            const parsed = inviteForm.safeParse(data)
-            if (!parsed.success) return
-            invite.mutate(
-              { ...parsed.data, centerId },
-              {
-                onSuccess: () => {
-                  setOpen(false)
-                },
-              }
-            )
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t("members.inviteTitle")}</DialogTitle>
-            <DialogDescription>{t("members.inviteText")}</DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <div className="grid grid-cols-2 gap-4">
+        <form.AppForm>
+          <form.Form className="gap-6">
+            <DialogHeader>
+              <DialogTitle>{t("members.inviteTitle")}</DialogTitle>
+              <DialogDescription>{t("members.inviteText")}</DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <Field>
+                  <FieldLabel htmlFor="invite-first">
+                    {t("members.firstName")}
+                  </FieldLabel>
+                  <form.AppField name="firstName">
+                    {(field) => (
+                      <field.TextInput
+                        id="invite-first"
+                        required
+                        autoComplete="off"
+                      />
+                    )}
+                  </form.AppField>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="invite-last">
+                    {t("members.lastName")}
+                  </FieldLabel>
+                  <form.AppField name="lastName">
+                    {(field) => (
+                      <field.TextInput
+                        id="invite-last"
+                        required
+                        autoComplete="off"
+                      />
+                    )}
+                  </form.AppField>
+                </Field>
+              </div>
               <Field>
-                <FieldLabel htmlFor="invite-first">
-                  {t("members.firstName")}
+                <FieldLabel htmlFor="invite-email">
+                  {t("members.email")}
                 </FieldLabel>
-                <Input
-                  id="invite-first"
-                  name="firstName"
-                  required
-                  autoComplete="off"
-                />
+                <form.AppField name="email">
+                  {(field) => (
+                    <field.TextInput
+                      id="invite-email"
+                      type="email"
+                      required
+                      autoComplete="off"
+                      aria-describedby="invite-email-hint"
+                    />
+                  )}
+                </form.AppField>
+                <FieldDescription id="invite-email-hint">
+                  {t("members.emailHint")}
+                </FieldDescription>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="invite-last">
-                  {t("members.lastName")}
-                </FieldLabel>
-                <Input
-                  id="invite-last"
-                  name="lastName"
-                  required
-                  autoComplete="off"
-                />
-              </Field>
-            </div>
-            <Field>
-              <FieldLabel htmlFor="invite-email">
-                {t("members.email")}
-              </FieldLabel>
-              <Input
-                id="invite-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="off"
-                aria-describedby="invite-email-hint"
-              />
-              <FieldDescription id="invite-email-hint">
-                {t("members.emailHint")}
-              </FieldDescription>
-            </Field>
-            {invite.isError ? (
-              <FieldError>{refusal(invite.error)}</FieldError>
-            ) : null}
-          </FieldGroup>
-          <DialogFooter closeLabel={t("form.cancel")}>
-            <Button type="submit" isDisabled={invite.isPending}>
-              {t("members.send")}
-            </Button>
-          </DialogFooter>
-        </form>
+              {invite.isError ? (
+                <FieldError>{refusal(invite.error)}</FieldError>
+              ) : null}
+            </FieldGroup>
+            <DialogFooter closeLabel={t("form.cancel")}>
+              <Button type="submit" isDisabled={invite.isPending}>
+                {t("members.send")}
+              </Button>
+            </DialogFooter>
+          </form.Form>
+        </form.AppForm>
       </Dialog>
     </DialogTrigger>
   )

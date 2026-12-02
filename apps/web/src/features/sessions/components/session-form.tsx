@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import type { Discipline, Room } from "@workspace/contracts/organization"
 import {
@@ -37,6 +36,7 @@ import {
 } from "@workspace/ui/components/toggle-group"
 import { Label } from "@workspace/ui/components/label"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { NumberText } from "@/components/forms/number-text"
 import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
@@ -166,7 +166,7 @@ export function NewSessionDialog({
     seatSelection: false,
     weeks: 1,
   }
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: defaults,
     validators: { onSubmit: sessionCreateForm },
     onSubmit: ({ value }) => {
@@ -206,285 +206,287 @@ export function NewSessionDialog({
       closeLabel={t("shell:close")}
       className="sm:max-w-lg"
     >
-      <form
-        className="flex flex-col gap-6"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void form.handleSubmit()
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{t("form.newTitle")}</DialogTitle>
-          <DialogDescription>{t("form.newText")}</DialogDescription>
-        </DialogHeader>
-        <FieldGroup>
-          <form.Field name="disciplineId">
-            {(field) => (
-              <Choice
-                label={t("form.discipline")}
-                value={field.state.value}
-                options={disciplines.map((d) => ({ id: d.id, label: d.name }))}
-                onChange={(id) => {
-                  const discipline = disciplines.find((d) => d.id === id)
-                  if (discipline) applyDiscipline(discipline)
-                }}
-              />
-            )}
-          </form.Field>
-          <form.Subscribe selector={(s) => s.values.seatSelection}>
-            {(seatSelection) => (
-              <form.Field name="roomId">
+      <form.AppForm>
+        <form.Form className="gap-6">
+          <DialogHeader>
+            <DialogTitle>{t("form.newTitle")}</DialogTitle>
+            <DialogDescription>{t("form.newText")}</DialogDescription>
+          </DialogHeader>
+          <FieldGroup>
+            <form.Field name="disciplineId">
+              {(field) => (
+                <Choice
+                  label={t("form.discipline")}
+                  value={field.state.value}
+                  options={disciplines.map((d) => ({
+                    id: d.id,
+                    label: d.name,
+                  }))}
+                  onChange={(id) => {
+                    const discipline = disciplines.find((d) => d.id === id)
+                    if (discipline) applyDiscipline(discipline)
+                  }}
+                />
+              )}
+            </form.Field>
+            <form.Subscribe selector={(s) => s.values.seatSelection}>
+              {(seatSelection) => (
+                <form.Field name="roomId">
+                  {(field) => (
+                    <Choice
+                      label={t("form.room")}
+                      value={field.state.value}
+                      options={roomsFor(rooms, seatSelection).map((r) => ({
+                        id: r.id,
+                        label: t("form.roomOption", {
+                          name: r.name,
+                          count: placesOf(r, seatSelection),
+                        }),
+                      }))}
+                      onChange={(id) => {
+                        const room = rooms.find((r) => r.id === id)
+                        if (room) applyRoom(room, seatSelection)
+                      }}
+                      {...(seatSelection
+                        ? { description: t("form.seatRooms") }
+                        : {})}
+                    />
+                  )}
+                </form.Field>
+              )}
+            </form.Subscribe>
+            <form.Field name="instructorId">
+              {(field) => (
+                <Choice
+                  label={t("form.instructor")}
+                  value={field.state.value}
+                  options={teachers.map((p) => ({
+                    id: p.id,
+                    label: `${p.firstName} ${p.lastName}`,
+                  }))}
+                  onChange={field.handleChange}
+                />
+              )}
+            </form.Field>
+            <div className="grid grid-cols-2 gap-4">
+              <form.Field name="date">
                 {(field) => (
-                  <Choice
-                    label={t("form.room")}
-                    value={field.state.value}
-                    options={roomsFor(rooms, seatSelection).map((r) => ({
-                      id: r.id,
-                      label: t("form.roomOption", {
-                        name: r.name,
-                        count: placesOf(r, seatSelection),
-                      }),
-                    }))}
-                    onChange={(id) => {
-                      const room = rooms.find((r) => r.id === id)
-                      if (room) applyRoom(room, seatSelection)
-                    }}
-                    {...(seatSelection
-                      ? { description: t("form.seatRooms") }
-                      : {})}
-                  />
+                  <Field>
+                    <FieldLabel id="new-session-date-label">
+                      {t("form.date")}
+                    </FieldLabel>
+                    <DateText
+                      labelledBy="new-session-date-label"
+                      isRequired
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                    />
+                  </Field>
                 )}
               </form.Field>
-            )}
-          </form.Subscribe>
-          <form.Field name="instructorId">
-            {(field) => (
-              <Choice
-                label={t("form.instructor")}
-                value={field.state.value}
-                options={teachers.map((p) => ({
-                  id: p.id,
-                  label: `${p.firstName} ${p.lastName}`,
-                }))}
-                onChange={field.handleChange}
-              />
-            )}
-          </form.Field>
-          <div className="grid grid-cols-2 gap-4">
-            <form.Field name="date">
+              <form.Field name="startTime">
+                {(field) => (
+                  <Field>
+                    <FieldLabel id="new-session-time-label">
+                      {t("form.time")}
+                    </FieldLabel>
+                    <TimeText
+                      labelledBy="new-session-time-label"
+                      isRequired
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                    />
+                  </Field>
+                )}
+              </form.Field>
+              <form.Field name="durationMinutes">
+                {(field) => (
+                  <Field>
+                    <FieldLabel
+                      htmlFor="new-session-duration"
+                      id="new-session-duration-label"
+                    >
+                      {t("form.duration")}
+                    </FieldLabel>
+                    <NumberText
+                      id="new-session-duration"
+                      min={15}
+                      max={480}
+                      step={5}
+                      value={String(field.state.value)}
+                      onChange={(next) => field.handleChange(numberOf(next))}
+                    />
+                  </Field>
+                )}
+              </form.Field>
+              <form.Field name="capacity">
+                {(field) => (
+                  <Field>
+                    <FieldLabel
+                      htmlFor="new-session-capacity"
+                      id="new-session-capacity-label"
+                    >
+                      {t("form.capacity")}
+                    </FieldLabel>
+                    <NumberText
+                      id="new-session-capacity"
+                      min={1}
+                      value={String(field.state.value)}
+                      onChange={(next) => field.handleChange(numberOf(next))}
+                    />
+                  </Field>
+                )}
+              </form.Field>
+            </div>
+            <form.Field name="level">
               {(field) => (
-                <Field>
-                  <FieldLabel id="new-session-date-label">
-                    {t("form.date")}
-                  </FieldLabel>
-                  <DateText
-                    labelledBy="new-session-date-label"
-                    isRequired
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="startTime">
-              {(field) => (
-                <Field>
-                  <FieldLabel id="new-session-time-label">
-                    {t("form.time")}
-                  </FieldLabel>
-                  <TimeText
-                    labelledBy="new-session-time-label"
-                    isRequired
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="durationMinutes">
-              {(field) => (
-                <Field>
-                  <FieldLabel
-                    htmlFor="new-session-duration"
-                    id="new-session-duration-label"
-                  >
-                    {t("form.duration")}
-                  </FieldLabel>
-                  <NumberText
-                    id="new-session-duration"
-                    min={15}
-                    max={480}
-                    step={5}
-                    value={String(field.state.value)}
-                    onChange={(next) => field.handleChange(numberOf(next))}
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="capacity">
-              {(field) => (
-                <Field>
-                  <FieldLabel
-                    htmlFor="new-session-capacity"
-                    id="new-session-capacity-label"
-                  >
-                    {t("form.capacity")}
-                  </FieldLabel>
-                  <NumberText
-                    id="new-session-capacity"
-                    min={1}
-                    value={String(field.state.value)}
-                    onChange={(next) => field.handleChange(numberOf(next))}
-                  />
-                </Field>
-              )}
-            </form.Field>
-          </div>
-          <form.Field name="level">
-            {(field) => (
-              <Choice
-                label={t("form.level")}
-                value={field.state.value}
-                options={levels}
-                onChange={field.handleChange}
-              />
-            )}
-          </form.Field>
-          <form.Field name="enrollment">
-            {(field) => (
-              <FieldSet>
-                <FieldLegend variant="label">
-                  {t("form.enrollment")}
-                </FieldLegend>
-                <ToggleGroup
-                  aria-label={t("form.enrollment")}
-                  variant="outline"
-                  spacing={0}
-                  selectionMode="single"
-                  disallowEmptySelection
-                  selectedKeys={[field.state.value]}
-                  onSelectionChange={(keys) => {
-                    const [key] = [...keys]
-                    if (key === "series" || key === "session") {
-                      field.handleChange(key)
-                      if (key === "series" && form.getFieldValue("weeks") < 2) {
-                        form.setFieldValue("weeks", 8)
-                      }
-                    }
-                  }}
-                >
-                  <ToggleGroupItem id="session">
-                    {t("form.single")}
-                  </ToggleGroupItem>
-                  <ToggleGroupItem id="series">
-                    {t("form.series")}
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </FieldSet>
-            )}
-          </form.Field>
-          <form.Field name="weeks">
-            {(field) => (
-              <Field>
-                <FieldLabel
-                  htmlFor="new-session-weeks"
-                  id="new-session-weeks-label"
-                >
-                  {t("form.weeks")}
-                </FieldLabel>
-                <NumberText
-                  id="new-session-weeks"
-                  min={1}
-                  max={26}
-                  value={String(field.state.value)}
-                  onChange={(next) => field.handleChange(numberOf(next))}
-                  describedBy="new-session-weeks-hint"
+                <Choice
+                  label={t("form.level")}
+                  value={field.state.value}
+                  options={levels}
+                  onChange={field.handleChange}
                 />
-                <FieldDescription id="new-session-weeks-hint">
-                  {t("form.weeksHint")}
-                </FieldDescription>
-              </Field>
-            )}
-          </form.Field>
-          <form.Subscribe selector={(s) => s.values.roleBalance}>
-            {(roleBalance) =>
-              roleBalance ? (
+              )}
+            </form.Field>
+            <form.Field name="enrollment">
+              {(field) => (
                 <FieldSet>
-                  <FieldLegend variant="label">{t("form.roles")}</FieldLegend>
-                  <div className="grid grid-cols-2 gap-4">
-                    <form.Field name="leaders">
-                      {(field) => (
-                        <Field>
-                          <FieldLabel
-                            htmlFor="new-session-leaders"
-                            id="new-session-leaders-label"
-                          >
-                            {t("form.leaders")}
-                          </FieldLabel>
-                          <NumberText
-                            id="new-session-leaders"
-                            min={0}
-                            value={String(field.state.value)}
-                            onChange={(next) =>
-                              field.handleChange(numberOf(next))
-                            }
-                          />
-                          {field.state.meta.errors.length > 0 ? (
-                            <FieldError>{t("form.rolesOver")}</FieldError>
-                          ) : null}
-                        </Field>
-                      )}
-                    </form.Field>
-                    <form.Field name="followers">
-                      {(field) => (
-                        <Field>
-                          <FieldLabel
-                            htmlFor="new-session-followers"
-                            id="new-session-followers-label"
-                          >
-                            {t("form.followers")}
-                          </FieldLabel>
-                          <NumberText
-                            id="new-session-followers"
-                            min={0}
-                            value={String(field.state.value)}
-                            onChange={(next) =>
-                              field.handleChange(numberOf(next))
-                            }
-                          />
-                        </Field>
-                      )}
-                    </form.Field>
-                  </div>
-                  <FieldDescription>{t("form.rolesHint")}</FieldDescription>
+                  <FieldLegend variant="label">
+                    {t("form.enrollment")}
+                  </FieldLegend>
+                  <ToggleGroup
+                    aria-label={t("form.enrollment")}
+                    variant="outline"
+                    spacing={0}
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[field.state.value]}
+                    onSelectionChange={(keys) => {
+                      const [key] = [...keys]
+                      if (key === "series" || key === "session") {
+                        field.handleChange(key)
+                        if (
+                          key === "series" &&
+                          form.getFieldValue("weeks") < 2
+                        ) {
+                          form.setFieldValue("weeks", 8)
+                        }
+                      }
+                    }}
+                  >
+                    <ToggleGroupItem id="session">
+                      {t("form.single")}
+                    </ToggleGroupItem>
+                    <ToggleGroupItem id="series">
+                      {t("form.series")}
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </FieldSet>
-              ) : null
-            }
-          </form.Subscribe>
-          <form.Subscribe selector={(s) => s.values.seatSelection}>
-            {(seatSelection) =>
-              seatSelection ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("form.seatHint")}
-                </p>
-              ) : null
-            }
-          </form.Subscribe>
-          <form.Subscribe selector={(s) => s.errors.length > 0}>
-            {(invalid) =>
-              invalid ? <FieldError>{t("form.incomplete")}</FieldError> : null
-            }
-          </form.Subscribe>
-          {create.isError ? (
-            <FieldError>{refusal(create.error)}</FieldError>
-          ) : null}
-        </FieldGroup>
-        <DialogFooter closeLabel={t("form.cancel")}>
-          <Button type="submit" isDisabled={create.isPending}>
-            {t("form.create")}
-          </Button>
-        </DialogFooter>
-      </form>
+              )}
+            </form.Field>
+            <form.Field name="weeks">
+              {(field) => (
+                <Field>
+                  <FieldLabel
+                    htmlFor="new-session-weeks"
+                    id="new-session-weeks-label"
+                  >
+                    {t("form.weeks")}
+                  </FieldLabel>
+                  <NumberText
+                    id="new-session-weeks"
+                    min={1}
+                    max={26}
+                    value={String(field.state.value)}
+                    onChange={(next) => field.handleChange(numberOf(next))}
+                    describedBy="new-session-weeks-hint"
+                  />
+                  <FieldDescription id="new-session-weeks-hint">
+                    {t("form.weeksHint")}
+                  </FieldDescription>
+                </Field>
+              )}
+            </form.Field>
+            <form.Subscribe selector={(s) => s.values.roleBalance}>
+              {(roleBalance) =>
+                roleBalance ? (
+                  <FieldSet>
+                    <FieldLegend variant="label">{t("form.roles")}</FieldLegend>
+                    <div className="grid grid-cols-2 gap-4">
+                      <form.Field name="leaders">
+                        {(field) => (
+                          <Field>
+                            <FieldLabel
+                              htmlFor="new-session-leaders"
+                              id="new-session-leaders-label"
+                            >
+                              {t("form.leaders")}
+                            </FieldLabel>
+                            <NumberText
+                              id="new-session-leaders"
+                              min={0}
+                              value={String(field.state.value)}
+                              onChange={(next) =>
+                                field.handleChange(numberOf(next))
+                              }
+                            />
+                            {field.state.meta.errors.length > 0 ? (
+                              <FieldError>{t("form.rolesOver")}</FieldError>
+                            ) : null}
+                          </Field>
+                        )}
+                      </form.Field>
+                      <form.Field name="followers">
+                        {(field) => (
+                          <Field>
+                            <FieldLabel
+                              htmlFor="new-session-followers"
+                              id="new-session-followers-label"
+                            >
+                              {t("form.followers")}
+                            </FieldLabel>
+                            <NumberText
+                              id="new-session-followers"
+                              min={0}
+                              value={String(field.state.value)}
+                              onChange={(next) =>
+                                field.handleChange(numberOf(next))
+                              }
+                            />
+                          </Field>
+                        )}
+                      </form.Field>
+                    </div>
+                    <FieldDescription>{t("form.rolesHint")}</FieldDescription>
+                  </FieldSet>
+                ) : null
+              }
+            </form.Subscribe>
+            <form.Subscribe selector={(s) => s.values.seatSelection}>
+              {(seatSelection) =>
+                seatSelection ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("form.seatHint")}
+                  </p>
+                ) : null
+              }
+            </form.Subscribe>
+            <form.Subscribe selector={(s) => s.errors.length > 0}>
+              {(invalid) =>
+                invalid ? <FieldError>{t("form.incomplete")}</FieldError> : null
+              }
+            </form.Subscribe>
+            {create.isError ? (
+              <FieldError>{refusal(create.error)}</FieldError>
+            ) : null}
+          </FieldGroup>
+          <DialogFooter closeLabel={t("form.cancel")}>
+            <Button type="submit" isDisabled={create.isPending}>
+              {t("form.create")}
+            </Button>
+          </DialogFooter>
+        </form.Form>
+      </form.AppForm>
     </Dialog>
   )
 }

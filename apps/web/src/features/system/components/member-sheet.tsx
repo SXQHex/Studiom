@@ -1,4 +1,3 @@
-import type { PlatformRole } from "@workspace/contracts/person"
 import type { PlatformMember } from "@workspace/contracts/platform"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -21,6 +20,7 @@ import {
   SheetTitle,
 } from "@workspace/ui/components/sheet"
 
+import { useAppForm } from "@/components/forms/app-form"
 import { ApiRequestError } from "@/lib/api/client"
 import { formatDay } from "@/lib/intl"
 
@@ -74,8 +74,14 @@ function MemberDetails({
   const { t, i18n } = useTranslation(["platform", "shell"])
   const locale = i18n.resolvedLanguage ?? i18n.language
   const labels = useTeamLabels()
-  const [role, setRole] = useState<PlatformRole>(member.role)
   const change = useChangeMemberRole()
+  const form = useAppForm({
+    defaultValues: { role: member.role },
+    onSubmit: ({ value }) => {
+      if (value.role === member.role) return
+      change.mutate({ bindingId: member.bindingId, role: value.role })
+    },
+  })
   const lastOwner =
     change.error instanceof ApiRequestError &&
     change.error.reason === "last_owner"
@@ -96,35 +102,34 @@ function MemberDetails({
           <dd className="tabular-nums">{formatDay(member.since, locale)}</dd>
         </dl>
         {canManage ? (
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (role === member.role) return
-              change.mutate({ bindingId: member.bindingId, role })
-            }}
-          >
-            <RoleChoice
-              id="member-sheet-role"
-              value={role}
-              onChange={setRole}
-            />
-            {change.isError ? (
-              <FieldError>
-                {lastOwner ? t("team.lastOwner") : t("team.failed")}
-              </FieldError>
-            ) : null}
-            <Button
-              type="submit"
-              variant="outline"
-              className="self-start"
-              // Pending, not disabled: a disabled button drops the focus, and
-              // with it Escape, out of the panel.
-              isPending={change.isPending}
-            >
-              {t("team.saveRole")}
-            </Button>
-          </form>
+          <form.AppForm>
+            <form.Form className="gap-4">
+              <form.Field name="role">
+                {(field) => (
+                  <RoleChoice
+                    id="member-sheet-role"
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+              {change.isError ? (
+                <FieldError>
+                  {lastOwner ? t("team.lastOwner") : t("team.failed")}
+                </FieldError>
+              ) : null}
+              <Button
+                type="submit"
+                variant="outline"
+                className="self-start"
+                // Pending, not disabled: a disabled button drops the focus, and
+                // with it Escape, out of the panel.
+                isPending={change.isPending}
+              >
+                {t("team.saveRole")}
+              </Button>
+            </form.Form>
+          </form.AppForm>
         ) : (
           <p className="text-muted-foreground">{t("team.ownerOnly")}</p>
         )}
