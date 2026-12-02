@@ -103,6 +103,16 @@ describe("events (target `etkinlikler`)", () => {
     }
     const saved = await ok(eventCreate, base)
     expect(saved).toMatchObject({ status: "draft", title: "Bachata Atölyesi" })
+    // Earlier today is not the past: the target only refuses an earlier day.
+    const earlier = await ok(eventCreate, {
+      ...base,
+      title: "Sabah pratiği",
+      startsAt: "2026-11-30T04:00:00.000Z",
+      endsAt: "2026-11-30T05:00:00.000Z",
+      roomId: null,
+      capacity: null,
+    })
+    expect(earlier).toMatchObject({ status: "draft" })
     await refused(eventCreate, { ...base, capacity: 40 }, "over_room_limit")
     await refused(
       eventCreate,

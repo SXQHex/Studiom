@@ -138,3 +138,26 @@ test("the sheet blocks a room clash, a full room and a free workshop", async ({
     sheet(page).getByRole("button", { name: "Taslak kaydet" })
   ).toBeDisabled()
 })
+
+test("a practice offers the lesson packages, unlimited first and ticked", async ({
+  page,
+}) => {
+  await openSheet(page)
+  await sheet(page).getByText("Paketli Pratik", { exact: true }).click()
+  const products = sheet(page).getByRole("group", {
+    name: "Katılabilen ürünler",
+  })
+  await expect(products.locator("label")).toHaveText([
+    "Aylık sınırsız",
+    "12 derslik paket",
+    "8 derslik paket",
+  ])
+  await expect(
+    products.getByRole("checkbox", { name: "Aylık sınırsız" })
+  ).toBeChecked()
+  await expect(
+    sheet(page).getByText(
+      "Ücretsiz. Ürünü uygun üyeler kayıt olur, ders hakkı tüketilmez."
+    )
+  ).toBeVisible()
+})

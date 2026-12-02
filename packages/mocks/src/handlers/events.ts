@@ -6,6 +6,7 @@ import {
   type StudioEvent,
 } from "@workspace/contracts/schedule"
 
+import { localToday } from "../seed/clock"
 import type { ListHandler } from "./desk"
 import type { Lookups } from "./lookups"
 import {
@@ -96,7 +97,9 @@ export function eventHandlers(
       write(async () => {
         const center = lookups.centerOf(input.centerId)
         if (!center) return problem("not_found")
-        if (Date.parse(input.startsAt) < now().getTime()) {
+        // Like the target, only an earlier day is in the past: a draft for later today is fine.
+        const day = localToday(new Date(input.startsAt), center.timeZone)
+        if (day.compare(localToday(now(), center.timeZone)) < 0) {
           return refuse("in_past")
         }
         if (input.endsAt <= input.startsAt) return problem("invalid")

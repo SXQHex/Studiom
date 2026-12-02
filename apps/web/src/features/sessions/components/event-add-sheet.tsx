@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
+import type { PackageTemplate } from "@workspace/contracts/commerce"
 import type { Center } from "@workspace/contracts/organization"
 import type { EventListItem } from "@workspace/contracts/schedule"
 import { CheckIcon } from "lucide-react"
@@ -94,6 +95,9 @@ function Choice({
   )
 }
 
+const lessonsOf = (p: Pick<PackageTemplate, "credits">) =>
+  p.credits.kind === "unlimited" ? Number.POSITIVE_INFINITY : p.credits.count
+
 /** A list of ticked cards (target `fieldset.scope` of `.opt` checkboxes). */
 function TickCards({
   legend,
@@ -165,9 +169,13 @@ export function EventAddSheet({
     .toSorted((a, b) => a.name.localeCompare(b.name, "tr"))
   const teachers =
     useQuery(teachersQuery(organizationId, center.id)).data?.items ?? []
+  // A practice is for members on a lesson package: trials are left out, unlimited first,
+  // then the larger packages (target `PRODS`).
   const templates = (
     useQuery(packageTemplatesQuery(organizationId)).data?.items ?? []
-  ).filter((p) => p.status === "active")
+  )
+    .filter((p) => p.status === "active" && p.kind !== "trial")
+    .toSorted((a, b) => lessonsOf(b) - lessonsOf(a))
   const documents = useQuery(documentsQuery(organizationId)).data?.items ?? []
   const create = useMutation(createEventMutation)
   const nameRef = useRef<HTMLInputElement>(null)
