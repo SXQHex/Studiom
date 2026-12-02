@@ -19,8 +19,8 @@ import {
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 
+import { TimeText } from "@/components/forms/date-time-fields"
 import { useSaveReminders } from "../api/queries"
 import { CheckboxRow, OptionSelect } from "./fields"
 import { useRefusal } from "./labels"
@@ -246,42 +246,38 @@ export function ReminderForm({
               {draft.quietHours.enabled ? (
                 <div className="flex flex-wrap gap-4">
                   <Field className="w-32">
-                    <FieldLabel htmlFor="quiet-start">
+                    <FieldLabel id="quiet-start-label">
                       {t("reminders.quietStart")}
                     </FieldLabel>
-                    <Input
-                      id="quiet-start"
-                      type="time"
+                    <TimeText
+                      labelledBy="quiet-start-label"
                       value={start}
-                      readOnly={off}
-                      className="tabular-nums"
-                      onChange={(event) => {
+                      isReadOnly={off}
+                      onChange={(next) => {
                         change({
                           ...draft,
                           quietHours: {
                             ...draft.quietHours,
-                            start: event.target.value,
+                            start: next,
                           },
                         })
                       }}
                     />
                   </Field>
                   <Field className="w-32">
-                    <FieldLabel htmlFor="quiet-end">
+                    <FieldLabel id="quiet-end-label">
                       {t("reminders.quietEnd")}
                     </FieldLabel>
-                    <Input
-                      id="quiet-end"
-                      type="time"
+                    <TimeText
+                      labelledBy="quiet-end-label"
                       value={end}
-                      readOnly={off}
-                      className="tabular-nums"
-                      onChange={(event) => {
+                      isReadOnly={off}
+                      onChange={(next) => {
                         change({
                           ...draft,
                           quietHours: {
                             ...draft.quietHours,
-                            end: event.target.value,
+                            end: next,
                           },
                         })
                       }}

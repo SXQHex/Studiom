@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
+import { dateField, pick, setDate } from "../../support/fields"
 import { freezeClock } from "../../support/clock"
 import { signIn } from "../../support/sign-in"
 
@@ -88,16 +89,16 @@ test("a request is answered with another time", async ({ page }) => {
     .getByRole("button", { name: "Alternatif öner", exact: true })
     .click()
   const sheet = page.getByRole("dialog", { name: "Alternatif öner" })
-  await sheet.getByLabel("Başlangıç").selectOption("15:00")
+  await pick(sheet, /Başlangıç.*/, "15:00")
   await expect(sheet).toContainText(
     "Üye 07.11.2026 15:00 - 16:00 önerisini görür."
   )
-  await sheet.getByLabel("Gün").fill("2026-11-04")
+  await setDate(dateField(sheet, "Gün"), "2026-11-04")
   await expect(sheet).toContainText("Geçmiş bir gün seçilemez.")
   await expect(
     sheet.getByRole("button", { name: "Alternatifi gönder" })
   ).toBeDisabled()
-  await sheet.getByLabel("Gün").fill("2026-11-07")
+  await setDate(dateField(sheet, "Gün"), "2026-11-07")
   await sheet.getByRole("button", { name: "Alternatifi gönder" }).click()
   await notice(page, "Alternatif üyeye gönderildi")
   await expect(rows(page)).toHaveCount(2)

@@ -9,6 +9,6 @@ test("the help page has no WCAG 2.2 AA violations", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Yardım" })
   ).toBeVisible()
-  await page.locator("summary").first().click()
+  await page.locator("[data-slot=accordion-trigger]").first().click()
   expect(await axeViolations(page)).toEqual([])
 })

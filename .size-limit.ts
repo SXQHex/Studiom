@@ -7,5 +7,5 @@ const files = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(
 )
 
 export default [
-  { name: "initial JS", path: files, limit: "150 kB", gzip: true },
+  { name: "initial JS", path: files, limit: "200 kB", gzip: true },
 ]

@@ -9,6 +9,7 @@ import {
   studioTemplates,
   type DetailSeed,
   type StudioMember,
+  type StudioRegistration,
   type StudioRequest,
   type TargetPerson,
 } from "./target/studio"
@@ -293,6 +294,16 @@ interface EventSeed {
   endTime: string
   /** The room's name; null when held outside. */
   room: string | null
+  capacity: number | null
+  /** A workshop's fee in liras; null for a free practice night. */
+  fee: number | null
+  /** Package templates, by name, that let their holders join a practice night. */
+  products: string[]
+  duty: PersonRef[]
+  /** The title of the document a member accepts before registering. */
+  document: string | null
+  cancelReason: string | null
+  registrations: StudioRegistration[]
 }
 
 /** An instructor's class types, weekly hours and leaves, as days from today. */

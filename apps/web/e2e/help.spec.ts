@@ -39,7 +39,7 @@ test("the questions filter by every word, and say so when none fits", async ({
   await page.goto("/platform/help")
   const search = page.getByLabel("Sorularda ara")
   await search.fill("koyu tema")
-  const questions = page.locator("summary")
+  const questions = page.locator("[data-slot=accordion-trigger]")
   await expect(questions).toHaveCount(1)
   await questions.click()
   await expect(page.getByText("Sistem, Açık ya da Koyu")).toBeVisible()

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
+import { selectField } from "../../support/fields"
 import { freezeClock } from "../../support/clock"
 import { signIn } from "../../support/sign-in"
 
@@ -144,7 +145,7 @@ test("an edit is previewed before it is applied", async ({ page }) => {
 test("cancelling opens the session's cancel step", async ({ page }) => {
   await page.getByRole("button", { name: "Seansı iptal et" }).click()
   const sheet = page.getByRole("dialog", { name: "Seansı iptal et" })
-  await expect(sheet.getByRole("combobox", { name: /Neden/ })).toBeVisible()
+  await expect(selectField(sheet, /Neden.*/)).toBeVisible()
   await sheet.getByRole("button", { name: "Geri" }).click()
   await expect(sheet).toBeHidden()
 })

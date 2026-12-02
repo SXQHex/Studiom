@@ -19,6 +19,7 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { FieldError } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useSaveWorkSchedule } from "../api/queries"
 import { useDefinitionLabels, useRefusal } from "./labels"
 
@@ -119,29 +120,27 @@ export function WorkScheduleForm({
                   </div>
                   {day.open ? (
                     <div className="flex items-center gap-2">
-                      <Input
-                        type="time"
-                        aria-label={t("workSchedule.opensAt", {
+                      <TimeText
+                        label={t("workSchedule.opensAt", {
                           day: labels.weekday[day.weekday] ?? "",
                         })}
                         value={day.opensAt}
-                        aria-invalid={wrong}
-                        className="w-28 tabular-nums"
-                        onChange={(event) => {
-                          setDay(day.weekday, { opensAt: event.target.value })
+                        isInvalid={wrong}
+                        className="w-28"
+                        onChange={(next) => {
+                          setDay(day.weekday, { opensAt: next })
                         }}
                       />
                       <span aria-hidden="true">–</span>
-                      <Input
-                        type="time"
-                        aria-label={t("workSchedule.closesAt", {
+                      <TimeText
+                        label={t("workSchedule.closesAt", {
                           day: labels.weekday[day.weekday] ?? "",
                         })}
                         value={day.closesAt}
-                        aria-invalid={wrong}
-                        className="w-28 tabular-nums"
-                        onChange={(event) => {
-                          setDay(day.weekday, { closesAt: event.target.value })
+                        isInvalid={wrong}
+                        className="w-28"
+                        onChange={(next) => {
+                          setDay(day.weekday, { closesAt: next })
                         }}
                       />
                     </div>
@@ -186,13 +185,12 @@ export function WorkScheduleForm({
                     </div>
                   ) : (
                     <div className="flex min-w-48 flex-1 flex-wrap gap-2">
-                      <Input
-                        type="date"
-                        aria-label={t("workSchedule.holidayDate")}
+                      <DateText
+                        label={t("workSchedule.holidayDate")}
                         value={h.date}
-                        className="w-40 tabular-nums"
-                        onChange={(event) => {
-                          setHoliday(h.key, { date: event.target.value })
+                        className="w-40"
+                        onChange={(next) => {
+                          setHoliday(h.key, { date: next })
                         }}
                       />
                       <Input

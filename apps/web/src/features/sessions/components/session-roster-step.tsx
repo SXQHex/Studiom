@@ -15,11 +15,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
 import { callOperation } from "@/lib/api/client"
 import { useRefusalText, useRuleText } from "@/lib/refusal"
 import {
@@ -309,28 +306,32 @@ export function SessionRosterStep({
           />
         ) : (
           <Field className="gap-1">
-            <FieldLabel htmlFor="oc-ro-why" className="justify-between">
+            <FieldLabel
+              htmlFor="oc-ro-why"
+              id="oc-ro-why-label"
+              className="justify-between"
+            >
               {t("program.cancel.why")}
               <span className="text-xs font-normal text-muted-foreground">
                 {t("program.required")}
               </span>
             </FieldLabel>
-            <NativeSelect
+            <SelectBox
               id="oc-ro-why"
               value={why}
-              onChange={(e) => {
-                setWhy(e.target.value)
+              onChange={(value) => {
+                setWhy(value)
               }}
             >
-              <NativeSelectOption value="">
+              <SelectBoxOption value="">
                 {t("program.pickReason")}
-              </NativeSelectOption>
+              </SelectBoxOption>
               {reasons.map((r) => (
-                <NativeSelectOption key={r} value={r}>
+                <SelectBoxOption key={r} value={r}>
                   {t(`program.roster.reasons.${r}`)}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
         )}
         <Effects title={t("program.effect")} rows={rows} />

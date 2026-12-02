@@ -149,7 +149,9 @@ export const fidelityPages: FidelityPage[] = [
   management("talepler", "/management/center/program/privateRequests", {
     guard: "all",
   }),
-  management("etkinlikler"),
+  management("etkinlikler", "/management/center/program/events", {
+    guard: "all",
+  }),
   management("etkinlik"),
   management("uyeler", "/management/center/people/members", {
     // The target adds people to `stu` as it starts; the table shows what it renders.

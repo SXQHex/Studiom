@@ -11,6 +11,7 @@ import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { NumberText } from "@/components/forms/number-text"
 import { useRefusalText } from "@/lib/refusal"
 
 import { formatSessionTime } from "../api/format-session-time"
@@ -157,22 +158,22 @@ export function SessionChangeSheet({
               />
             </Field>
             <Field className="col-span-2 gap-1">
-              <FieldLabel htmlFor="e-top" className="justify-between">
+              <FieldLabel
+                htmlFor="e-top"
+                id="e-top-label"
+                className="justify-between"
+              >
                 {t("desk.edit.total")}
                 <span className="text-xs/normal font-normal text-muted-foreground">
                   {t("desk.edit.roomLimit", { count: room?.capacity ?? 0 })}
                 </span>
               </FieldLabel>
-              <Input
+              <NumberText
                 id="e-top"
-                type="number"
                 min={0}
                 max={room?.capacity}
                 value={total}
-                onChange={(e) => {
-                  setTotal(e.target.value)
-                }}
-                className="tabular-nums"
+                onChange={setTotal}
               />
               <span className="text-xs/normal text-muted-foreground">
                 {t("desk.edit.keepsBookings")}
@@ -196,25 +197,20 @@ export function SessionChangeSheet({
                     ] as const
                   ).map(([role, value, setValue]) => (
                     <Field key={role} className="gap-1">
-                      <FieldLabel htmlFor={`e-${role}`}>
+                      <FieldLabel htmlFor={`e-${role}`} id={`e-${role}-label`}>
                         {text.role(role)}
                       </FieldLabel>
-                      <Input
+                      <NumberText
                         id={`e-${role}`}
-                        type="number"
                         min={0}
                         value={value}
-                        onChange={(e) => {
-                          setValue(e.target.value)
+                        onChange={(next) => {
+                          setValue(next)
                           const other = role === "leader" ? follower : leader
                           setTotal(
-                            String(
-                              (Number(e.target.value) || 0) +
-                                (Number(other) || 0)
-                            )
+                            String((Number(next) || 0) + (Number(other) || 0))
                           )
                         }}
-                        className="tabular-nums"
                       />
                     </Field>
                   ))}

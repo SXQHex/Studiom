@@ -5,6 +5,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { NumberField } from "@workspace/ui/components/number-field"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -82,20 +83,24 @@ export function SettingsForm({
         <CardContent>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="settings-trial">
+              <FieldLabel htmlFor="settings-trial" id="settings-trial-label">
                 {t("settings.trialDays")}
               </FieldLabel>
-              <Input
+              <NumberField
                 id="settings-trial"
+                aria-labelledby="settings-trial-label"
                 name="trialDays"
-                type="number"
-                inputMode="numeric"
-                required
-                min={trialDays.minValue ?? undefined}
-                max={trialDays.maxValue ?? undefined}
+                isRequired
+                {...(trialDays.minValue == null
+                  ? {}
+                  : { minValue: trialDays.minValue })}
+                {...(trialDays.maxValue == null
+                  ? {}
+                  : { maxValue: trialDays.maxValue })}
                 step={1}
+                formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
                 defaultValue={settings.trialDays}
-                readOnly={!canEdit}
+                isReadOnly={!canEdit}
                 aria-describedby="settings-trial-text"
                 className="max-w-32"
               />
@@ -104,20 +109,27 @@ export function SettingsForm({
               </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor="settings-support">
+              <FieldLabel
+                htmlFor="settings-support"
+                id="settings-support-label"
+              >
                 {t("settings.supportSessionMinutes")}
               </FieldLabel>
-              <Input
+              <NumberField
                 id="settings-support"
+                aria-labelledby="settings-support-label"
                 name="supportSessionMinutes"
-                type="number"
-                inputMode="numeric"
-                required
-                min={supportSessionMinutes.minValue ?? undefined}
-                max={supportSessionMinutes.maxValue ?? undefined}
+                isRequired
+                {...(supportSessionMinutes.minValue == null
+                  ? {}
+                  : { minValue: supportSessionMinutes.minValue })}
+                {...(supportSessionMinutes.maxValue == null
+                  ? {}
+                  : { maxValue: supportSessionMinutes.maxValue })}
                 step={1}
+                formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
                 defaultValue={settings.supportSessionMinutes}
-                readOnly={!canEdit}
+                isReadOnly={!canEdit}
                 aria-describedby="settings-support-text"
                 className="max-w-32"
               />

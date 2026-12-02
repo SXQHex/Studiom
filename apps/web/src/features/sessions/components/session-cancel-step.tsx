@@ -6,13 +6,10 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { callOperation } from "@/lib/api/client"
 import { useRefusalText } from "@/lib/refusal"
 
@@ -242,31 +239,32 @@ export function SessionCancelStep({
       />
       <ProgramSheetBody>
         <Field className="gap-1">
-          <FieldLabel htmlFor="oc-why" className="justify-between">
+          <FieldLabel
+            htmlFor="oc-why"
+            id="oc-why-label"
+            className="justify-between"
+          >
             {t("program.cancel.why")}
             <span className="text-xs font-normal text-muted-foreground">
               {t("program.cancel.whyHint")}
             </span>
           </FieldLabel>
-          <NativeSelect
+          <SelectBox
             id="oc-why"
             value={why}
-            onChange={(e) => {
-              setWhy(e.target.value)
+            onChange={(value) => {
+              setWhy(value)
             }}
           >
-            <NativeSelectOption value="">
+            <SelectBoxOption value="">
               {t("program.pickReason")}
-            </NativeSelectOption>
+            </SelectBoxOption>
             {reasons.map((r) => (
-              <NativeSelectOption
-                key={r}
-                value={t(`program.cancel.reasons.${r}`)}
-              >
+              <SelectBoxOption key={r} value={t(`program.cancel.reasons.${r}`)}>
                 {t(`program.cancel.reasons.${r}`)}
-              </NativeSelectOption>
+              </SelectBoxOption>
             ))}
-          </NativeSelect>
+          </SelectBox>
         </Field>
         <Field className="gap-1">
           <FieldLabel htmlFor="oc-cnote" className="justify-between">
@@ -315,49 +313,42 @@ export function SessionCancelStep({
         {withMakeup ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-3">
             <Field className="gap-1">
-              <FieldLabel htmlFor="oc-td">{t("program.fields.day")}</FieldLabel>
-              <Input
-                id="oc-td"
-                type="date"
-                className="tabular-nums"
+              <FieldLabel id="oc-td-label">
+                {t("program.fields.day")}
+              </FieldLabel>
+              <DateText
+                labelledBy="oc-td-label"
                 value={makeupDate}
-                onChange={(e) => {
-                  setMakeupDate(e.target.value)
-                }}
+                onChange={setMakeupDate}
               />
             </Field>
             <Field className="gap-1">
-              <FieldLabel htmlFor="oc-tt">
+              <FieldLabel id="oc-tt-label">
                 {t("program.fields.start")}
               </FieldLabel>
-              <Input
-                id="oc-tt"
-                type="time"
-                step={900}
-                className="tabular-nums"
+              <TimeText
+                labelledBy="oc-tt-label"
                 value={makeupTime}
-                onChange={(e) => {
-                  setMakeupTime(e.target.value)
-                }}
+                onChange={setMakeupTime}
               />
             </Field>
             <Field className="col-span-2 gap-1">
-              <FieldLabel htmlFor="oc-tr">
+              <FieldLabel htmlFor="oc-tr" id="oc-tr-label">
                 {t("program.fields.room")}
               </FieldLabel>
-              <NativeSelect
+              <SelectBox
                 id="oc-tr"
                 value={makeupRoom}
-                onChange={(e) => {
-                  setMakeupRoom(e.target.value)
+                onChange={(value) => {
+                  setMakeupRoom(value)
                 }}
               >
                 {rooms.map((r) => (
-                  <NativeSelectOption key={r.id} value={r.id}>
+                  <SelectBoxOption key={r.id} value={r.id}>
                     {r.name}
-                  </NativeSelectOption>
+                  </SelectBoxOption>
                 ))}
-              </NativeSelect>
+              </SelectBox>
             </Field>
           </div>
         ) : null}

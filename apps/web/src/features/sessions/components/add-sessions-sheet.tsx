@@ -12,12 +12,10 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { NumberText } from "@/components/forms/number-text"
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
 
 import { centerToday, weekStart } from "../api/center-day"
@@ -282,150 +280,147 @@ export function AddSessionsSheet({
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-type">{t("program.add.type")}</FieldLabel>
-            <NativeSelect
+            <FieldLabel htmlFor="sa-type" id="sa-type-label">
+              {t("program.add.type")}
+            </FieldLabel>
+            <SelectBox
               id="sa-type"
               value={type?.name ?? ""}
-              onChange={(e) => {
-                const next = types.find((x) => x.name === e.target.value)
+              onChange={(value) => {
+                const next = types.find((x) => x.name === value)
                 if (next) pick(next)
               }}
             >
               {types.map((x) => (
-                <NativeSelectOption key={x.name} value={x.name}>
+                <SelectBoxOption key={x.name} value={x.name}>
                   {x.name}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-coach" className="justify-between">
+            <FieldLabel
+              htmlFor="sa-coach"
+              id="sa-coach-label"
+              className="justify-between"
+            >
               {t("program.facts.instructor")}
               <span className="text-xs font-normal text-muted-foreground">
                 {t("program.facts.instructorNote")}
               </span>
             </FieldLabel>
-            <NativeSelect
+            <SelectBox
               id="sa-coach"
               value={teacherId}
-              onChange={(e) => {
-                setTeacherId(e.target.value)
+              onChange={(value) => {
+                setTeacherId(value)
               }}
             >
               {teachers.map((p) => (
-                <NativeSelectOption key={p.id} value={p.id}>
+                <SelectBoxOption key={p.id} value={p.id}>
                   {names.teacherShort(p.id)}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-room">
+            <FieldLabel htmlFor="sa-room" id="sa-room-label">
               {t("program.fields.room")}
             </FieldLabel>
-            <NativeSelect
+            <SelectBox
               id="sa-room"
               value={roomId}
-              onChange={(e) => {
-                setRoomId(e.target.value)
+              onChange={(value) => {
+                setRoomId(value)
               }}
             >
               {rooms.map((r) => (
-                <NativeSelectOption key={r.id} value={r.id}>
+                <SelectBoxOption key={r.id} value={r.id}>
                   {r.name}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-cap" className="justify-between">
+            <FieldLabel
+              htmlFor="sa-cap"
+              id="sa-cap-label"
+              className="justify-between"
+            >
               {t("program.fields.capacity")}
               <span className="text-xs font-normal text-muted-foreground">
                 {t("program.facts.roomLimit", { count: room?.capacity ?? 0 })}
               </span>
             </FieldLabel>
-            <Input
+            <NumberText
               id="sa-cap"
-              type="number"
               min={1}
-              className="tabular-nums"
               value={capacity}
-              onChange={(e) => {
-                setCapacity(e.target.value)
-              }}
+              onChange={setCapacity}
             />
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-date">
+            <FieldLabel id="sa-date-label">
               {mode === "one"
                 ? t("program.add.date")
                 : t("program.add.firstDate")}
             </FieldLabel>
-            <Input
-              id="sa-date"
-              type="date"
+            <DateText
+              labelledBy="sa-date-label"
               min={today.toString()}
-              className="tabular-nums"
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
-              }}
+              onChange={setDate}
             />
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-time">
+            <FieldLabel id="sa-time-label">
               {t("program.fields.start")}
             </FieldLabel>
-            <Input
-              id="sa-time"
-              type="time"
-              step={900}
-              className="tabular-nums"
+            <TimeText
+              labelledBy="sa-time-label"
               value={time}
-              onChange={(e) => {
-                setTime(e.target.value)
-              }}
+              onChange={setTime}
             />
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="sa-len">
+            <FieldLabel htmlFor="sa-len" id="sa-len-label">
               {t("program.fields.length")}
             </FieldLabel>
-            <NativeSelect
+            <SelectBox
               id="sa-len"
               value={String(length)}
-              onChange={(e) => {
-                setLength(Number(e.target.value))
+              onChange={(value) => {
+                setLength(Number(value))
               }}
             >
               {(lengths.some((v) => v === length)
                 ? lengths
                 : [...lengths, length].toSorted((a, b) => a - b)
               ).map((v) => (
-                <NativeSelectOption key={v} value={String(v)}>
+                <SelectBoxOption key={v} value={String(v)}>
                   {t("program.minutes", { count: v })}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           {mode === "series" ? (
             <Field className="gap-1">
-              <FieldLabel htmlFor="sa-weeks">
+              <FieldLabel htmlFor="sa-weeks" id="sa-weeks-label">
                 {t("program.add.weeks")}
               </FieldLabel>
-              <NativeSelect
+              <SelectBox
                 id="sa-weeks"
                 value={String(weeks)}
-                onChange={(e) => {
-                  setWeeks(Number(e.target.value))
+                onChange={(value) => {
+                  setWeeks(Number(value))
                 }}
               >
                 {seriesWeeks.map((v) => (
-                  <NativeSelectOption key={v} value={String(v)}>
+                  <SelectBoxOption key={v} value={String(v)}>
                     {t("program.add.weekCount", { count: v })}
-                  </NativeSelectOption>
+                  </SelectBoxOption>
                 ))}
-              </NativeSelect>
+              </SelectBox>
             </Field>
           ) : null}
         </div>

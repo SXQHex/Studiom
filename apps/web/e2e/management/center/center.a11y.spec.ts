@@ -147,3 +147,28 @@ test("the private request list and its sheet have no violations", async ({
   ).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 })
+
+test("the events list and the add event sheet have no violations", async ({
+  page,
+}) => {
+  await freezeClock(page)
+  await signIn(page, "Business sahibi (", "management")
+  await page.goto("/management/center/program/events")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Etkinlikler" })
+  ).toBeVisible()
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+
+  // The workshop form with its effects and the first blocking reason (target `#ev-sheet`).
+  await page.getByRole("button", { name: "Etkinlik ekle" }).click()
+  const sheet = page.getByRole("dialog", { name: "Etkinlik ekle" })
+  await expect(sheet.getByText("Başlık yaz.")).toBeVisible()
+  await sheetSettled(page)
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+
+  await sheet.getByText("Paketli Pratik", { exact: true }).click()
+  await expect(sheet.getByText("Katılabilen ürünler")).toBeVisible()
+  expect(await axeViolations(page)).toEqual([])
+})

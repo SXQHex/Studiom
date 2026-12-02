@@ -25,7 +25,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
 import {
   Select,
   SelectContent,
@@ -38,6 +37,8 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { NumberText } from "@/components/forms/number-text"
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
 
 import {
@@ -273,15 +274,14 @@ export function NewSessionDialog({
             <form.Field name="date">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-date">
+                  <FieldLabel id="new-session-date-label">
                     {t("form.date")}
                   </FieldLabel>
-                  <Input
-                    id="new-session-date"
-                    type="date"
-                    required
+                  <DateText
+                    labelledBy="new-session-date-label"
+                    isRequired
                     value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
+                    onChange={field.handleChange}
                   />
                 </Field>
               )}
@@ -289,15 +289,14 @@ export function NewSessionDialog({
             <form.Field name="startTime">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-time">
+                  <FieldLabel id="new-session-time-label">
                     {t("form.time")}
                   </FieldLabel>
-                  <Input
-                    id="new-session-time"
-                    type="time"
-                    required
+                  <TimeText
+                    labelledBy="new-session-time-label"
+                    isRequired
                     value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
+                    onChange={field.handleChange}
                   />
                 </Field>
               )}
@@ -305,19 +304,19 @@ export function NewSessionDialog({
             <form.Field name="durationMinutes">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-duration">
+                  <FieldLabel
+                    htmlFor="new-session-duration"
+                    id="new-session-duration-label"
+                  >
                     {t("form.duration")}
                   </FieldLabel>
-                  <Input
+                  <NumberText
                     id="new-session-duration"
-                    type="number"
                     min={15}
                     max={480}
                     step={5}
                     value={String(field.state.value)}
-                    onChange={(e) =>
-                      field.handleChange(numberOf(e.target.value))
-                    }
+                    onChange={(next) => field.handleChange(numberOf(next))}
                   />
                 </Field>
               )}
@@ -325,17 +324,17 @@ export function NewSessionDialog({
             <form.Field name="capacity">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-capacity">
+                  <FieldLabel
+                    htmlFor="new-session-capacity"
+                    id="new-session-capacity-label"
+                  >
                     {t("form.capacity")}
                   </FieldLabel>
-                  <Input
+                  <NumberText
                     id="new-session-capacity"
-                    type="number"
                     min={1}
                     value={String(field.state.value)}
-                    onChange={(e) =>
-                      field.handleChange(numberOf(e.target.value))
-                    }
+                    onChange={(next) => field.handleChange(numberOf(next))}
                   />
                 </Field>
               )}
@@ -387,17 +386,19 @@ export function NewSessionDialog({
           <form.Field name="weeks">
             {(field) => (
               <Field>
-                <FieldLabel htmlFor="new-session-weeks">
+                <FieldLabel
+                  htmlFor="new-session-weeks"
+                  id="new-session-weeks-label"
+                >
                   {t("form.weeks")}
                 </FieldLabel>
-                <Input
+                <NumberText
                   id="new-session-weeks"
-                  type="number"
                   min={1}
                   max={26}
                   value={String(field.state.value)}
-                  onChange={(e) => field.handleChange(numberOf(e.target.value))}
-                  aria-describedby="new-session-weeks-hint"
+                  onChange={(next) => field.handleChange(numberOf(next))}
+                  describedBy="new-session-weeks-hint"
                 />
                 <FieldDescription id="new-session-weeks-hint">
                   {t("form.weeksHint")}
@@ -414,16 +415,18 @@ export function NewSessionDialog({
                     <form.Field name="leaders">
                       {(field) => (
                         <Field>
-                          <FieldLabel htmlFor="new-session-leaders">
+                          <FieldLabel
+                            htmlFor="new-session-leaders"
+                            id="new-session-leaders-label"
+                          >
                             {t("form.leaders")}
                           </FieldLabel>
-                          <Input
+                          <NumberText
                             id="new-session-leaders"
-                            type="number"
                             min={0}
                             value={String(field.state.value)}
-                            onChange={(e) =>
-                              field.handleChange(numberOf(e.target.value))
+                            onChange={(next) =>
+                              field.handleChange(numberOf(next))
                             }
                           />
                           {field.state.meta.errors.length > 0 ? (
@@ -435,16 +438,18 @@ export function NewSessionDialog({
                     <form.Field name="followers">
                       {(field) => (
                         <Field>
-                          <FieldLabel htmlFor="new-session-followers">
+                          <FieldLabel
+                            htmlFor="new-session-followers"
+                            id="new-session-followers-label"
+                          >
                             {t("form.followers")}
                           </FieldLabel>
-                          <Input
+                          <NumberText
                             id="new-session-followers"
-                            type="number"
                             min={0}
                             value={String(field.state.value)}
-                            onChange={(e) =>
-                              field.handleChange(numberOf(e.target.value))
+                            onChange={(next) =>
+                              field.handleChange(numberOf(next))
                             }
                           />
                         </Field>
