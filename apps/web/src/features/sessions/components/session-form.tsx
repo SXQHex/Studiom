@@ -38,6 +38,7 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
 
 import {
@@ -273,15 +274,14 @@ export function NewSessionDialog({
             <form.Field name="date">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-date">
+                  <FieldLabel id="new-session-date-label">
                     {t("form.date")}
                   </FieldLabel>
-                  <Input
-                    id="new-session-date"
-                    type="date"
-                    required
+                  <DateText
+                    labelledBy="new-session-date-label"
+                    isRequired
                     value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
+                    onChange={field.handleChange}
                   />
                 </Field>
               )}
@@ -289,15 +289,14 @@ export function NewSessionDialog({
             <form.Field name="startTime">
               {(field) => (
                 <Field>
-                  <FieldLabel htmlFor="new-session-time">
+                  <FieldLabel id="new-session-time-label">
                     {t("form.time")}
                   </FieldLabel>
-                  <Input
-                    id="new-session-time"
-                    type="time"
-                    required
+                  <TimeText
+                    labelledBy="new-session-time-label"
+                    isRequired
                     value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
+                    onChange={field.handleChange}
                   />
                 </Field>
               )}

@@ -11,11 +11,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
 import type { CenterScope } from "@/components/layouts/center-route"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
@@ -325,42 +322,42 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
             </strong>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <NativeSelect
+            <SelectBox
               size="sm"
               className="w-38"
-              aria-label={t("calendar.room")}
+              label={t("calendar.room")}
               value={roomId}
-              onChange={(event) => {
-                setRoomId(event.target.value)
+              onChange={(value) => {
+                setRoomId(value)
               }}
             >
-              <NativeSelectOption value="">
+              <SelectBoxOption value="">
                 {t("calendar.allRooms")}
-              </NativeSelectOption>
+              </SelectBoxOption>
               {rooms.map((r) => (
-                <NativeSelectOption key={r.id} value={r.id}>
+                <SelectBoxOption key={r.id} value={r.id}>
                   {r.name}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
-            <NativeSelect
+            </SelectBox>
+            <SelectBox
               size="sm"
               className="w-38"
-              aria-label={t("calendar.instructor")}
+              label={t("calendar.instructor")}
               value={instructorId}
-              onChange={(event) => {
-                setInstructorId(event.target.value)
+              onChange={(value) => {
+                setInstructorId(value)
               }}
             >
-              <NativeSelectOption value="">
+              <SelectBoxOption value="">
                 {t("calendar.allInstructors")}
-              </NativeSelectOption>
+              </SelectBoxOption>
               {teachers.map((p) => (
-                <NativeSelectOption key={p.id} value={p.id}>
+                <SelectBoxOption key={p.id} value={p.id}>
                   {names.teacherShort(p.id)}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
             <fieldset
               aria-label={t("calendar.view")}
               className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px]"

@@ -8,11 +8,8 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@workspace/ui/components/field"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
 import { useRefusalText } from "@/lib/refusal"
 
 import { shortName } from "../api/lookups"
@@ -152,26 +149,28 @@ export function SessionCoachStep({
       />
       <ProgramSheetBody>
         <Field className="gap-1">
-          <FieldLabel htmlFor="oc-co">{t("program.coach.new")}</FieldLabel>
-          <NativeSelect
+          <FieldLabel htmlFor="oc-co" id="oc-co-label">
+            {t("program.coach.new")}
+          </FieldLabel>
+          <SelectBox
             id="oc-co"
             value={teacherId}
-            aria-describedby="oc-co-h"
-            onChange={(e) => {
-              setTeacherId(e.target.value)
+            describedBy="oc-co-h"
+            onChange={(value) => {
+              setTeacherId(value)
             }}
           >
             {others.map((p) => {
               const name = `${p.firstName} ${p.lastName}`
               return (
-                <NativeSelectOption key={p.id} value={p.id}>
+                <SelectBoxOption key={p.id} value={p.id}>
                   {teachesClass(schedules, p.id, classTitle)
                     ? name
                     : t("program.teaching.option", { name })}
-                </NativeSelectOption>
+                </SelectBoxOption>
               )
             })}
-          </NativeSelect>
+          </SelectBox>
           <FieldDescription id="oc-co-h" className="text-xs">
             {t("program.coach.now", {
               name: names.teacher(session.instructorId),
@@ -179,28 +178,32 @@ export function SessionCoachStep({
           </FieldDescription>
         </Field>
         <Field className="gap-1">
-          <FieldLabel htmlFor="oc-cw" className="justify-between">
+          <FieldLabel
+            htmlFor="oc-cw"
+            id="oc-cw-label"
+            className="justify-between"
+          >
             {t("program.cancel.why")}
             <span className="text-xs font-normal text-muted-foreground">
               {t("program.required")}
             </span>
           </FieldLabel>
-          <NativeSelect
+          <SelectBox
             id="oc-cw"
             value={why}
-            onChange={(e) => {
-              setWhy(e.target.value)
+            onChange={(value) => {
+              setWhy(value)
             }}
           >
-            <NativeSelectOption value="">
+            <SelectBoxOption value="">
               {t("program.pickReason")}
-            </NativeSelectOption>
+            </SelectBoxOption>
             {reasons.map((r) => (
-              <NativeSelectOption key={r} value={r}>
+              <SelectBoxOption key={r} value={r}>
                 {t(`program.coach.reasons.${r}`)}
-              </NativeSelectOption>
+              </SelectBoxOption>
             ))}
-          </NativeSelect>
+          </SelectBox>
         </Field>
         {session.seriesId === null ? null : (
           <OptionCards

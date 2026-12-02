@@ -5,13 +5,10 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
+import { DateText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
 
 import type { SessionNames } from "../api/lookups"
@@ -49,7 +46,7 @@ function Labelled({
   hint?: string
 }) {
   return (
-    <FieldLabel htmlFor={id} className="justify-between">
+    <FieldLabel htmlFor={id} id={`${id}-label`} className="justify-between">
       {label}
       {hint === undefined ? null : (
         <span className="text-xs/normal font-normal text-muted-foreground">
@@ -212,14 +209,10 @@ export function PrivateRequestSheet({
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
               <Field className="gap-1">
                 <Labelled id="tl-ad" label={t("requests.sheet.day")} />
-                <Input
-                  id="tl-ad"
-                  type="date"
-                  className="tabular-nums"
+                <DateText
+                  labelledBy="tl-ad-label"
                   value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value)
-                  }}
+                  onChange={setDate}
                 />
               </Field>
               <Field className="gap-1">
@@ -228,20 +221,20 @@ export function PrivateRequestSheet({
                   label={t("requests.sheet.start")}
                   hint={t("requests.sheet.startHint", { minutes: length })}
                 />
-                <NativeSelect
+                <SelectBox
                   id="tl-at"
                   className="w-full tabular-nums"
                   value={start}
-                  onChange={(e) => {
-                    setStart(e.target.value)
+                  onChange={(value) => {
+                    setStart(value)
                   }}
                 >
                   {startHours.map((h) => (
-                    <NativeSelectOption key={h} value={h}>
+                    <SelectBoxOption key={h} value={h}>
                       {h}
-                    </NativeSelectOption>
+                    </SelectBoxOption>
                   ))}
-                </NativeSelect>
+                </SelectBox>
               </Field>
             </div>
             <Field className="gap-1">

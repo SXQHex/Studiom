@@ -10,11 +10,9 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
+import { DateText, TimeText } from "@/components/forms/date-time-fields"
 import { documentsQuery } from "@/features/definitions/api/queries"
 import { packageTemplatesQuery } from "@/features/packages/api/queries"
 import { formatMoney } from "@/lib/intl"
@@ -58,7 +56,7 @@ function Labelled({
   hint?: string
 }) {
   return (
-    <FieldLabel htmlFor={id} className="justify-between">
+    <FieldLabel htmlFor={id} id={`${id}-label`} className="justify-between">
       {label}
       {hint === undefined ? null : (
         <span className="text-xs/normal font-normal text-muted-foreground">
@@ -351,38 +349,19 @@ export function EventAddSheet({
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           <Field className="col-span-2 gap-1">
             <Labelled id="ev-d" label={t("events.sheet.date")} />
-            <Input
-              id="ev-d"
-              type="date"
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
-              }}
-            />
+            <DateText labelledBy="ev-d-label" value={date} onChange={setDate} />
           </Field>
           <Field className="gap-1">
             <Labelled id="ev-s" label={t("events.sheet.start")} />
-            <Input
-              id="ev-s"
-              type="time"
-              className="tabular-nums"
+            <TimeText
+              labelledBy="ev-s-label"
               value={start}
-              onChange={(e) => {
-                setStart(e.target.value)
-              }}
+              onChange={setStart}
             />
           </Field>
           <Field className="gap-1">
             <Labelled id="ev-e" label={t("events.sheet.end")} />
-            <Input
-              id="ev-e"
-              type="time"
-              className="tabular-nums"
-              value={end}
-              onChange={(e) => {
-                setEnd(e.target.value)
-              }}
-            />
+            <TimeText labelledBy="ev-e-label" value={end} onChange={setEnd} />
           </Field>
         </div>
         <Choice label={t("events.sheet.place")}>
@@ -402,20 +381,20 @@ export function EventAddSheet({
           {inside ? (
             <Field className="gap-1">
               <Labelled id="ev-room" label={t("events.sheet.room")} />
-              <NativeSelect
+              <SelectBox
                 id="ev-room"
                 className="w-full"
                 value={room?.id ?? ""}
-                onChange={(e) => {
-                  setPickedRoom(e.target.value)
+                onChange={(value) => {
+                  setPickedRoom(value)
                 }}
               >
                 {rooms.map((r) => (
-                  <NativeSelectOption key={r.id} value={r.id}>
+                  <SelectBoxOption key={r.id} value={r.id}>
                     {r.name}
-                  </NativeSelectOption>
+                  </SelectBoxOption>
                 ))}
-              </NativeSelect>
+              </SelectBox>
             </Field>
           ) : null}
           <Field className="gap-1">
@@ -479,25 +458,25 @@ export function EventAddSheet({
               label={t("events.sheet.document")}
               hint={t("events.sheet.documentHint")}
             />
-            <NativeSelect
+            <SelectBox
               id="ev-doc"
               className="w-full"
               value={documentId}
-              onChange={(e) => {
-                setDocumentId(e.target.value)
+              onChange={(value) => {
+                setDocumentId(value)
               }}
             >
-              <NativeSelectOption value="">
+              <SelectBoxOption value="">
                 {t("events.sheet.noDocument")}
-              </NativeSelectOption>
+              </SelectBoxOption>
               {documents
                 .filter((d) => d.requiresAcceptance)
                 .map((d) => (
-                  <NativeSelectOption key={d.id} value={d.id}>
+                  <SelectBoxOption key={d.id} value={d.id}>
                     {d.title}
-                  </NativeSelectOption>
+                  </SelectBoxOption>
                 ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
         ) : null}
         <TickCards

@@ -7,11 +7,9 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
 
+import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
+import { TimeText } from "@/components/forms/date-time-fields"
 import { useRefusalText } from "@/lib/refusal"
 
 import { localParts, weekStart } from "../api/center-day"
@@ -198,52 +196,51 @@ export function SessionEditStep({ context }: { context: SessionSheetContext }) {
       <ProgramSheetBody>
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           <Field className="gap-1">
-            <FieldLabel htmlFor="oc-d">{t("program.fields.day")}</FieldLabel>
-            <NativeSelect
+            <FieldLabel htmlFor="oc-d" id="oc-d-label">
+              {t("program.fields.day")}
+            </FieldLabel>
+            <SelectBox
               id="oc-d"
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
+              onChange={(value) => {
+                setDate(value)
               }}
             >
               {days.map((d) => (
-                <NativeSelectOption key={d.toString()} value={d.toString()}>
+                <SelectBoxOption key={d.toString()} value={d.toString()}>
                   {weekdayOf(atCenter(d.toString(), 12 * 60, tz), tz, locale)}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="oc-s">{t("program.fields.start")}</FieldLabel>
-            <Input
-              id="oc-s"
-              type="time"
-              step={900}
-              className="tabular-nums"
+            <FieldLabel id="oc-s-label">{t("program.fields.start")}</FieldLabel>
+            <TimeText
+              labelledBy="oc-s-label"
               value={start}
-              onChange={(e) => {
-                setStart(e.target.value)
-              }}
+              onChange={setStart}
             />
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="oc-l">{t("program.fields.length")}</FieldLabel>
-            <NativeSelect
+            <FieldLabel htmlFor="oc-l" id="oc-l-label">
+              {t("program.fields.length")}
+            </FieldLabel>
+            <SelectBox
               id="oc-l"
               value={String(length)}
-              onChange={(e) => {
-                setLength(Number(e.target.value))
+              onChange={(value) => {
+                setLength(Number(value))
               }}
             >
               {(lengths.some((v) => v === was.length)
                 ? lengths
                 : [...lengths, was.length].toSorted((a, b) => a - b)
               ).map((v) => (
-                <NativeSelectOption key={v} value={String(v)}>
+                <SelectBoxOption key={v} value={String(v)}>
                   {t("program.minutes", { count: v })}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
           <Field className="gap-1">
             <FieldLabel htmlFor="oc-c">
@@ -261,20 +258,22 @@ export function SessionEditStep({ context }: { context: SessionSheetContext }) {
             />
           </Field>
           <Field className="col-span-2 gap-1">
-            <FieldLabel htmlFor="oc-r">{t("program.fields.room")}</FieldLabel>
-            <NativeSelect
+            <FieldLabel htmlFor="oc-r" id="oc-r-label">
+              {t("program.fields.room")}
+            </FieldLabel>
+            <SelectBox
               id="oc-r"
               value={roomId}
-              onChange={(e) => {
-                setRoomId(e.target.value)
+              onChange={(value) => {
+                setRoomId(value)
               }}
             >
               {rooms.map((r) => (
-                <NativeSelectOption key={r.id} value={r.id}>
+                <SelectBoxOption key={r.id} value={r.id}>
                   {r.name}
-                </NativeSelectOption>
+                </SelectBoxOption>
               ))}
-            </NativeSelect>
+            </SelectBox>
           </Field>
         </div>
         {session.seriesId === null ? null : (
