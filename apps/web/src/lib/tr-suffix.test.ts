@@ -20,6 +20,10 @@ describe("Turkish endings", () => {
     expect(timeEnding("14:52", "locative")).toBe("'de")
     expect(timeEnding("14:00", "locative")).toBe("'te")
     expect(timeEnding("19:00", "locative")).toBe("'da")
+    expect(timeEnding("18:00", "dative")).toBe("'e")
+    expect(timeEnding("10:00", "dative")).toBe("'a")
+    expect(timeEnding("12:30", "dative")).toBe("'a")
+    expect(timeEnding("12:00", "dative")).toBe("'ye")
   })
 
   test("a word takes the ending of its last letters", () => {

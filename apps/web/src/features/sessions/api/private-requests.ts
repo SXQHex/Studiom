@@ -14,10 +14,12 @@ export function privateRequestsQuery(centerId: string) {
   })
 }
 
-/** Accept one of the asked times, propose another or decline with a reason. */
+/**
+ * Accept the asked time, propose another or decline with a reason. Accepting makes a
+ * session and a booking, so every cached view is read again.
+ */
 export const respondToRequestMutation = mutationOptions({
   mutationFn: (input: z.input<typeof privateRequestRespond.request>) =>
     callOperation(privateRequestRespond, input),
-  onSuccess: (_data, _input, _result, { client }) =>
-    client.invalidateQueries({ queryKey: ["private-requests"] }),
+  onSuccess: (_data, _input, _result, { client }) => client.invalidateQueries(),
 })

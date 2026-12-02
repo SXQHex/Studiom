@@ -59,28 +59,64 @@ async function refused<Request extends z.ZodType>(
   })
 }
 
-describe("private requests", () => {
-  test("a pending request is accepted once, at one of its asked times", async () => {
-    const { items } = await ok(privateRequestsList, { centerId: pro })
-    expect(items.map((r) => r.status).toSorted()).toEqual([
-      "accepted",
-      "declined",
-      "pending",
-      "pending",
-      "proposed",
+describe("private requests (target `talepler`)", () => {
+  const moda = "ctr_t_moda"
+  const named = async (name: string, status: string) => {
+    const { items } = await ok(privateRequestsList, { centerId: moda })
+    const found = items.find(
+      (r) => r.personName === name && r.status === status
+    )
+    if (!found) throw new Error(`no ${status} request of ${name}`)
+    return found
+  }
+
+  test("the target's requests in its order, with what stops each", async () => {
+    const { items } = await ok(privateRequestsList, { centerId: moda })
+    expect(items.map((r) => [r.personName, r.status])).toEqual([
+      ["Selin Aksoy", "pending"],
+      ["Derya Sönmez", "pending"],
+      ["Kerem Zorlu", "pending"],
+      ["Merve Tan", "proposed"],
+      ["Cem Demir", "accepted"],
+      ["Nehir Gür", "declined"],
+      ["Selin Aksoy", "proposed"],
+      ["Selin Aksoy", "accepted"],
+      ["Tolga Yıldız", "withdrawn"],
     ])
-    const pending = items.find((r) => r.status === "pending")
-    const startsAt = pending?.preferredStarts[0]
-    if (!pending || !startsAt) throw new Error("nothing seeded")
+    const [selin, derya, kerem] = items
+    expect(selin?.check).toMatchObject({
+      instructor: { available: true, hours: { from: "10:00", to: "18:00" } },
+      debt: null,
+      documents: [],
+      credits: { left: 5 },
+    })
+    expect(selin?.check.roomId).not.toBeNull()
+    expect(derya?.check.instructor.available).toBe(false)
+    expect(kerem?.check.debt?.amountMinor).toBe(45_000)
+    expect(kerem?.check.documents).toEqual(["Kayıt ve katılım şartları v3"])
+    expect(items[5]?.reason).toBe("Eğitmen o gün izinli.")
+    expect(items[8]?.withdrawnBy).toBe("member")
+    expect(items[4]?.sessionId).not.toBeNull()
+  })
+
+  test("accepting makes the lesson and books the member, once", async () => {
+    const pending = await named("Selin Aksoy", "pending")
     const accepted = await ok(privateRequestRespond, {
       requestId: pending.id,
       action: "accept",
-      startsAt,
     })
-    expect(accepted).toMatchObject({
-      status: "accepted",
-      agreedStartsAt: startsAt,
+    expect(accepted.status).toBe("accepted")
+    expect(accepted.roomId).toBe(pending.check.roomId)
+    const sessionId = accepted.sessionId ?? ""
+    const lesson = mock.db.sessions.findFirst((q) => q.where({ id: sessionId }))
+    expect(lesson).toMatchObject({
+      title: "Özel ders",
+      startsAt: pending.startsAt,
+      capacity: 1,
     })
+    expect(
+      mock.db.bookings.findFirst((q) => q.where({ sessionId }))
+    ).toMatchObject({ personId: pending.personId, status: "booked" })
     await refused(
       privateRequestRespond,
       { requestId: pending.id, action: "decline", reason: "Dolu" },
@@ -88,19 +124,67 @@ describe("private requests", () => {
     )
   })
 
-  test("a declined request keeps the reason as its response", async () => {
-    const { items } = await ok(privateRequestsList, { centerId: pro })
-    const pending = items.find((r) => r.status === "pending")
-    if (!pending) throw new Error("nothing seeded")
+  test("a teacher outside their hours or a document to accept stops the lesson", async () => {
+    const derya = await named("Derya Sönmez", "pending")
+    await refused(
+      privateRequestRespond,
+      { requestId: derya.id, action: "accept" },
+      "instructor_unavailable"
+    )
+    const kerem = await named("Kerem Zorlu", "pending")
+    await refused(
+      privateRequestRespond,
+      { requestId: kerem.id, action: "accept" },
+      "documents_pending"
+    )
+  })
+
+  test("another time is proposed with two days to answer; a decline keeps its reason", async () => {
+    const derya = await named("Derya Sönmez", "pending")
+    const startsAt = new Date(now.getTime() + 72 * hour).toISOString()
+    const proposed = await ok(privateRequestRespond, {
+      requestId: derya.id,
+      action: "propose",
+      startsAt,
+      message: "Öğleden sonra uygun",
+    })
+    expect(proposed).toMatchObject({
+      status: "proposed",
+      proposal: {
+        startsAt,
+        answerBy: new Date(now.getTime() + 48 * hour).toISOString(),
+        message: "Öğleden sonra uygun",
+      },
+    })
+    const kerem = await named("Kerem Zorlu", "pending")
+    await refused(
+      privateRequestRespond,
+      {
+        requestId: kerem.id,
+        action: "propose",
+        startsAt: new Date(now.getTime() - hour).toISOString(),
+      },
+      "in_past"
+    )
     const declined = await ok(privateRequestRespond, {
-      requestId: pending.id,
+      requestId: kerem.id,
       action: "decline",
       reason: "Eğitmen izinde",
     })
     expect(declined).toMatchObject({
       status: "declined",
-      response: "Eğitmen izinde",
+      reason: "Eğitmen izinde",
     })
+  })
+
+  test("other centers keep their generated requests", async () => {
+    const { items } = await ok(privateRequestsList, { centerId: pro })
+    expect(items.map((r) => r.status).toSorted()).toEqual([
+      "declined",
+      "pending",
+      "pending",
+      "proposed",
+    ])
   })
 })
 

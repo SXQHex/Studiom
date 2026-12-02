@@ -49,6 +49,7 @@ import {
   waitlistOutcome,
 } from "./seed/session-detail"
 import { organizationAdminSchemas } from "./seed/organization-admin"
+import { pendingDocument } from "./seed/requests"
 
 /** One `@msw/data` collection per contract schema; records are validated on the way in. */
 function collection<Schema extends z.ZodType>(schema: Schema) {
@@ -110,6 +111,7 @@ export async function createDb(dataset: Dataset) {
     assignmentRequests: collection(organizationAdminSchemas.assignmentRequests),
     applications: collection(organizationAdminSchemas.applications),
     privateRequests: collection(privateRequest),
+    pendingDocuments: collection(pendingDocument),
     instructorSchedules: collection(instructorSchedule),
     events: collection(studioEvent),
     inboxMessages: collection(inboxMessage),
@@ -160,6 +162,7 @@ export async function createDb(dataset: Dataset) {
     fill(db.assignmentRequests, dataset.assignmentRequests),
     fill(db.applications, dataset.applications),
     fill(db.privateRequests, dataset.privateRequests),
+    fill(db.pendingDocuments, dataset.pendingDocuments),
     fill(db.instructorSchedules, dataset.instructorSchedules),
     fill(db.events, dataset.events),
     fill(db.inboxMessages, dataset.inboxMessages),

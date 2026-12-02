@@ -57,6 +57,9 @@ export function useRuleText() {
     not_invited: t("reasons.not_invited"),
     request_closed: t("reasons.request_closed"),
     not_waitlisted: t("reasons.not_waitlisted"),
+    open_debt: t("reasons.open_debt"),
+    documents_pending: t("reasons.documents_pending"),
+    no_private_room: t("reasons.no_private_room"),
   }
   return (reason: RuleReason | null | undefined): string =>
     (reason === undefined || reason === null ? undefined : explained[reason]) ??

@@ -201,6 +201,42 @@ const classTypes = read(
   "TY",
   z.array(z.object({ n: z.string(), c: z.string() }))
 )
+/** Özel ders talepleri: each request, its asked time and how it ended. */
+const requestRows = read(
+  "R",
+  z.array(
+    z.object({
+      n: z.string(),
+      day: z.string(),
+      t: z.string(),
+      coach: z.string(),
+      asked: z.string(),
+      st: z.enum(["pend", "alt", "ok", "no", "wd"]),
+      alt: z.string().optional(),
+      until: z.string().optional(),
+      note: z.string(),
+      res: z.string().optional(),
+    })
+  )
+)
+/** Belgeler: the member documents, who accepted which version, and the members' order. */
+const documentRows = read(
+  "DOCS",
+  z.array(
+    z.object({
+      id: z.number(),
+      n: z.string(),
+      v: z.number(),
+      need: z.array(z.string()),
+      st: z.string(),
+    })
+  )
+)
+const acceptances = read(
+  "ACC@6279",
+  z.record(z.string(), z.array(z.enum(["ok", "old", "none"])))
+)
+const documentMembers = read("M@6271", z.array(z.string()))
 /** The program's short weekday names, Monday first. */
 const weekdayNames = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 /** Sample values of the message templates; the studio's name is one of them. */
@@ -651,6 +687,97 @@ const schedule = weekly.flatMap((s): StudioSlot[] => {
   ]
 })
 
+/**
+ * The documents a member still has to accept before booking (`SHARED.pendingDocs` with
+ * "Rezervasyon"): published ones they have not accepted in their current version.
+ */
+function bookingDocuments(name: string) {
+  const index = documentMembers.indexOf(name)
+  if (index < 0) return []
+  return documentRows
+    .filter(
+      (d) =>
+        d.st === "on" &&
+        d.need.includes("Rezervasyon") &&
+        acceptances[String(d.id)]?.[index] !== "ok"
+    )
+    .map((d) => `${d.n} v${String(d.v)}`)
+}
+
+/** "16:00 - 17:00" as its start and its minutes. */
+function spanOf(text: string) {
+  const [from = "", to = ""] = text.split(" - ")
+  return { time: from, minutes: minutesOfClock(to) - minutesOfClock(from) }
+}
+
+/** "16:30" as minutes after midnight. */
+function minutesOfClock(text: string) {
+  const [h = 0, m = 0] = text.split(":").map(Number)
+  return h * 60 + m
+}
+
+/** "Cum 6 Kas" without its weekday, as days from the target's today. */
+const dayOffsetOf = (text: string) =>
+  offsetOf(text.split(" ").slice(1).join(" "))
+
+const requestStatus = {
+  pend: "pending",
+  alt: "proposed",
+  ok: "accepted",
+  no: "declined",
+  wd: "withdrawn",
+} as const
+
+export interface StudioRequest {
+  person: TargetPerson
+  instructor: TargetPerson
+  dayOffset: number
+  time: string
+  minutes: number
+  askedOffset: number
+  status: (typeof requestStatus)[keyof typeof requestStatus]
+  note: string | null
+  proposal: { dayOffset: number; time: string; answerBy: TargetMoment } | null
+  reason: string | null
+}
+
+/** The first center's private lesson requests, newest asked first as the target lists them. */
+const studioRequests: StudioRequest[] = requestRows.map((r) => {
+  const asker = memberNamed(r.n)
+  if (!asker) throw new Error(`No member ${r.n} in the target`)
+  const [altDay = "", altSpan = ""] = (r.alt ?? "").split(", ")
+  const span = spanOf(r.t)
+  return {
+    person: asker,
+    instructor: instructorNamed(r.coach),
+    dayOffset: dayOffsetOf(r.day),
+    time: span.time,
+    minutes: span.minutes,
+    askedOffset: offsetOf(r.asked),
+    status: requestStatus[r.st],
+    note: r.note === "" ? null : r.note,
+    proposal:
+      r.alt === undefined || r.until === undefined
+        ? null
+        : {
+            dayOffset: dayOffsetOf(altDay),
+            time: spanOf(altSpan).time,
+            answerBy: momentOf(r.until),
+          },
+    reason:
+      r.st === "no" && r.res !== undefined
+        ? r.res.replace(/^Reddedildi: /, "")
+        : null,
+  }
+})
+
+/** Members of the first center with documents to accept, by person id. */
+const studioDocuments = documentMembers.flatMap((name) => {
+  const signer = memberNamed(name)
+  const documents = bookingDocuments(name)
+  return signer && documents.length > 0 ? [{ person: signer, documents }] : []
+})
+
 const eventStatus = {
   draft: "draft",
   pub: "published",
@@ -695,6 +822,8 @@ export const studio = {
       instructors: index === 0 ? studioInstructors : [],
       schedule: index === 0 ? schedule : [],
       events: index === 0 ? studioEvents : [],
+      requests: index === 0 ? studioRequests : [],
+      documents: index === 0 ? studioDocuments : [],
     }
   }),
 }

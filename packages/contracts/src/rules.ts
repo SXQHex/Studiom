@@ -59,6 +59,9 @@ export const ruleReason = z.enum([
   // Front desk
   "request_closed",
   "not_waitlisted",
+  "open_debt",
+  "documents_pending",
+  "no_private_room",
   // Platform
   "slug_taken",
   "not_trialing",

@@ -29,7 +29,8 @@ import {
 import { peopleQuery } from "@/features/people/api/queries"
 
 import { clockOf, dayLabel, weekdayClock } from "../api/program-format"
-import { Effects, OptionCards, SwitchRow, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "./program-options"
+import { Effects, Warning } from "./program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,

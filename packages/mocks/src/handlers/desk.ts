@@ -1,8 +1,6 @@
 import {
   inboxList,
   inboxUpdate,
-  privateRequestRespond,
-  privateRequestsList,
   waitlistOfferCreate,
   waitlistsList,
   type WaitlistEntry,
@@ -27,7 +25,7 @@ export type ListHandler = <Request extends z.ZodType>(
   items: (input: z.output<Request>) => readonly unknown[]
 ) => RequestHandler
 
-/** Private session requests, waiting list offers and the center inbox. */
+/** Waiting list offers and the center inbox. */
 export function deskHandlers(
   context: MockContext,
   lookups: Lookups,
@@ -71,48 +69,6 @@ export function deskHandlers(
   }
 
   return [
-    list(privateRequestsList, ({ centerId }) =>
-      db.privateRequests
-        .findMany((q) => q.where({ centerId }))
-        // Open requests first, then the newest.
-        .toSorted(
-          (a, b) =>
-            Number(a.status !== "pending") - Number(b.status !== "pending") ||
-            b.createdAt.localeCompare(a.createdAt)
-        )
-    ),
-
-    handle(privateRequestRespond, (input) =>
-      write(async () => {
-        const request = db.privateRequests.findFirst((q) =>
-          q.where({ id: input.requestId })
-        )
-        if (!request) return problem("not_found")
-        if (request.status === "accepted" || request.status === "declined") {
-          return refuse("request_closed")
-        }
-        const updated = await db.privateRequests.update(
-          (q) => q.where({ id: request.id }),
-          {
-            data(draft) {
-              if (input.action === "decline") {
-                draft.status = "declined"
-                draft.response = input.reason
-                draft.agreedStartsAt = null
-              } else {
-                draft.status =
-                  input.action === "accept" ? "accepted" : "proposed"
-                draft.agreedStartsAt = input.startsAt
-                draft.response =
-                  input.action === "propose" ? (input.message ?? null) : null
-              }
-            },
-          }
-        )
-        return updated ?? problem("internal")
-      })
-    ),
-
     list(waitlistsList, ({ centerId }) => waitlistOf(centerId)),
 
     handle(waitlistOfferCreate, ({ bookingId, hours }) =>

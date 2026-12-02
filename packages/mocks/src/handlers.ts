@@ -37,6 +37,7 @@ import { z } from "zod"
 import { authHandlers } from "./handlers/auth"
 import { bookingHandlers } from "./handlers/bookings"
 import { financeHandlers } from "./handlers/finance"
+import { privateRequestHandlers } from "./handlers/private-requests"
 import { deskHandlers } from "./handlers/desk"
 import { createLookups } from "./handlers/lookups"
 import { peopleHandlers } from "./handlers/people"
@@ -395,6 +396,7 @@ export function createHandlers(context: MockContext): RequestHandler[] {
     ...sessionDeskHandlers(context, lookups, write, sessionPeople),
     ...peopleHandlers(context, lookups, write, ids),
     ...deskHandlers(context, lookups, write, list),
+    ...privateRequestHandlers(context, lookups, write, ids, list),
     ...financeHandlers(context, lookups, write, ids),
     ...platformHandlers(context, lookups, write, ids),
     ...subscriptionHandlers(context, write, ids),

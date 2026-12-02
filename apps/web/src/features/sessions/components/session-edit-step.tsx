@@ -26,7 +26,8 @@ import {
   weekdayOf,
 } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
-import { Effects, OptionCards, SwitchRow, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "./program-options"
+import { Effects, Warning } from "./program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,

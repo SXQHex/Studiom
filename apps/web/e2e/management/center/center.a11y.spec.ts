@@ -8,7 +8,7 @@ const pages = [
   ["today/today", "Bugünün programı"],
   ["program/calendar", "Ders programı"],
   ["program/sessions/ses_kadikoy_0024", "Reformer pilates"],
-  ["program/privateRequests", "Özel seans talepleri"],
+  ["program/privateRequests", "Özel ders talepleri"],
   ["program/waitlists", "Bekleme listeleri"],
   ["people/members", "Üyeler"],
   ["people/inbox", "Gelen kutusu"],
@@ -114,5 +114,36 @@ test("the session page's tabs, sheets and dialog have no violations", async ({
   ).toBeVisible()
   await sheetSettled(page)
   await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+})
+
+test("the private request list and its sheet have no violations", async ({
+  page,
+}) => {
+  await freezeClock(page)
+  await signIn(page, "Business sahibi (", "management")
+  await page.goto("/management/center/program/privateRequests")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Özel ders talepleri" })
+  ).toBeVisible()
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+
+  // Kerem's request: open debt and a document to accept (target `#tl-sheet`).
+  await page.getByRole("row", { name: /Kerem Zorlu/ }).click()
+  const sheet = page.getByRole("dialog", {
+    name: "Kerem Zorlu özel ders talebi",
+  })
+  await expect(sheet.getByText("Kabul bekliyor")).toBeVisible()
+  await sheetSettled(page)
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+
+  await sheet
+    .getByRole("button", { name: "Alternatif öner", exact: true })
+    .click()
+  await expect(
+    page.getByRole("dialog", { name: "Alternatif öner" })
+  ).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 })

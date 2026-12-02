@@ -124,12 +124,11 @@ export function seedDesk({
     if (members.length === 0) continue
     const today = localToday(now, center.timeZone)
 
-    // Private session requests: two waiting, one proposed, one decided.
+    // Private lesson requests: two waiting, one proposed, one declined.
     const statuses: PrivateRequest["status"][] = [
       "pending",
       "pending",
       "proposed",
-      "accepted",
       "declined",
     ]
     statuses.forEach((status, index) => {
@@ -138,11 +137,11 @@ export function seedDesk({
       const disciplineId = teacher && disciplineOf.get(teacher.personId)
       if (!person || !teacher || !disciplineId) return
       const day = today.add({ days: 2 + index })
-      const times = ["11:00", "14:00", "17:00"].slice(0, 1 + (index % 3))
-      const preferredStarts = times.map((time) =>
-        localTimeToUtc(day, time, center.timeZone)
+      const startsAt = localTimeToUtc(
+        day,
+        ["11:00", "14:00", "17:00"][index % 3] ?? "11:00",
+        center.timeZone
       )
-      const first = preferredStarts[0] ?? nowIso
       requestCount++
       seed.privateRequests.push({
         id: `prq_${String(requestCount).padStart(4, "0")}`,
@@ -151,22 +150,29 @@ export function seedDesk({
         personName: fullName(person),
         instructorId: teacher.personId,
         disciplineId,
-        preferredStarts,
+        startsAt,
         durationMinutes: index % 2 === 0 ? 60 : 45,
         note: requestNotes[index % requestNotes.length] ?? null,
         status,
-        agreedStartsAt:
-          status === "accepted"
-            ? first
-            : status === "proposed"
-              ? localTimeToUtc(day.add({ days: 1 }), "12:00", center.timeZone)
-              : null,
-        response:
+        proposal:
+          status === "proposed"
+            ? {
+                startsAt: localTimeToUtc(
+                  day.add({ days: 1 }),
+                  "12:00",
+                  center.timeZone
+                ),
+                answerBy: addMinutes(nowIso, 2 * 24 * 60),
+                message: "Bu saat dolu, ertesi gün öğlen uygun.",
+              }
+            : null,
+        reason:
           status === "declined"
             ? "Eğitmenin bu hafta özel ders saati kalmadı."
-            : status === "proposed"
-              ? "Bu saatler dolu, ertesi gün öğlen uygun."
-              : null,
+            : null,
+        withdrawnBy: null,
+        roomId: null,
+        sessionId: null,
         createdAt: addMinutes(nowIso, -(index + 1) * 5 * 60),
       })
     })

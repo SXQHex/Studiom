@@ -1,9 +1,9 @@
 /**
  * Turkish case endings after a number, a time or a word, written with an apostrophe as the
- * target writes them: "8'i", "14:31'de", "30 Eki'de". The ending follows how the last word is
+ * target writes them: "8'i", "14:31'de", "18:00'e", "30 Eki'de". The ending follows how the last word is
  * spoken: its last vowel (vowel harmony) and its last sound.
  */
-type Case = "accusative" | "locative"
+type Case = "accusative" | "locative" | "dative"
 
 const units = [
   "sıfır",
@@ -55,9 +55,12 @@ function ending(word: string, of: Case): string {
   }
   const last = lower.at(-1) ?? ""
   const endsInVowel = vowels.includes(last)
+  const front = "eiöü".includes(vowel)
   if (of === "locative") {
-    const front = "eiöü".includes(vowel)
     return `${hard.includes(last) ? "t" : "d"}${front ? "e" : "a"}`
+  }
+  if (of === "dative") {
+    return `${endsInVowel ? "y" : ""}${front ? "e" : "a"}`
   }
   const four: Record<string, string> = {
     a: "ı",

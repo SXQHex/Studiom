@@ -9,6 +9,7 @@ import {
   studioTemplates,
   type DetailSeed,
   type StudioMember,
+  type StudioRequest,
   type TargetPerson,
 } from "./target/studio"
 
@@ -274,6 +275,10 @@ export interface CenterSeed {
   events?: EventSeed[]
   /** When and what the instructors teach (Ö3); none where the target sets nothing. */
   teaching?: TeachingSeed[]
+  /** Özel ders talepleri of the target, in its order. */
+  requests?: StudioRequest[]
+  /** Members with documents to accept before booking. */
+  documents?: { person: PersonRef; documents: string[] }[]
   assistants: PersonKey[]
   rooms: RoomSeed[]
   schedule: SlotSeed[]
@@ -630,6 +635,8 @@ export const organizations: OrganizationSeed[] = [
       // A binding has no "Pasif" state yet, so a passive instructor is left out.
       instructors: c.instructors.filter((i) => i.active).map((i) => i.person),
       events: c.events,
+      requests: c.requests,
+      documents: c.documents,
       teaching: c.instructors
         .filter((i) => i.active)
         .map(({ person, classes, week, leaves }) => ({

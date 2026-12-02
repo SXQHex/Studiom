@@ -27,13 +27,8 @@ import {
   timeOf,
 } from "../api/program-format"
 import { cancelSessionsMutation, createSessionsMutation } from "../api/queries"
-import {
-  Effects,
-  OptionCards,
-  SwitchRow,
-  Warning,
-  type Effect,
-} from "./program-parts"
+import { OptionCards, SwitchRow } from "./program-options"
+import { Effects, Warning, type Effect } from "./program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
