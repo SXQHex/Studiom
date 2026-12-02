@@ -121,7 +121,7 @@ export function SecondFactor({
                 </FieldLabel>
                 <Button
                   variant="link"
-                  className="ms-auto h-auto rounded-sm p-0 font-normal text-foreground"
+                  className="ms-auto h-auto rounded-sm border-0 p-0 font-normal text-foreground"
                   onPress={() => {
                     verify.reset()
                     // What was typed does not carry over to the other kind of code.
