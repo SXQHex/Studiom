@@ -314,10 +314,7 @@ function SessionDesk({
         <Card className="gap-0 py-0">
           <Tabs selectedKey={tab} onSelectionChange={setTab} className="gap-0">
             <div className="border-b px-5 pt-4 pb-3">
-              <TabsList
-                aria-label={t("detail.tabs.label")}
-                className="gap-0.5"
-              >
+              <TabsList aria-label={t("detail.tabs.label")} className="gap-0.5">
                 <DeskTab id="people" count={placedOf(detail).length}>
                   {t("detail.tabs.people")}
                 </DeskTab>
