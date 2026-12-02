@@ -10,7 +10,7 @@ const pages = [
     "Reformer pilates",
     "center-session.png",
   ],
-  ["program/privateRequests", "Özel seans talepleri", "center-requests.png"],
+  ["program/privateRequests", "Özel ders talepleri", "center-requests.png"],
   ["people/inbox", "Gelen kutusu", "center-inbox.png"],
 ] as const
 

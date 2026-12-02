@@ -146,7 +146,9 @@ export const fidelityPages: FidelityPage[] = [
     // The target's tab panels have no role; react-aria's carry `tabpanel` (S20).
     addedRoles: { tabpanel: 1 },
   }),
-  management("talepler", "/management/center/program/privateRequests"),
+  management("talepler", "/management/center/program/privateRequests", {
+    guard: "all",
+  }),
   management("etkinlikler"),
   management("etkinlik"),
   management("uyeler", "/management/center/people/members", {

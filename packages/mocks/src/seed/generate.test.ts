@@ -266,9 +266,21 @@ describe.each(instants)("dataset around %s", (now) => {
         .map((s) => clock.format(new Date(s.startsAt)))
     )
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    const expected = new Set(
-      first.schedule.map((slot) => `${days[slot.weekday - 1]} ${slot.time}`)
-    )
+    const day = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Istanbul",
+      weekday: "short",
+    })
+    // The private lessons of accepted requests (target `talepler`) are on it too.
+    const lessons = first.requests
+      .filter((r) => r.status === "accepted")
+      .map((r) => {
+        const date = new Date(now.getTime() + r.dayOffset * 86_400_000)
+        return `${day.format(date)} ${r.time}`
+      })
+    const expected = new Set([
+      ...first.schedule.map((slot) => `${days[slot.weekday - 1]} ${slot.time}`),
+      ...lessons,
+    ])
     expect(seen).toEqual(expected)
   })
 

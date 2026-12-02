@@ -17,7 +17,8 @@ import { formatSessionTime } from "../api/format-session-time"
 import { localParts } from "../api/center-day"
 import { clockOf, minutesOf } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
-import { OptionCards, SwitchRow, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "./program-options"
+import { Warning } from "./program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,

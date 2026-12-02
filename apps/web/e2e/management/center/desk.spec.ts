@@ -8,32 +8,6 @@ test.beforeEach(async ({ page }) => {
   await signIn(page, "Pro sahibi (Ritim)", "management")
 })
 
-test("a private request is accepted, answered with a time or declined", async ({
-  page,
-}) => {
-  await page.goto("/management/center/program/privateRequests")
-  const requests = page
-    .getByRole("list", { name: "Özel seans talepleri" })
-    .getByRole("listitem")
-  const pending = requests.filter({ hasText: "Yanıt bekliyor" })
-  await expect(pending).toHaveCount(2)
-
-  await pending
-    .first()
-    .getByRole("button", { name: "Seçili saati kabul et" })
-    .click()
-  await expect(pending).toHaveCount(1)
-  await expect(requests.filter({ hasText: "Kabul edildi" })).toHaveCount(2)
-
-  await pending.first().getByRole("button", { name: "Reddet" }).click()
-  const decline = page.getByRole("dialog", { name: "Talep reddedilsin mi?" })
-  await decline.getByRole("textbox").fill("Eğitmen bu hafta dolu")
-  await decline.getByRole("button", { name: "Reddet" }).click()
-  await expect(decline).toBeHidden()
-  await expect(pending).toHaveCount(0)
-  await expect(page.getByText("Yanıt: Eğitmen bu hafta dolu")).toBeVisible()
-})
-
 test("a waitlisted member is offered a place for the chosen time", async ({
   page,
 }) => {

@@ -19,7 +19,8 @@ import { shortName } from "../api/lookups"
 import { clockOf, dayLabel } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
 import { teachesClass, teachingIssue } from "../api/teaching"
-import { Effects, OptionCards, SwitchRow, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "./program-options"
+import { Effects, Warning } from "./program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,

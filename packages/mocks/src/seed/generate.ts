@@ -80,6 +80,7 @@ import {
 } from "./organization-admin"
 import { seedDesk } from "./desk"
 import { seedOversight } from "./oversight"
+import type { PendingDocument } from "./requests"
 import type {
   AttendanceRecord,
   Overbooking,
@@ -126,6 +127,8 @@ export interface Dataset extends OrganizationAdminDataset {
   supportTickets: SupportTicket[]
   supportSessions: SupportSession[]
   privateRequests: PrivateRequest[]
+  /** Documents members of the target studio still have to accept before booking. */
+  pendingDocuments: PendingDocument[]
   /** Workshops and practice nights (Ö1). */
   events: StudioEvent[]
   /** When and what instructors teach at a center (Ö3). */
@@ -153,6 +156,11 @@ const scheduleWindow = { pastDays: 14, futureDays: 14 } as const
 
 const defaultSeed = 20_261_128
 const dayMs = 86_400_000
+
+/** The smallest room of a center: where its private lessons are held. */
+function privateRoomOf(center: CenterSeed) {
+  return center.rooms.toSorted((a, b) => a.capacity - b.capacity)[0]
+}
 
 export function generateDataset({
   now,
@@ -210,6 +218,7 @@ export function generateDataset({
     supportSessions: [],
     ...emptyOrganizationAdmin(),
     privateRequests: [],
+    pendingDocuments: [],
     instructorSchedules: [],
     events: [],
     inboxMessages: [],
@@ -339,6 +348,20 @@ export function generateDataset({
       }
   for (const [memberId, role] of roles)
     data.personRoles.push({ personId: memberId, role })
+  /** The private lesson of each accepted target request, by `centerId:index`. */
+  const requestLessons = new Map<
+    string,
+    { sessionId: string; roomId: string }
+  >()
+
+  /** A start at the center, as days from today and a wall-clock time. */
+  const atCenter = (center: CenterSeed, dayOffset: number, time: string) =>
+    localTimeToUtc(
+      localToday(now, center.timeZone).add({ days: dayOffset }),
+      time,
+      center.timeZone
+    )
+
   /**
    * Private lessons first, then the counted sessions with a fixed group, so their members'
    * credits reach them, then the other counted sessions, then the rest.
@@ -423,6 +446,7 @@ export function generateDataset({
       seedSessions(org, center)
       seedTeaching(center)
       seedEvents(center)
+      seedRequestLessons(org, center)
     }
   }
 
@@ -638,6 +662,9 @@ export function generateDataset({
 
   // Last of all, so the draws above stay as they were.
   Object.assign(data, seedDesk({ faker, now, ...data }))
+  for (const org of organizationSeeds) {
+    for (const center of org.centers) seedRequests(org.id, center)
+  }
   Object.assign(
     data,
     seedOrganizationAdmin({
@@ -1119,6 +1146,110 @@ export function generateDataset({
         })),
       })
     }
+  }
+
+  /**
+   * The lessons of accepted target requests, with the program's sessions, so the bookings
+   * below book their member into them and count the lesson on the package.
+   */
+  function seedRequestLessons(org: OrganizationSeed, center: CenterSeed) {
+    const room = privateRoomOf(center)
+    const disciplineId = org.disciplines[0]?.id
+    ;(center.requests ?? []).forEach((r, index) => {
+      if (r.status !== "accepted") return
+      if (!room || disciplineId === undefined)
+        throw new Error(`No room or discipline for lessons in ${center.id}`)
+      const sessionId = nextId(`ses_${center.slug}`)
+      const startsAt = atCenter(center, r.dayOffset, r.time)
+      requestLessons.set(`${center.id}:${String(index)}`, {
+        sessionId,
+        roomId: room.id,
+      })
+      plannedFill.set(sessionId, {
+        count: 1,
+        first: [personId(r.person)],
+        only: true,
+      })
+      data.sessions.push({
+        id: sessionId,
+        centerId: center.id,
+        roomId: room.id,
+        disciplineId,
+        title: "Özel ders",
+        instructorId: personId(r.instructor),
+        assistantIds: [],
+        startsAt,
+        endsAt: addMinutes(startsAt, r.minutes),
+        capacity: 1,
+        level: "all",
+        options: {
+          enrollment: "session",
+          roleCapacity: null,
+          seatSelection: false,
+          levelPrerequisite: null,
+        },
+        seriesId: null,
+        seriesEndsOn: null,
+        sales: "open",
+        status: "scheduled",
+        cancelReason: null,
+      })
+    })
+  }
+
+  /**
+   * Özel ders talepleri (target `talepler`): the target's requests replace the generated
+   * ones of its center, and the documents its members have not accepted are written.
+   */
+  function seedRequests(organizationId: string, center: CenterSeed) {
+    for (const owed of center.documents ?? []) {
+      for (const name of owed.documents)
+        data.pendingDocuments.push({
+          personId: personId(owed.person),
+          organizationId,
+          name,
+        })
+    }
+    const requests = center.requests ?? []
+    if (requests.length === 0) return
+    data.privateRequests = data.privateRequests.filter(
+      (r) => r.centerId !== center.id
+    )
+    const disciplineId =
+      data.sessions.find(
+        (s) => s.centerId === center.id && s.title === "Özel ders"
+      )?.disciplineId ?? ""
+    requests.forEach((r, index) => {
+      const lesson = requestLessons.get(`${center.id}:${String(index)}`)
+      data.privateRequests.push({
+        id: `prq_${center.slug}_${String(index + 1).padStart(2, "0")}`,
+        centerId: center.id,
+        personId: personId(r.person),
+        personName: `${r.person.firstName} ${r.person.lastName}`,
+        instructorId: personId(r.instructor),
+        disciplineId,
+        startsAt: atCenter(center, r.dayOffset, r.time),
+        durationMinutes: r.minutes,
+        note: r.note,
+        status: r.status,
+        proposal: r.proposal
+          ? {
+              startsAt: atCenter(center, r.proposal.dayOffset, r.proposal.time),
+              answerBy: atCenter(
+                center,
+                r.proposal.answerBy.dayOffset,
+                r.proposal.answerBy.time
+              ),
+              message: null,
+            }
+          : null,
+        reason: r.reason,
+        withdrawnBy: r.status === "withdrawn" ? "member" : null,
+        roomId: lesson?.roomId ?? null,
+        sessionId: lesson?.sessionId ?? null,
+        createdAt: atCenter(center, r.askedOffset, "09:00"),
+      })
+    })
   }
 
   function seedEvents(center: CenterSeed) {
