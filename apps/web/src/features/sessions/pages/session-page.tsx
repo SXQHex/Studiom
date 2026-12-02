@@ -316,7 +316,7 @@ function SessionDesk({
             <div className="border-b px-5 pt-4 pb-3">
               <TabsList
                 aria-label={t("detail.tabs.label")}
-                className="max-w-full gap-0.5"
+                className="gap-0.5"
               >
                 <DeskTab id="people" count={placedOf(detail).length}>
                   {t("detail.tabs.people")}

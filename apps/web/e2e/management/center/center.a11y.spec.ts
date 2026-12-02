@@ -101,6 +101,10 @@ test("the session page's tabs, sheets and dialog have no violations", async ({
   await expect(
     page.getByRole("button", { name: "Geldi" }).first()
   ).toBeEnabled()
+  // The buttons fade in from their disabled opacity; contrast is read once they are opaque.
+  await expect(
+    page.getByRole("button", { name: "Gelmedi" }).last()
+  ).toHaveCSS("opacity", "1")
   expect(await axeViolations(page)).toEqual([])
 
   await page.getByRole("button", { name: "Seansı düzenle" }).click()
