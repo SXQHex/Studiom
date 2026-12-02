@@ -6,6 +6,7 @@ import type { Room } from "@workspace/contracts/organization"
 import { useTranslation } from "react-i18next"
 
 import { formatMoney } from "@/lib/intl"
+import { useRuleText } from "@/lib/refusal"
 import { timeEnding } from "@/lib/tr-suffix"
 
 import type { SessionNames } from "../api/lookups"
@@ -49,6 +50,7 @@ export function useRequestText({
   rooms: readonly Room[]
 }) {
   const { t, i18n } = useTranslation("center")
+  const ruleText = useRuleText()
   const locale = i18n.resolvedLanguage ?? i18n.language
   const clock = (utc: string) => clockOf(utc, timeZone, locale)
   const range = (utc: string, minutes: number) =>
@@ -65,9 +67,51 @@ export function useRequestText({
       : t("requests.credits.left", { name: c.packageName, count: c.left })
   }
 
+  /**
+   * The member's credits and debt. Open debt is a red warning, not a stop (ADR-021, S23);
+   * it takes the credits' line, as the target's does, unless the credits stop the lesson.
+   */
+  const moneyRows = (r: PrivateRequestItem): CheckRow[] => {
+    const { debt, refusal } = r.check
+    const paying: CheckRow =
+      r.check.credits === null
+        ? {
+            label: t("requests.sheet.credits"),
+            value: t("requests.sheet.noCredits"),
+            note: t("requests.sheet.noCreditsNote"),
+            bad: true,
+            blocks: true,
+          }
+        : refusal === null
+          ? {
+              label: t("requests.sheet.credits"),
+              value: credits(r),
+              note: t("requests.sheet.creditsNote"),
+              blocks: false,
+            }
+          : {
+              label: t("requests.sheet.credits"),
+              value: credits(r),
+              note: ruleText(refusal),
+              bad: true,
+              blocks: true,
+            }
+    if (debt === null) return [paying]
+    const owed: CheckRow = {
+      label: t("requests.sheet.debt"),
+      value: t("requests.sheet.debtValue", {
+        amount: formatMoney(debt, locale),
+      }),
+      note: t("requests.sheet.debtNote"),
+      bad: true,
+      blocks: false,
+    }
+    return paying.blocks ? [paying, owed] : [owed]
+  }
+
   const checks = (r: PrivateRequestItem): CheckRow[] => {
     const teacher = names.teacherShort(r.instructorId)
-    const { instructor, debt, documents } = r.check
+    const { instructor, documents } = r.check
     const room = rooms.find((x) => x.id === r.check.roomId)
     const rows: CheckRow[] = [
       instructor.available
@@ -105,31 +149,7 @@ export function useRequestText({
             note: t("requests.sheet.roomOkNote", { count: room.capacity }),
             blocks: false,
           },
-      // Open debt is a red warning, not a stop (ADR-021, S23).
-      debt === null
-        ? r.check.credits === null
-          ? {
-              label: t("requests.sheet.credits"),
-              value: t("requests.sheet.noCredits"),
-              note: t("requests.sheet.noCreditsNote"),
-              bad: true,
-              blocks: true,
-            }
-          : {
-              label: t("requests.sheet.credits"),
-              value: credits(r),
-              note: t("requests.sheet.creditsNote"),
-              blocks: false,
-            }
-        : {
-            label: t("requests.sheet.debt"),
-            value: t("requests.sheet.debtValue", {
-              amount: formatMoney(debt, locale),
-            }),
-            note: t("requests.sheet.debtNote"),
-            bad: true,
-            blocks: r.check.credits === null,
-          },
+      ...moneyRows(r),
       documents.length === 0
         ? {
             label: t("requests.sheet.documents"),

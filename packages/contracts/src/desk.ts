@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse } from "./operation"
 import { id, money, utcDateTime } from "./primitives"
+import { ruleReason } from "./rules"
 import { booking, session } from "./schedule"
 
 /**
@@ -58,6 +59,11 @@ export type PrivateRequest = z.infer<typeof privateRequest>
  * lesson (teacher's hours, a free private room, open debt, documents to accept).
  */
 export const privateRequestCheck = z.object({
+  /**
+   * Why booking the member refuses the lesson (a package that cannot pay it, an expired
+   * or frozen one); null when it can be booked, and on a request that is no longer open.
+   */
+  refusal: ruleReason.nullable(),
   credits: z
     .object({
       packageName: z.string().min(1),

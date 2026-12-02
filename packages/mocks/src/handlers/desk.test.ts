@@ -97,6 +97,33 @@ describe("private requests (target `talepler`)", () => {
     expect(items[5]?.reason).toBe("Eğitmen o gün izinli.")
     expect(items[8]?.withdrawnBy).toBe("member")
     expect(items[4]?.sessionId).not.toBeNull()
+    expect(selin?.check.refusal).toBeNull()
+  })
+
+  test("an accepted request keeps its teacher free and its own room", async () => {
+    const cem = await named("Cem Demir", "accepted")
+    expect(cem.check.instructor.available).toBe(true)
+    expect(cem.check.roomId).toBe(cem.roomId)
+    expect(cem.check.refusal).toBeNull()
+  })
+
+  test("a package that cannot pay the lesson stops it on the sheet too", async () => {
+    const pending = await named("Derya Sönmez", "pending")
+    const paying = mock.db.packages.findMany((q) =>
+      q.where({ personId: pending.personId })
+    )
+    await Promise.all(
+      paying.map((p) =>
+        mock.db.packages.update((q) => q.where({ id: p.id }), {
+          data(draft) {
+            draft.creditsUsed = draft.creditsTotal ?? draft.creditsUsed
+          },
+        })
+      )
+    )
+    const again = await named("Derya Sönmez", "pending")
+    expect(again.check.credits).toMatchObject({ left: 0 })
+    expect(again.check.refusal).not.toBeNull()
   })
 
   test("accepting makes the lesson and books the member, once", async () => {
@@ -117,6 +144,11 @@ describe("private requests (target `talepler`)", () => {
     expect(
       mock.db.bookings.findFirst((q) => q.where({ sessionId }))
     ).toMatchObject({ personId: pending.personId, status: "booked" })
+    // Its own lesson does not make the teacher busy or move it to another room.
+    const { items } = await ok(privateRequestsList, { centerId: moda })
+    const after = items.find((r) => r.id === accepted.id)
+    expect(after?.check.instructor.available).toBe(true)
+    expect(after?.check.roomId).toBe(accepted.roomId)
     await refused(
       privateRequestRespond,
       { requestId: pending.id, action: "decline", reason: "Dolu" },

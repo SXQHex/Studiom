@@ -76,14 +76,21 @@ export function privateRequestHandlers(
       q.where(
         (s) =>
           s.status === "scheduled" &&
+          // An accepted request's own lesson does not clash with it.
+          s.id !== request.sessionId &&
           s.startsAt < endsAt &&
           request.startsAt < s.endsAt
       )
     )
   }
 
-  /** The smallest room of the center that is free for the lesson. */
+  /** The room the accepted lesson holds, else the smallest room free for it. */
   const freeRoomOf = (request: PrivateRequest) => {
+    const heldId = request.roomId
+    if (heldId !== null) {
+      const held = db.rooms.findFirst((q) => q.where({ id: heldId }))
+      if (held) return held
+    }
     const busy = new Set(overlapping(request).map((s) => s.roomId))
     return db.rooms
       .findMany((q) =>
@@ -144,6 +151,12 @@ export function privateRequestHandlers(
         s.assistantIds.includes(request.instructorId)
     )
     return {
+      // Only an open request is checked against booking; a closed one keeps its outcome.
+      refusal:
+        request.status !== "pending"
+          ? null
+          : (eligibility.reason ??
+            (eligibility.packageIds.length === 0 ? "no_package" : null)),
       credits: paying
         ? {
             packageName: paying.template.name,
