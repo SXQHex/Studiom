@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { mfaVerify, secondFactorCode } from "@workspace/contracts/auth"
 import type { CurrentSession } from "@workspace/contracts/person"
 import { useState } from "react"
-import { Button as TextButton } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button, LinkButton } from "@workspace/ui/components/button"
@@ -121,15 +120,16 @@ export function SecondFactor({
               <FieldLabel htmlFor="code">
                 {mode === "app" ? t("code.app") : t("code.recovery")}
               </FieldLabel>
-              <TextButton
-                className="ms-auto text-sm underline-offset-4 hover:underline"
+              <Button
+                variant="link"
+                className="ms-auto h-auto rounded-sm p-0 font-normal text-foreground"
                 onPress={() => {
                   verify.reset()
                   setMode(mode === "app" ? "recovery" : "app")
                 }}
               >
                 {mode === "app" ? t("code.useRecovery") : t("code.useApp")}
-              </TextButton>
+              </Button>
             </div>
             <Input
               // A new field per kind of code: what was typed does not carry over.

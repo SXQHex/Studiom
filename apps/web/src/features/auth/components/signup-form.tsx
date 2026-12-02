@@ -3,7 +3,6 @@ import { passwordRules, signUp } from "@workspace/contracts/auth"
 import { locale } from "@workspace/contracts/primitives"
 import { cn } from "cn"
 import { useRef } from "react"
-import { Link } from "react-aria-components"
 import { Trans, useTranslation } from "react-i18next"
 import type { z } from "zod"
 
@@ -18,6 +17,7 @@ import {
   FieldSeparator,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { Link } from "@workspace/ui/components/link"
 
 import { callOperation } from "@/lib/api/client"
 

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import { Label } from "react-aria-components"
 
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
@@ -15,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { Label } from "@workspace/ui/components/label"
 
 /** One on/off setting with what it does under its name. */
 export function CheckboxRow({

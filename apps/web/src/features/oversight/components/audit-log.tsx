@@ -8,6 +8,7 @@ import {
 import { useDeferredValue, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardFooter } from "@workspace/ui/components/card"
@@ -160,9 +161,9 @@ export function AuditLog({
                   showCenter={centerId === undefined}
                 />
                 <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t py-3">
-                  <output className="block text-sm text-muted-foreground tabular-nums">
+                  <Status className="block text-sm text-muted-foreground tabular-nums">
                     {t("audit.count", { count: total })}
-                  </output>
+                  </Status>
                   <span className="flex gap-2">
                     <Button
                       variant="outline"

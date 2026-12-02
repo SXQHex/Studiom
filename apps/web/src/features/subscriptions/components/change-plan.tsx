@@ -5,7 +5,6 @@ import type {
   SubscriptionRow,
 } from "@workspace/contracts/platform"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -22,6 +21,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { plansQuery } from "@/features/capabilities/api/queries"
 import { useLimitLabels } from "@/features/tenants/api/labels"

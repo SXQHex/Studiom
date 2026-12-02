@@ -4,8 +4,10 @@ import { PlusIcon, SearchIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { FieldSet } from "@workspace/ui/components/field"
 import { Card } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import {
@@ -29,7 +31,7 @@ import { clockOf, dayLabel } from "../api/program-format"
 import { EventAddSheet } from "../components/event-add-sheet"
 import { Segment } from "../components/program-parts"
 import { ProgramSheet } from "../components/program-sheet"
-import { CardFoot, Status, Toolbar } from "../components/session-desk-parts"
+import { CardFoot, CardNote, Toolbar } from "../components/session-desk-parts"
 
 type EventFilter = "all" | StudioEvent["status"]
 
@@ -217,9 +219,9 @@ function EventDesk({
               className="h-8 ps-8"
             />
           </div>
-          <fieldset
+          <FieldSet
             aria-label={t("events.filter.label")}
-            className="ms-auto inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px]"
+            className="ms-auto inline-flex max-w-full flex-row gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px]"
           >
             {filters.map(([id, label]) => (
               <Segment
@@ -232,7 +234,7 @@ function EventDesk({
                 {label}
               </Segment>
             ))}
-          </fieldset>
+          </FieldSet>
         </Toolbar>
         <div className="px-5 pb-1 [&>[data-slot=table-container]]:overflow-x-auto">
           <Table
@@ -333,16 +335,16 @@ function EventDesk({
           </Table>
         </div>
         <CardFoot>
-          <Status className="tabular-nums">
+          <CardNote className="tabular-nums">
             {t("events.count", { count: rows.length })}
-          </Status>
-          <Status>{t("events.hint")}</Status>
+          </CardNote>
+          <CardNote>{t("events.hint")}</CardNote>
         </CardFoot>
       </Card>
       {notice === "" ? null : (
-        <output className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
+        <Status className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
           {notice}
-        </output>
+        </Status>
       )}
       <ProgramSheet
         isOpen={adding}

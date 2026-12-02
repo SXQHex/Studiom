@@ -2,6 +2,7 @@ import type { MemberDocument } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -225,9 +226,9 @@ function DocumentDetails({ document }: { document: MemberDocument }) {
             >
               {t("documents.saveDraft")}
             </Button>
-            <output className="text-sm text-muted-foreground">
+            <Status className="text-sm text-muted-foreground">
               {saved ? t("documents.draftSaved") : null}
-            </output>
+            </Status>
           </div>
         </form>
         <section className="flex flex-col gap-2">

@@ -10,6 +10,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -355,9 +356,9 @@ export function BillingProfileForm({
             <Button type="submit" isPending={save.isPending}>
               {t("billing.saveProfile")}
             </Button>
-            <output className="text-sm text-muted-foreground">
+            <Status className="text-sm text-muted-foreground">
               {saved ? t("billing.profileSaved") : null}
-            </output>
+            </Status>
           </CardFooter>
         ) : null}
       </form>

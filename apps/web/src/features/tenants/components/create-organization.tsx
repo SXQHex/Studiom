@@ -4,7 +4,6 @@ import type { PlanId } from "@workspace/contracts/plan"
 import type { SetupRequest } from "@workspace/contracts/platform"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -30,6 +29,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { plansQuery } from "@/features/capabilities/api/queries"
 import { platformSettingsQuery } from "@/features/system/api/settings"

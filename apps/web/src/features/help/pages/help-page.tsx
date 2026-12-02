@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Link } from "@workspace/ui/components/link"
 import {
   Card,
   CardContent,
@@ -104,12 +105,12 @@ export function HelpPage() {
                       {t("contact.email")}
                     </dt>
                     <dd>
-                      <a
+                      <Link
                         href={`mailto:${supportEmail}`}
                         className="underline underline-offset-4"
                       >
                         {supportEmail}
-                      </a>
+                      </Link>
                     </dd>
                   </>
                 )}

@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
+import { FieldSet } from "@workspace/ui/components/field"
 import { Card } from "@workspace/ui/components/card"
 
 import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
@@ -358,9 +359,9 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                 </SelectBoxOption>
               ))}
             </SelectBox>
-            <fieldset
+            <FieldSet
               aria-label={t("calendar.view")}
-              className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px]"
+              className="inline-flex flex-row gap-0.5 rounded-lg bg-muted p-[3px]"
             >
               {(["week", "day"] as const).map((v) => (
                 <Segment
@@ -373,7 +374,7 @@ export function CalendarPage({ scope }: { scope: CenterScope }) {
                   {t(`calendar.${v}`)}
                 </Segment>
               ))}
-            </fieldset>
+            </FieldSet>
           </div>
         </div>
         {instructorId === "" ? null : (

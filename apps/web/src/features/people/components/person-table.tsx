@@ -2,7 +2,6 @@ import { SearchField } from "@workspace/ui/components/search-field"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { Person } from "@workspace/contracts/person"
 import type { ReactNode } from "react"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
@@ -18,6 +17,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { initialsOf } from "@workspace/ui/lib/initials"
+import { Link } from "@workspace/ui/components/link"
 
 import { QueryState } from "@/components/layouts/query-state"
 

@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
 import type { Tenant } from "@workspace/contracts/platform"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@workspace/ui/components/badge"
@@ -19,6 +18,7 @@ import {
   ProgressValue,
 } from "@workspace/ui/components/progress"
 import { StateView } from "@workspace/ui/components/state-view"
+import { Link } from "@workspace/ui/components/link"
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"

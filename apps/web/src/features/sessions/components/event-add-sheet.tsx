@@ -2,13 +2,13 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import type { PackageTemplate } from "@workspace/contracts/commerce"
 import type { Center } from "@workspace/contracts/organization"
 import type { EventListItem } from "@workspace/contracts/schedule"
-import { CheckIcon } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Checkbox, CheckboxGroup, Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
-import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { CheckboxGroup, CheckboxRow } from "@workspace/ui/components/checkbox"
+import { Label } from "@workspace/ui/components/label"
+import { Field, FieldLabel, FieldSet } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 
 import { SelectBox, SelectBoxOption } from "@/components/forms/select-box"
@@ -80,12 +80,12 @@ function Choice({
   return (
     <div className="grid gap-1">
       <span className="text-sm font-medium">{label}</span>
-      <fieldset
+      <FieldSet
         aria-label={label}
-        className="flex gap-0.5 rounded-lg bg-muted p-[3px]"
+        className="flex flex-row gap-0.5 rounded-lg bg-muted p-[3px]"
       >
         {children}
-      </fieldset>
+      </FieldSet>
       {hint === undefined ? null : (
         <span className="text-xs text-muted-foreground">{hint}</span>
       )}
@@ -116,23 +116,13 @@ function TickCards({
     >
       <Label className="mb-0.5 text-sm font-medium">{legend}</Label>
       {options.map((o) => (
-        <Checkbox
+        <CheckboxRow
           key={o.id}
           value={o.id}
-          className="group/check relative flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 outline-none data-[selected]:border-foreground"
+          className="relative rounded-lg border px-3 py-2.5 data-[selected]:border-foreground"
         >
-          {({ isSelected }) => (
-            <>
-              <span
-                aria-hidden
-                className="mt-0.5 grid size-4 shrink-0 place-content-center rounded-[4px] border border-input shadow-xs group-data-[focus-visible]/check:ring-3 group-data-[focus-visible]/check:ring-ring/50 group-data-[selected]/check:border-primary group-data-[selected]/check:bg-primary group-data-[selected]/check:text-primary-foreground"
-              >
-                {isSelected ? <CheckIcon className="size-3.5" /> : null}
-              </span>
-              <b className="font-medium">{o.title}</b>
-            </>
-          )}
-        </Checkbox>
+          <b className="font-medium">{o.title}</b>
+        </CheckboxRow>
       ))}
     </CheckboxGroup>
   )

@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { signIn } from "@workspace/contracts/auth"
 import { cn } from "cn"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -15,6 +14,7 @@ import {
   FieldSeparator,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { Link } from "@workspace/ui/components/link"
 
 import { ApiRequestError, callOperation } from "@/lib/api/client"
 

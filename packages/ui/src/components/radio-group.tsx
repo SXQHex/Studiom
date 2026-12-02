@@ -47,4 +47,30 @@ function RadioGroupItem({ className, children, ...props }: RadioProps) {
   )
 }
 
-export { RadioGroup, RadioGroupItem }
+/** A colour choice: a round swatch ringed when chosen. Name it with `aria-label`. */
+function RadioGroupSwatch({
+  className,
+  color,
+  ...props
+}: Omit<RadioProps, "children"> & { color: string }) {
+  return (
+    <RadioPrimitive
+      data-slot="radio-group-swatch"
+      className={composeRenderProps(className, (base) =>
+        cn(
+          "flex size-9 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background outline-none data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-selected:ring-2 data-selected:ring-foreground",
+          base
+        )
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden="true"
+        className="size-7 rounded-full"
+        style={{ backgroundColor: color }}
+      />
+    </RadioPrimitive>
+  )
+}
+
+export { RadioGroup, RadioGroupItem, RadioGroupSwatch }

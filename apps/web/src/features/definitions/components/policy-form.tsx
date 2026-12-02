@@ -7,6 +7,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -186,14 +187,14 @@ export function PolicyForm({ policies }: { policies: Policies }) {
             >
               {t("policies.reset")}
             </Button>
-            <output className="text-sm text-muted-foreground">
+            <Status className="text-sm text-muted-foreground">
               {published
                 ? t("policies.published", { version: live.version })
                 : t("policies.inForce", {
                     version: live.version,
                     date: formatDay(live.publishedAt, locale),
                   })}
-            </output>
+            </Status>
           </CardFooter>
         </form>
       </Card>

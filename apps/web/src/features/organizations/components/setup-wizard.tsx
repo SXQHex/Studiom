@@ -5,7 +5,6 @@ import {
   type OrganizationOverview,
 } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -29,6 +28,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { callOperation } from "@/lib/api/client"
 

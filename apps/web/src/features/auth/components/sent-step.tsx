@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button, LinkButton } from "@workspace/ui/components/button"
 import { Field } from "@workspace/ui/components/field"
 
@@ -35,9 +36,9 @@ export function SentStep({
             {t("sent.resend")}
           </Button>
           {resend.isDone ? (
-            <output className="text-center text-sm text-muted-foreground">
+            <Status className="text-center text-sm text-muted-foreground">
               {t("sent.resent")}
-            </output>
+            </Status>
           ) : null}
         </Field>
       ) : null}

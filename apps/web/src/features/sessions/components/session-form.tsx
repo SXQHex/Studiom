@@ -5,7 +5,6 @@ import {
   sessionLevel,
   type SessionLevel,
 } from "@workspace/contracts/organization"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -36,6 +35,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { NumberText } from "@/components/forms/number-text"
 import { DateText, TimeText } from "@/components/forms/date-time-fields"

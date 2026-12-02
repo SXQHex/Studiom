@@ -29,7 +29,7 @@ import { useTicker } from "@/lib/use-now"
 
 import { clockOf } from "../api/program-format"
 import { sessionQuery } from "../api/queries"
-import { CardFoot, Status, Toolbar, Who } from "./session-desk-parts"
+import { CardFoot, CardNote, Toolbar, Who } from "./session-desk-parts"
 import {
   dayClock,
   deskTable,
@@ -131,10 +131,10 @@ export function SessionWaitlistPanel({
   return (
     <>
       <Toolbar>
-        <Status>
+        <CardNote>
           {t("desk.waitlist.count", { count: queue.length })}
           {offer ? t("desk.waitlist.openOffer") : ""}
-        </Status>
+        </CardNote>
         {canManage ? (
           <Button
             size="sm"
@@ -331,9 +331,9 @@ export function SessionWaitlistPanel({
         </Table>
       </div>
       <CardFoot>
-        <Status>
+        <CardNote>
           {t("desk.waitlist.hint", { count: waitlist.offerMinutes })}
-        </Status>
+        </CardNote>
       </CardFoot>
       {adding ? (
         <WaitlistAddSheet

@@ -33,7 +33,6 @@
     "msw": "catalog:",
     "next-themes": "catalog:",
     "react": "catalog:",
-    "react-aria-components": "catalog:",
     "react-dom": "catalog:",
     "react-i18next": "18.0.3",
     "temporal-polyfill": "1.0.8",

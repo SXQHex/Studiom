@@ -5,9 +5,9 @@ import type {
 } from "@workspace/contracts/platform"
 import { graceLimitDays } from "@workspace/contracts/platform"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -29,6 +29,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { StartSupport } from "@/components/layouts/start-support"
 import { usePlatformRole } from "@/features/bindings/api/platform-role"
@@ -331,13 +332,13 @@ function ResendInvite({ tenant }: { tenant: Tenant }) {
       >
         {t("actions.resendInvite")}
       </Button>
-      <output className="text-muted-foreground">
+      <Status className="text-muted-foreground">
         {resend.data
           ? t("actions.inviteSent", { email: resend.data.email })
           : resend.isError
             ? t("actions.failed")
             : null}
-      </output>
+      </Status>
     </div>
   )
 }

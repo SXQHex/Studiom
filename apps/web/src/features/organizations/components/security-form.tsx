@@ -1,8 +1,8 @@
 import type { SecuritySettings } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -22,6 +22,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { useSaveSecurity } from "../api/admin"
 import { CheckboxRow, OptionSelect } from "./fields"
@@ -160,9 +161,9 @@ export function SecurityForm({
           >
             {t("security.save")}
           </Button>
-          <output className="text-sm text-muted-foreground">
+          <Status className="text-sm text-muted-foreground">
             {saved ? t("security.saved") : savedLine}
-          </output>
+          </Status>
         </CardFooter>
       </form>
     </Card>

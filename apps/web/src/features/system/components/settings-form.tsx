@@ -5,6 +5,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { NumberField } from "@workspace/ui/components/number-field"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -167,7 +168,7 @@ export function SettingsForm({
               {t("settings.save")}
             </Button>
           ) : null}
-          <output className="text-sm text-muted-foreground">
+          <Status className="text-sm text-muted-foreground">
             {saved
               ? t("settings.saved")
               : settings.updatedAt && settings.updatedByName
@@ -176,7 +177,7 @@ export function SettingsForm({
                     at: when.format(new Date(settings.updatedAt)),
                   })
                 : null}
-          </output>
+          </Status>
         </CardFooter>
       </form>
     </Card>

@@ -2,6 +2,7 @@ import type { ReminderSettings } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -306,13 +307,13 @@ export function ReminderForm({
             >
               {t("reminders.save")}
             </Button>
-            <output className="text-sm text-muted-foreground">
+            <Status className="text-sm text-muted-foreground">
               {save.isError
                 ? refusal(save.error)
                 : saved
                   ? t("reminders.saved")
                   : savedLine}
-            </output>
+            </Status>
           </CardFooter>
         ) : null}
       </form>

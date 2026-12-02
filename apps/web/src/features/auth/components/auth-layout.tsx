@@ -1,7 +1,7 @@
 import { GalleryVerticalEndIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { Link } from "react-aria-components"
 import { useTranslation } from "react-i18next"
+import { Link } from "@workspace/ui/components/link"
 
 /**
  * The page of the shadcn `login-02` and `signup-02` blocks. In place of the block's

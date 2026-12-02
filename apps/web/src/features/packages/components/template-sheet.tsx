@@ -6,7 +6,6 @@ import {
 } from "@workspace/contracts/package-templates"
 import type { Currency } from "@workspace/contracts/primitives"
 import { useState } from "react"
-import { Label } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
@@ -32,6 +31,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Label } from "@workspace/ui/components/label"
 
 import { useSaveTemplate, useSetTemplateStatus } from "../api/templates"
 import { useTemplateLabels, useTemplateRefusal } from "./template-labels"

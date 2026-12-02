@@ -6,6 +6,7 @@ import type {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -15,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Checkbox } from "@workspace/ui/components/checkbox"
+import { CheckboxRow } from "@workspace/ui/components/checkbox"
 import { FieldError } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 
@@ -99,7 +100,6 @@ export function WorkScheduleForm({
         <CardContent>
           <ul className="flex flex-col divide-y">
             {week.map((day) => {
-              const id = `day-${String(day.weekday)}`
               const wrong = day.open && day.opensAt >= day.closesAt
               return (
                 <li
@@ -107,16 +107,15 @@ export function WorkScheduleForm({
                   className="flex flex-wrap items-center gap-3 py-2"
                 >
                   <div className="flex w-36 items-center gap-2">
-                    <Checkbox
-                      id={id}
+                    <CheckboxRow
                       isSelected={day.open}
                       onChange={(on) => {
                         setDay(day.weekday, { open: on })
                       }}
-                    />
-                    <label htmlFor={id} className="text-sm font-medium">
+                      className="items-center font-medium"
+                    >
                       {labels.weekday[day.weekday]}
-                    </label>
+                    </CheckboxRow>
                   </div>
                   {day.open ? (
                     <div className="flex items-center gap-2">
@@ -204,16 +203,15 @@ export function WorkScheduleForm({
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`holiday-${h.key}`}
+                    <CheckboxRow
                       isSelected={h.closed}
                       onChange={(on) => {
                         setHoliday(h.key, { closed: on })
                       }}
-                    />
-                    <label htmlFor={`holiday-${h.key}`} className="text-sm">
+                      className="items-center"
+                    >
                       {t("workSchedule.holidayClosed")}
-                    </label>
+                    </CheckboxRow>
                   </div>
                   {h.kind === "custom" ? (
                     <Button
@@ -265,13 +263,13 @@ export function WorkScheduleForm({
           <Button type="submit" isPending={save.isPending} isDisabled={invalid}>
             {t("workSchedule.save")}
           </Button>
-          <output className="text-sm text-muted-foreground">
+          <Status className="text-sm text-muted-foreground">
             {save.isError
               ? refusal(save.error)
               : saved
                 ? t("workSchedule.saved")
                 : savedLine}
-          </output>
+          </Status>
         </CardFooter>
       </Card>
     </form>

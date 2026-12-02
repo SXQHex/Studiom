@@ -5,10 +5,15 @@ import {
   type OrganizationProfile,
 } from "@workspace/contracts/organization-admin"
 import { useState } from "react"
-import { Label, Radio, RadioGroup } from "react-aria-components"
 import { useTranslation } from "react-i18next"
 
+import { Status } from "@workspace/ui/components/status"
 import { Button } from "@workspace/ui/components/button"
+import { Label } from "@workspace/ui/components/label"
+import {
+  RadioGroup,
+  RadioGroupSwatch,
+} from "@workspace/ui/components/radio-group"
 import {
   Card,
   CardContent,
@@ -207,18 +212,12 @@ export function ProfileForm({
               </Label>
               <div className="flex flex-wrap gap-2">
                 {accentColor.options.map((color) => (
-                  <Radio
+                  <RadioGroupSwatch
                     key={color}
                     value={color}
                     aria-label={labels.accent[color]}
-                    className="flex size-9 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background outline-none data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-selected:ring-2 data-selected:ring-foreground"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-7 rounded-full"
-                      style={{ backgroundColor: accentSwatch[color] }}
-                    />
-                  </Radio>
+                    color={accentSwatch[color]}
+                  />
                 ))}
               </div>
               <p className="text-sm text-muted-foreground">
@@ -416,13 +415,13 @@ export function ProfileForm({
           <Button type="submit" isPending={save.isPending} isDisabled={!valid}>
             {t("profile.save")}
           </Button>
-          <output className="text-sm text-muted-foreground">
+          <Status className="text-sm text-muted-foreground">
             {save.isError
               ? refusal(save.error)
               : saved
                 ? t("profile.saved")
                 : savedLine}
-          </output>
+          </Status>
         </CardFooter>
       </Card>
     </form>
