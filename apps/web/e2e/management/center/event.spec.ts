@@ -232,12 +232,11 @@ test("a workshop place is chosen, its payment prepared, then confirmed", async (
     "Tango Milonga Atölyesi, Cmt 21 Kas. Kayıt önce önizlenir, sonra ayrıca onaylanır."
   )
   await expect(sheet(page)).toContainText("Adım 1 / 3 · Üye seç")
+  // An open debt is a warning; the member can still be picked (S24).
   await expect(
     sheet(page).getByRole("radio", { name: /Kerem Zorlu/ })
-  ).toBeDisabled()
-  await expect(sheet(page)).toContainText(
-    "Açık borç ₺450. Tahsilat al ya da negatif limit tanımla."
-  )
+  ).toBeEnabled()
+  await expect(sheet(page)).toContainText("Açık borç ₺450.")
   await expect(
     sheet(page).getByRole("radio", { name: /Aylin Polat/ })
   ).toBeDisabled()

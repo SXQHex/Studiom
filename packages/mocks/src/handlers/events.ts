@@ -212,12 +212,8 @@ export function eventHandlers(
       localToday(now(), center.timeZone)
     ) <= 0
 
-  /** Why the member cannot take a place, in the target's order (`eligible`). */
-  const blockOf = (
-    event: StudioEvent,
-    center: Center,
-    personId: string
-  ): EventCandidateBlock | null => {
+  /** The member's open debt: a warning only, it takes no place away (ADR-021). */
+  const debtOf = (center: Center, personId: string) => {
     const debts = db.debts.findMany((q) =>
       q.where({
         personId,
@@ -225,15 +221,19 @@ export function eventHandlers(
         status: "open",
       })
     )
-    if (debts.length > 0) {
-      return {
-        reason: "open_debt",
-        debt: {
-          amountMinor: debts.reduce((sum, d) => sum + d.amount.amountMinor, 0),
-          currency: center.currency,
-        },
-      }
+    if (debts.length === 0) return null
+    return {
+      amountMinor: debts.reduce((sum, d) => sum + d.amount.amountMinor, 0),
+      currency: center.currency,
     }
+  }
+
+  /** Why the member cannot take a place, in the target's order (`eligible`). */
+  const blockOf = (
+    event: StudioEvent,
+    center: Center,
+    personId: string
+  ): EventCandidateBlock | null => {
     const held = lookups
       .packagesOf(personId, center.organizationId)
       .filter((p) => p.package.status === "active")
@@ -410,6 +410,7 @@ export function eventHandlers(
           name: nameOf(personId),
           packageName: packageOf(personId, center)?.template.name ?? null,
           block: blockOf(event, center, personId),
+          debt: debtOf(center, personId),
         }))
         .toSorted((a, b) => a.name.localeCompare(b.name, "tr"))
       return { items, total: items.length }

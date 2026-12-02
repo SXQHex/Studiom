@@ -237,7 +237,6 @@ export type EventDetail = z.infer<typeof eventDetail.response>
 
 /** Why a member cannot take a place at the event (target `eligible`). */
 export const eventCandidateBlock = z.discriminatedUnion("reason", [
-  z.object({ reason: z.literal("open_debt"), debt: money }),
   z.object({ reason: z.literal("inactive_member") }),
   /** A practice night is for holders of its packages. */
   z.object({ reason: z.literal("no_package") }),
@@ -252,6 +251,8 @@ export const eventCandidate = z.object({
   name: z.string().min(1),
   packageName: z.string().nullable(),
   block: eventCandidateBlock.nullable(),
+  /** An open debt is a warning; the place is still taken (ADR-021, S24). */
+  debt: money.nullable(),
 })
 export type EventCandidate = z.infer<typeof eventCandidate>
 

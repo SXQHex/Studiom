@@ -142,11 +142,12 @@ function RegisterSteps({
 
   const blockText = (c: EventCandidate) => {
     const block = c.block
-    if (block === null) return ""
-    if (block.reason === "open_debt") {
-      return t("eventDesk.register.blockDebt", {
-        amount: formatMoney(block.debt, text.locale),
-      })
+    if (block === null) {
+      return c.debt === null
+        ? ""
+        : t("eventDesk.register.debt", {
+            amount: formatMoney(c.debt, text.locale),
+          })
     }
     if (block.reason === "inactive_member") {
       return t("eventDesk.register.blockInactive")
@@ -265,7 +266,7 @@ function RegisterSteps({
                         <RadioGroupItem
                           key={c.personId}
                           value={c.personId}
-                          isDisabled={block !== ""}
+                          isDisabled={c.block !== null}
                           className="rounded-lg border px-3 py-2.5 data-[selected]:border-foreground"
                         >
                           <span>

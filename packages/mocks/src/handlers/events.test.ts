@@ -196,9 +196,10 @@ describe("events (target `etkinlikler`)", () => {
     const { items } = await ok(eventCandidates, { eventId: event.id })
     const of = (name: string) => items.find((c) => c.name === name)
     expect(of("Cem Demir")).toBeUndefined()
-    expect(of("Kerem Zorlu")?.block).toEqual({
-      reason: "open_debt",
+    // An open debt is a warning only (ADR-021, S24); his 8 lessons do not fit a practice.
+    expect(of("Kerem Zorlu")).toMatchObject({
       debt: { amountMinor: 45_000, currency: "TRY" },
+      block: { reason: "no_package" },
     })
     expect(of("Aylin Polat")?.block).toEqual({ reason: "inactive_member" })
     expect(of("Selin Aksoy")).toMatchObject({
@@ -215,6 +216,23 @@ describe("events (target `etkinlikler`)", () => {
       },
       "no_package"
     )
+  })
+
+  test("an open debt does not stop a workshop place", async () => {
+    const { event } = await detail("Tango Milonga Atölyesi")
+    const { items } = await ok(eventCandidates, { eventId: event.id })
+    const kerem = items.find((c) => c.name === "Kerem Zorlu")
+    expect(kerem).toMatchObject({
+      block: null,
+      debt: { amountMinor: 45_000, currency: "TRY" },
+    })
+    const place = await ok(eventRegister, {
+      eventId: event.id,
+      personId: kerem?.personId ?? "",
+      payment: "due",
+      method: null,
+    })
+    expect(place).toMatchObject({ status: "active", payment: "due" })
   })
 
   test("a workshop place is paid now or owed, then paid or cancelled", async () => {
