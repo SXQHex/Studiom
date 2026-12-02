@@ -4,7 +4,6 @@ import {
   sessionsCreate,
   sessionsGet,
   sessionsUpdate,
-  type Booking,
   type Session,
   type SessionChanges,
 } from "@workspace/contracts/schedule"
@@ -28,8 +27,9 @@ import {
   teachingProblem,
   sessionsInScope,
 } from "../rules/schedule"
-import { eligibilityFor } from "./bookings"
+import { eligibilityFor } from "./eligibility"
 import type { Lookups } from "./lookups"
+import type { SessionPeople } from "./session-desk"
 import {
   handle,
   problem,
@@ -43,39 +43,12 @@ export function sessionHandlers(
   context: MockContext,
   lookups: Lookups,
   write: WriteQueue,
-  ids: Ids
+  ids: Ids,
+  people: SessionPeople
 ) {
   const { db, auth, now } = context
 
-  const rosterEntry = (booking: Booking) => {
-    const person = db.people.findFirst((q) => q.where({ id: booking.personId }))
-    const pkg = db.packages.findFirst((q) =>
-      q.where({ id: booking.packageId ?? "" })
-    )
-    const template = pkg
-      ? db.packageTemplates
-          .findMany((q) => q.where({ id: pkg.templateId }))
-          .find((t) => t.version === pkg.templateVersion)
-      : undefined
-    const taker =
-      booking.attendanceTakenBy === null
-        ? undefined
-        : db.people.findFirst((q) =>
-            q.where({ id: booking.attendanceTakenBy ?? "" })
-          )
-    return {
-      booking,
-      name: person ? `${person.firstName} ${person.lastName}` : "",
-      packageName: template?.name ?? null,
-      attendanceTakenByName: taker
-        ? `${taker.firstName} ${taker.lastName}`
-        : null,
-      creditsLeft:
-        !pkg || pkg.creditsTotal === null
-          ? null
-          : Math.max(0, pkg.creditsTotal - pkg.creditsUsed),
-    }
-  }
+  const { rosterEntry } = people
 
   /** The session and its center, or the refusal. */
   const found = (sessionId: string) => {
@@ -206,41 +179,68 @@ export function sessionHandlers(
   }
 
   return [
-    handle(sessionsGet, ({ sessionId }) => {
-      const session = lookups.sessionById(sessionId)
-      if (!session) return problem("not_found")
-      const center = lookups.centerOf(session.centerId)
-      if (!center) return problem("internal", "Center missing")
-      const actorId = auth.get()
-      const bookings = lookups.bookingsOfSession(sessionId)
-      const isMember =
-        actorId !== null &&
-        lookups
-          .bindingsOfPerson(actorId)
-          .some(
-            (b) =>
-              b.scope === "member" && b.organizationId === center.organizationId
-          )
-      return {
-        session,
-        counts: countPlaces(bookings),
-        capacityWarning: capacityWarningOf(session, bookings),
-        roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
-        viewer:
-          actorId !== null && isMember
-            ? {
-                booking:
-                  bookings.find((b) => b.personId === actorId && isActive(b)) ??
-                  null,
-                eligibility: eligibilityFor(context, lookups, {
-                  session,
-                  center,
-                  personId: actorId,
-                }),
-              }
-            : null,
-      }
-    }),
+    handle(sessionsGet, ({ sessionId }) =>
+      write(async () => {
+        const session = lookups.sessionById(sessionId)
+        if (!session) return problem("not_found")
+        const center = lookups.centerOf(session.centerId)
+        if (!center) return problem("internal", "Center missing")
+        // Offers that ran out while no one looked are settled before the session is read.
+        await people.settleOffers(session, center)
+        const actorId = auth.get()
+        const bookings = lookups.bookingsOfSession(sessionId)
+        const isMember =
+          actorId !== null &&
+          lookups
+            .bindingsOfPerson(actorId)
+            .some(
+              (b) =>
+                b.scope === "member" &&
+                b.organizationId === center.organizationId
+            )
+        return {
+          session,
+          counts: countPlaces(bookings),
+          capacityWarning: capacityWarningOf(session, bookings),
+          roster: bookings.filter(isActive).map((b) => rosterEntry(b)),
+          cancelled: bookings
+            .filter(
+              (b) => b.status === "cancelled" || b.status === "late_cancelled"
+            )
+            // Cancelled waiting places are the waiting list's outcomes, not participants.
+            .filter(
+              (b) =>
+                db.waitlistOutcomes.findFirst((q) =>
+                  q.where({ bookingId: b.id })
+                ) === undefined
+            )
+            // Someone booked again shows once, with the booking they hold now.
+            .filter(
+              (b) =>
+                !bookings.some(
+                  (other) => other.personId === b.personId && isActive(other)
+                )
+            )
+            .map((b) => rosterEntry(b)),
+          attendance: people.attendanceOf(session),
+          waitlist: people.waitlistOf(session, center),
+          viewer:
+            actorId !== null && isMember
+              ? {
+                  booking:
+                    bookings.find(
+                      (b) => b.personId === actorId && isActive(b)
+                    ) ?? null,
+                  eligibility: eligibilityFor(context, lookups, {
+                    session,
+                    center,
+                    personId: actorId,
+                  }),
+                }
+              : null,
+        }
+      })
+    ),
 
     handle(sessionsUpdate, ({ sessionId, scope, changes }) =>
       write(async () => {
@@ -280,6 +280,7 @@ export function sessionHandlers(
         // Role places cannot be added to a session without role balance.
         if (
           changes.roleCapacity !== undefined &&
+          changes.roleCapacity !== null &&
           targets.some((t) => t.options.roleCapacity === null)
         ) {
           return refuse("invalid_role_capacity")

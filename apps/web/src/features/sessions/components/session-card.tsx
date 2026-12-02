@@ -8,43 +8,8 @@ import type { SessionNames } from "../api/lookups"
 import { formatSessionTime } from "../api/format-session-time"
 import { minutesUntil, sessionPhase } from "../api/session-phase"
 
-/** How full a session is, as a number and a bar. */
-export function CapacityMeter({
-  booked,
-  capacity,
-  className,
-}: {
-  booked: number
-  capacity: number
-  className?: string
-}) {
-  const { t } = useTranslation("center")
-  const share = Math.min(100, Math.round((booked / capacity) * 100))
-  return (
-    <div
-      className={cn("flex w-20 flex-col gap-1 text-xs tabular-nums", className)}
-    >
-      <span aria-hidden>
-        {booked} / {capacity}
-      </span>
-      <span className="sr-only">
-        {t("session.capacityOf", { booked, capacity })}
-      </span>
-      <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn(
-            "h-full rounded-full bg-primary",
-            booked > capacity && "bg-destructive"
-          )}
-          style={{ width: `${share}%` }}
-        />
-      </div>
-    </div>
-  )
-}
-
 /** The badge of a session's phase: "10 dk sonra", "Başladı", "Tamamlandı", "İptal". */
-export function SessionPhaseBadge({
+function SessionPhaseBadge({
   session,
   now,
   next = false,

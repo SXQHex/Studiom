@@ -219,7 +219,13 @@ export function seedDesk({
     .filter((b) => b.status === "waitlisted")
     .flatMap((b) => {
       const session = sessions.find((s) => s.id === b.sessionId)
-      return session && session.startsAt > nowIso ? [{ b, session }] : []
+      // An offer means a place is open: only a full session's queue waits for one.
+      const placed = bookings.filter(
+        (x) => x.sessionId === b.sessionId && x.status === "booked"
+      ).length
+      return session && session.startsAt > nowIso && placed >= session.capacity
+        ? [{ b, session }]
+        : []
     })
     .toSorted(
       (x, y) =>

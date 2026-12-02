@@ -130,7 +130,11 @@ export function useNavLabel() {
     "me.account": t("me.account.title"),
     "me.account.account": t("me.account.pages.account"),
   }
-  const lookup: Partial<Record<string, string>> = labels
+  const lookup: Partial<Record<string, string>> = {
+    ...labels,
+    // Detail pages under a menu page, named in the breadcrumb.
+    "center.program.sessions": t("center.program.pages.session"),
+  }
 
   return (key: string) => lookup[key] ?? key
 }

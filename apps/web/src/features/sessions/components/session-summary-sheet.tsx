@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import type { Room } from "@workspace/contracts/organization"
 import type { Person } from "@workspace/contracts/person"
 import type { SessionListItem } from "@workspace/contracts/schedule"
@@ -11,11 +10,6 @@ import { Button } from "@workspace/ui/components/button"
 
 import type { SessionNames } from "../api/lookups"
 import { clockOf, dayLabel, weekdayClock } from "../api/program-format"
-import {
-  instructorSchedulesQuery,
-  sessionQuery,
-  sessionsQuery,
-} from "../api/queries"
 import { sessionPhase } from "../api/session-phase"
 import { Effects, Note, type Effect } from "./program-parts"
 import {
@@ -29,6 +23,7 @@ import { SessionCoachStep } from "./session-coach-step"
 import { SessionEditStep } from "./session-edit-step"
 import { SessionRosterStep } from "./session-roster-step"
 import { fixedGroupOf, type SessionSheetContext } from "./session-sheet-context"
+import { useSessionSheetContext } from "./use-session-sheet-context"
 
 type Step =
   | { name: "view" }
@@ -37,8 +32,6 @@ type Step =
   | { name: "coach" }
   | { name: "roster"; add: true }
   | { name: "roster"; add: false; personId: string; name2: string }
-
-const halfYear = 26 * 7 * 24 * 60 * 60_000
 
 /**
  * The session sheet of the program (target `#oc-sheet`): what the session is, and from
@@ -73,33 +66,12 @@ export function SessionSummarySheet({
   onDone: (notice: string) => void
 }) {
   const [step, setStep] = useState<Step>({ name: "view" })
-  const detail = useQuery(sessionQuery(session.id))
-  const at = Date.parse(session.startsAt)
-  const around = useQuery(
-    sessionsQuery({
-      centerId: center.id,
-      from: new Date(at - halfYear).toISOString(),
-      to: new Date(at + halfYear).toISOString(),
-    })
-  )
-  const nearby = around.data?.items ?? []
-  const schedules =
-    useQuery(instructorSchedulesQuery(center.id)).data?.items ?? []
-  const context: SessionSheetContext = {
+  const context = useSessionSheetContext({
     session,
     title,
-    series:
-      session.seriesId === null
-        ? [session]
-        : nearby
-            .filter((s) => s.seriesId === session.seriesId)
-            .toSorted((a, b) => a.startsAt.localeCompare(b.startsAt)),
-    nearby,
-    roster: detail.data?.roster ?? [],
     names,
     rooms,
     teachers,
-    schedules,
     center,
     locale,
     now,
@@ -107,7 +79,7 @@ export function SessionSummarySheet({
     back: () => {
       setStep({ name: "view" })
     },
-  }
+  })
   return (
     <ProgramSheet isOpen onClose={onClose}>
       {step.name === "view" ? (

@@ -9,6 +9,7 @@ import { base, de, Faker, tr } from "@faker-js/faker"
 import type {
   Booking,
   BookingStatus,
+  DanceRole,
   InstructorSchedule,
   Session,
   StudioEvent,
@@ -79,7 +80,18 @@ import {
 } from "./organization-admin"
 import { seedDesk } from "./desk"
 import { seedOversight } from "./oversight"
-import { studioPeople, type StudioMember } from "./target/studio"
+import type {
+  AttendanceRecord,
+  Overbooking,
+  PersonRole,
+  WaitlistOutcome,
+} from "./session-detail"
+import {
+  studioPeople,
+  type DetailSeed,
+  type StudioMember,
+  type TargetMoment,
+} from "./target/studio"
 
 /** Every record of the mock world. The store loads it; tests check it. */
 export interface Dataset extends OrganizationAdminDataset {
@@ -120,6 +132,13 @@ export interface Dataset extends OrganizationAdminDataset {
   instructorSchedules: InstructorSchedule[]
   inboxMessages: InboxMessage[]
   waitlistOffers: WaitlistOffer[]
+  /** Seans detayı: outcomes of waiting list offers, bookings past the capacity. */
+  waitlistOutcomes: WaitlistOutcome[]
+  overbookings: Overbooking[]
+  /** The dance category of the members the target names. */
+  personRoles: PersonRole[]
+  /** Attendances closed by their teacher: every session that ended three hours ago. */
+  attendances: AttendanceRecord[]
 }
 
 export interface GenerateOptions {
@@ -195,6 +214,10 @@ export function generateDataset({
     events: [],
     inboxMessages: [],
     waitlistOffers: [],
+    waitlistOutcomes: [],
+    overbookings: [],
+    personRoles: [],
+    attendances: [],
   }
 
   const counters = new Map<string, number>()
@@ -302,6 +325,20 @@ export function generateDataset({
   >()
   /** Members of a session's fixed group (ADR-021): booked first, with priority. */
   const fixedGroups = new Map<string, string[]>()
+  /** The session of Seans detayı, with its people and waiting list (target `seans`). */
+  const detailSessions = new Map<string, DetailSeed>()
+  /** Members the target names with their category book in it everywhere. */
+  const roles = new Map<string, DanceRole>()
+  for (const org of organizationSeeds)
+    for (const c of org.centers)
+      for (const slot of c.schedule) {
+        if (!slot.detail) continue
+        for (const r of slot.detail.roster) roles.set(r.person.id, r.role)
+        for (const w of slot.detail.waitlist)
+          if (w.person) roles.set(w.person.id, w.role)
+      }
+  for (const [memberId, role] of roles)
+    data.personRoles.push({ personId: memberId, role })
   /**
    * Private lessons first, then the counted sessions with a fixed group, so their members'
    * credits reach them, then the other counted sessions, then the rest.
@@ -334,6 +371,35 @@ export function generateDataset({
     const template = rngFor(center.organizationId).helpers.arrayElement(options)
     sellPackage(binding.personId, center, template)
   }
+
+  // A participant of Seans detayı whose package starts after that day held the
+  // previous period of it (the target lists Ece Mutlu, renewed from 15 Kas).
+  for (const org of organizationSeeds)
+    for (const c of org.centers)
+      for (const slot of c.schedule) {
+        if (!slot.detail) continue
+        const center = centersById.get(c.id)
+        if (!center) continue
+        const today = localToday(now, center.timeZone)
+        const dayOffset = (slot.weekdays[0] ?? 1) - isoWeekday(today)
+        for (const r of slot.detail.roster) {
+          const named = namedMembers.get(r.person.id)
+          const template = named && templatesById.get(named.templateId)
+          if (!named || !template || named.startOffset <= dayOffset) continue
+          const days = named.endOffset - named.startOffset + 1
+          sellNamedPackage(
+            {
+              ...named,
+              startOffset: named.startOffset - days,
+              endOffset: named.startOffset - 1,
+              debt: 0,
+              creditsUsed: null,
+            },
+            center,
+            template
+          )
+        }
+      }
 
   // Freeze a few packages where the plan offers it.
   for (const org of data.organizations) {
@@ -1105,7 +1171,15 @@ export function generateDataset({
         const sessionId = nextId(`ses_${center.slug}`)
         const group = (slot.group ?? []).map(personId)
         if (group.length > 0) fixedGroups.set(sessionId, group)
-        if (slot.booked !== undefined && programWeek) {
+        if (slot.detail && programWeek) {
+          detailSessions.set(sessionId, slot.detail)
+          const roster = slot.detail.roster.filter((r) => !r.cancelled)
+          plannedFill.set(sessionId, {
+            count: roster.length,
+            first: roster.map((r) => r.person.id),
+            only: true,
+          })
+        } else if (slot.booked !== undefined && programWeek) {
           const next = (center.namedMembers ?? [])
             .filter((m) => m.next !== null && m.next === slot.label)
             .map((m) => m.person.id)
@@ -1135,9 +1209,12 @@ export function generateDataset({
           level: slot.level,
           options: {
             enrollment,
-            roleCapacity: discipline.roleBalance
-              ? halves(slot.capacity ?? room.reformers ?? room.capacity)
-              : null,
+            roleCapacity:
+              slot.detail && programWeek
+                ? { ...slot.detail.roleCapacity }
+                : discipline.roleBalance
+                  ? halves(slot.capacity ?? room.reformers ?? room.capacity)
+                  : null,
             seatSelection: discipline.seatSelection,
             levelPrerequisite:
               slot.level === "advanced" ? "intermediate" : null,
@@ -1234,7 +1311,7 @@ export function generateDataset({
       // The program's week of the target studio is filled past the center's own members:
       // a package valid at this center is used here too, after them (ADR-004, Business).
       const visiting =
-        planned && !planned.only
+        planned && (!planned.only || detailSessions.has(session.id))
           ? data.packages.filter(
               (pkg) =>
                 pkg.organizationId === center.organizationId &&
@@ -1282,11 +1359,31 @@ export function generateDataset({
               .filter(
                 (pkg) => !planned.only || rank(pkg) !== Number.POSITIVE_INFINITY
               )
+              // One place per person, from the package that ends first.
+              .filter(
+                (pkg, i, all) =>
+                  all.findIndex((p) => p.personId === pkg.personId) === i
+              )
               .toSorted((a, b) => rank(a) - rank(b))
           : shuffled.toSorted(
               (a, b) => rank(a) - rank(b) || breadth(a) - breadth(b)
             )
       ).slice(0, target)
+      // A member the target names books in their category while it has places.
+      const roleLeft = {
+        ...(session.options.roleCapacity ?? { leader: 0, follower: 0 }),
+      }
+      const roleFor = (memberId: string, index: number): DanceRole => {
+        const named = roles.get(memberId)
+        const role =
+          named && roleLeft[named] > 0
+            ? named
+            : index % 2 === 0
+              ? "leader"
+              : "follower"
+        roleLeft[role] -= 1
+        return role
+      }
       chosen.forEach((pkg, index) => {
         const template = templatesById.get(pkg.templateId)
         let status: BookingStatus = "booked"
@@ -1301,7 +1398,9 @@ export function generateDataset({
           // The target's counted sessions keep every booking they show.
         } else if (
           rng.datatype.boolean({ probability: 0.04 }) &&
-          planned === undefined
+          planned === undefined &&
+          // A fixed group's place is kept for its member (ADR-021).
+          !group.includes(pkg.personId)
         )
           status = "cancelled"
         const makeupMax =
@@ -1320,9 +1419,7 @@ export function generateDataset({
           packageId: pkg.id,
           status,
           role: session.options.roleCapacity
-            ? index % 2 === 0
-              ? "leader"
-              : "follower"
+            ? roleFor(pkg.personId, index)
             : null,
           seat: session.options.seatSelection ? `R${index + 1}` : null,
           isMakeup,
@@ -1340,6 +1437,12 @@ export function generateDataset({
           ),
         })
       })
+
+      const detail = detailSessions.get(session.id)
+      if (detail) {
+        seedDetail(session, center.timeZone, detail, eligible, visiting, chosen)
+        continue
+      }
 
       // A full upcoming session gets a short waiting list where the plan offers one.
       const full =
@@ -1369,9 +1472,105 @@ export function generateDataset({
       }
     }
 
+    // The attendance of a session that ended three hours ago was closed by its teacher.
+    for (const session of data.sessions) {
+      if (session.status !== "scheduled") continue
+      if (Date.parse(session.endsAt) > now.getTime() - 3 * 60 * 60_000) continue
+      data.attendances.push({
+        sessionId: session.id,
+        startedAt: session.startsAt,
+        startedBy: null,
+        closedAt: addMinutes(session.endsAt, 15),
+        closedBy: "teacher",
+        correction: null,
+      })
+    }
+
     for (const pkg of data.packages) {
       pkg.creditsUsed = used.get(pkg.id) ?? 0
       pkg.makeupsUsed = makeups.get(pkg.id) ?? 0
+    }
+  }
+
+  /**
+   * Seans detayı (target `seans`): the cancelled bookings, the waiting list and the
+   * outcomes of its offers. Times are the target's, from the session's day.
+   */
+  function seedDetail(
+    session: Session,
+    timeZone: string,
+    detail: DetailSeed,
+    eligible: readonly SoldPackage[],
+    visiting: readonly SoldPackage[],
+    chosen: readonly SoldPackage[]
+  ) {
+    const day = toCalendarDate(fromDate(new Date(session.startsAt), timeZone))
+    const at = (moment: TargetMoment) =>
+      localTimeToUtc(day.add({ days: moment.dayOffset }), moment.time, timeZone)
+    // A package that does not cover the day (it ran out) is not written on the booking.
+    const packageOf = (memberId: string) =>
+      eligible.find((p) => p.personId === memberId)
+    const taken = new Set(chosen.map((p) => p.personId))
+    // People the target names who are not members here: visitors stand in, in order.
+    const standIns = visiting.filter((p) => !taken.has(p.personId))
+    const push = (
+      memberId: string,
+      pkg: SoldPackage | undefined,
+      status: BookingStatus,
+      role: DanceRole,
+      createdAt: string
+    ) => {
+      const id = nextId("bkg")
+      data.bookings.push({
+        id,
+        sessionId: session.id,
+        personId: memberId,
+        packageId: pkg?.id ?? null,
+        status,
+        role,
+        seat: null,
+        isMakeup: false,
+        priority: false,
+        attendanceTakenBy: null,
+        createdAt,
+      })
+      return id
+    }
+    for (const r of detail.roster.filter((x) => x.cancelled)) {
+      push(
+        r.person.id,
+        packageOf(r.person.id),
+        "cancelled",
+        r.role,
+        addMinutes(session.startsAt, -2 * 24 * 60)
+      )
+    }
+    for (const w of detail.waitlist) {
+      const who = w.person?.id ?? standIns.shift()?.personId
+      if (who === undefined) continue
+      const joinedAt = at(w.joined)
+      if (w.outcome === "waiting") {
+        push(who, packageOf(who), "waitlisted", w.role, joinedAt)
+        continue
+      }
+      const resolvedAt = w.resolved ? at(w.resolved) : joinedAt
+      // An accepted offer is the place the person holds now.
+      const bookingId =
+        w.outcome === "accepted"
+          ? data.bookings.find(
+              (b) =>
+                b.sessionId === session.id &&
+                b.personId === who &&
+                b.status === "booked"
+            )?.id
+          : push(who, packageOf(who), "cancelled", w.role, joinedAt)
+      if (bookingId === undefined) continue
+      data.waitlistOutcomes.push({
+        bookingId,
+        outcome: w.outcome,
+        joinedAt,
+        resolvedAt,
+      })
     }
   }
 

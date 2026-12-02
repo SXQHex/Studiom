@@ -26,6 +26,9 @@ export const ruleReason = z.enum([
   // Attendance
   "attendance_not_open",
   "reason_required",
+  "attendance_closed",
+  "attendance_not_closed",
+  "attendance_incomplete",
   // Session changes
   "in_past",
   "invalid_room",

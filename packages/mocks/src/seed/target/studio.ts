@@ -149,6 +149,7 @@ const weekly = read(
   "S@927",
   z.array(
     z.object({
+      id: z.string(),
       d: z.number(),
       s: z.number(),
       l: z.number(),
@@ -166,6 +167,35 @@ const weekly = read(
   )
 )
 const coaches = read("COACH", z.record(z.string(), z.string()))
+/** Seans detayı: the people of its session, short names first ("Cem D."). */
+const category = z.enum(["Erkek", "Kadın"])
+const detailPeople = read(
+  "people",
+  z.array(
+    z.tuple([
+      z.string(),
+      z.string(),
+      category,
+      z.string(),
+      z.enum(["active", "cancelled"]),
+    ])
+  )
+)
+/** Seans detayı: the places of each category. */
+const categoryPlaces = read("CAP", z.record(category, z.number()))
+/** Seans detayı: the waiting list and the outcomes of its offers. */
+const detailWaitlist = read(
+  "WL",
+  z.array(
+    z.object({
+      n: z.string(),
+      cat: category,
+      at: z.string(),
+      st: z.enum(["wait", "offer", "acc", "rej", "exp", "out"]),
+      res: z.string().optional(),
+    })
+  )
+)
 /** Class types of Stüdyo › Dersler; the private lesson's teacher is only named here. */
 const classTypes = read(
   "TY",
@@ -422,6 +452,89 @@ const studioMembers: StudioMember[] = members.map((m) => {
   }
 })
 
+/** "3 Kas 12:05" of the target: a day from its today and a wall-clock time. */
+export interface TargetMoment {
+  dayOffset: number
+  time: string
+}
+
+function momentOf(text: string): TargetMoment {
+  const parts = text.trim().split(" ")
+  return {
+    dayOffset: offsetOf(parts.slice(0, 2).join(" ")),
+    time: parts[2] ?? "00:00",
+  }
+}
+
+/** The target's categories are the dance roles: Erkek leads, Kadın follows. */
+const roleOf = (c: z.infer<typeof category>) =>
+  c === "Erkek" ? ("leader" as const) : ("follower" as const)
+
+const outcomes = {
+  wait: "waiting",
+  offer: "waiting",
+  acc: "accepted",
+  rej: "declined",
+  exp: "expired",
+  out: "removed",
+} as const
+
+/**
+ * The session the target's Seans detayı shows (`seans`, the program's slot `f`): its
+ * participants in order with their category, the category places and the waiting list.
+ * A person the target names who is not a member of the first center (`Baran Yücel`) is
+ * `null`: a member of another center whose package is valid here stands in.
+ */
+export interface DetailSeed {
+  roleCapacity: { leader: number; follower: number }
+  roster: {
+    person: TargetPerson
+    role: "leader" | "follower"
+    cancelled: boolean
+  }[]
+  waitlist: {
+    person: TargetPerson | null
+    role: "leader" | "follower"
+    joined: TargetMoment
+    outcome: (typeof outcomes)[keyof typeof outcomes]
+    resolved: TargetMoment | null
+  }[]
+}
+
+function memberNamed(name: string) {
+  return (
+    studioMembers.find(
+      (m) => `${m.person.firstName} ${m.person.lastName}` === name
+    )?.person ?? null
+  )
+}
+
+const memberNames = () =>
+  studioMembers.map((m) => `${m.person.firstName} ${m.person.lastName}`)
+
+const detailSeed: DetailSeed = {
+  roleCapacity: {
+    leader: categoryPlaces.Erkek ?? 0,
+    follower: categoryPlaces.Kadın ?? 0,
+  },
+  roster: detailPeople.map(([short, , cat, , state]) => {
+    const found = memberNamed(fullName(short, memberNames()))
+    if (!found) throw new Error(`No member ${short} in the target`)
+    return {
+      person: found,
+      role: roleOf(cat),
+      cancelled: state === "cancelled",
+    }
+  }),
+  waitlist: detailWaitlist.map((w) => ({
+    person: memberNamed(w.n),
+    role: roleOf(w.cat),
+    joined: momentOf(w.at),
+    outcome: outcomes[w.st],
+    resolved: w.res === undefined ? null : momentOf(w.res),
+  })),
+}
+
 interface StudioSlot {
   weekday: number
   time: string
@@ -440,6 +553,8 @@ interface StudioSlot {
   cancelled: boolean
   /** Members of the class's fixed group, booked into every week (Ö2). */
   group: TargetPerson[]
+  /** The session of Seans detayı, in the program's week. */
+  detail?: DetailSeed
 }
 
 const clock = (minutes: number) =>
@@ -525,6 +640,8 @@ const schedule = weekly.flatMap((s): StudioSlot[] => {
   return [
     {
       ...shared,
+      // app.js opens Seans detayı for the program's slot `f` of this week.
+      ...(s.id === "f" ? { detail: detailSeed } : {}),
       title: s.t,
       instructor: instructorNamed(coach),
       members: [],

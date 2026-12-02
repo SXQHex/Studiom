@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { defineOperation, listResponse } from "./operation"
 import { enrollment, sessionLevel } from "./organization"
-import { calendarDate, id, localTime, utcDateTime } from "./primitives"
+import { calendarDate, id, localTime, money, utcDateTime } from "./primitives"
 import { ruleReason } from "./rules"
 
 export const roleCapacity = z.object({
@@ -187,8 +187,8 @@ export const sessionChanges = z
     assistantIds: z.array(id),
     capacity: z.number().int().positive(),
     level: sessionLevel,
-    /** Only for sessions with role balance. */
-    roleCapacity,
+    /** Only for sessions with role balance; null turns the role places off. */
+    roleCapacity: roleCapacity.nullable(),
   })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, {
@@ -220,8 +220,69 @@ export const rosterEntry = z.object({
   creditsLeft: z.number().int().nonnegative().nullable(),
   /** Who marked the attendance, shown as "X aldı" (ADR-003). */
   attendanceTakenByName: z.string().nullable(),
+  /** Booked by a manager past the capacity, with a written reason (ADR-021). */
+  overCapacity: z.boolean(),
 })
 export type RosterEntry = z.infer<typeof rosterEntry>
+
+/**
+ * The attendance of a session as a whole (target `seans`). It opens by itself when the
+ * session starts, or earlier when the center or the teacher starts it ("Yoklamayı başlat").
+ * Closing it locks the marks and spends the credits; a closed attendance changes only
+ * through a manager's correction with a reason (ADR-021).
+ */
+export const sessionAttendance = z.object({
+  /** When it opened: by hand, or the session's start. null before either. */
+  startedAt: utcDateTime.nullable(),
+  /** Who started it by hand; null when it opened with the session. */
+  startedBy: z.enum(["center", "teacher"]).nullable(),
+  closedAt: utcDateTime.nullable(),
+  closedBy: z.enum(["center", "teacher"]).nullable(),
+  /** The last correction of a closed attendance. */
+  correction: z
+    .object({ at: utcDateTime, reason: z.string().min(1) })
+    .nullable(),
+})
+export type SessionAttendance = z.infer<typeof sessionAttendance>
+
+/**
+ * Why a waiting person gets no offer while it holds: their package ran out of days. They
+ * keep their place in the queue and the offer goes to the next one.
+ */
+export const waitlistHold = z.object({
+  reason: z.literal("package_expired"),
+  on: calendarDate,
+})
+export type WaitlistHold = z.infer<typeof waitlistHold>
+
+/** One person on a session's waiting list, waiting or with the outcome of their offer. */
+export const waitlistLine = z.object({
+  bookingId: id,
+  personId: id,
+  name: z.string().min(1),
+  role: danceRole.nullable(),
+  packageName: z.string().nullable(),
+  creditsLeft: z.number().int().nonnegative().nullable(),
+  joinedAt: utcDateTime,
+  status: z.enum([
+    "waiting",
+    "offered",
+    "accepted",
+    "declined",
+    "expired",
+    "removed",
+  ]),
+  /** The running offer; the place is held until it lapses or the session starts. */
+  offer: z
+    .object({ offeredAt: utcDateTime, expiresAt: utcDateTime })
+    .nullable(),
+  /** When an offer was accepted, declined or lapsed, or the person was taken off. */
+  resolvedAt: utcDateTime.nullable(),
+  hold: waitlistHold.nullable(),
+  /** An open debt is a warning; it does not stop an offer (ADR-021). */
+  debt: money.nullable(),
+})
+export type WaitlistLine = z.infer<typeof waitlistLine>
 
 /** How many places are taken beyond the limits; resolves when numbers fit again. */
 export const capacityWarning = z.object({
@@ -243,6 +304,18 @@ export const sessionDetail = z.object({
     takenSeats: z.array(z.string()),
   }),
   roster: z.array(rosterEntry),
+  /** Bookings cancelled by their member; the center's list shows them faded. */
+  cancelled: z.array(rosterEntry),
+  attendance: sessionAttendance,
+  /** null when the plan has no waiting list (ADR-010). */
+  waitlist: z
+    .object({
+      /** Booking policy: how long an offered place is held (`offerMinutes`). */
+      offerMinutes: z.number().int().positive(),
+      /** Queue order first, then the outcomes, the latest first. */
+      lines: z.array(waitlistLine),
+    })
+    .nullable(),
   /** The signed-in person as a participant; null when they are not a member here. */
   viewer: z.object({ booking: booking.nullable(), eligibility }).nullable(),
 })
@@ -290,6 +363,8 @@ export const sessionsUpdate = defineOperation("sessions_update_v1", {
     sessionId: id,
     scope: editScope,
     changes: sessionChanges,
+    /** Why the sessions change, kept with the change ("Gerekçe", optional). */
+    reason: z.string().trim().min(1).optional(),
   }),
   response: changedSessions,
 })
@@ -324,8 +399,49 @@ export const bookingsCreate = defineOperation("bookings_create_v1", {
      * role and seat (ADR-004). Only the center moves bookings.
      */
     makeupOf: id.optional(),
+    /**
+     * A manager books past the capacity or the role's places, with a written reason
+     * (ADR-021). Members never see this path.
+     */
+    overCapacity: z.object({ reason: z.string().trim().min(1) }).optional(),
   }),
   response: booking,
+})
+
+/** Why the center cannot book a person into a session (target `#ap-sheet`). */
+export const candidateBlock = z.discriminatedUnion("reason", [
+  z.object({ reason: z.literal("package_expired"), on: calendarDate }),
+  z.object({ reason: z.literal("inactive_member") }),
+  /** Waiting list only: the person's category still has places to book. */
+  z.object({
+    reason: z.literal("role_has_room"),
+    role: danceRole,
+    places: z.number().int().positive(),
+  }),
+])
+export type CandidateBlock = z.infer<typeof candidateBlock>
+
+/** A member of the center the desk can book or put on the waiting list. */
+export const sessionCandidate = z.object({
+  personId: id,
+  name: z.string().min(1),
+  /** The person's dance category; null when the session has no role places. */
+  role: danceRole.nullable(),
+  packageName: z.string().nullable(),
+  creditsLeft: z.number().int().nonnegative().nullable(),
+  /** The package ran out of days ("süresi doldu"). */
+  packageExpired: z.boolean(),
+  block: candidateBlock.nullable(),
+  /** An open debt is a warning; the booking goes through (ADR-021). */
+  debt: money.nullable(),
+  /** Waiting list only: they may join, but get no offer while this holds. */
+  hold: waitlistHold.nullable(),
+})
+export type SessionCandidate = z.infer<typeof sessionCandidate>
+
+export const sessionCandidates = defineOperation("session_candidates_v1", {
+  request: z.object({ sessionId: id, purpose: z.enum(["book", "waitlist"]) }),
+  response: listResponse(sessionCandidate),
 })
 
 /** What joining a course would do, so full sessions can be listed first. */
@@ -362,8 +478,33 @@ export const attendanceSet = defineOperation("attendance_set_v1", {
     bookingId: id,
     /** `booked` takes a mark back. */
     status: z.enum(["attended", "no_show", "booked"]),
-    /** Required once the session ended. */
-    reason: z.string().trim().min(1).optional(),
   }),
   response: booking,
+})
+
+const attendanceMark = z.object({
+  bookingId: id,
+  status: z.enum(["attended", "no_show"]),
+})
+
+/** Opens the attendance before the session starts ("Yoklamayı başlat"). */
+export const attendanceStart = defineOperation("attendance_start_v1", {
+  request: z.object({ sessionId: id }),
+  response: sessionAttendance,
+})
+
+/** Locks the marks and spends the credits; every place must be marked first. */
+export const attendanceClose = defineOperation("attendance_close_v1", {
+  request: z.object({ sessionId: id }),
+  response: sessionAttendance,
+})
+
+/** Changes the marks of a closed attendance: a manager, with a reason (ADR-021). */
+export const attendanceCorrect = defineOperation("attendance_correct_v1", {
+  request: z.object({
+    sessionId: id,
+    marks: z.array(attendanceMark).min(1),
+    reason: z.string().trim().min(1),
+  }),
+  response: sessionAttendance,
 })

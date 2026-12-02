@@ -7,10 +7,13 @@ import type { ReactNode } from "react"
 export function PageHeader({
   title,
   description,
+  meta,
   children,
 }: {
   title: string
   description?: string
+  /** What sits under the title instead of a line, such as status badges. */
+  meta?: ReactNode
   /** Page actions, for example the button that creates a record. */
   children?: ReactNode
 }) {
@@ -26,9 +29,10 @@ export function PageHeader({
         {description === undefined ? null : (
           <p className="mt-1 text-muted-foreground">{description}</p>
         )}
+        {meta}
       </div>
       {children === undefined ? null : (
-        <div className="flex gap-2">{children}</div>
+        <div className="flex flex-wrap gap-2">{children}</div>
       )}
     </header>
   )

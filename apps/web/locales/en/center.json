@@ -1,22 +1,4 @@
 {
-  "attendance": {
-    "afterEnd": "The session has ended. Write a reason to change a mark.",
-    "allCame": "Everyone else came",
-    "came": "Came",
-    "cancelled": "The session was cancelled; no attendance is taken.",
-    "label": "Attendance list",
-    "markFor": "Attendance for {{name}}",
-    "missed": "Missed",
-    "nobody": "No one holds a place in this session.",
-    "notOpen": "Attendance opens when the session starts.",
-    "open": "Mark who came and who did not. Each mark records who took it.",
-    "reason": "Reason for the correction",
-    "reasonExample": "E.g. The member came but was not marked",
-    "reasonHint": "The reason appears in the audit log.",
-    "summary": "{{came}} came, {{missed}} missed, {{open}} open",
-    "takenBy": "Taken by {{name}}",
-    "unmarked": "Not marked"
-  },
   "booking": {
     "role": {
       "follower": "Follower",
@@ -74,20 +56,228 @@
     "weekLoad_one": "This week <b>{{count}}</b> session, <b>{{duration}}</b>",
     "weekLoad_other": "This week <b>{{count}}</b> sessions, <b>{{duration}}</b>"
   },
+  "desk": {
+    "actions": {
+      "cancel": "Cancel session",
+      "edit": "Edit session",
+      "start": "Start attendance"
+    },
+    "add": {
+      "credit": "Credit",
+      "debt": "Open debt {{amount}}.",
+      "description": "{{title}}, {{when}}. You create the booking.",
+      "done": "Booking created",
+      "doneOver": "Added over capacity",
+      "oneHeld": "1 class held",
+      "overHint": "Managers only. Members never see this path.",
+      "overNote": "Over capacity. Only with a manager's permission and explicit approval.",
+      "overTitle": "Add over capacity",
+      "reasonPlaceholder": "E.g. the teacher approved",
+      "spentOnClose": "Spent when attendance closes.",
+      "submit": "Create booking",
+      "title": "Add participant",
+      "total": "Total"
+    },
+    "attendance": {
+      "attended": "Came",
+      "close": "Close attendance",
+      "closedByTeacher": "Attendance closed by the teacher.",
+      "closedDone": "Attendance closed",
+      "closedNote": "Attendance closed.",
+      "correctedAt": "Attendance corrected at {{time}}. Reason: {{reason}}",
+      "correctedDone": "Attendance corrected",
+      "edit": "Edit attendance",
+      "effect_one": "{{count}} mark will change. Credit use is recalculated; the earlier record stays in history.",
+      "effect_other": "{{count}} marks will change. Credit use is recalculated; the earlier record stays in history.",
+      "group": "{{name}} attendance",
+      "hintClosed": "A manager can correct a wrong or incomplete attendance.",
+      "hintFixed": "Attendance corrected; the record is kept in history.",
+      "hintFixing": "Only a manager can correct a closed attendance.",
+      "hintOpen": "Closing the attendance spends the credits.",
+      "noChange": "No changes.",
+      "noShow": "No-show",
+      "notStarted": "Not started",
+      "save": "Save correction",
+      "startedAt": "Attendance started at {{time}}.",
+      "startedByTeacher": "Attendance started at {{time}} (teacher).",
+      "sum": "Came {{attended}}, no-show {{noShow}}, not marked {{unmarked}}",
+      "unmarked": "Not marked",
+      "waiting": "Attendance is marked when the session starts.",
+      "why": "Reason for the correction",
+      "whyPlaceholder": "E.g. the member came but was not marked"
+    },
+    "back": "Class schedule",
+    "badges": {
+      "closed": "Attendance closed",
+      "corrected": "Attendance corrected",
+      "group": "Group class",
+      "open": "Attendance open",
+      "private": "Private lesson",
+      "started": "Attendance started"
+    },
+    "blocks": {
+      "expired": "Package expired on {{day}}.",
+      "inactive": "Member inactive.",
+      "roleHasRoom_one": "The {{role}} category has {{count}} place. Book directly.",
+      "roleHasRoom_other": "The {{role}} category has {{count}} places. Book directly."
+    },
+    "cancelled": "Session cancelled: {{reason}}",
+    "change": "Change",
+    "credits": {
+      "expired": "{{name}}, expired",
+      "left_one": "{{name}}, {{count}} credit left",
+      "left_other": "{{name}}, {{count}} credits left",
+      "none": "{{name}}, no credits"
+    },
+    "edit": {
+      "affected_one": "Sessions to change ({{count}})",
+      "affected_other": "Sessions to change ({{count}})",
+      "apply": "Apply changes",
+      "back": "Back to form",
+      "badPlaces": "Capacity must be at least 1.",
+      "badTime": "Write the time as HH:MM.",
+      "capacityLine": "Capacity: {{from}} → {{to}}",
+      "done": "Changes saved",
+      "end": "End",
+      "endBeforeStart": "The end must be after the start.",
+      "following": "This and following sessions",
+      "followingHint": "Future open sessions of the same class",
+      "keepsBookings": "Existing bookings are not cancelled.",
+      "noChange": "No changes",
+      "one": "This session only",
+      "preview": "Preview change",
+      "previewLead": "Check the sessions that change before applying. The preview is valid for 10 minutes.",
+      "previewTitle": "Change preview",
+      "reasonPlaceholder": "E.g. extended for room maintenance",
+      "roomLimit_one": "Room limit {{count}}",
+      "roomLimit_other": "Room limit {{count}}",
+      "scope": "Scope of change",
+      "start": "Start",
+      "timeLine": "Time: {{from}} → {{to}}",
+      "timePlaceholder": "HH:MM",
+      "timeZone": "Times are in the center's time zone: {{timeZone}}.",
+      "title": "Edit session",
+      "total": "Total capacity",
+      "useRoles": "Use category places",
+      "useRolesHint": "Count male and female places separately."
+    },
+    "join": {
+      "creditNote": "Accepting the offer holds 1 class; it is spent when attendance closes.",
+      "description": "{{title}}, {{when}}. The member joins at the end and gets an offer in turn when a place opens.",
+      "done": "{{name}} added to the waiting list",
+      "expired": "Package expired",
+      "notHeld": "Not held",
+      "place": "Place",
+      "placeNote": "The order follows the time of joining and cannot be changed.",
+      "placeValue_one": "Place {{count}}",
+      "placeValue_other": "Place {{count}}",
+      "title": "Add to waiting list",
+      "warning": "Warning",
+      "warningNote": "They join but get no offer until it is resolved; the system moves to the next."
+    },
+    "people": {
+      "add": "Add participant",
+      "booked": "Confirmed",
+      "cancelled": "Cancelled",
+      "columns": {
+        "attendance": "Attendance",
+        "booking": "Booking",
+        "category": "Category",
+        "credits": "Credits",
+        "member": "Member"
+      },
+      "count": "{{booked}} confirmed, {{cancelled}} cancelled",
+      "empty": "No members match your search.",
+      "over": "Over capacity",
+      "search": "Search members"
+    },
+    "roles": {
+      "follower": "Female",
+      "leader": "Male"
+    },
+    "seats": {
+      "empty": "Free {{n}}",
+      "free_one": "{{count}} place free",
+      "free_other": "{{count}} places free",
+      "full": "Full",
+      "held": "Taken {{n}}",
+      "hint": "Place counts are as of the last read. Availability is checked when booking.",
+      "holding": ", 1 place held for an offer",
+      "label": "{{held}} of {{total}} places taken",
+      "over_one": "{{count}} person over capacity",
+      "over_other": "{{count}} people over capacity",
+      "title": "Capacity"
+    },
+    "sheets": {
+      "cancel": "Cancel",
+      "effect": "Effect",
+      "member": "Member",
+      "noCandidates": "No members to add.",
+      "optional": "Optional",
+      "reason": "Reason",
+      "required": "Required"
+    },
+    "teacher": "Teacher",
+    "waitlist": {
+      "add": "Add to list",
+      "columns": {
+        "actions": "Actions",
+        "joined": "Joined",
+        "member": "Member",
+        "note": "Note",
+        "outcome": "Outcome",
+        "place": "Place",
+        "status": "Status",
+        "time": "Time"
+      },
+      "count_one": "{{count}} person waiting",
+      "count_other": "{{count}} people waiting",
+      "debt": "Open debt {{amount}}",
+      "empty": "Nobody is waiting.",
+      "hint_one": "An offer lasts {{count}} min and ends when the session starts. Change it in Settings > Booking.",
+      "hint_other": "An offer lasts {{count}} min and ends when the session starts. Change it in Settings > Booking.",
+      "lastAnswer": "last answer {{until}}",
+      "left": "Left",
+      "noneSettled": "No settled offers yet.",
+      "noOffer": "No open offer. The session is {{taken}} / {{places}} full. When a place opens, the next eligible member gets a timed offer.",
+      "noOfferHold": "No offer: package expired",
+      "noOfferRole": "No open offer. The {{role}} category is {{taken}} / {{places}} full. When a place opens, the next eligible member gets a timed offer.",
+      "notes": {
+        "accepted": "Booking created",
+        "declined": "The member declined the offer",
+        "expired_one": "Offer not answered within {{count}} min",
+        "expired_other": "Offer not answered within {{count}} min",
+        "removed": "Removed by a manager"
+      },
+      "offered": "Offer sent",
+      "offerOpen": "Offer open for {{name}}. Last answer {{until}}; without an answer it passes to the next.",
+      "openOffer": ", 1 open offer",
+      "outcomes": {
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "expired": "Expired",
+        "removed": "Removed"
+      },
+      "remove": "Remove",
+      "removeBehind_one": "The {{count}} member behind moves up one place.",
+      "removeBehind_other": "The {{count}} members behind move up one place.",
+      "removeConfirm": "Remove from queue",
+      "removed": "{{name}} removed from the queue",
+      "removeKeeps": "The member's bookings and credits do not change.",
+      "removeLast": "Nobody is waiting behind.",
+      "removeLead": "leaves the waiting list.",
+      "removeOffer": "The open offer is cancelled and the place passes to the next eligible member.",
+      "removeTitle": "Remove from the waiting list",
+      "settled": "Settled",
+      "waiting": "Waiting"
+    }
+  },
   "detail": {
-    "cancel": "Cancel session",
-    "cancelConfirm": "Cancel session",
-    "cancelledBecause": "Cancelled: {{reason}}",
     "cancelReason": "Reason",
-    "cancelReasonHint": "For example: Cancelled because the instructor is ill.",
-    "cancelText": "Bookings are cancelled and used credits are returned. Members see the reason.",
-    "cancelTitle": "Cancel this session?",
-    "edit": "Edit session",
     "facts": {
       "capacity": "Capacity",
       "date": "Date",
       "duration": "Length",
-      "roles": "Roles",
       "room": "Room",
       "teachers": "Instructor",
       "time": "Time"
@@ -95,18 +285,13 @@
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
     "notFound": "Session not found",
-    "overCapacity_one": "Capacity exceeded by {{count}} person. The warning clears once the numbers fit.",
-    "overCapacity_other": "Capacity exceeded by {{count}} people. The warning clears once the numbers fit.",
-    "roles": "Leaders {{leaders}}/{{leaderPlaces}} · Followers {{followers}}/{{followerPlaces}}",
     "tabs": {
       "attendance": "Attendance",
       "label": "Session sections",
       "people": "Participants",
       "waitlist": "Waiting list"
     },
-    "title": "Session",
-    "waiting_one": "{{count}} person waiting",
-    "waiting_other": "{{count}} people waiting"
+    "title": "Session"
   },
   "errors": {
     "failed": "That did not go through. Try again."
@@ -118,8 +303,6 @@
     "date": "Date",
     "discipline": "Discipline",
     "duration": "Length (min)",
-    "editText": "Changing the time or room keeps the bookings. A clash is shown before saving.",
-    "editTitle": "Edit session",
     "enrollment": "Enrollment",
     "followers": "Follower places",
     "incomplete": "Fix the missing or invalid fields.",
@@ -128,15 +311,12 @@
     "level": "Level",
     "newText": "Choosing a discipline fills in its options and a room that fits. A repeating session opens on the same weekday and time each week.",
     "newTitle": "New session",
-    "noChange": "Nothing changed.",
     "roles": "Role balance",
     "rolesHint": "Makeup participants do not count toward role balance.",
     "rolesOver": "Role places cannot exceed the capacity.",
     "room": "Room",
     "roomOption_one": "{{name}} ({{count}} place)",
     "roomOption_other": "{{name}} ({{count}} places)",
-    "save": "Save changes",
-    "scope": "Which sessions change?",
     "scopes": {
       "all": "All",
       "following": "This and following",
@@ -590,31 +770,18 @@
     "with": "{{discipline}} · {{teacher}} · {{minutes}} min"
   },
   "roster": {
-    "add": "Add participant",
-    "addFullText": "The session is full. The member joins the waiting list and is offered a place when one opens.",
-    "addText": "The member's eligible package pays. If they cannot book, the reason is shown.",
-    "addToWaitlist": "Add to waiting list",
-    "book": "Add",
-    "bookFor": "Book for {{name}}",
     "columns": {
       "attendance": "Attendance",
       "booking": "Booking",
       "credits": "Credits",
       "member": "Member"
     },
-    "counts": "{{booked}} / {{capacity}} places taken",
     "course": "Course",
     "creditsLeft_one": "{{count}} credit left",
     "creditsLeft_other": "{{count}} credits left",
     "empty": "No participants yet",
     "makeup": "Makeup",
-    "matches": "Matching members",
-    "noMatch": "No matching member.",
-    "role": "Role",
-    "search": "Search members",
-    "searchHint": "Type at least two letters of a name or e-mail.",
     "seat": "Station {{seat}}",
-    "seatGiven": "Free station {{seat}} will be given.",
     "single": "Single session",
     "trial": "Trial",
     "unlimited": "Unlimited"
@@ -634,9 +801,7 @@
       "inMinutes_other": "in {{count}} min",
       "live": "In progress",
       "upcoming": "Scheduled"
-    },
-    "salesClosed": "Not on sale",
-    "series": "Course"
+    }
   },
   "today": {
     "addSession": "Add class",
@@ -677,8 +842,6 @@
     "howItWorks": "The member offered a place accepts it in their own screen in time. When it lapses, the next in line is up.",
     "offer": "Offer place",
     "offered": "Offered, {{hours}} h {{minutes}} min left",
-    "offText": "Queues for full sessions open on Pro and above.",
-    "offTitle": "Waiting lists are not in this plan",
     "waiting": "Waiting"
   }
 }

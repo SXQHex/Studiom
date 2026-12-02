@@ -25,6 +25,7 @@
         "calendar": "Calendar",
         "events": "Events",
         "privateRequests": "Private session requests",
+        "session": "Session details",
         "waitlists": "Waitlists"
       },
       "title": "Schedule"

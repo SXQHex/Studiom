@@ -1,51 +1,71 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import type { Center } from "@workspace/contracts/organization"
-import type { SessionDetail } from "@workspace/contracts/schedule"
-import { ArrowLeftIcon, TriangleAlertIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import type {
+  SessionDetail,
+  SessionListItem,
+} from "@workspace/contracts/schedule"
+import { ArrowLeftIcon, BanIcon, PencilIcon, PlayIcon } from "lucide-react"
+import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { Link, type Key } from "react-aria-components"
 
 import { Badge } from "@workspace/ui/components/badge"
-import { LinkButton } from "@workspace/ui/components/button"
-import { Card, CardContent } from "@workspace/ui/components/card"
+import { Button, LinkButton } from "@workspace/ui/components/button"
+import { Card } from "@workspace/ui/components/card"
 import { StateView } from "@workspace/ui/components/state-view"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
 
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
+import { attendanceStartMutation } from "@/features/bookings/api/queries"
 import { ApiRequestError } from "@/lib/api/client"
+import { useRefusalText } from "@/lib/refusal"
 import { useNow } from "@/lib/use-now"
 
 import { formatSessionTime } from "../api/format-session-time"
-import { useSessionNames, type SessionNames } from "../api/lookups"
+import { roomsQuery, teachersQuery, useSessionNames } from "../api/lookups"
+import { clockOf } from "../api/program-format"
 import { sessionQuery } from "../api/queries"
 import { durationOf, sessionPhase } from "../api/session-phase"
-import { CapacityMeter, SessionPhaseBadge } from "../components/session-card"
-import { useSessionLabels } from "../components/labels"
-import { CancelSession, EditSession } from "../components/session-actions"
+import { ProgramSheet } from "../components/program-sheet"
+import { SessionAttendancePanel } from "../components/session-attendance-panel"
+import { SessionCancelStep } from "../components/session-cancel-step"
+import { SessionChangeSheet } from "../components/session-change-sheet"
+import { SessionCoachStep } from "../components/session-coach-step"
+import { SessionPeoplePanel } from "../components/session-people-panel"
+import { SessionSeats, SessionTeacher } from "../components/session-seats"
+import { SessionWaitlistPanel } from "../components/session-waitlist-panel"
+import { placedOf } from "../components/session-desk-text"
+import { useSessionSheetContext } from "../components/use-session-sheet-context"
+
+type Sheet = "cancel" | "edit" | "coach" | null
 
 /**
- * One session (T15, T20). The page draws the session itself; what sits under it
- * comes from the route as slots, so each shell and role puts in its own parts:
- * participants, attendance and the waiting list for the center, attendance alone
- * for a teacher.
+ * One session on the center desk (target `seans`): what it is, its participants, its
+ * attendance and its waiting list, with the seats and the teacher beside them.
  */
 export function SessionPage({
   sessionId,
   center,
-  back,
+  backHref,
   canManage,
-  children,
+  canCorrect,
 }: {
   sessionId: string
   center: Center
-  back: { href: string; label: string }
-  /** Editing and cancelling: a center manager or staff with the Program module. */
+  backHref: string
+  /** Editing, cancelling and booking: a center manager or staff with the Program module. */
   canManage: boolean
-  children?: (detail: SessionDetail) => ReactNode
+  /** Correcting a closed attendance: a center manager only (ADR-021). */
+  canCorrect: boolean
 }) {
   const { t } = useTranslation(["center", "common"])
   const query = useQuery(sessionQuery(sessionId))
-  const names = useSessionNames(center.organizationId, center.id)
 
   if (
     query.error instanceof ApiRequestError &&
@@ -58,8 +78,8 @@ export function SessionPage({
         title={t("detail.notFound")}
         description={t("common:notFound.description")}
       >
-        <LinkButton variant="outline" href={back.href}>
-          {back.label}
+        <LinkButton variant="outline" href={backHref}>
+          {t("desk.back")}
         </LinkButton>
       </StateView>
     )
@@ -67,149 +87,355 @@ export function SessionPage({
 
   return (
     <PageBody>
-      <LinkButton
-        variant="ghost"
-        size="sm"
-        href={back.href}
-        className="-ms-2 self-start"
+      <Link
+        href={backHref}
+        className="-mb-2 inline-flex items-center gap-1.5 self-start text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <ArrowLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
-        {back.label}
-      </LinkButton>
+        <ArrowLeftIcon aria-hidden className="size-4 rtl:rotate-180" />
+        {t("desk.back")}
+      </Link>
       <QueryState query={query}>
         {(detail) => (
-          <>
-            <SessionSummary
-              detail={detail}
-              center={center}
-              names={names}
-              canManage={canManage}
-            />
-            {children?.(detail)}
-          </>
+          <SessionDesk
+            detail={detail}
+            center={center}
+            canManage={canManage}
+            canCorrect={canCorrect}
+          />
         )}
       </QueryState>
     </PageBody>
   )
 }
 
-function SessionSummary({
+function SessionDesk({
   detail,
   center,
-  names,
   canManage,
+  canCorrect,
 }: {
   detail: SessionDetail
   center: Center
-  names: SessionNames
   canManage: boolean
+  canCorrect: boolean
 }) {
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
+  const refusal = useRefusalText()
   const now = useNow()
-  const labels = useSessionLabels()
-  const { session, counts, capacityWarning } = detail
+  const names = useSessionNames(center.organizationId, center.id)
+  const rooms = useQuery(roomsQuery(center.id)).data?.items ?? []
+  const teachers =
+    useQuery(teachersQuery(center.organizationId, center.id)).data?.items ?? []
+  const { session, attendance } = detail
   const phase = sessionPhase(session, now)
-  const time = (utc: string) => formatSessionTime(utc, center.timeZone, locale)
-  const teachers = [session.instructorId, ...session.assistantIds]
-    .map(names.teacher)
-    .filter(Boolean)
-  const quota = session.options.roleCapacity
+  const cancelled = phase === "cancelled"
+  const upcoming = phase === "upcoming"
+  const started = attendance.startedAt !== null
+  const [tab, setTab] = useState<Key>(started ? "attendance" : "people")
+  const [sheet, setSheet] = useState<Sheet>(null)
+  const [notice, setNotice] = useState("")
+  const [problem, setProblem] = useState("")
+  const start = useMutation(attendanceStartMutation)
+  const tz = center.timeZone
+  const time = (utc: string) => clockOf(utc, tz, locale)
+  const title = names.title(session)
+
+  useEffect(() => {
+    if (notice === "") return undefined
+    const timer = setTimeout(() => {
+      setNotice("")
+    }, 2600)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [notice])
+
+  const listItem: SessionListItem = {
+    ...session,
+    booked: detail.counts.booked,
+    waitlisted: detail.counts.waitlisted,
+    unmarked: 0,
+    attendeeName: null,
+  }
+  const context = useSessionSheetContext({
+    session: listItem,
+    title,
+    names,
+    rooms,
+    teachers,
+    center,
+    locale,
+    now,
+    done: (text) => {
+      setSheet(null)
+      setNotice(text)
+    },
+    back: () => {
+      setSheet(null)
+    },
+  })
+
+  const attendanceBadge =
+    attendance.correction !== null
+      ? t("desk.badges.corrected")
+      : attendance.closedAt !== null
+        ? t("desk.badges.closed")
+        : started
+          ? t("desk.badges.started")
+          : t("desk.badges.open")
+  const queue =
+    detail.waitlist?.lines.filter(
+      (l) => l.status === "waiting" || l.status === "offered"
+    ) ?? []
 
   return (
     <>
-      <PageHeader title={names.title(session) || t("detail.title")}>
-        {canManage && phase === "upcoming" ? (
+      <PageHeader
+        title={title || t("detail.title")}
+        meta={
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {cancelled ? (
+              <Badge variant="outline" className="text-destructive">
+                {t("program.badges.cancelled")}
+              </Badge>
+            ) : upcoming ? (
+              <Badge variant="outline">{t("program.badges.planned")}</Badge>
+            ) : (
+              <Badge variant="secondary" className="text-muted-foreground">
+                {t("program.badges.past")}
+              </Badge>
+            )}
+            <Badge variant="secondary" className="text-muted-foreground">
+              {session.capacity === 1
+                ? t("desk.badges.private")
+                : t("desk.badges.group")}
+            </Badge>
+            {cancelled ? null : (
+              <Badge variant="secondary" className="text-muted-foreground">
+                {attendanceBadge}
+              </Badge>
+            )}
+          </div>
+        }
+      >
+        {canManage && !cancelled ? (
           <>
-            <CancelSession session={session} />
-            <EditSession session={session} center={center} />
+            {upcoming ? (
+              <>
+                <Button
+                  variant="outline"
+                  className="border-[color-mix(in_oklab,var(--destructive)_40%,var(--input))] text-destructive hover:bg-[color-mix(in_oklab,var(--destructive)_8%,var(--background))] hover:text-destructive"
+                  onPress={() => {
+                    setSheet("cancel")
+                  }}
+                >
+                  <BanIcon data-icon="inline-start" />
+                  {t("desk.actions.cancel")}
+                </Button>
+                <Button
+                  variant="outline"
+                  onPress={() => {
+                    setSheet("edit")
+                  }}
+                >
+                  <PencilIcon data-icon="inline-start" />
+                  {t("desk.actions.edit")}
+                </Button>
+              </>
+            ) : null}
+            <Button
+              isDisabled={started || start.isPending}
+              onPress={() => {
+                setProblem("")
+                start.mutate(
+                  { sessionId: session.id },
+                  {
+                    onSuccess: () => {
+                      setTab("attendance")
+                    },
+                    onError: (error) => {
+                      setProblem(refusal(error))
+                    },
+                  }
+                )
+              }}
+            >
+              <PlayIcon data-icon="inline-start" />
+              {t("desk.actions.start")}
+            </Button>
           </>
         ) : null}
       </PageHeader>
-      <div className="-mt-2 flex flex-wrap gap-2">
-        <SessionPhaseBadge session={session} now={now} />
-        <Badge variant="outline">{labels.level[session.level]}</Badge>
-        {session.options.enrollment === "series" ? (
-          <Badge variant="outline">{t("session.series")}</Badge>
-        ) : null}
-        {session.sales === "closed" ? (
-          <Badge variant="outline">{t("session.salesClosed")}</Badge>
-        ) : null}
-      </div>
-      {session.status === "cancelled" && session.cancelReason !== null ? (
-        <p role="note" className="rounded-md border p-3 text-sm">
-          {t("detail.cancelledBecause", { reason: session.cancelReason })}
-        </p>
-      ) : null}
-      {capacityWarning === null ? null : (
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-md border border-destructive/40 p-3 text-sm"
-        >
-          <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {t("detail.overCapacity", { count: capacityWarning.places })}
+      {problem === "" ? null : (
+        <p role="alert" className="text-sm text-destructive">
+          {problem}
         </p>
       )}
-      <Card className="py-4">
-        <CardContent>
-          <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
-            <Fact label={t("detail.facts.date")}>
-              {formatSessionTime(session.startsAt, center.timeZone, locale, {
-                day: "numeric",
-                month: "long",
-                weekday: "long",
-              })}
-            </Fact>
-            <Fact label={t("detail.facts.time")}>
-              <span className="tabular-nums">
-                {time(session.startsAt)} – {time(session.endsAt)}
-              </span>
-            </Fact>
-            <Fact label={t("detail.facts.duration")}>
-              <span className="tabular-nums">
-                {t("detail.minutes", { count: durationOf(session) })}
-              </span>
-            </Fact>
-            <Fact label={t("detail.facts.room")}>{names.room(session)}</Fact>
-            <Fact label={t("detail.facts.teachers")}>
-              {teachers.join(", ")}
-            </Fact>
-            <Fact label={t("detail.facts.capacity")}>
-              <CapacityMeter
-                booked={counts.booked}
-                capacity={session.capacity}
-                className="w-full max-w-28"
-              />
-              {counts.waitlisted > 0 ? (
-                <span className="text-xs text-muted-foreground">
-                  {t("detail.waiting", { count: counts.waitlisted })}
-                </span>
-              ) : null}
-            </Fact>
-            {quota === null ? null : (
-              <Fact label={t("detail.facts.roles")}>
-                <span className="tabular-nums">
-                  {t("detail.roles", {
-                    leaders: counts.leaders,
-                    leaderPlaces: quota.leader,
-                    followers: counts.followers,
-                    followerPlaces: quota.follower,
-                  })}
-                </span>
-              </Fact>
-            )}
-          </dl>
-        </CardContent>
+      {cancelled ? (
+        <Card className="px-5 py-4">
+          <p className="font-medium">
+            {t("desk.cancelled", { reason: session.cancelReason ?? "" })}
+          </p>
+        </Card>
+      ) : null}
+      <Card className="grid grid-cols-2 gap-0 py-0 min-[56.3125rem]:grid-cols-4">
+        <Fact label={t("detail.facts.date")}>
+          {formatSessionTime(session.startsAt, tz, locale, {
+            day: "numeric",
+            month: "long",
+          })}
+          {", "}
+          {formatSessionTime(session.startsAt, tz, locale, {
+            weekday: "long",
+          })}
+        </Fact>
+        <Fact label={t("detail.facts.time")} className="border-s">
+          <span className="tabular-nums">
+            {time(session.startsAt)} - {time(session.endsAt)}
+          </span>
+        </Fact>
+        <Fact
+          label={t("detail.facts.duration")}
+          className="border-t min-[56.3125rem]:border-s min-[56.3125rem]:border-t-0"
+        >
+          <span className="tabular-nums">
+            {t("detail.minutes", { count: durationOf(session) })}
+          </span>
+        </Fact>
+        <Fact
+          label={t("detail.facts.room")}
+          className="border-s border-t min-[56.3125rem]:border-t-0"
+        >
+          {names.room(session)}
+        </Fact>
       </Card>
+      <div className="grid items-start gap-4 min-[56.3125rem]:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card className="gap-0 py-0">
+          <Tabs selectedKey={tab} onSelectionChange={setTab} className="gap-0">
+            <div className="border-b px-5 pt-4 pb-3">
+              <TabsList aria-label={t("detail.tabs.label")} className="gap-0.5">
+                <DeskTab id="people" count={placedOf(detail).length}>
+                  {t("detail.tabs.people")}
+                </DeskTab>
+                <DeskTab id="attendance">{t("detail.tabs.attendance")}</DeskTab>
+                {detail.waitlist === null ? null : (
+                  <DeskTab id="waitlist" count={queue.length}>
+                    {t("detail.tabs.waitlist")}
+                  </DeskTab>
+                )}
+              </TabsList>
+            </div>
+            <TabsContent id="people">
+              <SessionPeoplePanel
+                detail={detail}
+                center={center}
+                title={title}
+                canBook={canManage && upcoming}
+                onDone={setNotice}
+              />
+            </TabsContent>
+            <TabsContent id="attendance">
+              <SessionAttendancePanel
+                detail={detail}
+                center={center}
+                canManage={canManage}
+                canCorrect={canCorrect}
+                onDone={setNotice}
+              />
+            </TabsContent>
+            {detail.waitlist === null ? null : (
+              <TabsContent id="waitlist">
+                <SessionWaitlistPanel
+                  detail={detail}
+                  waitlist={detail.waitlist}
+                  center={center}
+                  title={title}
+                  canManage={canManage && upcoming}
+                  onDone={setNotice}
+                />
+              </TabsContent>
+            )}
+          </Tabs>
+        </Card>
+        <aside className="grid gap-4">
+          <SessionSeats detail={detail} />
+          <SessionTeacher
+            name={names.teacher(session.instructorId)}
+            canChange={canManage && upcoming}
+            onChange={() => {
+              setSheet("coach")
+            }}
+          />
+        </aside>
+      </div>
+      {notice === "" ? null : (
+        <output className="fixed inset-s-1/2 bottom-6 z-40 -translate-x-1/2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground shadow-[0_0.5rem_1.5rem_oklch(0_0_0/20%)] rtl:translate-x-1/2">
+          {notice}
+        </output>
+      )}
+      {sheet === "edit" ? (
+        <SessionChangeSheet
+          detail={detail}
+          context={context}
+          onClose={() => {
+            setSheet(null)
+          }}
+        />
+      ) : null}
+      <ProgramSheet
+        isOpen={sheet === "cancel" || sheet === "coach"}
+        onClose={() => {
+          setSheet(null)
+        }}
+      >
+        {sheet === "cancel" ? (
+          <SessionCancelStep context={context} />
+        ) : sheet === "coach" ? (
+          <SessionCoachStep context={context} />
+        ) : null}
+      </ProgramSheet>
     </>
   )
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function DeskTab({
+  id,
+  count,
+  children,
+}: {
+  id: string
+  count?: number
+  children: ReactNode
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="flex flex-col gap-1 font-medium">{children}</dd>
+    <TabsTrigger
+      id={id}
+      className="h-7.5 flex-initial gap-2 border-0 px-3 leading-[1.1] whitespace-normal text-muted-foreground data-selected:shadow-[0_1px_2px_oklch(0_0_0/8%)] dark:data-selected:border-transparent dark:data-selected:bg-background"
+    >
+      {children}
+      {count === undefined ? null : (
+        <span className="ms-0.5 min-w-5 rounded-full bg-secondary px-1.5 text-center text-[0.6875rem] leading-[1.125rem] text-foreground tabular-nums">
+          {count}
+        </span>
+      )}
+    </TabsTrigger>
+  )
+}
+
+function Fact({
+  label,
+  className,
+  children,
+}: {
+  label: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={`grid gap-0.5 px-5 py-3 ${className ?? ""}`}>
+      <span className="text-xs/normal text-muted-foreground">{label}</span>
+      <b className="font-medium">{children}</b>
     </div>
   )
 }
