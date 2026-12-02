@@ -2,14 +2,12 @@ import * as React from "react"
 import { cn } from "cn"
 import { CalendarIcon, ClockIcon } from "lucide-react"
 import {
-  Button as ButtonPrimitive,
   composeRenderProps,
   DateInput as DateInputPrimitive,
   DatePicker as DatePickerPrimitive,
   DateSegment as DateSegmentPrimitive,
   Dialog as DialogPrimitive,
   Group as GroupPrimitive,
-  Popover as PopoverPrimitive,
   TimeField as TimeFieldPrimitive,
   type DatePickerProps,
   type DateValue,
@@ -17,7 +15,9 @@ import {
   type TimeValue,
 } from "react-aria-components"
 
+import { Button } from "@workspace/ui/components/button"
 import { Calendar } from "@workspace/ui/components/calendar"
+import { Popover } from "@workspace/ui/components/popover"
 
 /** The box around the segments: it looks like `Input` and rings when a segment has focus. */
 const box =
@@ -65,10 +65,10 @@ function TimeField<T extends TimeValue>({
   )
 }
 
-const navButton =
-  "inline-flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none data-disabled:opacity-50 data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-hovered:bg-muted data-hovered:text-foreground"
-
-/** A date typed in the locale's own format, with a month calendar (the target's date box). */
+/**
+ * A date typed in the locale's own format, with a month calendar (the target's date box).
+ * Composed from the shadcn Button, Popover and Calendar.
+ */
 function DatePicker<T extends DateValue>({
   className,
   ...props
@@ -79,20 +79,19 @@ function DatePicker<T extends DateValue>({
     <DatePickerPrimitive data-slot="date-picker" className="w-full" {...props}>
       <GroupPrimitive className={cn(box, className)}>
         <DateInput />
-        <ButtonPrimitive className={cn(navButton, "-me-1 size-6 shrink-0")}>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="-me-1 text-muted-foreground"
+        >
           <CalendarIcon aria-hidden="true" className="size-4" />
-        </ButtonPrimitive>
+        </Button>
       </GroupPrimitive>
-      <PopoverPrimitive
-        data-slot="date-picker-content"
-        placement="bottom end"
-        offset={4}
-        className="z-50 rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95"
-      >
+      <Popover placement="bottom end" className="w-auto p-0">
         <DialogPrimitive className="outline-none">
           <Calendar />
         </DialogPrimitive>
-      </PopoverPrimitive>
+      </Popover>
     </DatePickerPrimitive>
   )
 }
