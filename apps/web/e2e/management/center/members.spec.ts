@@ -32,7 +32,7 @@ test("the list shows each member's state, credit, next class and debt", async ({
   await expect(rows(page)).toHaveCount(15)
   await expect(row(page, "Cem Demir")).toContainText("cem.demir@ornek.test")
   await expect(row(page, "Cem Demir")).toContainText("Aktif")
-  await expect(row(page, "Cem Demir")).toContainText("Süreli, 30 Kas'e kadar")
+  await expect(row(page, "Cem Demir")).toContainText("Süreli, 30 Kas'a kadar")
   await expect(row(page, "Cem Demir")).toContainText("Çar 14:30")
   await expect(row(page, "Selin Aksoy")).toContainText("5 / 8")
   await expect(row(page, "Onur Çelik")).toContainText("Az kaldı")

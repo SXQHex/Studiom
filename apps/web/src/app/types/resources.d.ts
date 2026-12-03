@@ -754,7 +754,7 @@ export default interface Resources {
       },
       "summary": "Üye özeti",
       "title": "Üyeler",
-      "until": "Süreli, {{day}}'e kadar"
+      "until": "Süreli, {{day}}{{ending}} kadar"
     },
     "people": {
       "account": {

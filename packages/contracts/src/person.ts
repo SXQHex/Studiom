@@ -14,6 +14,7 @@ export const person = z.object({
   firstName: z.string().min(1),
   /** Empty while an invited member has not completed their name (target `memberAdd`). */
   lastName: z.string(),
+  /** Null when the center entered the member and they have not signed up yet (Erkin, 2026-12-03). */
   email: z.email().nullable(),
   phone: z.string().nullable(),
   locale,

@@ -28,6 +28,7 @@ import {
 } from "@workspace/ui/components/table"
 import { initialsOf } from "@workspace/ui/lib/initials"
 
+import { wordEnding } from "@/lib/tr-suffix"
 import {
   CardFoot,
   CardNote,
@@ -219,8 +220,12 @@ function MemberDesk({
           <span className="text-muted-foreground">{t("members.ended")}</span>
         )
       }
-      // The target writes the ending as-is ("30 Kas'e"); Ö8 asks for the right one.
-      return t("members.until", { day: day(c.until) })
+      // The ending follows the word, not the target's fixed "'e" (Ö8).
+      const until = day(c.until)
+      return t("members.until", {
+        day: until,
+        ending: wordEnding(until, "dative"),
+      })
     }
     const left = c.kind === "count" ? c.left : 0
     const total = c.kind === "count" ? c.total : 0
