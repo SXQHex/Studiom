@@ -108,7 +108,7 @@ function SignedIn({
             id="email"
             name="email"
             type="email"
-            value={person.email}
+            value={person.email ?? ""}
             readOnly
           />
         </Field>

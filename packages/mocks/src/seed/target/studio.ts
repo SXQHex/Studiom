@@ -868,6 +868,77 @@ const studioEvents = outings.map((e) => ({
     .map(([name]) => instructorNamed(name)),
 }))
 
+/**
+ * The second records of Kişileri birleştir's suggestions (target `MG`): a manager entered a
+ * member again. The target builds them in its script, not in a data array, so they are
+ * written here from it; the Üyeler list shows each one as a passive trial member.
+ */
+export interface StudioDuplicate {
+  person: Omit<TargetPerson, "email"> & { email: string | null }
+  /** Whether the record has its own account (target `acct`). */
+  account: boolean
+  /** The day the record was opened, from the target's today ("Yönetici, 20 Eki 2026"). */
+  createdOffset: number
+  member: StudioMember
+}
+
+function duplicateOf(
+  name: string,
+  values: {
+    email: string | null
+    phone?: string
+    account: boolean
+    createdOffset: number
+    debt: number
+  }
+): StudioDuplicate {
+  const original = memberNamed(name)
+  if (!original) throw new Error(`No member ${name} in the target`)
+  const record = {
+    ...original,
+    id: `${original.id}_2`,
+    email: values.email,
+    phone: values.phone ?? original.phone,
+  }
+  return {
+    person: record,
+    account: values.account,
+    createdOffset: values.createdOffset,
+    member: {
+      person: { ...record, email: values.email ?? "" },
+      templateId: templateId("Deneme dersi"),
+      startOffset: values.createdOffset,
+      endOffset: values.createdOffset + 29,
+      creditsUsed: 1,
+      debt: values.debt,
+      active: false,
+      next: null,
+    },
+  }
+}
+
+export const studioDuplicates: StudioDuplicate[] = [
+  duplicateOf("Selin Aksoy", {
+    email: null,
+    account: false,
+    createdOffset: -15,
+    debt: 0,
+  }),
+  duplicateOf("Cem Demir", {
+    email: "cem.d@ornek.test",
+    phone: "+90 535 111 22 33",
+    account: false,
+    createdOffset: -2,
+    debt: 150,
+  }),
+  duplicateOf("Merve Tan", {
+    email: "merve.tan2@ornek.test",
+    account: true,
+    createdOffset: -21,
+    debt: 0,
+  }),
+]
+
 export const studio = {
   name: sample.studyo_adi,
   disciplines: allDisciplines,

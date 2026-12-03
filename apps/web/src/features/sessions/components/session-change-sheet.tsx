@@ -18,14 +18,14 @@ import { formatSessionTime } from "../api/format-session-time"
 import { localParts } from "../api/center-day"
 import { clockOf, minutesOf } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
-import { OptionCards, SwitchRow } from "./program-options"
-import { Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "@/components/desk/program-options"
+import { Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import { useDeskText } from "./session-desk-text"
 import { followingOf, type SessionSheetContext } from "./session-sheet-context"
 

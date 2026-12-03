@@ -62,7 +62,8 @@ describe("plan capabilities", () => {
     expect(can(business, "consolidatedReports")).toBe(true)
     expect(limit(business, "centers")).toMatchObject({ used: 3, max: 5 })
     // The target studio: 12 named members at Moda, 84 at Bostancı, 61 at Beşiktaş.
-    expect(limit(business, "activeStudents")).toMatchObject({ used: 157 })
+    // Moda's three records entered twice (Kişileri birleştir) are members too.
+    expect(limit(business, "activeStudents")).toMatchObject({ used: 160 })
   })
 })
 

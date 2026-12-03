@@ -90,6 +90,7 @@ import type {
   WaitlistOutcome,
 } from "./session-detail"
 import {
+  studioDuplicates,
   studioPeople,
   type DetailSeed,
   type StudioMember,
@@ -721,6 +722,51 @@ export function generateDataset({
   const oversight = seedOversight({ now, ...data })
   data.exceptions.push(...oversight.exceptions)
   data.auditEntries = oversight.auditEntries
+
+  // The records a manager entered twice (Kişileri birleştir), each with a used trial.
+  // Last, so every record seeded above keeps its id and its random draws.
+  for (const [index, duplicate] of studioDuplicates.entries()) {
+    const originalId = duplicate.person.id.replace(/_2$/, "")
+    const home = organizationSeeds
+      .flatMap((o) => o.centers)
+      .find((c) => c.namedMembers?.some((m) => m.person.id === originalId))
+    const center = home && centersById.get(home.id)
+    if (!center) throw new Error(`No home center for ${originalId}`)
+    const today = localToday(now, center.timeZone)
+    const createdAt = localTimeToUtc(
+      today.add({ days: duplicate.createdOffset }),
+      "10:00",
+      center.timeZone
+    )
+    data.people.push({
+      id: duplicate.person.id,
+      firstName: duplicate.person.firstName,
+      lastName: duplicate.person.lastName,
+      locale: duplicate.person.locale,
+      email: duplicate.person.email,
+      phone: duplicate.person.phone,
+      accountStatus: duplicate.account ? "active" : "none",
+      createdAt,
+    })
+    addBinding({
+      personId: duplicate.person.id,
+      scope: "member",
+      organizationId: center.organizationId,
+      homeCenterId: center.id,
+      // The target lists them as joined on 2 Kas, in the order of its suggestions.
+      createdAt: localTimeToUtc(
+        today.add({ days: -2 }),
+        `12:0${index}`,
+        center.timeZone
+      ),
+    })
+    const template = templatesById.get(duplicate.member.templateId)
+    if (!template)
+      throw new Error(`Unknown template ${duplicate.member.templateId}`)
+    const pkg = sellNamedPackage(duplicate.member, center, template)
+    pkg.creditsUsed = duplicate.member.creditsUsed ?? 0
+    pkg.status = "used_up"
+  }
 
   return data
 

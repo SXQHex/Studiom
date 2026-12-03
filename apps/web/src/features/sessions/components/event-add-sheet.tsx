@@ -22,13 +22,13 @@ import { createEventMutation, updateEventMutation } from "../api/events"
 import { teachersQuery } from "../api/lookups"
 import { clockOf, minutesOf } from "../api/program-format"
 import { useEventCheck } from "./event-check"
-import { SwitchRow } from "./program-options"
-import { Effects, Segment, Warning } from "./program-parts"
+import { SwitchRow } from "@/components/desk/program-options"
+import { Effects, Segment, Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 
 const dayMs = 86_400_000
 

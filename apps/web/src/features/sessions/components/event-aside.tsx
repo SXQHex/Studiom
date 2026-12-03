@@ -13,7 +13,7 @@ import { numberEnding } from "@/lib/tr-suffix"
 
 import { verifyEventDutyMutation } from "../api/events"
 import { activeOf, type EventText } from "./event-desk-text"
-import { Warning } from "./program-parts"
+import { Warning } from "@/components/desk/program-parts"
 import { shortOf } from "./session-desk-text"
 
 function AsideCard({

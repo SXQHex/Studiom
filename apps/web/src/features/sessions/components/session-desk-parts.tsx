@@ -4,6 +4,8 @@ import { TabsTrigger } from "@workspace/ui/components/tabs"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { initialsOf } from "@workspace/ui/lib/initials"
 
+import { CountPill } from "@/components/desk/card-parts"
+
 import { shortOf } from "./session-desk-text"
 
 /** A member with their small avatar (target `.who`). */
@@ -26,44 +28,6 @@ export function Who({
   )
 }
 
-/** The quiet line at the bottom of a card (target `.card-f`). */
-export function CardFoot({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-b-xl border-t bg-muted/50 px-5 py-2.5">
-      {children}
-    </div>
-  )
-}
-
-/** A card's toolbar row (target `.toolbar`). */
-export function Toolbar({ children }: { children: ReactNode }) {
-  return (
-    <div
-      data-slot="toolbar"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3"
-    >
-      {children}
-    </div>
-  )
-}
-
-/** A small muted status line (target `.status`). */
-export function CardNote({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <span
-      className={`text-[0.8125rem] text-muted-foreground ${className ?? ""}`}
-    >
-      {children}
-    </span>
-  )
-}
-
 /** A tab of a desk card, with an optional count pill (target `.tabs` + `.pill-n`). */
 export function DeskTab({
   id,
@@ -80,11 +44,7 @@ export function DeskTab({
       className="h-7.5 flex-initial gap-2 border-0 px-3 leading-[1.1] whitespace-normal text-muted-foreground data-selected:shadow-[0_1px_2px_oklch(0_0_0/8%)] dark:data-selected:border-transparent dark:data-selected:bg-background"
     >
       {children}
-      {count === undefined ? null : (
-        <span className="ms-0.5 min-w-5 rounded-full bg-secondary px-1.5 text-center text-[0.6875rem] leading-[1.125rem] text-foreground tabular-nums">
-          {count}
-        </span>
-      )}
+      {count === undefined ? null : <CountPill>{count}</CountPill>}
     </TabsTrigger>
   )
 }

@@ -29,9 +29,9 @@ import { roomsQuery } from "../api/lookups"
 import { clockOf, dayLabel } from "../api/program-format"
 import { EventAddSheet } from "../components/event-add-sheet"
 import { EventBadge } from "../components/event-badge"
-import { Segment } from "../components/program-parts"
-import { ProgramSheet } from "../components/program-sheet"
-import { CardFoot, CardNote, Toolbar } from "../components/session-desk-parts"
+import { Segment } from "@/components/desk/program-parts"
+import { ProgramSheet } from "@/components/desk/program-sheet"
+import { CardFoot, CardNote, Toolbar } from "@/components/desk/card-parts"
 
 type EventFilter = "all" | StudioEvent["status"]
 

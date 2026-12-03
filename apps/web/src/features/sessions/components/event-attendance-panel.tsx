@@ -19,8 +19,9 @@ import {
   startEventAttendanceMutation,
 } from "../api/events"
 import { activeOf, type EventText } from "./event-desk-text"
-import { Warning } from "./program-parts"
-import { CardFoot, CardNote, Toolbar, Who } from "./session-desk-parts"
+import { Warning } from "@/components/desk/program-parts"
+import { Who } from "./session-desk-parts"
+import { CardFoot, CardNote, Toolbar } from "@/components/desk/card-parts"
 
 type Mark = NonNullable<EventPlace["mark"]>
 

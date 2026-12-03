@@ -523,9 +523,8 @@ test("support opens a tenant read only; only the platform owner opens writing", 
   // A read session holds only that tenant: Deniz's own organization stays writable.
   const ownWrite = await call(peopleInvite, {
     centerId: "ctr_pro_kadikoy",
-    firstName: "Ece",
-    lastName: "Kara",
     email: "ece.kara@example.com",
+    activate: true,
   })
   expect(await ownWrite.json()).not.toMatchObject({
     reason: "support_read_only",

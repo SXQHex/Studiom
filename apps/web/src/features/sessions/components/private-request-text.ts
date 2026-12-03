@@ -11,7 +11,7 @@ import { timeEnding } from "@/lib/tr-suffix"
 
 import type { SessionNames } from "../api/lookups"
 import { clockOf, dayLabel, formatShort } from "../api/program-format"
-import type { Effect } from "./program-parts"
+import type { Effect } from "@/components/desk/program-parts"
 
 /** The status filter above the list (target `#tl-filter`). */
 export type RequestFilter = "pending" | "proposed" | "done" | "all"

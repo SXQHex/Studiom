@@ -1,4 +1,10 @@
-import { peopleInvite } from "@workspace/contracts/profile"
+import { z } from "zod"
 
-/** The invitation form: the request without the center, which the page knows. */
-export const inviteForm = peopleInvite.request.omit({ centerId: true })
+/**
+ * The invitation sheet: an address and whether the member starts active. An empty
+ * address is refused before sending, as the target says "E-posta zorunlu".
+ */
+export const inviteForm = z.object({
+  email: z.string().trim(),
+  activate: z.boolean(),
+})

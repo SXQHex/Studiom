@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query"
 import { peopleList } from "@workspace/contracts/person"
 import {
+  centerMembersList,
   peopleInvite,
   peopleInviteResend,
   peopleProfile,
@@ -21,6 +22,16 @@ export function peopleQuery(filter: PeopleFilter) {
     queryKey: ["people", "list", filter],
     queryFn: () => callOperation(peopleList, filter),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** The center's members with their credit, next class and debt (target `uyeler`). */
+export function centerMembersQuery(
+  filter: z.input<typeof centerMembersList.request>
+) {
+  return queryOptions({
+    queryKey: ["people", "members", filter],
+    queryFn: () => callOperation(centerMembersList, filter),
   })
 }
 

@@ -689,26 +689,70 @@
     "unread": "Unread"
   },
   "members": {
-    "description": "The center's members. Search first; pending invitations are a filter of the same list.",
-    "email": "E-mail",
-    "emailHint": "If this e-mail has an account, a new binding is added.",
-    "filter": "Account state",
-    "filters": {
+    "accounts": "Invitations and accounts",
+    "clear": "Clear filters",
+    "columns": {
+      "credit": "Credit",
+      "debt": "Debt",
+      "member": "Member",
+      "next": "Next class",
+      "state": "State"
+    },
+    "count_one": "{{count}} member shown, {{active}} / {{limit}} active",
+    "count_other": "{{count}} members shown, {{active}} / {{limit}} active",
+    "description": "Members' credits, next classes and open debts.",
+    "dock": {
+      "allocate": "Allocate credit",
+      "credit": "Credit",
+      "debt": "Debt",
+      "email": "Email",
+      "left_one": ", {{count}} credit left",
+      "left_other": ", {{count}} credits left",
+      "next": "Next",
+      "noPackage": "No package",
+      "open": "Open profile"
+    },
+    "emptyText": "Change the filter or the search. It shows the filter is narrow, not that there are no records.",
+    "emptyTitle": "No member matches this filter",
+    "ended": "Expired",
+    "filter": {
       "active": "Active",
       "all": "All",
-      "invited": "Invited",
-      "none": "No account"
+      "label": "State",
+      "passive": "Inactive"
     },
-    "firstName": "First name",
+    "import": "Import",
     "invite": "Invite member",
-    "inviteText": "The invitation goes by e-mail. The account opens once it is accepted.",
-    "inviteTitle": "Invite a member",
-    "lastName": "Last name",
+    "left": "{{left}} / {{total}}",
+    "low": "Running low",
+    "merge": "Merge people",
+    "next": "Next",
     "notFound": "Member not found",
+    "previous": "Previous",
     "resend": "Resend invitation",
     "resendFor": "Resend the invitation to {{name}}",
     "resent": "Invitation sent",
-    "send": "Send invitation"
+    "search": "Search members",
+    "sheet": {
+      "activate": "Activate the member once the invitation is accepted",
+      "cancel": "Cancel",
+      "description": "The invitation goes by email. The member completes their name, phone and other details.",
+      "email": "Email",
+      "exists": "A member with this email already exists",
+      "limit": "Active members: {{active}} / {{limit}}",
+      "placeholder": "name@example.test",
+      "required": "Email is required",
+      "send": "Send invitation",
+      "sent": "Invitation sent, the member is listed",
+      "title": "Invite member"
+    },
+    "state": {
+      "active": "Active",
+      "passive": "Inactive"
+    },
+    "summary": "Member summary",
+    "title": "Members",
+    "until": "Period, until {{day}}"
   },
   "people": {
     "account": {

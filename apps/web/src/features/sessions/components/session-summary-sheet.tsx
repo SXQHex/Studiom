@@ -11,13 +11,13 @@ import { Button } from "@workspace/ui/components/button"
 import type { SessionNames } from "../api/lookups"
 import { clockOf, dayLabel, weekdayClock } from "../api/program-format"
 import { sessionPhase } from "../api/session-phase"
-import { Effects, Note, type Effect } from "./program-parts"
+import { Effects, Note, type Effect } from "@/components/desk/program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import { SessionCancelStep } from "./session-cancel-step"
 import { SessionCoachStep } from "./session-coach-step"
 import { SessionEditStep } from "./session-edit-step"

@@ -45,7 +45,7 @@ import {
   useEventText,
 } from "../components/event-desk-text"
 import { EventPlacesPanel } from "../components/event-places-panel"
-import { ProgramSheet } from "../components/program-sheet"
+import { ProgramSheet } from "@/components/desk/program-sheet"
 import { dangerButton, DeskTab, Fact } from "../components/session-desk-parts"
 
 const backHref = "/management/center/program/events"

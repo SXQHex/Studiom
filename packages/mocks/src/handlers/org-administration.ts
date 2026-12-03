@@ -32,6 +32,7 @@ import { http } from "msw"
 
 import type { MockDb } from "../store"
 import { organizationUsage } from "../usage"
+import { accountEmail } from "../account"
 import type { Lookups } from "./lookups"
 import {
   ensureOrganizationRecords,
@@ -88,7 +89,7 @@ function teamOf(db: MockDb, organizationId: string): TeamMember[] {
           bindingId: b.id,
           personId: person.id,
           name: fullName(person),
-          email: person.email,
+          email: accountEmail(person),
           role,
           centerId: b.scope === "center" ? b.centerId : null,
           status: b.status,
@@ -465,7 +466,7 @@ export function orgAdministrationHandlers(
         const address = input.email.toLowerCase()
         const createdAt = now().toISOString()
         const existing = db.people.findFirst((q) =>
-          q.where({ email: (e) => e.toLowerCase() === address })
+          q.where({ email: (e) => e?.toLowerCase() === address })
         )
         if (
           existing &&

@@ -241,7 +241,8 @@ test("a workshop place is chosen, its payment prepared, then confirmed", async (
     sheet(page).getByRole("radio", { name: /Aylin Polat/ })
   ).toBeDisabled()
   await expect(sheet(page)).toContainText("Üye pasif.")
-  await sheet(page).getByText("Selin Aksoy", { exact: true }).click()
+  // Selin Aksoy was entered twice (Kişileri birleştir); her own record comes first.
+  await sheet(page).getByText("Selin Aksoy", { exact: true }).first().click()
   await expect(sheet(page)).toContainText("Önizleme")
   await expect(sheet(page)).toContainText("9 / 16")
   await expect(sheet(page)).toContainText("Sonraki adımda ödeme hazırlanır.")

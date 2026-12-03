@@ -195,7 +195,8 @@ describe("events (target `etkinlikler`)", () => {
     const { event } = await detail("Çarşamba Salsa Pratiği")
     const { items } = await ok(eventCandidates, { eventId: event.id })
     const of = (name: string) => items.find((c) => c.name === name)
-    expect(of("Cem Demir")).toBeUndefined()
+    // Cem Demir himself is not offered; his second record (Kişileri birleştir) is another person.
+    expect(items.find((c) => c.personId === "per_t_cem_demir")).toBeUndefined()
     // An open debt is a warning only (ADR-021, S24); his 8 lessons do not fit a practice.
     expect(of("Kerem Zorlu")).toMatchObject({
       debt: { amountMinor: 45_000, currency: "TRY" },

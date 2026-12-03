@@ -780,9 +780,8 @@ describe("people", () => {
   test("an invitation creates an invited member that the list can filter", async () => {
     const body = {
       centerId: pro,
-      firstName: "Defne",
-      lastName: "Aral",
       email: "defne.aral@example.com",
+      activate: true,
     }
     const { person, binding } = await ok(peopleInvite, body)
     expect(person.accountStatus).toBe("invited")
@@ -815,9 +814,8 @@ describe("people", () => {
       peopleInvite,
       {
         centerId: "ctr_starter_moda",
-        firstName: "Ada",
-        lastName: "Ersoy",
         email: "ada.ersoy@example.com",
+        activate: true,
       },
       "plan_limit"
     )

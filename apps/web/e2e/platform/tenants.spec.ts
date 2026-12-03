@@ -64,9 +64,10 @@ test("an organization opens with its centers, usage and notes", async ({
   await expect(
     page.getByRole("grid", { name: "Merkezler" }).getByRole("rowheader")
   ).toHaveCount(3)
+  // The three records Moda entered twice (Kişileri birleştir) are members too.
   await expect(
     page.getByRole("progressbar", { name: "Aktif üye" })
-  ).toHaveAttribute("aria-valuetext", "157 / 1.250")
+  ).toHaveAttribute("aria-valuetext", "160 / 1.250")
 
   const note = "Yeni merkez için sözleşme gönderildi."
   await page.getByLabel("Yeni not").fill(note)
