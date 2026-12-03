@@ -11,8 +11,8 @@ import {
 
 import type { SessionDraft } from "../api/calendar-drafts"
 import { minutesBetween, weekdayClock } from "../api/program-format"
-import { OptionCards, SwitchRow } from "./program-options"
-import { Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "@/components/desk/program-options"
+import { Warning } from "@/components/desk/program-parts"
 
 export type SaveScope = "this" | "following"
 

@@ -35,12 +35,7 @@ test("a member profile and the session dialogs have no violations", async ({
   await freezeClock(page)
   await signIn(page, "Pro sahibi (Ritim)", "management")
   await page.goto("/management/center/people/members")
-  await page
-    .getByRole("grid", { name: "Üyeler" })
-    .getByRole("rowheader")
-    .first()
-    .getByRole("link")
-    .click()
+  await page.getByRole("link", { name: "Profili aç" }).click()
   await expect(page.getByRole("heading", { name: "Belgeler" })).toBeVisible()
   await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
   expect(await axeViolations(page)).toEqual([])
@@ -219,6 +214,25 @@ test("the event page, its register sheet and dialogs have no violations", async 
   await expect(
     page.getByRole("alertdialog", { name: "Etkinliği iptal et" })
   ).toBeVisible()
+  await overlaysSettled(page)
+  expect(await axeViolations(page)).toEqual([])
+})
+
+test("the member list and the invitation sheet have no violations", async ({
+  page,
+}) => {
+  await freezeClock(page)
+  await signIn(page, "Business sahibi (", "management")
+  await page.goto("/management/center/people/members")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Üyeler" })
+  ).toBeVisible()
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  expect(await axeViolations(page)).toEqual([])
+
+  await page.getByRole("button", { name: "Üye davet et" }).click()
+  await expect(page.getByRole("dialog", { name: "Üye davet et" })).toBeVisible()
+  await sheetSettled(page)
   await overlaysSettled(page)
   expect(await axeViolations(page)).toEqual([])
 })

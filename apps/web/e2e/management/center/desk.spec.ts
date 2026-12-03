@@ -28,29 +28,6 @@ test("a waitlisted member is offered a place for the chosen time", async ({
   ).toHaveCount(0)
 })
 
-test("members are searched, filtered and opened", async ({ page }) => {
-  await page.goto("/management/center/people/members")
-  const table = page.getByRole("grid", { name: "Üyeler" })
-  await page.getByRole("radio", { name: "Davet edildi" }).click()
-  await expect(table.getByRole("row").nth(1)).toContainText("Davet edildi")
-  await table
-    .getByRole("button", { name: /için daveti yeniden gönder$/ })
-    .first()
-    .click()
-  await expect(page.getByText("Davet gönderildi")).toBeVisible()
-
-  await page.getByRole("radio", { name: "Tümü" }).click()
-  await page.getByRole("searchbox", { name: "Kişi ara" }).fill("zzzz")
-  await expect(page.getByText("Aramaya uyan kimse yok")).toBeVisible()
-  await page.getByRole("searchbox", { name: "Kişi ara" }).fill("")
-  const first = table.getByRole("rowheader").first().getByRole("link")
-  const name = (await first.textContent()) ?? ""
-  await first.click()
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Haklar" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Belgeler" })).toBeVisible()
-})
-
 test("an inbox message is read when opened and can be archived", async ({
   page,
 }) => {

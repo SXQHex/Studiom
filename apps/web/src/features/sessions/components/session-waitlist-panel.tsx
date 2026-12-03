@@ -29,7 +29,8 @@ import { useTicker } from "@/lib/use-now"
 
 import { clockOf } from "../api/program-format"
 import { sessionQuery } from "../api/queries"
-import { CardFoot, CardNote, Toolbar, Who } from "./session-desk-parts"
+import { Who } from "./session-desk-parts"
+import { CardFoot, CardNote, Toolbar } from "@/components/desk/card-parts"
 import {
   dayClock,
   deskTable,

@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest"
 import { createDb } from "../store"
 import { organizationUsage } from "../usage"
 import { generateDataset, type Dataset } from "./generate"
-import { studio } from "./target/studio"
+import { studio, studioDuplicates } from "./target/studio"
 
 // The seed follows "now" (ADR-007), so the checks run around several instants,
 // including both daylight saving changes and the target's own "now" (4 Kasım 14:20).
@@ -44,7 +44,13 @@ describe.each(instants)("dataset around %s", (now) => {
       const home = activeMembers("org_business").filter(
         (b) => b.scope === "member" && b.homeCenterId === center.id
       )
-      expect(home).toHaveLength(center.members.length + center.generatedMembers)
+      // The records a manager entered twice (Kişileri birleştir) are members too.
+      const twice = studioDuplicates.filter((d) =>
+        center.members.some((m) => `${m.person.id}_2` === d.person.id)
+      )
+      expect(home).toHaveLength(
+        center.members.length + center.generatedMembers + twice.length
+      )
     }
   })
 
@@ -202,9 +208,10 @@ describe.each(instants)("dataset around %s", (now) => {
       drawn.set(b.packageId, (drawn.get(b.packageId) ?? 0) + 1)
     }
     // A target member's spent lessons include ones before the seed's window.
-    const named = new Set(
-      studio.centers.flatMap((c) => c.members.map((m) => m.person.id))
-    )
+    const named = new Set([
+      ...studio.centers.flatMap((c) => c.members.map((m) => m.person.id)),
+      ...studioDuplicates.map((d) => d.person.id),
+    ])
     for (const pkg of data.packages) {
       if (named.has(pkg.personId)) {
         expect(drawn.get(pkg.id) ?? 0).toBeLessThanOrEqual(pkg.creditsUsed)

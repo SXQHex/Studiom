@@ -10,7 +10,7 @@ import { SelectBoxOption } from "@/components/forms/select-box"
 import { useAppForm } from "@/components/forms/app-form"
 import { useRefusalText } from "@/lib/refusal"
 
-import { Effects, Warning, type Effect } from "./program-parts"
+import { Effects, Warning, type Effect } from "@/components/desk/program-parts"
 import { dangerButton } from "./session-desk-parts"
 
 type Method = "transfer" | "cash" | "card"

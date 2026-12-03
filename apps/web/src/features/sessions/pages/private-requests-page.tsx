@@ -25,8 +25,8 @@ import { useNow } from "@/lib/use-now"
 
 import { roomsQuery, useSessionNames } from "../api/lookups"
 import { privateRequestsQuery } from "../api/private-requests"
-import { Segment } from "../components/program-parts"
-import { ProgramSheet } from "../components/program-sheet"
+import { Segment } from "@/components/desk/program-parts"
+import { ProgramSheet } from "@/components/desk/program-sheet"
 import { RequestBadge } from "../components/private-request-badge"
 import { PrivateRequestSheet } from "../components/private-request-sheet"
 import {
@@ -35,12 +35,8 @@ import {
   type RequestFilter,
   type RequestText,
 } from "../components/private-request-text"
-import {
-  CardFoot,
-  CardNote,
-  Toolbar,
-  Who,
-} from "../components/session-desk-parts"
+import { Who } from "../components/session-desk-parts"
+import { CardFoot, CardNote, Toolbar } from "@/components/desk/card-parts"
 
 /** The target's list table: small muted headings, rows split by a top line, clickable. */
 const list = {

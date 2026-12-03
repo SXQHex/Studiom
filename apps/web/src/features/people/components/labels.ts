@@ -10,12 +10,6 @@ export function usePeopleLabels() {
     invited: t("people.account.invited"),
     none: t("people.account.none"),
   }
-  const filter = {
-    all: t("members.filters.all"),
-    active: t("members.filters.active"),
-    invited: t("members.filters.invited"),
-    none: t("members.filters.none"),
-  } as const
   const booking: Record<BookingStatus, string> = {
     booked: t("booking.status.booked"),
     waitlisted: t("booking.status.waitlisted"),
@@ -24,5 +18,5 @@ export function usePeopleLabels() {
     attended: t("booking.status.attended"),
     no_show: t("booking.status.no_show"),
   }
-  return { account, filter, booking }
+  return { account, booking }
 }

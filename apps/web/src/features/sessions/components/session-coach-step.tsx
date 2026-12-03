@@ -16,13 +16,13 @@ import { shortName } from "../api/lookups"
 import { clockOf, dayLabel } from "../api/program-format"
 import { updateSessionsMutation } from "../api/queries"
 import { teachesClass, teachingIssue } from "../api/teaching"
-import { OptionCards, SwitchRow } from "./program-options"
-import { Effects, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "@/components/desk/program-options"
+import { Effects, Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import { followingOf, type SessionSheetContext } from "./session-sheet-context"
 import { useTeachingText } from "./use-teaching-text"
 

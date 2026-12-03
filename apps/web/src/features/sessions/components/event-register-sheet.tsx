@@ -19,12 +19,17 @@ import { useRefusalText } from "@/lib/refusal"
 
 import { eventCandidatesQuery, registerEventMutation } from "../api/events"
 import { activeOf, type EventText } from "./event-desk-text"
-import { Effects, Segment, Warning, type Effect } from "./program-parts"
+import {
+  Effects,
+  Segment,
+  Warning,
+  type Effect,
+} from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 
 type Step = 1 | 2 | 3
 type How = "paid" | "due"

@@ -689,26 +689,70 @@
     "unread": "Okunmadı"
   },
   "members": {
-    "description": "Merkezin üyeleri. Önce ara; davet bekleyenler aynı listenin filtresinde.",
-    "email": "E-posta",
-    "emailHint": "Bu e-postanın hesabı varsa yeni bir bağ eklenir.",
-    "filter": "Hesap durumu",
-    "filters": {
+    "accounts": "Davetler ve hesaplar",
+    "clear": "Filtreleri temizle",
+    "columns": {
+      "credit": "Hak",
+      "debt": "Borç",
+      "member": "Üye",
+      "next": "Sıradaki ders",
+      "state": "Durum"
+    },
+    "count_one": "{{count}} üye gösteriliyor, {{active}} / {{limit}} aktif",
+    "count_other": "{{count}} üye gösteriliyor, {{active}} / {{limit}} aktif",
+    "description": "Üyelerin hakları, sıradaki dersleri ve açık borçları.",
+    "dock": {
+      "allocate": "Hak tahsis et",
+      "credit": "Hak",
+      "debt": "Borç",
+      "email": "E-posta",
+      "left_one": ", {{count}} hak kaldı",
+      "left_other": ", {{count}} hak kaldı",
+      "next": "Sıradaki",
+      "noPackage": "Paket yok",
+      "open": "Profili aç"
+    },
+    "emptyText": "Filtre ya da aramayı değiştir. Kayıt olmadığını değil, filtrenin dar olduğunu gösterir.",
+    "emptyTitle": "Bu filtreye uyan üye yok",
+    "ended": "Süresi doldu",
+    "filter": {
       "active": "Aktif",
       "all": "Tümü",
-      "invited": "Davet edildi",
-      "none": "Hesabı yok"
+      "label": "Durum",
+      "passive": "Pasif"
     },
-    "firstName": "Ad",
+    "import": "İçe aktar",
     "invite": "Üye davet et",
-    "inviteText": "Davet e-postayla gider. Hesap daveti kabul edince açılır.",
-    "inviteTitle": "Üye davet et",
-    "lastName": "Soyad",
+    "left": "{{left}} / {{total}}",
+    "low": "Az kaldı",
+    "merge": "Kişileri birleştir",
+    "next": "Sonraki",
     "notFound": "Üye bulunamadı",
+    "previous": "Önceki",
     "resend": "Daveti yeniden gönder",
     "resendFor": "{{name}} için daveti yeniden gönder",
     "resent": "Davet gönderildi",
-    "send": "Daveti gönder"
+    "search": "Üye ara",
+    "sheet": {
+      "activate": "Davet kabul edilince üyeyi etkinleştir",
+      "cancel": "Vazgeç",
+      "description": "Davet e-postayla gider. Üye adını, telefonunu ve diğer bilgilerini kendisi tamamlar.",
+      "email": "E-posta",
+      "exists": "Bu e-posta ile üye zaten var",
+      "limit": "Aktif üye: {{active}} / {{limit}}",
+      "placeholder": "ad@ornek.test",
+      "required": "E-posta zorunlu",
+      "send": "Daveti gönder",
+      "sent": "Davet gönderildi, üye listede",
+      "title": "Üye davet et"
+    },
+    "state": {
+      "active": "Aktif",
+      "passive": "Pasif"
+    },
+    "summary": "Üye özeti",
+    "title": "Üyeler",
+    "until": "Süreli, {{day}}{{ending}} kadar"
   },
   "people": {
     "account": {

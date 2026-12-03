@@ -26,13 +26,13 @@ import {
 import { peopleQuery } from "@/features/people/api/queries"
 
 import { clockOf, dayLabel, weekdayClock } from "../api/program-format"
-import { OptionCards, SwitchRow } from "./program-options"
-import { Effects, Warning } from "./program-parts"
+import { OptionCards, SwitchRow } from "@/components/desk/program-options"
+import { Effects, Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import {
   fixedGroupOf,
   followingOf,

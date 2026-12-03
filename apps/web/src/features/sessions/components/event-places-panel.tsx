@@ -19,8 +19,9 @@ import { cancelEventPlaceMutation, payEventPlaceMutation } from "../api/events"
 import type { ConfirmSpec } from "./event-confirm-dialog"
 import { activeOf, type EventText } from "./event-desk-text"
 import { EventRegisterSheet } from "./event-register-sheet"
-import { ProgramSheet } from "./program-sheet"
-import { CardNote, Toolbar, Who } from "./session-desk-parts"
+import { ProgramSheet } from "@/components/desk/program-sheet"
+import { Who } from "./session-desk-parts"
+import { CardNote, Toolbar } from "@/components/desk/card-parts"
 import { deskTable } from "./session-desk-text"
 
 /**

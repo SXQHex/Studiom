@@ -54,7 +54,7 @@ import {
   SaveChangesDialog,
   type SaveScope,
 } from "../components/save-changes-dialog"
-import { Segment } from "../components/program-parts"
+import { Segment } from "@/components/desk/program-parts"
 import { SessionCalendar } from "../components/session-calendar"
 import { SessionSummarySheet } from "../components/session-summary-sheet"
 import { useTeachingText } from "../components/use-teaching-text"

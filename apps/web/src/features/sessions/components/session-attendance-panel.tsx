@@ -18,7 +18,8 @@ import { useRefusalText } from "@/lib/refusal"
 import { timeEnding } from "@/lib/tr-suffix"
 
 import { clockOf } from "../api/program-format"
-import { CardFoot, CardNote, Toolbar, Who } from "./session-desk-parts"
+import { Who } from "./session-desk-parts"
+import { CardFoot, CardNote, Toolbar } from "@/components/desk/card-parts"
 import { placedOf, shortOf } from "./session-desk-text"
 
 type Mark = "attended" | "no_show"

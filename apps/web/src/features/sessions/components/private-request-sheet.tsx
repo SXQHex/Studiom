@@ -14,12 +14,12 @@ import { useRefusalText } from "@/lib/refusal"
 import type { SessionNames } from "../api/lookups"
 import { respondToRequestMutation } from "../api/private-requests"
 import { atCenter, minutesOf, timeOf } from "../api/program-format"
-import { Effects, Warning } from "./program-parts"
+import { Effects, Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import type { RequestText } from "./private-request-text"
 import { RequestBadge } from "./private-request-badge"
 

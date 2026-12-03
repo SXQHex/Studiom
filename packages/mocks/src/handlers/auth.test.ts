@@ -38,6 +38,7 @@ const platformEmail = async () => {
     (await call(signInAs, { personId: "per_selin" })).body
   )
   mock.signIn(null)
+  if (session.person.email === null) throw new Error("per_selin has no e-mail")
   return session.person.email
 }
 

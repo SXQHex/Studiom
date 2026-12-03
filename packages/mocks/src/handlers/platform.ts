@@ -11,6 +11,7 @@ import {
 import type { Organization } from "@workspace/contracts/organization"
 
 import { organizationUsage } from "../usage"
+import { accountEmail } from "../account"
 import type { Lookups } from "./lookups"
 import { createPlatformAudit } from "./platform-audit"
 import { settingsOf } from "./settings"
@@ -43,7 +44,7 @@ function createTenantOf(context: MockContext, lookups: Lookups) {
       owner: {
         id: owner.id,
         name: `${owner.firstName} ${owner.lastName}`,
-        email: owner.email,
+        email: accountEmail(owner),
         status: db.bindings
           .findMany((q) =>
             q.where({ personId: owner.id, organizationId: organization.id })
@@ -161,7 +162,7 @@ export function platformHandlers(
           const address = owner.email.toLowerCase()
           // One person is one account (ADR-001): a known e-mail gets a new binding.
           const existing = db.people.findFirst((q) =>
-            q.where({ email: (value) => value.toLowerCase() === address })
+            q.where({ email: (value) => value?.toLowerCase() === address })
           )
           const person: Person = existing ?? {
             id: ids("per"),

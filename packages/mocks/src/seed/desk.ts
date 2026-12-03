@@ -8,6 +8,7 @@ import type { Center } from "@workspace/contracts/organization"
 import type { Binding, Person } from "@workspace/contracts/person"
 import type { Booking, Session } from "@workspace/contracts/schedule"
 
+import { accountEmail } from "../account"
 import { addMinutes, localTimeToUtc, localToday } from "./clock"
 
 /** The records of the center front desk, built from the generated world. */
@@ -189,7 +190,7 @@ export function seedDesk({
         centerId: center.id,
         personId: person.id,
         fromName: fullName(person),
-        fromEmail: person.email,
+        fromEmail: accountEmail(person),
         channel: index % 3 === 2 ? "app" : "email",
         subject: text.subject,
         body: text.body,

@@ -49,7 +49,7 @@ export function authHandlers(
   const accountOf = (email: string) =>
     db.people.findFirst((q) =>
       q.where({
-        email: (value) => value.toLowerCase() === email.toLowerCase(),
+        email: (value) => value?.toLowerCase() === email.toLowerCase(),
         accountStatus: "active",
       })
     )
@@ -67,7 +67,7 @@ export function authHandlers(
     // One person is one account (ADR-001): an invited address takes up its record.
     const invited = db.people.findFirst((q) =>
       q.where({
-        email: (value) => value.toLowerCase() === values.email.toLowerCase(),
+        email: (value) => value?.toLowerCase() === values.email.toLowerCase(),
         accountStatus: "invited",
       })
     )

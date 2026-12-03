@@ -17,7 +17,8 @@ import {
 } from "@workspace/ui/components/table"
 
 import { AddParticipantSheet } from "./add-participant-sheet"
-import { CardNote, Toolbar, Who } from "./session-desk-parts"
+import { Who } from "./session-desk-parts"
+import { CardNote, Toolbar } from "@/components/desk/card-parts"
 import { deskTable, placedOf, shortOf, useDeskText } from "./session-desk-text"
 
 /** "Katılımcılar": the session's bookings, the cancelled ones faded. */

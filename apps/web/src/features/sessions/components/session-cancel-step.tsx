@@ -24,13 +24,13 @@ import {
   timeOf,
 } from "../api/program-format"
 import { cancelSessionsMutation, createSessionsMutation } from "../api/queries"
-import { OptionCards, SwitchRow } from "./program-options"
-import { Effects, Warning, type Effect } from "./program-parts"
+import { OptionCards, SwitchRow } from "@/components/desk/program-options"
+import { Effects, Warning, type Effect } from "@/components/desk/program-parts"
 import {
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import {
   followingOf,
   roomClash,

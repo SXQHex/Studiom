@@ -12,8 +12,10 @@ import { calendarDate, id, locale, utcDateTime } from "./primitives"
 export const person = z.object({
   id,
   firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  email: z.email(),
+  /** Empty while an invited member has not completed their name (target `memberAdd`). */
+  lastName: z.string(),
+  /** Null when the center entered the member and they have not signed up yet (Erkin, 2026-12-03). */
+  email: z.email().nullable(),
   phone: z.string().nullable(),
   locale,
   accountStatus: z.enum(["active", "invited", "none"]),
@@ -71,6 +73,8 @@ export const binding = z.discriminatedUnion("scope", [
     /** A member is the customer of the organization, not of a center (ADR-003). */
     organizationId: id,
     homeCenterId: id,
+    /** Invited only: the member becomes active once the invitation is accepted. */
+    activateOnAccept: z.boolean().optional(),
   }),
 ])
 export type Binding = z.infer<typeof binding>

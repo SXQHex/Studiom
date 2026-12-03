@@ -158,8 +158,9 @@ export const fidelityPages: FidelityPage[] = [
     addedRoles: { tabpanel: 1 },
   }),
   management("uyeler", "/management/center/people/members", {
+    guard: "all",
     // The target adds people to `stu` as it starts; the table shows what it renders.
-    lists: { people_list_v1: { rendered: "tbody > tr" } },
+    lists: { center_members_list_v1: { rendered: "tbody > tr" } },
   }),
   management("uye"),
   management("uye-hesaplar"),

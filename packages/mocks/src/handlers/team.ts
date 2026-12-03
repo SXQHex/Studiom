@@ -7,6 +7,7 @@ import {
   type PlatformMember,
 } from "@workspace/contracts/platform"
 
+import { accountEmail } from "../account"
 import { createPlatformAudit } from "./platform-audit"
 import {
   handle,
@@ -60,7 +61,7 @@ export function teamHandlers(
       bindingId: binding.id,
       personId: person.id,
       name: `${person.firstName} ${person.lastName}`,
-      email: person.email,
+      email: accountEmail(person),
       role: binding.role,
       status: binding.status,
       since: binding.createdAt,
@@ -95,7 +96,7 @@ export function teamHandlers(
         const createdAt = now().toISOString()
         // One person is one account (ADR-001): a known e-mail gets the binding.
         const existing = db.people.findFirst((q) =>
-          q.where({ email: (value) => value.toLowerCase() === address })
+          q.where({ email: (value) => value?.toLowerCase() === address })
         )
         if (existing && team().some((b) => b.personId === existing.id)) {
           return refuse("already_member")

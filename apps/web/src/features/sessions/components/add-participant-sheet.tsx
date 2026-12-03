@@ -18,13 +18,13 @@ import { useRefusalText } from "@/lib/refusal"
 
 import { weekdayClock } from "../api/program-format"
 import { CandidateList } from "./candidate-list"
-import { Effects, Warning, type Effect } from "./program-parts"
+import { Effects, Warning, type Effect } from "@/components/desk/program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import { useCandidateBlock } from "./use-candidate-block"
 import {
   freeSeatOf,

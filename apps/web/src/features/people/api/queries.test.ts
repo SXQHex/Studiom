@@ -20,10 +20,10 @@ afterAll(() => mock.server.close())
 const client = new QueryClient()
 
 test("search, invite, filter and open the profile", async () => {
+  // The name is read from the address until the member completes it.
   const form = inviteForm.parse({
-    firstName: "Derya",
-    lastName: "Uslu",
     email: "derya.uslu@example.com",
+    activate: true,
   })
   const invite = new MutationObserver(client, inviteMutation)
   const { person } = await invite.mutate({

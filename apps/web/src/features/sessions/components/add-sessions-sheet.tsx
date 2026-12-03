@@ -31,13 +31,13 @@ import {
   weekdayOf,
 } from "../api/program-format"
 import { createSessionsMutation, sessionsQuery } from "../api/queries"
-import { Note, Segment, Warning } from "./program-parts"
+import { Note, Segment, Warning } from "@/components/desk/program-parts"
 import {
   ProgramSheet,
   ProgramSheetBody,
   ProgramSheetFoot,
   ProgramSheetHead,
-} from "./program-sheet"
+} from "@/components/desk/program-sheet"
 import { roomClash } from "./session-sheet-context"
 
 type Mode = "one" | "series"
