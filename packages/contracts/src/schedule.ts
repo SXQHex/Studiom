@@ -152,6 +152,10 @@ export const eventRegistration = z.object({
   method: z.enum(["transfer", "cash", "card"]).nullable(),
   /** What the desk should check at the door, such as a frozen package. */
   warning: z.string().nullable(),
+  /** The attendance mark; null until the desk marks the person. */
+  mark: z.enum(["attended", "no_show"]).nullable(),
+  /** Why the place was cancelled ("Kaydı iptal et"). */
+  cancelReason: z.string().nullable(),
 })
 export type EventRegistration = z.infer<typeof eventRegistration>
 
@@ -183,6 +187,188 @@ export const eventCreate = defineOperation("event_create_v1", {
     documentId: id.nullable(),
   }),
   response: studioEvent,
+})
+
+/** An event changed in its sheet ("Etkinliği düzenle"): a draft or a published one. */
+export const eventUpdate = defineOperation("event_update_v1", {
+  request: eventCreate.request.omit({ centerId: true }).extend({ eventId: id }),
+  response: studioEvent,
+})
+
+/**
+ * The attendance of an event (target `ed-act`, `ed-why`): it starts at the real start time,
+ * with a reason when that differs from the plan, and closes once everyone is marked.
+ */
+export const eventAttendance = z.object({
+  eventId: id,
+  /** The real start time typed when the attendance began ("Fiilî başlangıç"). */
+  actualStart: localTime.nullable(),
+  /** Why the real start differs from the plan, or why the marks were corrected. */
+  reason: z.string().nullable(),
+  closedAt: utcDateTime.nullable(),
+  /** The teachers on duty whose duty is confirmed ("Görev doğrulandı"). */
+  verifiedInstructorIds: z.array(id),
+})
+export type EventAttendance = z.infer<typeof eventAttendance>
+
+/** A place at the event with the member's name and the package they hold ("Hak"). */
+export const eventPlace = eventRegistration.extend({
+  name: z.string().min(1),
+  packageName: z.string().nullable(),
+})
+export type EventPlace = z.infer<typeof eventPlace>
+
+/** One event on the center desk (target `etkinlik`). */
+export const eventDetail = defineOperation("event_detail_v1", {
+  request: z.object({ eventId: id }),
+  response: z.object({
+    event: studioEvent,
+    places: z.array(eventPlace),
+    attendance: eventAttendance,
+    /** The names of the packages that let their holders join a practice night. */
+    productNames: z.array(z.string()),
+    /** The title of the document a member accepts; null when none is asked. */
+    documentTitle: z.string().nullable(),
+    /** The teachers on duty, by full name. */
+    duty: z.array(z.object({ instructorId: id, name: z.string().min(1) })),
+  }),
+})
+export type EventDetail = z.infer<typeof eventDetail.response>
+
+/** Why a member cannot take a place at the event (target `eligible`). */
+export const eventCandidateBlock = z.discriminatedUnion("reason", [
+  z.object({ reason: z.literal("inactive_member") }),
+  /** A practice night is for holders of its packages. */
+  z.object({ reason: z.literal("no_package") }),
+  /** The member has not accepted the event's document. */
+  z.object({ reason: z.literal("documents_pending") }),
+])
+export type EventCandidateBlock = z.infer<typeof eventCandidateBlock>
+
+/** A member of the center the desk can register ("Katılımcı ekle"). */
+export const eventCandidate = z.object({
+  personId: id,
+  name: z.string().min(1),
+  packageName: z.string().nullable(),
+  block: eventCandidateBlock.nullable(),
+  /** An open debt is a warning; the place is still taken (ADR-021, S24). */
+  debt: money.nullable(),
+})
+export type EventCandidate = z.infer<typeof eventCandidate>
+
+export const eventCandidates = defineOperation("event_candidates_v1", {
+  request: z.object({ eventId: id }),
+  response: listResponse(eventCandidate),
+})
+
+/** A place taken at the desk: free, paid now or owed (`#er-sheet`). */
+export const eventRegister = defineOperation("event_register_v1", {
+  request: z.object({
+    eventId: id,
+    personId: id,
+    /** A workshop's fee: taken now or owed; null for a free event. */
+    payment: z.enum(["paid", "due"]).nullable(),
+    method: z.enum(["transfer", "cash"]).nullable(),
+  }),
+  response: eventRegistration,
+})
+
+/** "Ödemeyi al": an owed fee is taken. */
+export const eventRegistrationPay = defineOperation(
+  "event_registration_pay_v1",
+  {
+    request: z.object({
+      registrationId: id,
+      method: z.enum(["transfer", "cash", "card"]),
+    }),
+    response: eventRegistration,
+  }
+)
+
+/** "Kaydı iptal et": the place is given back, with a reason for the history. */
+export const eventRegistrationCancel = defineOperation(
+  "event_registration_cancel_v1",
+  {
+    request: z.object({
+      registrationId: id,
+      reason: z.string().trim().min(1),
+    }),
+    response: eventRegistration,
+  }
+)
+
+/** "Yayınla": a draft opens for registration. */
+export const eventPublish = defineOperation("event_publish_v1", {
+  request: z.object({ eventId: id }),
+  response: studioEvent,
+})
+
+/** "Etkinliği iptal et": every place is cancelled with the event; it cannot reopen. */
+export const eventCancel = defineOperation("event_cancel_v1", {
+  request: z.object({ eventId: id, reason: z.string().trim().min(1) }),
+  response: studioEvent,
+})
+
+/** "Etkinliği tamamla": attendance closed, duties confirmed and nothing owed. */
+export const eventComplete = defineOperation("event_complete_v1", {
+  request: z.object({ eventId: id }),
+  response: studioEvent,
+})
+
+/** "Yoklamayı başlat" on the event's day, at its real start time. */
+export const eventAttendanceStart = defineOperation(
+  "event_attendance_start_v1",
+  {
+    request: z.object({
+      eventId: id,
+      actualStart: localTime,
+      reason: z.string().trim().min(1).nullable(),
+    }),
+    response: eventAttendance,
+  }
+)
+
+/** One person marked "Geldi" or "Gelmedi". */
+export const eventAttendanceMark = defineOperation("event_attendance_mark_v1", {
+  request: z.object({
+    registrationId: id,
+    mark: z.enum(["attended", "no_show"]),
+  }),
+  response: eventRegistration,
+})
+
+/** "Yoklamayı kapat": every active place must be marked first. */
+export const eventAttendanceClose = defineOperation(
+  "event_attendance_close_v1",
+  {
+    request: z.object({ eventId: id }),
+    response: eventAttendance,
+  }
+)
+
+/** "Düzeltmeyi kaydet": the marks and the real start of a closed attendance, with a reason. */
+export const eventAttendanceCorrect = defineOperation(
+  "event_attendance_correct_v1",
+  {
+    request: z.object({
+      eventId: id,
+      actualStart: localTime,
+      reason: z.string().trim().min(1),
+      marks: z.array(
+        z.object({
+          registrationId: id,
+          mark: z.enum(["attended", "no_show"]),
+        })
+      ),
+    }),
+    response: eventAttendance,
+  }
+)
+
+/** "Doğrula": a teacher's duty is confirmed once the attendance is closed. */
+export const eventDutyVerify = defineOperation("event_duty_verify_v1", {
+  request: z.object({ eventId: id, instructorId: id }),
+  response: eventAttendance,
 })
 
 /** Hours an instructor can teach on one weekday, at the center. */

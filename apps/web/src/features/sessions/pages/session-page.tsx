@@ -5,7 +5,7 @@ import type {
   SessionListItem,
 } from "@workspace/contracts/schedule"
 import { ArrowLeftIcon, BanIcon, PencilIcon, PlayIcon } from "lucide-react"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Status } from "@workspace/ui/components/status"
@@ -14,13 +14,9 @@ import { Link } from "@workspace/ui/components/link"
 import { Button, LinkButton } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
 import { StateView } from "@workspace/ui/components/state-view"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs"
+import { Tabs, TabsContent, TabsList } from "@workspace/ui/components/tabs"
 
+import { CenterOwned } from "@/components/layouts/center-owned"
 import { PageBody, PageHeader } from "@/components/layouts/page-header"
 import { QueryState } from "@/components/layouts/query-state"
 import { attendanceStartMutation } from "@/features/bookings/api/queries"
@@ -41,6 +37,7 @@ import { SessionCoachStep } from "../components/session-coach-step"
 import { SessionPeoplePanel } from "../components/session-people-panel"
 import { SessionSeats, SessionTeacher } from "../components/session-seats"
 import { SessionWaitlistPanel } from "../components/session-waitlist-panel"
+import { dangerButton, DeskTab, Fact } from "../components/session-desk-parts"
 import { placedOf } from "../components/session-desk-text"
 import { useSessionSheetContext } from "../components/use-session-sheet-context"
 
@@ -97,12 +94,18 @@ export function SessionPage({
       </Link>
       <QueryState query={query}>
         {(detail) => (
-          <SessionDesk
-            detail={detail}
-            center={center}
-            canManage={canManage}
-            canCorrect={canCorrect}
-          />
+          <CenterOwned
+            centerId={detail.session.centerId}
+            currentCenterId={center.id}
+            listHref={backHref}
+          >
+            <SessionDesk
+              detail={detail}
+              center={center}
+              canManage={canManage}
+              canCorrect={canCorrect}
+            />
+          </CenterOwned>
         )}
       </QueryState>
     </PageBody>
@@ -228,7 +231,7 @@ function SessionDesk({
               <>
                 <Button
                   variant="outline"
-                  className="border-[color-mix(in_oklab,var(--destructive)_40%,var(--input))] text-destructive hover:bg-[color-mix(in_oklab,var(--destructive)_8%,var(--background))] hover:text-destructive"
+                  className={dangerButton}
                   onPress={() => {
                     setSheet("cancel")
                   }}
@@ -399,46 +402,5 @@ function SessionDesk({
         ) : null}
       </ProgramSheet>
     </>
-  )
-}
-
-function DeskTab({
-  id,
-  count,
-  children,
-}: {
-  id: string
-  count?: number
-  children: ReactNode
-}) {
-  return (
-    <TabsTrigger
-      id={id}
-      className="h-7.5 flex-initial gap-2 border-0 px-3 leading-[1.1] whitespace-normal text-muted-foreground data-selected:shadow-[0_1px_2px_oklch(0_0_0/8%)] dark:data-selected:border-transparent dark:data-selected:bg-background"
-    >
-      {children}
-      {count === undefined ? null : (
-        <span className="ms-0.5 min-w-5 rounded-full bg-secondary px-1.5 text-center text-[0.6875rem] leading-[1.125rem] text-foreground tabular-nums">
-          {count}
-        </span>
-      )}
-    </TabsTrigger>
-  )
-}
-
-function Fact({
-  label,
-  className,
-  children,
-}: {
-  label: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div className={`grid gap-0.5 px-5 py-3 ${className ?? ""}`}>
-      <span className="text-xs/normal text-muted-foreground">{label}</span>
-      <b className="font-medium">{children}</b>
-    </div>
   )
 }

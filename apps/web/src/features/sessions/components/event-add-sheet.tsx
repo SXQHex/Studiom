@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import type { PackageTemplate } from "@workspace/contracts/commerce"
 import type { Center } from "@workspace/contracts/organization"
-import type { EventListItem } from "@workspace/contracts/schedule"
+import type { EventDetail, EventListItem } from "@workspace/contracts/schedule"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -18,10 +18,10 @@ import { packageTemplatesQuery } from "@/features/packages/api/queries"
 import { formatMoney } from "@/lib/intl"
 import { useRefusalText } from "@/lib/refusal"
 
-import { createEventMutation } from "../api/events"
-import { roomsQuery, teachersQuery, useSessionNames } from "../api/lookups"
-import { atCenter, clockOf, minutesOf } from "../api/program-format"
-import { sessionsQuery } from "../api/queries"
+import { createEventMutation, updateEventMutation } from "../api/events"
+import { teachersQuery } from "../api/lookups"
+import { clockOf, minutesOf } from "../api/program-format"
+import { useEventCheck } from "./event-check"
 import { SwitchRow } from "./program-options"
 import { Effects, Segment, Warning } from "./program-parts"
 import {
@@ -130,13 +130,15 @@ function TickCards({
 
 /**
  * "Etkinlik ekle": a workshop or a practice night, saved as a draft once its room,
- * places, fee and teachers hold (target `#ev-sheet`).
+ * places, fee and teachers hold (target `#ev-sheet`). Given an event, the same sheet
+ * changes it ("Etkinliği düzenle").
  */
 export function EventAddSheet({
   center,
   organizationId,
   events,
   now,
+  event,
   onClose,
   onDone,
 }: {
@@ -144,17 +146,15 @@ export function EventAddSheet({
   organizationId: string
   events: readonly EventListItem[]
   now: Date
+  /** The event to change; a new draft when absent. */
+  event?: EventDetail
   onClose: () => void
-  onDone: (notice: string) => void
+  onDone: (notice: string, eventId: string) => void
 }) {
   const { t, i18n } = useTranslation("center")
   const locale = i18n.resolvedLanguage ?? i18n.language
   const refusal = useRefusalText()
   const tz = center.timeZone
-  const names = useSessionNames(organizationId, center.id)
-  const rooms = (useQuery(roomsQuery(center.id)).data?.items ?? [])
-    .filter((r) => r.status === "active")
-    .toSorted((a, b) => a.name.localeCompare(b.name, "tr"))
   const teachers =
     useQuery(teachersQuery(organizationId, center.id)).data?.items ?? []
   // A practice is for members on a lesson package: trials are left out, unlimited first,
@@ -166,134 +166,130 @@ export function EventAddSheet({
     .toSorted((a, b) => lessonsOf(b) - lessonsOf(a))
   const documents = useQuery(documentsQuery(organizationId)).data?.items ?? []
   const create = useMutation(createEventMutation)
+  const change = useMutation(updateEventMutation)
+  const saving = event === undefined ? create : change
+  const editing = event?.event
+  const registered =
+    event?.places.filter((p) => p.status === "active").length ?? 0
+  const clock0 = (utc: string) => clockOf(utc, tz, "en-GB")
   const nameRef = useRef<HTMLInputElement>(null)
 
-  const [title, setTitle] = useState("")
-  const [kind, setKind] = useState<"workshop" | "practice">("workshop")
-  const [date, setDate] = useState(() => dayAt(now, tz, 24))
-  const [start, setStart] = useState("14:00")
-  const [end, setEnd] = useState("17:00")
-  const [inside, setInside] = useState(true)
-  const [pickedRoom, setPickedRoom] = useState("")
-  const [capacity, setCapacity] = useState("16")
-  const [unlimited, setUnlimited] = useState(false)
-  const [fee, setFee] = useState("450")
-  const [templateIds, setTemplateIds] = useState<string[]>([])
-  const [documentId, setDocumentId] = useState("")
-  const [instructorIds, setInstructorIds] = useState<string[]>([])
+  const [title, setTitle] = useState(editing?.title ?? "")
+  const [kind, setKind] = useState<"workshop" | "practice">(
+    editing?.kind ?? "workshop"
+  )
+  const [date, setDate] = useState(() =>
+    editing ? dayAt(new Date(editing.startsAt), tz, 0) : dayAt(now, tz, 24)
+  )
+  const [start, setStart] = useState(
+    editing ? clock0(editing.startsAt) : "14:00"
+  )
+  const [end, setEnd] = useState(editing ? clock0(editing.endsAt) : "17:00")
+  const [inside, setInside] = useState(editing ? editing.roomId !== null : true)
+  const [pickedRoom, setPickedRoom] = useState(editing?.roomId ?? "")
+  const [capacity, setCapacity] = useState(
+    editing ? String(editing.capacity ?? "") : "16"
+  )
+  const [unlimited, setUnlimited] = useState(
+    editing ? editing.capacity === null : false
+  )
+  const [fee, setFee] = useState(
+    editing
+      ? editing.fee === null
+        ? ""
+        : String(editing.fee.amountMinor / 100)
+      : "450"
+  )
+  const [templateIds, setTemplateIds] = useState<string[]>(
+    editing ? [...editing.templateIds] : []
+  )
+  const [documentId, setDocumentId] = useState(editing?.documentId ?? "")
+  const [instructorIds, setInstructorIds] = useState<string[]>(
+    editing ? [...editing.instructorIds] : []
+  )
 
   // The sheet opens on its title, as the target focuses `#ev-t`.
   useEffect(() => {
     nameRef.current?.focus()
   }, [])
 
-  const room = rooms.find((r) => r.id === pickedRoom) ?? rooms[0]
-  const today = dayAt(now, tz, 0)
-  const validDay = /^\d{4}-\d{2}-\d{2}$/.test(date)
-  const from = validDay ? atCenter(date, 0, tz) : null
-  const daySessions =
-    useQuery({
-      ...sessionsQuery({
-        centerId: center.id,
-        from: from ?? now.toISOString(),
-        to: new Date(
-          Date.parse(from ?? now.toISOString()) + dayMs
-        ).toISOString(),
-      }),
-      enabled: from !== null && inside,
-    }).data?.items ?? []
-
   const startMin = minutesOf(start)
   const endMin = minutesOf(end)
-  const timed = validDay && !Number.isNaN(startMin) && !Number.isNaN(endMin)
-  const startsAt = timed ? atCenter(date, startMin, tz) : ""
-  const endsAt = timed ? atCenter(date, endMin, tz) : ""
   const places = inside || !unlimited ? digitsOf(capacity) : null
   const amount = digitsOf(fee)
-  const clock = (utc: string) => clockOf(utc, tz, locale)
-
-  const clash = (() => {
-    if (!inside || !room || !timed || endMin <= startMin) return ""
-    const lesson = daySessions.find(
-      (s) =>
-        s.status === "scheduled" &&
-        s.roomId === room.id &&
-        s.startsAt < endsAt &&
-        startsAt < s.endsAt
-    )
-    if (lesson) {
-      return t("events.sheet.clashSession", {
-        title: names.title(lesson),
-        room: room.name,
-        from: clock(lesson.startsAt),
-        to: clock(lesson.endsAt),
-      })
-    }
-    const other = events.find(
-      (e) =>
-        e.status !== "cancelled" &&
-        e.roomId === room.id &&
-        e.startsAt < endsAt &&
-        startsAt < e.endsAt
-    )
-    return other ? t("events.sheet.clashEvent", { title: other.title }) : ""
-  })()
-
-  const error = (() => {
-    if (title.trim() === "") return t("events.sheet.errTitle")
-    if (!validDay || date < today) return t("events.sheet.errPast")
-    if (!timed || endMin <= startMin) return t("events.sheet.errEnd")
-    if (clash !== "") return t("events.sheet.errClash", { clash })
-    if (places !== null && places <= 0) return t("events.sheet.errCapacity")
-    if (inside && room && places !== null && places > room.capacity) {
-      return t("events.sheet.errRoomLimit", {
-        room: room.name,
-        limit: room.capacity,
-      })
-    }
-    if (kind === "workshop" && amount <= 0) return t("events.sheet.errFee")
-    if (kind === "practice" && templateIds.length === 0) {
-      return t("events.sheet.errProducts")
-    }
-    if (instructorIds.length === 0) return t("events.sheet.errDuty")
-    return ""
-  })()
+  const { rooms, room, startsAt, endsAt, clash, error } = useEventCheck({
+    center,
+    organizationId,
+    events,
+    now,
+    draft: {
+      title,
+      kind,
+      date,
+      startMin,
+      endMin,
+      inside,
+      roomId: pickedRoom === "" ? null : pickedRoom,
+      places,
+      fee: amount,
+      templateIds,
+      instructorIds,
+      registered,
+      eventId: editing?.id ?? null,
+    },
+  })
 
   const money = (value: number) =>
     formatMoney({ amountMinor: value * 100, currency: center.currency }, locale)
 
   const save = () => {
+    const fields = {
+      title: title.trim(),
+      kind,
+      startsAt,
+      endsAt,
+      roomId: inside && room ? room.id : null,
+      capacity: places,
+      fee:
+        kind === "workshop"
+          ? { amountMinor: amount * 100, currency: center.currency }
+          : null,
+      templateIds: kind === "practice" ? templateIds : [],
+      instructorIds,
+      documentId: kind === "workshop" && documentId !== "" ? documentId : null,
+    }
+    if (editing) {
+      change.mutate(
+        { eventId: editing.id, ...fields },
+        {
+          onSuccess: (saved) => {
+            onDone(t("events.sheet.updated"), saved.id)
+          },
+        }
+      )
+      return
+    }
     create.mutate(
+      { centerId: center.id, ...fields },
       {
-        centerId: center.id,
-        title: title.trim(),
-        kind,
-        startsAt,
-        endsAt,
-        roomId: inside && room ? room.id : null,
-        capacity: places,
-        fee:
-          kind === "workshop"
-            ? { amountMinor: amount * 100, currency: center.currency }
-            : null,
-        templateIds: kind === "practice" ? templateIds : [],
-        instructorIds,
-        documentId:
-          kind === "workshop" && documentId !== "" ? documentId : null,
-      },
-      {
-        onSuccess: () => {
-          onDone(t("events.done"))
+        onSuccess: (saved) => {
+          onDone(t("events.done"), saved.id)
         },
       }
     )
   }
 
+  // A published event's members hear about a new day, time or room (target `eCheck`).
+  const moved =
+    editing !== undefined &&
+    (editing.startsAt !== startsAt ||
+      editing.roomId !== (inside && room ? room.id : null))
+
   return (
     <>
       <ProgramSheetHead
-        title={t("events.sheet.title")}
-        description={t("events.sheet.sub")}
+        title={editing ? t("events.sheet.editTitle") : t("events.sheet.title")}
+        description={editing ? editing.title : t("events.sheet.sub")}
       />
       <ProgramSheetBody>
         <Field className="gap-1">
@@ -520,17 +516,30 @@ export function EventAddSheet({
                   ? t("events.sheet.feePractice")
                   : t("events.sheet.feeWorkshop"),
             },
+            ...(editing?.status === "published" && registered > 0
+              ? [
+                  {
+                    label: t("events.sheet.membersRow"),
+                    value: t("events.sheet.members", { count: registered }),
+                    note: moved
+                      ? t("events.sheet.membersMoved")
+                      : t("events.sheet.membersSame"),
+                  },
+                ]
+              : []),
           ]}
         />
         {error === "" ? null : <Warning>{error}</Warning>}
-        {create.isError ? <Warning>{refusal(create.error)}</Warning> : null}
+        {saving.isError ? <Warning>{refusal(saving.error)}</Warning> : null}
       </ProgramSheetBody>
       <ProgramSheetFoot>
         <Button variant="outline" onPress={onClose}>
           {t("events.sheet.cancel")}
         </Button>
-        <Button isDisabled={error !== "" || create.isPending} onPress={save}>
-          {t("events.sheet.save")}
+        <Button isDisabled={error !== "" || saving.isPending} onPress={save}>
+          {editing?.status === "published"
+            ? t("events.sheet.saveChanges")
+            : t("events.sheet.save")}
         </Button>
       </ProgramSheetFoot>
     </>

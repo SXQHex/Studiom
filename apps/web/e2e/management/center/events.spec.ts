@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test"
 
 import { freezeClock } from "../../support/clock"
-import { dateField, setDate } from "../../support/fields"
-import { signIn } from "../../support/sign-in"
+import { dateField, pick, setDate, setTime } from "../../support/fields"
+import { showMenu, signIn } from "../../support/sign-in"
 
 /** Moda's workshops and practice nights, as the target lists them (target `etkinlikler`). */
 test.beforeEach(async ({ page }) => {
@@ -81,7 +81,9 @@ test("the state filter and the search narrow the list, and clearing restores it"
   await expect(rows(page)).toHaveCount(5)
 })
 
-test("a workshop is saved as a draft and joins the list", async ({ page }) => {
+test("a workshop is saved as a draft, opens on its page and joins the list", async ({
+  page,
+}) => {
   await openSheet(page)
   await expect(sheet(page).getByText("Başlık yaz.")).toBeVisible()
   const save = sheet(page).getByRole("button", { name: "Taslak kaydet" })
@@ -97,9 +99,19 @@ test("a workshop is saved as a draft and joins the list", async ({ page }) => {
   await expect(save).toBeEnabled()
   await save.click()
 
+  // Like the target, the new draft opens on its own page.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Bachata atölyesi" })
+  ).toBeVisible()
   await expect(
     page.getByRole("status").filter({ hasText: "Taslak kaydedildi" })
   ).toBeVisible()
+  await expect(
+    page.getByText(
+      "Taslak. Üyeler yayınlanana kadar etkinliği göremez ve kayıt olamaz."
+    )
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Etkinlikler" }).first().click()
   await expect(rows(page)).toHaveCount(6)
   const added = rows(page).filter({ hasText: "Bachata atölyesi" })
   await expect(added).toContainText("Salon A")
@@ -161,4 +173,72 @@ test("a practice offers the lesson packages, unlimited first and ticked", async 
       "Ücretsiz. Ürünü uygun üyeler kayıt olur, ders hakkı tüketilmez."
     )
   ).toBeVisible()
+})
+
+test("a row opens the event's page", async ({ page }) => {
+  await rows(page).filter({ hasText: "Tango Milonga Atölyesi" }).click()
+  await expect(page).toHaveURL(/\/program\/events\/evt_moda_0002$/)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tango Milonga Atölyesi" })
+  ).toBeVisible()
+})
+
+test("a room taken after the draft was saved stops its publish", async ({
+  page,
+}) => {
+  await openSheet(page)
+  await sheet(page).getByLabel("Başlık").fill("Bachata atölyesi")
+  await setDate(dateField(sheet(page), "Tarih"), "2026-11-12")
+  await setTime(dateField(sheet(page), "Başlangıç"), "19:00")
+  await setTime(dateField(sheet(page), "Bitiş"), "20:00")
+  await tickTeacher(page, "Elif Kara")
+  await sheet(page).getByRole("button", { name: "Taslak kaydet" }).click()
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Bachata atölyesi" })
+  ).toBeVisible()
+
+  // A lesson is put in the same room and hour from the program; the mock data lives
+  // in the page, so the way there is the menu, not a reload.
+  await showMenu(page)
+  await page
+    .getByRole("link", { name: "Takvim" })
+    .filter({ visible: true })
+    .click()
+  await page.getByRole("button", { name: "Seans ekle" }).click()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Tek seans" })
+    .click()
+  const add = page.getByRole("dialog", { name: "Tek seans ekle" })
+  await expect(add).toContainText("Per 12 Kas, 19:00 - 20:00")
+  await pick(add, "Salon", "Salon A")
+  await add.getByRole("button", { name: "Seansı oluştur" }).click()
+  await expect(add).toBeHidden()
+
+  await showMenu(page)
+  await page
+    .getByRole("link", { name: "Etkinlikler" })
+    .filter({ visible: true })
+    .click()
+  await rows(page).filter({ hasText: "Bachata atölyesi" }).click()
+  await page.getByRole("button", { name: "Yayınla" }).click()
+  const publish = page.getByRole("alertdialog", { name: "Etkinliği yayınla" })
+  await expect(publish).toContainText("Çakışma:")
+  await expect(publish).not.toContainText("Çakışma yok")
+  await expect(publish.getByRole("button", { name: "Yayınla" })).toBeDisabled()
+})
+
+test("another center's event is not drawn in this center's desk", async ({
+  page,
+}) => {
+  // The address keeps the event when the center changes; the desk leads to its own list.
+  await signIn(page, "Pro sahibi (Ritim)", "management")
+  await page.goto("/management/center/program/events/evt_moda_0001")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Etkinlikler" })
+  ).toBeVisible()
+  await expect(page).toHaveURL(/\/management\/center\/program\/events$/)
+  await expect(
+    page.getByRole("heading", { name: "Çarşamba Salsa Pratiği" })
+  ).toHaveCount(0)
 })

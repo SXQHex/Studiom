@@ -105,6 +105,13 @@ const outings = read(
       doc: z.string(),
       why: z.string().optional(),
       reg: z.array(z.object({ $expr: z.string() })),
+      att: z.object({
+        on: z.boolean(),
+        act: z.string(),
+        why: z.string(),
+        closed: z.boolean(),
+      }),
+      dv: z.record(z.string(), z.enum(["ok", "wait"])),
     })
   )
 )
@@ -806,6 +813,7 @@ export interface StudioRegistration {
   method: (typeof eventMethod)[keyof typeof eventMethod] | null
   warning: string | null
   cancelled: boolean
+  mark: "attended" | "no_show" | null
 }
 
 function registrationOf(text: string): StudioRegistration {
@@ -827,6 +835,10 @@ function registrationOf(text: string): StudioRegistration {
         : eventMethod[z.enum(["Havale", "Nakit", "Kart"]).parse(method)],
     warning: warning === undefined ? null : warning.replaceAll("\\'", "'"),
     cancelled: /st: 'cancel'/.test(extra),
+    mark: z
+      .enum(["attended", "no_show"])
+      .nullable()
+      .parse(/mk: '([^']+)'/.exec(extra)?.[1] ?? null),
   }
 }
 
@@ -846,6 +858,14 @@ const studioEvents = outings.map((e) => ({
   document: e.doc === "" ? null : e.doc,
   cancelReason: e.why ?? null,
   registrations: e.reg.map((r) => registrationOf(r.$expr)),
+  attendance: {
+    actualStart: e.att.on ? e.att.act : null,
+    reason: e.att.why === "" ? null : e.att.why,
+    closed: e.att.closed,
+  },
+  verified: Object.entries(e.dv)
+    .filter(([, state]) => state === "ok")
+    .map(([name]) => instructorNamed(name)),
 }))
 
 export const studio = {

@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte, 2026-12-01'de Erkin'in Ö2 kararıyla ([proposals](../target/proposals.md)) yeniden yazıldı; yoklama ve borç maddeleri aynı gün S18 ve S19 kararlarıyla, borç maddesi 2026-12-02'de S23 kararıyla güncellendi. [ADR-003](ADR-003-permission-model.md) ve [ADR-004](ADR-004-domain-model-decisions.md)'ü tamamlar.
+Kabul edildi (Erkin, 2026-11-28). 2026-11-30'da [ADR-030](ADR-030-target-fidelity.md) ile birlikte, 2026-12-01'de Erkin'in Ö2 kararıyla ([proposals](../target/proposals.md)) yeniden yazıldı; yoklama ve borç maddeleri aynı gün S18 ve S19 kararlarıyla, borç maddesi 2026-12-02'de S23 ve S24 kararlarıyla güncellendi. [ADR-003](ADR-003-permission-model.md) ve [ADR-004](ADR-004-domain-model-decisions.md)'ü tamamlar.
 
 ## Bağlam
 
@@ -19,7 +19,7 @@ Rezervasyon, iptal ve yoklamada hangi kuralın işleyeceği Erkin tarafından be
 - **Tek seans:** kur serisinin tek seansı kontenjan varsa alınır. Kapalı seansı kimse alamaz; yalnız merkez yöneticisi gerekçeyle yazar.
 - **Para bilgisi:** üyenin kendisi, merkez yöneticisi, o merkezde Satış yetkili personel ve organizasyon rolleri (salt okunur) görür.
 - **Seans düzenleme ve iptal** merkez bağı ister; eğitmen yapamaz.
-- **Borç ve hak:** açık borç rezervasyonu, bekleme listesi teklifini ve özel ders talebinin onayını engellemez, uyarı gösterilir (Erkin, 2026-12-01, S18; özel ders talebi 2026-12-02, S23). Hakkı biten paketle rezervasyon yapılamaz; süresi dolan paketle bekleme listesine girilir ama teklif verilmez.
+- **Borç ve hak:** açık borç rezervasyonu, bekleme listesi teklifini, özel ders talebinin onayını ve etkinlik kaydını engellemez, uyarı gösterilir (Erkin, 2026-12-01, S18; özel ders talebi 2026-12-02, S23; etkinlik kaydı 2026-12-02, S24). Hakkı biten paketle rezervasyon yapılamaz; süresi dolan paketle bekleme listesine girilir ama teklif verilmez.
 
 ## Sonuçlar
 

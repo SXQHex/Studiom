@@ -304,6 +304,14 @@ interface EventSeed {
   document: string | null
   cancelReason: string | null
   registrations: StudioRegistration[]
+  /** The attendance as the target left it: its real start, reason and whether it closed. */
+  attendance: {
+    actualStart: string | null
+    reason: string | null
+    closed: boolean
+  }
+  /** The teachers on duty whose duty is already confirmed. */
+  verified: PersonRef[]
 }
 
 /** An instructor's class types, weekly hours and leaves, as days from today. */

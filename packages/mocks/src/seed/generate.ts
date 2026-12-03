@@ -12,6 +12,7 @@ import type {
   DanceRole,
   InstructorSchedule,
   Session,
+  EventAttendance,
   EventRegistration,
   StudioEvent,
 } from "@workspace/contracts/schedule"
@@ -133,6 +134,7 @@ export interface Dataset extends OrganizationAdminDataset {
   /** Workshops and practice nights (Ö1). */
   events: StudioEvent[]
   eventRegistrations: EventRegistration[]
+  eventAttendances: EventAttendance[]
   /** When and what instructors teach at a center (Ö3). */
   instructorSchedules: InstructorSchedule[]
   inboxMessages: InboxMessage[]
@@ -224,6 +226,7 @@ export function generateDataset({
     instructorSchedules: [],
     events: [],
     eventRegistrations: [],
+    eventAttendances: [],
     inboxMessages: [],
     waitlistOffers: [],
     waitlistOutcomes: [],
@@ -1330,7 +1333,19 @@ export function generateDataset({
           amount: r.payment === "free" ? null : lira(r.amount),
           method: r.method,
           warning: r.warning,
+          mark: r.mark,
+          cancelReason: null,
         })
+      })
+      data.eventAttendances.push({
+        eventId: id,
+        actualStart: event.attendance.actualStart,
+        reason: event.attendance.reason,
+        // Closed when the event ended, as the target keeps no closing time.
+        closedAt: event.attendance.closed
+          ? localTimeToUtc(day, event.endTime, center.timeZone)
+          : null,
+        verifiedInstructorIds: event.verified.map(personId),
       })
     }
   }

@@ -55,6 +55,7 @@ import { Route as ManagementOrganizationOrganizationsPageRouteImport } from './r
 import { Route as ManagementOrganizationOversightPageRouteImport } from './routes/management/organization/oversight/$page'
 import { Route as PlatformTenantsOrganizationsOrganizationIdRouteImport } from './routes/platform/tenants/organizations_.$organizationId'
 import { Route as ManagementCenterPeopleMembersPersonIdRouteImport } from './routes/management/center/people/members_.$personId'
+import { Route as ManagementCenterProgramEventsEventIdRouteImport } from './routes/management/center/program/events_.$eventId'
 import { Route as ManagementCenterProgramSessionsSessionIdRouteImport } from './routes/management/center/program/sessions.$sessionId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -308,6 +309,12 @@ const ManagementCenterPeopleMembersPersonIdRoute =
     path: '/center/people/members/$personId',
     getParentRoute: () => ManagementRoute,
   } as any)
+const ManagementCenterProgramEventsEventIdRoute =
+  ManagementCenterProgramEventsEventIdRouteImport.update({
+    id: '/center/program/events_/$eventId',
+    path: '/center/program/events/$eventId',
+    getParentRoute: () => ManagementRoute,
+  } as any)
 const ManagementCenterProgramSessionsSessionIdRoute =
   ManagementCenterProgramSessionsSessionIdRouteImport.update({
     id: '/center/program/sessions/$sessionId',
@@ -362,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/management/organization/oversight/$page': typeof ManagementOrganizationOversightPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/events/$eventId': typeof ManagementCenterProgramEventsEventIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRoutesByTo {
@@ -411,6 +419,7 @@ export interface FileRoutesByTo {
   '/management/organization/oversight/$page': typeof ManagementOrganizationOversightPageRoute
   '/platform/tenants/organizations/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/events/$eventId': typeof ManagementCenterProgramEventsEventIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRoutesById {
@@ -461,6 +470,7 @@ export interface FileRoutesById {
   '/management/organization/oversight/$page': typeof ManagementOrganizationOversightPageRoute
   '/platform/tenants/organizations_/$organizationId': typeof PlatformTenantsOrganizationsOrganizationIdRoute
   '/management/center/people/members_/$personId': typeof ManagementCenterPeopleMembersPersonIdRoute
+  '/management/center/program/events_/$eventId': typeof ManagementCenterProgramEventsEventIdRoute
   '/management/center/program/sessions/$sessionId': typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 export interface FileRouteTypes {
@@ -512,6 +522,7 @@ export interface FileRouteTypes {
     | '/management/organization/oversight/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
+    | '/management/center/program/events/$eventId'
     | '/management/center/program/sessions/$sessionId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -561,6 +572,7 @@ export interface FileRouteTypes {
     | '/management/organization/oversight/$page'
     | '/platform/tenants/organizations/$organizationId'
     | '/management/center/people/members/$personId'
+    | '/management/center/program/events/$eventId'
     | '/management/center/program/sessions/$sessionId'
   id:
     | '__root__'
@@ -610,6 +622,7 @@ export interface FileRouteTypes {
     | '/management/organization/oversight/$page'
     | '/platform/tenants/organizations_/$organizationId'
     | '/management/center/people/members_/$personId'
+    | '/management/center/program/events_/$eventId'
     | '/management/center/program/sessions/$sessionId'
   fileRoutesById: FileRoutesById
 }
@@ -955,6 +968,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagementCenterPeopleMembersPersonIdRouteImport
       parentRoute: typeof ManagementRoute
     }
+    '/management/center/program/events_/$eventId': {
+      id: '/management/center/program/events_/$eventId'
+      path: '/center/program/events/$eventId'
+      fullPath: '/management/center/program/events/$eventId'
+      preLoaderRoute: typeof ManagementCenterProgramEventsEventIdRouteImport
+      parentRoute: typeof ManagementRoute
+    }
     '/management/center/program/sessions/$sessionId': {
       id: '/management/center/program/sessions/$sessionId'
       path: '/center/program/sessions/$sessionId'
@@ -980,6 +1000,7 @@ interface ManagementRouteChildren {
   ManagementOrganizationOrganizationsPageRoute: typeof ManagementOrganizationOrganizationsPageRoute
   ManagementOrganizationOversightPageRoute: typeof ManagementOrganizationOversightPageRoute
   ManagementCenterPeopleMembersPersonIdRoute: typeof ManagementCenterPeopleMembersPersonIdRoute
+  ManagementCenterProgramEventsEventIdRoute: typeof ManagementCenterProgramEventsEventIdRoute
   ManagementCenterProgramSessionsSessionIdRoute: typeof ManagementCenterProgramSessionsSessionIdRoute
 }
 
@@ -1003,6 +1024,8 @@ const ManagementRouteChildren: ManagementRouteChildren = {
     ManagementOrganizationOversightPageRoute,
   ManagementCenterPeopleMembersPersonIdRoute:
     ManagementCenterPeopleMembersPersonIdRoute,
+  ManagementCenterProgramEventsEventIdRoute:
+    ManagementCenterProgramEventsEventIdRoute,
   ManagementCenterProgramSessionsSessionIdRoute:
     ManagementCenterProgramSessionsSessionIdRoute,
 }

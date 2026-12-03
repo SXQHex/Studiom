@@ -152,7 +152,11 @@ export const fidelityPages: FidelityPage[] = [
   management("etkinlikler", "/management/center/program/events", {
     guard: "all",
   }),
-  management("etkinlik"),
+  management("etkinlik", "/management/center/program/events/evt_moda_0001", {
+    guard: "all",
+    // The target's tab panels have no role; react-aria's carry `tabpanel` (S20).
+    addedRoles: { tabpanel: 1 },
+  }),
   management("uyeler", "/management/center/people/members", {
     // The target adds people to `stu` as it starts; the table shows what it renders.
     lists: { people_list_v1: { rendered: "tbody > tr" } },

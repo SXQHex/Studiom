@@ -66,9 +66,11 @@ function Dialog({
   showCloseButton = true,
   isDismissable = true,
   closeLabel,
+  role = "dialog",
   ...props
 }: Omit<ModalOverlayPrimitiveProps, "className" | "children"> &
-  Pick<React.ComponentProps<typeof ModalPrimitive>, "isDismissable"> & {
+  Pick<React.ComponentProps<typeof ModalPrimitive>, "isDismissable"> &
+  Pick<DialogPrimitiveProps, "role"> & {
     className?: string
     children: React.ReactNode
     showCloseButton?: boolean
@@ -86,6 +88,7 @@ function Dialog({
       >
         <DialogPrimitive
           data-slot="dialog"
+          role={role}
           className="[display:inherit] [gap:inherit] outline-none"
         >
           {children}
